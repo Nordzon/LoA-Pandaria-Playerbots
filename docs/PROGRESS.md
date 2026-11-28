@@ -5,7 +5,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 
 ## Now
 - **NOW (2026-11-28 21:35, owner away, asked to launch the client when green):** all of today is live and pushed (see Log).
-  Open: TomTom "outdated" (all tocs 50400 - check TomTom\libs), add-on pack for friends, cutscene/auto-attack diagnostic command
+  Open: add-on pack for friends, cutscene/auto-attack diagnostic command
   (`.arpg test unitstate`, proposed), OWNER-CHECKS C-H. Archive m9-*/m10-* after the owner's checks.
 - **NOW (2026-11-28 17:15, owner playing Morda; server up with the 16:59 build):** today after m9: m10-companion-professions
   (Professions menu: all 14, trainers with all ranks/recipes via `ArpgHooks::TrainerSpells`, 996 rep/token recipes for gold),
@@ -104,6 +104,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-28 21:35 — Owner: TomTom shows no "out of date" warning (item closed).
 - 2026-11-28 21:30 — ALL OK 41 GM files, 106 unit tests: m10-caster-power + m10-spec-drops + free respec + auction affix lines + minor professions; test fixes: heal test revives, combat-bot test revives a dead bot (54 had failed twice), orphaned `tail` watchers locked rebuild.log (killed; TaskStop does not end them). Committed + pushed.
 - 2026-11-28 20:30 — m10-spec-drops: spec-weighted drops 65/25/10 (main-stat index in Substitution), heal proc cooldowns 500/1000 ms; heal procs fall back to the nearest attacker / enemy in 30 yd; GM test 67, unit 106.
 - 2026-11-28 20:00 — m10-caster-power: 11 Intellect-only affixes (spell leech, Steady pushback+pack, heal shield, heal procs single/nova), Vampiric physical-only, item_stat column, client patch rebuilt; secondary professions learnable (first rank needs no skill); GM test 66 + .arpg test heal.
