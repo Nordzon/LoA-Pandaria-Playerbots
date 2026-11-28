@@ -4,6 +4,9 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-11-28 21:35, owner away, asked to launch the client when green):** all of today is live and pushed (see Log).
+  Open: TomTom "outdated" (all tocs 50400 - check TomTom\libs), add-on pack for friends, cutscene/auto-attack diagnostic command
+  (`.arpg test unitstate`, proposed), OWNER-CHECKS C-H. Archive m9-*/m10-* after the owner's checks.
 - **NOW (2026-11-28 17:15, owner playing Morda; server up with the 16:59 build):** today after m9: m10-companion-professions
   (Professions menu: all 14, trainers with all ranks/recipes via `ArpgHooks::TrainerSpells`, 996 rep/token recipes for gold),
   ArpgNPCScan + ArpgGatherData client addons, rare-exclusive loot floor 30%, health cap for Superuniques/Champions. Tests-only
@@ -101,6 +104,10 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-28 21:30 — ALL OK 41 GM files, 106 unit tests: m10-caster-power + m10-spec-drops + free respec + auction affix lines + minor professions; test fixes: heal test revives, combat-bot test revives a dead bot (54 had failed twice), orphaned `tail` watchers locked rebuild.log (killed; TaskStop does not end them). Committed + pushed.
+- 2026-11-28 20:30 — m10-spec-drops: spec-weighted drops 65/25/10 (main-stat index in Substitution), heal proc cooldowns 500/1000 ms; heal procs fall back to the nearest attacker / enemy in 30 yd; GM test 67, unit 106.
+- 2026-11-28 20:00 — m10-caster-power: 11 Intellect-only affixes (spell leech, Steady pushback+pack, heal shield, heal procs single/nova), Vampiric physical-only, item_stat column, client patch rebuilt; secondary professions learnable (first rank needs no skill); GM test 66 + .arpg test heal.
+- 2026-11-28 19:30 — Auction affix lines: ArpgUI AuctionTooltip.lua + player `.ahinfo data` (auction list packet has no PROP enchant slots); free companion respec (`Arpg.Companion.FreeRespec`, Dual Spec cost 0). Test 53 + `.arpg test ahpreview`. Owner idea queued: ways for healers/casters to handle packs (design round).
 - 2026-11-28 18:10 — Trash 2-4 levels below the player (Arpg.Scale.LevelBelowMin/Max, minions too); `.arpg config reset` + rebuild-and-test clears test overrides after a run (camps had stayed off live). Test 65, unit test trash_level_below (104).
 - 2026-11-28 17:40 — Owner: auto-attack (also /startattack) stopped after the live Scale.Enabled 0/1 toggle + .arpg reload at 17:24 while fighting a scaled Darkened Horror; /reload did not help, relog fixed it. Watch: avoid toggling scaling with the owner in combat; if it recurs, check HandleAttackSwingOpcode refusals.
 - 2026-11-28 — arpg_health_fix (Darkened Horror Health_mod 272 -> 1, live via .reload creature_template; stock kept). Tests-only run ALL OK 39 GM files 17:24.

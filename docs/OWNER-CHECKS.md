@@ -15,6 +15,31 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## H. New 2026-11-28 20:00 - healer / caster power (make a healer and play)
+Client patch rebuilt (new tooltip texts): start `Wow-64-all.exe` fresh.
+1. Caster gear (anything with Intellect) can now roll: **of the Soul-Drinker** (spell life leech), **Steady** (less pushback +
+   less damage per extra attacker), **of Warding Light** (healing yourself shields you), **Searing / Frozen / Crackling /
+   Hallowed** (chance on heal to hit your target), **of the Inferno / Blizzard / Tempest / Dawn** (chance on heal to hit all
+   enemies within 8 yd). Low-level items roll small values (T1), they grow with item level.
+2. Quick try without farming: `.arpg test effect <char> heal_nova_holy 4500` (and `heal_shield_pct 2500`, `steady_pct 7000`,
+   `spell_leech_pct 300`, `heal_proc_fire 3500`); remove with the same number negative.
+3. Drops: about 2 of 3 gear drops fit your spec (main stat + armour type), 1 in 4 another spec of your class (e.g.
+   Agility leather on a Mistweaver), the rest random. Heal procs have a short cooldown (0.5 s single, 1 s nova).
+4. Feel: pulls with 3-4 monsters on a healer - survivable now? Procs too strong / too weak?
+4. Also live: free spec/talent resets on the companion (section G), auction affix lines (G), Cooking/First Aid/Fishing
+   learnable from the companion.
+
+> Result:
+
+## G. New 2026-11-28 19:30 - auction affix lines, free respec (after the next restart)
+1. Auction house: hover a green/blue gear listing: under the tooltip our affix lines appear in white (e.g. Shadowfang
+   "+1 Intellect, +1 Agility, +1 Stamina"). The client's own suffix line above them ("+6 Agility") is not on the item -
+   ignore it (or tell me and I'll hide it). Only ~2% of listings carry affixes (most are materials).
+2. Companion -> Class trainer -> "Reset my talents (free)" / "Reset my class specialization (free)": a confirm box, then the
+   talent window (N) lets you pick again; no gold taken, as often as you like. Dual Specialization is free too.
+
+> Result:
+
 ## F. New 2026-11-28 16:15 - companion Professions (trainers + recipes for gold) - live now
 1. Right-click the companion -> **Professions**: all 14 (11 + Cooking, First Aid, Fishing); known ones show your skill,
    others "(not learned)" with **Learn Apprentice <name>** inside.

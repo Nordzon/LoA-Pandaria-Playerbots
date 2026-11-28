@@ -75,6 +75,7 @@ Every `.arpg` debug command takes an explicit character name or GUID (works over
 - Tables: `arpg_affix` (name, kind, stat/effect, allowed slots, weight), `arpg_affix_tier` (T1–T5 ranges, unlock level).
 - Per item: ≤ 3 prefixes, ≤ 3 suffixes, ≤ 5 total, no duplicates.
 - Smart loot: main-stat suffix matches the player's spec `Arpg.Loot.SmartLootPct` (70%) of the time.
+- **Spec-weighted drops (owner 2026-11-28):** gear drops swap to your spec's main stat + class armour type 65 % (`Arpg.Loot.SpecDropPct`), another spec's main stat of your class 25 % (`ClassDropPct`), 10 % as dropped. Heal procs have a short cooldown (`Arpg.Affix.HealProcCooldown` 500 ms, `HealNovaCooldown` 1000 ms).
 - Tiers unlock at player level: T1 1, T2 15, T3 35, T4 60, T5 85. Higher quality, Champion kills (+1 tier), magic find shift rolls up.
 - Flat stat values are a share of **B** = stat budget of an epic item in that slot at the player's level (from the core's item stat tables).
   **Calibrated to real items** (2026-11-22, BALANCE §16): a stat affix is a share of the matching stat line on a real blue of the
@@ -146,6 +147,12 @@ Rare names (D2 style, m6): items with 3+ affixes get a random two-word name from
 e.g. "Doom Grasp", "Storm Mark"); items with 1–2 affixes use "<Prefix> <Item> <Suffix>". Gold/yellow name colour only with the client patch.
 Rules carried over: ≤ 3 prefixes, ≤ 3 suffixes, no duplicates; Lucky and of Fortune exclusive; every "chance on hit/when struck"
 affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast weapons don't spam procs.
+
+- **Caster / healer power (m10-caster-power, owner 2026-11-28):** Intellect-only affixes (`arpg_affix.item_stat` 5): of the
+  Soul-Drinker (spell leech 0.5-3 %), Steady (pushback -10..-70 %, and value/10 less damage per attacker beyond the first, max 4),
+  of Warding Light (self-heal shield 5-25 % of the heal), Searing/Frozen/Crackling/Hallowed (on any heal 5-35 % chance, 20-60 % of
+  the heal to the target), of the Inferno/Blizzard/Tempest/Dawn (10-45 % chance, 10-30 % to all enemies within 8 yd). Vampiric
+  now leeches physical damage only.
 
 ### 4.2 World level scaling (m1)
 - Per creature, **upward only**: level = max(normal level, player level + `Arpg.Scale.LevelOffset` (0)); stats recalculated
@@ -287,7 +294,9 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   in-game check pending); ArpgUI L button + filter panel over `.lootpet` / `.lootfilter` player commands.
 
 - **Class trainer on the companion (m9-stacks-trainer):** reset specialization/talents, Dual Specialization
-  (`Arpg.Companion.DualSpecCost`, 10 g), Proving Grounds at 90, learn a new profession. (MoP class spells come at level-up.)
+  (`Arpg.Companion.DualSpecCost`, 0 since 2026-11-28), Proving Grounds at 90, learn a new profession. (MoP class spells come at level-up.)
+  Resets are free and unlimited (`Arpg.Companion.FreeRespec`, owner: "full freedom to play around with builds").
+- **Auction tooltips:** the auction list packet has no affix enchant slots; ArpgUI asks `.ahinfo data` and adds the lines.
 - **Big stacks (m9-stacks-trainer, owner 2026-11-28):** every stackable item stacks to `Arpg.Stacks.Max` = 999 (server in
   memory + Item-sparse hotfix rows for the client). Camera: ArpgUI raises the max zoom distance (~2x, `/arpgcam`).
 
