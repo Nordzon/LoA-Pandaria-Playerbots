@@ -29,6 +29,9 @@ param(
   [int]$SkillGain = 2,                               # SkillGain.Gathering: points per skill-up
   [int]$CraftSkillGain = 5,                          # SkillGain.Crafting (owner 2026-11-28: one recipe jumps several levels)
   [double]$GatherXpRate = 1.5,                       # Rate.XP.Gather (owner 2026-11-28: half of the former 3.0)
+  [double]$AggroRate = 0.6,                          # Rate.Creature.Aggro (owner 2026-11-29: zones too swarmy, -40%)
+  [int]$AssistRadius = 6,                            # CreatureFamilyAssistanceRadius (stock 10, -40%)
+  [int]$FleeAssistRadius = 18,                       # CreatureFamilyFleeAssistanceRadius (stock 30, -40%)
   [string]$BindIP = ''                               # m8: '' = network.local.ps1's $BindIP, else 127.0.0.1
 )
 # m8-friends: friends' access is configured once in network.local.ps1, so every rebuild keeps it.
@@ -86,6 +89,9 @@ $overrides = @{
       'Rate.XP.Quest'          = $XpRate.ToString([cultureinfo]::InvariantCulture)
       'Rate.XP.Explore'        = $XpRate.ToString([cultureinfo]::InvariantCulture)
       'Rate.XP.Gather'         = (Num $GatherXpRate)
+      'Rate.Creature.Aggro'    = (Num $AggroRate)
+      'CreatureFamilyAssistanceRadius' = "$AssistRadius"
+      'CreatureFamilyFleeAssistanceRadius' = "$FleeAssistRadius"
       'AccountInstancesPerHour' = '60'               # m9-rifts: every rift is a fresh instance (stock 5/hour blocks a session)
       'MaxPrimaryTradeSkill'   = "$MaxProfessions"   # core reads it without a clamp (World.cpp); conf comment says 0-10
       'Rate.MoveSpeed'         = (Num $MoveSpeed)

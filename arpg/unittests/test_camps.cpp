@@ -27,6 +27,15 @@ TEST(camp_wants_champion)
     CHECK(CampWantsChampion(false, 100, 0, 1, 0));      // min 0 counts as 1
 }
 
+TEST(superunique_square_abandoned)
+{
+    CHECK(!SquareAbandoned(100, 150, 120));              // near 50 s ago: kept
+    CHECK(SquareAbandoned(100, 221, 120));               // nobody near for 121 s: despawned
+    CHECK(!SquareAbandoned(300, 200, 120));              // seen "in the future" (clock order): kept
+    CHECK(CampKey(1, 800.0f, -2000.0f, 400.0f) == CampKey(1, 1199.0f, -1601.0f, 400.0f));   // one 400-yd square
+    CHECK(CampKey(1, 800.0f, -2000.0f, 400.0f) != CampKey(1, 1201.0f, -2000.0f, 400.0f));
+}
+
 TEST(trash_level_below)
 {
     ScaleSettings s;
@@ -38,6 +47,13 @@ TEST(trash_level_below)
     CHECK_EQ(LevelBelow(s, 3), 2);                      // seed wraps
     CHECK_EQ(int(ScaledLevel(s, 1, 60, 1)), 57);       // 60 - 3
     CHECK_EQ(int(ScaledLevel(s, 58, 60, 0)), 0);       // already at/above 58: upward-only, unchanged
+    ScaleSettings around;                               // 2026-11-29: from 1 above to 4 below
+    around.levelBelowMin = -1;
+    around.levelBelowMax = 4;
+    CHECK_EQ(LevelBelow(around, 0), -1);
+    CHECK_EQ(LevelBelow(around, 5), 4);
+    CHECK_EQ(int(ScaledLevel(around, 1, 60, 0)), 61);  // one above
+    CHECK_EQ(int(ScaledLevel(around, 1, 60, 5)), 56);
     ScaleSettings none;
     CHECK_EQ(int(ScaledLevel(none, 1, 60, 7)), 60);    // range 0..0 = the player level
     s.levelBelowMin = 5; s.levelBelowMax = 1;           // max below min = min

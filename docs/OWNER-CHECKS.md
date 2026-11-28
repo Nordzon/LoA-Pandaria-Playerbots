@@ -15,6 +15,13 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## L. New 2026-11-29 01:10 - Superunique squares, levels +1..-4, less aggro (after the restart)
+1. **Superuniques per square:** ride through a big zone (Ashenvale): roughly every 400 yards a "Unique" monster should be
+   about (zone message "<name> stalks <area>!"). `.arpg superunique info Morda` shows `square live=1` where you stand.
+2. **Levels:** ordinary monsters now range from 1 above you to 4 below.
+3. **Aggro / pulls:** monsters notice you from about 60% of the old distance, and fewer neighbours join a fight.
+> Result:
+
 ## K. New 2026-11-29 00:20 - no level-up glow / sound (client patch reinstalled, server change live)
 1. Walk or ride into a zone with many monsters: their level changes are now done beyond your view (150 yd), and the
    level-up glow and "ding" are removed from the client entirely. Look for any monster flashing or dinging as you approach.

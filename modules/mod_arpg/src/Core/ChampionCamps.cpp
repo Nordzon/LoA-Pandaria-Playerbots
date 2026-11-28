@@ -18,4 +18,9 @@ namespace Arpg::Core
     {
         return !hasLiveChampion && nowS >= readyAtS && eligible >= (minEligible < 1 ? 1 : minEligible);
     }
+
+    bool SquareAbandoned(uint32_t lastNearS, uint32_t nowS, uint32_t leaveS)
+    {
+        return nowS > lastNearS && nowS - lastNearS > leaveS;
+    }
 }

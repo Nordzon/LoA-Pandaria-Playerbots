@@ -162,7 +162,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 - Quests scale with the player (quest level −1). Quest reward items don't scale in v1.
 - Kill switch `Arpg.Scale.Enabled`. Multiplayer later: scale to the highest-level real player nearby.
 
-- **Trash below the player (owner 2026-11-28):** open-world monsters scale to player level minus 2-4 (`Arpg.Scale.LevelBelowMin/Max`, one value per monster by its guid, never below its own level); Champions and Superuniques keep their band levels, Champion minions follow the trash rule. Dungeons unchanged.
+- **Trash below the player (owner 2026-11-28):** open-world monsters scale to player level +1 .. -4 (2026-11-29; was -2 .. -4; `Arpg.Scale.LevelBelowMin/Max` = -1 / 4, one value per monster by its guid, never below its own level); Champions and Superuniques keep their band levels, Champion minions follow the trash rule. Dungeons unchanged.
 
 ### 4.3 Champions and Superuniques (m3)
 - **Champions:** on open-world spawn, `Arpg.Champion.Chance` (2%) → Champion + 2–4 minions, every zone from level 1.
@@ -182,6 +182,13 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 - **Health cap (owner 2026-11-28):** a template `Health_mod` above `Arpg.Superunique.MaxHealthMod` (10) counts as 10 for Superuniques and Champions (scripted event monsters / world-boss rares: Darkened Horror x272, Garr x150); stand-ins skip `Health_mod` > 3.
 - **Superuniques everywhere (owner 2026-11-28 "add rare monsters - several per zone"):** zones with < 5 rares get "Unique"
   versions of their toughest hostile monsters (ids 5000+); up to 3 alive per zone (`Arpg.Superunique.PerZone`).
+- **Superunique squares (m10-superunique-squares, owner 2026-11-29 "too sparse in large zones"):** on top of PerZone, each
+  400-yd square a real player stands in holds one of the zone's Superuniques (at the rare's own spot in the square if any,
+  else next to a monster of the square, >= 40 yd from the player); a new one 10 min after it dies; despawned after 2 min with
+  nobody within two squares (`Arpg.Superunique.SquareSize/SquareRespawn/SquareLeave`, 0 = off). Names may repeat when the
+  pool is used up.
+- **Less swarmy (owner 2026-11-29):** aggro radius x0.6 (`Rate.Creature.Aggro`), call-for-help radius 6 / flee-for-help 18
+  (stock 10 / 30), set by `write-confs.ps1`.
 - **Rare-exclusive loot floor (m9-rare-loot-floor, owner 2026-11-28):** pooled rares (and so their Unique copies) drop their own exclusive items (<= 3 sources: mounts, toys, pets, special gear) at least 30% (`arpg_rare_loot_floor` keeps stock chances).
 - **Level bands** (owner 2026-11-22, `arpg_monster_band`): Champion and Superunique level offset, health, damage, affix count and ability set grow with the player's level so early characters can kill them (1-14: Champion +0 / 2.0x / 1.15x / 1 soft affix; Superunique +1 / 3.0x / 1.2x, no must-interrupt; full numbers from 35/60). Affix damage is a % of the player's max health. A Champion kill restores 20% health and power (`Arpg.Champion.HealthOrbPct`), a Superunique 40%. Table: `docs/BALANCE.md` §14.
 - **Superuniques:** 1–2 per zone, **every zone**. Most data-driven (existing model + SQL ability kit, one generic C++ script);

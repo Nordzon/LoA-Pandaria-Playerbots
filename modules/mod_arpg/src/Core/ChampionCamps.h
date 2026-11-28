@@ -13,6 +13,10 @@ namespace Arpg::Core
 
     // Whether a square should get a Champion now.
     bool CampWantsChampion(bool hasLiveChampion, uint32_t nowS, uint32_t readyAtS, int eligible, int minEligible);
+
+    // Superunique squares (m10-superunique-squares): a square's Superunique nobody has been near for `leaveS` seconds is
+    // despawned (it would otherwise keep its grid loaded); its square may get a new one when a player comes back.
+    bool SquareAbandoned(uint32_t lastNearS, uint32_t nowS, uint32_t leaveS);
 }
 
 #endif

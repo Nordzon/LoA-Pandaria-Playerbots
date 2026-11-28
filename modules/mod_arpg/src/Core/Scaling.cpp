@@ -6,7 +6,7 @@ namespace Arpg::Core
 {
     int LevelBelow(ScaleSettings const& s, uint32_t seed)
     {
-        int lo = std::max(0, s.levelBelowMin);
+        int lo = std::max(-10, s.levelBelowMin);   // negative = above the player (2026-11-29: +1 .. -4)
         int hi = std::max(lo, s.levelBelowMax);
         return lo + int(seed % uint32_t(hi - lo + 1));
     }

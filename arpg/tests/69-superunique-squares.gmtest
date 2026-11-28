@@ -1,0 +1,34 @@
+# Superunique squares (m10-superunique-squares, owner 2026-11-29 "superuniques are too sparse in large zones"): on top of the
+# zone's PerZone ones, the square (Arpg.Superunique.SquareSize yards) a real player stands in holds one of the zone's
+# Superuniques. Needs Arpgtest online. Elwynn Forest (zone 12, pool 5), the wilds: monsters around to stand next to.
+> .arpg test setup Arpgtest 20 elwynn-wilds
+? ok .*\(online\)
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg config set Arpg.Superunique.SquareSize 400
+? ok
+> .arpg config set Arpg.Superunique.SquareRespawn 600
+? ok
+> .arpg superunique next Arpgtest
+? ok
+~ 4000
+
+# The square now has its own (marked "square"), the zone keeps its 1-3 own ones beside it.
+> .arpg superunique info Arpgtest
+? superunique zone=12 pool=5 alive=[2-8] .*\[square id=[1-5] entry=\d+ abilities=\d
+? square live=1 wait=0
+> .arpg test events Arpgtest
+? spawn square superunique id=[1-5] entry=\d+ level=\d+
+
+# One per square: more ticks do not add a second one to the same square.
+~ 2500
+> .arpg test events Arpgtest
+! spawn square superunique.*spawn square superunique
+
+# Off again: no new square spawns (the one alive stays until it is left behind).
+> .arpg config set Arpg.Superunique.SquareSize 0
+? ok
+> .arpg superunique info Arpgtest
+! square live=

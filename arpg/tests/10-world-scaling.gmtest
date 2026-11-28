@@ -3,9 +3,18 @@
 # (contrib\headless-client\headless.py --cmd play --char <guid> --hold 420) while the tests run.
 # Test spots live in arpg_test_spot (SQL). Probes use fixed spawns: Blackrock Spy 178359 (Northshire, level 1-2) and
 # Defias Pillager 308244 (Westfall, 13-14) - "nearest" can be a wandering critter.
+# The Spy can be killed by a leveling bot (60 s respawn): probes on it retry up to 75 s ("*75").
 
 > .arpg version
 ? mod_arpg
+
+# Exact player level here (the +1..-4 trash range is tested in 65-trash-levels); also when this file runs alone.
+> .arpg config set Arpg.Scale.LevelBelowMin 0
+? ok
+> .arpg config set Arpg.Scale.LevelBelowMax 0
+? ok
+> .arpg config set Arpg.Superunique.SquareSize 0
+? ok
 
 # The sections below test the scaling rules without the zone cap (task 4.9), which is tested at the end.
 > .arpg config set Arpg.Scale.ZoneCapAbove 100
@@ -20,34 +29,34 @@
 # teleport + grid load + one scaling tick (Arpg.Scale.TickMs)
 ~ 6000
 > .arpg champion clear Arpgtest 178359
-? ok
+*75 ok
 ~ 3000
 > .arpg scale probe Arpgtest 178359
-? scaled=85\b
+*75 scaled=85\b
 
 > .arpg test setup Arpgtest 30 elwynn-northshire
 ? ok .*\(online\)
 ~ 4000
 > .arpg scale probe Arpgtest 178359
-? scaled=30\b
+*75 scaled=30\b
 
 > .arpg test setup Arpgtest 60 elwynn-northshire
 ? ok .*\(online\)
 ~ 4000
 > .arpg scale probe Arpgtest 178359
-? scaled=60\b
+*75 scaled=60\b
 
 # --- Level offset (Arpg.Scale.LevelOffset) ----------------------------------------------
 > .arpg config set Arpg.Scale.LevelOffset 2
 ? ok
 ~ 4000
 > .arpg scale probe Arpgtest 178359
-? scaled=62\b
+*75 scaled=62\b
 > .arpg config set Arpg.Scale.LevelOffset -2
 ? ok
 ~ 4000
 > .arpg scale probe Arpgtest 178359
-? scaled=58\b
+*75 scaled=58\b
 
 # Level cap: 90 + offset 5 is clamped to the server cap (90).
 > .arpg config set Arpg.Scale.LevelOffset 5
@@ -56,7 +65,7 @@
 ? ok .*\(online\)
 ~ 4000
 > .arpg scale probe Arpgtest 178359
-? scaled=90\b
+*75 scaled=90\b
 > .arpg config set Arpg.Scale.LevelOffset 0
 ? ok
 
@@ -74,7 +83,7 @@
 ? ok .*\(online\)
 ~ 6000
 > .arpg scale probe Arpgtest 178359
-? scaled=30\b
+*75 scaled=30\b
 > .arpg scale combat Arpgtest 178359 on
 ? ok combat on spawn=178359 incombat=1
 > .arpg test setup Arpgtest 60 elwynn-northshire
@@ -83,7 +92,7 @@
 > .arpg scale combat Arpgtest 178359 status
 ? incombat=1 victim=299\b
 > .arpg scale probe Arpgtest 178359
-? scaled=30\b
+*75 scaled=30\b
 > .arpg scale combat Arpgtest 178359 off
 ? ok combat off
 > .arpg scale probe Arpgtest 178359
@@ -108,14 +117,14 @@
 ? ok .*\(online\)
 ~ 10000
 > .arpg scale probe Arpgtest 178359
-? scaled=20\b
+*75 scaled=20\b
 
 # Zones in Arpg.Scale.UncappedZones scale to any level (the Vale of Eternal Blossoms in play; Northshire here as a stand-in).
 > .arpg config set Arpg.Scale.UncappedZones 5840,6170,9
 ? ok
 ~ 3000
 > .arpg scale probe Arpgtest 178359
-? scaled=60\b
+*75 scaled=60\b
 > .arpg config set Arpg.Scale.UncappedZones 5840
 ? ok
 > .arpg config set Arpg.Champion.Chance 0

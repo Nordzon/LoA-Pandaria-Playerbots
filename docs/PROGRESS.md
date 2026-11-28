@@ -4,6 +4,9 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-11-29 01:10, owner playing Morda, allowed restarts):** m10-superunique-squares built (squares, trash +1..-4,
+  aggro x0.6 / assist 6/18): ALL OK 01:45 (43 GM files, 110 unit), committed + pushed, live. **Next:** OWNER-CHECKS K/L results.
+  Pushed before: 9b870eb1 (gathering catch-up, crafting, level-up glow removed). Open: add-on pack, `.arpg test unitstate`.
 - **NOW (2026-11-28 21:35, owner away, asked to launch the client when green):** all of today is live and pushed (see Log).
   Open: add-on pack for friends, cutscene/auto-attack diagnostic command
   (`.arpg test unitstate`, proposed), OWNER-CHECKS C-H. Archive m9-*/m10-* after the owner's checks.
@@ -104,6 +107,9 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-29 01:46 ALL OK 43 GM files; test 10 made self-contained (level pins) + Spy probes retry 75 s (bots kill it); m10-superunique-squares committed + pushed.
+- 2026-11-29 01:10 m10-superunique-squares: one Superunique per 400-yd square (Arpg.Superunique.Square*), trash +1..-4 (LevelBelowMin -1), aggro x0.6 + assist radii 6/18 (write-confs); GM test 69, 110 unit tests; full run started.
+- 2026-11-29 00:40 Full run ALL OK (42 GM files, 109 unit); catch-up tie fix (Ghost Iron shares Copper lock 38 -> older entry wins); committed 9b870eb1 + pushed.
 - 2026-11-29 00:20 Level-up glow/sound: Arpg.Scale.Radius 100->150 (beyond the 90-yd view), TickMs 1000->500; client patch hides SPELLS\LevelUp\LevelUp.M2 (Invisible.M2) and mutes SoundEntries 124/888 (Arpg.Client.MuteLevelUp). OWNER-CHECKS K.
 - 2026-11-29 00:00 — Owner: "requires skinning 110" is the CLIENT's own check (creature level) -> skinnable corpses drop to the level the killer's Skinning allows 0.5 s after the kill (real level kept for the leather bracket); gathering XP 3 -> 1.5 (write-confs).
 - 2026-11-28 23:45 — Gathering catch-up (owner: "thorium with 1 skill grants copper"): above-skill herb/ore loot refilled from the best node the skill allows (Core::PickFallbackNode, node table from Lock.dbc + spawns), skinning leather by bracket (also unblocks skinning scaled mobs), fishing pools no catch; core: skinning check hook. Unit 108.

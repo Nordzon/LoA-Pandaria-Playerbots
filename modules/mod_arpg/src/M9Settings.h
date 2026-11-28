@@ -90,6 +90,11 @@ namespace Arpg
         int campMin = 4;                    // Arpg.Champion.CampMin (eligible monsters a square needs)
         uint32_t campRespawnS = 600;        // Arpg.Champion.CampRespawn (seconds after the last Champion is gone)
 
+        // Superunique squares (change m10-superunique-squares): one Superunique per square of this size you are in
+        float suSquareSize = 400.0f;        // Arpg.Superunique.SquareSize (yards; 0 = off, only the per-zone ones)
+        uint32_t suSquareRespawnS = 600;    // Arpg.Superunique.SquareRespawn (seconds after its Superunique is gone)
+        uint32_t suSquareLeaveS = 120;      // Arpg.Superunique.SquareLeave (despawn after this long with nobody near)
+
         void Load(Core::ConfigFile const& f)
         {
             auto pos = [](float v) { return std::max(0.0f, v); };
@@ -170,6 +175,10 @@ namespace Arpg
             campSize = std::clamp(f.GetFloat("Arpg.Champion.CampSize", 100.0f), 20.0f, 1000.0f);
             campMin = std::clamp(f.GetInt("Arpg.Champion.CampMin", 4), 1, 100);
             campRespawnS = uint32_t(std::max(0, f.GetInt("Arpg.Champion.CampRespawn", 600)));
+            suSquareSize = f.GetFloat("Arpg.Superunique.SquareSize", 400.0f);
+            suSquareSize = suSquareSize <= 0.0f ? 0.0f : std::clamp(suSquareSize, 100.0f, 3000.0f);
+            suSquareRespawnS = uint32_t(std::max(0, f.GetInt("Arpg.Superunique.SquareRespawn", 600)));
+            suSquareLeaveS = uint32_t(std::max(10, f.GetInt("Arpg.Superunique.SquareLeave", 120)));
         }
 
         static bool KnownKey(std::string const& key)
@@ -178,7 +187,7 @@ namespace Arpg
                                   "Arpg.Companion.Trainer", "Arpg.Companion.DualSpecCost", "Arpg.Professions.AllowClientAbandon",
                                   "Arpg.Companion.ProfessionCost", "Arpg.Companion.ProfessionLevel", "Arpg.Champion.Camp",
                                   "Arpg.Companion.ProfessionTrainer", "Arpg.Companion.RecipeShop",
-                                  "Arpg.Superunique.MaxHealthMod",
+                                  "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square",
                                   "Arpg.Companion.FreeRespec",
                                   "Arpg.Affix.HealProcCooldown", "Arpg.Affix.HealNovaCooldown",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",

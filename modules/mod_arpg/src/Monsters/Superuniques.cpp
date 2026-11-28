@@ -29,8 +29,14 @@
 #include "TemporarySummon.h"
 #include "Timer.h"
 #include "World.h"
+#include "CellImpl.h"
+#include "GameTime.h"
+#include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
+#include "Core/ChampionCamps.h"
 
 #include <algorithm>
+#include <list>
 #include <map>
 #include <mutex>
 #include <unordered_map>
@@ -49,11 +55,16 @@ namespace
         Arpg::Core::MonsterBand band;
         std::vector<Ability> abilities;
         std::vector<uint32> lastUse;       // getMSTime per ability
+        uint64 square = 0;                 // m10-superunique-squares: its square (0 = one of the zone's own)
+        uint32 lastNearS = 0;              // game time a real player was last within two squares
     };
+
+    // m10-superunique-squares (owner 2026-11-29 "too sparse in large zones"): each square the player is in holds one.
+    struct SquareState { uint32 slot = 0; uint32 readyAtS = 0; };
 
     struct ZoneState
     {
-        std::map<uint32, Live> alive;      // superunique id -> live creature
+        std::map<uint32, Live> alive;      // slot -> live creature (slot = superunique id; square ones 0x80000000+)
         uint32 respawnAt = 0;              // getMSTime; 0 = now
         uint32 lastKilled = 0;
         uint32 lastPlayerSeen = 0;
@@ -69,6 +80,8 @@ namespace
     std::unordered_map<uint64, std::pair<uint32, uint32>> g_byGuid;  // creature guid -> (zone, id)
     std::unordered_map<uint32, uint64> g_lastKilledBy;               // player guid -> corpse guid
     std::unordered_map<uint32, uint32> g_lastTick;                   // player guid -> getMSTime
+    std::unordered_map<uint64, SquareState> g_squares;               // square key -> its Superunique
+    uint32 g_nextSlot = 0;
 
     uint32 Rand(uint32 n) { return n ? urand(0, n - 1) : 0u; }
 
@@ -79,7 +92,7 @@ namespace
     }
 
     // Builds the live state and spawns the creature at `pos` (grid loaded first; kept active so it isn't unloaded).
-    bool Spawn(Player* p, uint32 zone, uint32 id, Position const& pos, std::string& out)
+    bool Spawn(Player* p, uint32 zone, uint32 id, Position const& pos, std::string& out, uint32 slot = 0, uint64 square = 0)
     {
         Def def;
         std::vector<Ability> kit;
@@ -129,6 +142,8 @@ namespace
         live.guid = c->GetGUID().GetRawValue();
         live.mapId = map->GetId();
         live.band = band;
+        live.square = square;
+        live.lastNearS = uint32(GameTime::GetGameTime());
         int count = band.affixMin + int(Rand(uint32(std::max(0, band.affixMax - band.affixMin) + 1)));
         for (Ability const& a : kit)
             if (int(live.abilities.size()) < count && a.minLevel <= p->GetLevel())
@@ -136,10 +151,11 @@ namespace
         live.lastUse.assign(live.abilities.size(), 0u);    // 0 = ready: the first ability goes off as the fight starts
         {
             std::lock_guard<std::mutex> l(g_lock);
-            g_zones[zone].alive[id] = live;
-            g_byGuid[live.guid] = { zone, id };
+            uint32 const key = slot ? slot : id;
+            g_zones[zone].alive[key] = live;
+            g_byGuid[live.guid] = { zone, key };
         }
-        out = "superunique id=" + std::to_string(id) + " entry=" + std::to_string(def.entry) + " level=" + std::to_string(level) +
+        out = std::string(square ? "square " : "") + "superunique id=" + std::to_string(id) + " entry=" + std::to_string(def.entry) + " level=" + std::to_string(level) +
             " band=" + std::to_string(band.minPlayerLevel) + " hp=" + std::to_string(c->GetMaxHealth()) + " abilities=" +
             std::to_string(live.abilities.size());
         Rec(p, "spawn " + out);
@@ -154,7 +170,7 @@ namespace
         return true;
     }
 
-    uint32 PickNext(uint32 zone)
+    uint32 PickNext(uint32 zone, bool allowRepeat = false)
     {
         std::vector<Arpg::Core::SuperuniqueCandidate> pool;
         std::vector<uint32> alive;
@@ -165,10 +181,13 @@ namespace
                 pool.push_back({ id, g_defs[id].weight });
             ZoneState& z = g_zones[zone];
             for (auto const& kv : z.alive)
-                alive.push_back(kv.first);
+                alive.push_back(kv.second.id);
             last = z.lastKilled;
         }
-        return Arpg::Core::NextSuperunique(pool, last, alive, &Rand);
+        uint32 id = Arpg::Core::NextSuperunique(pool, last, alive, &Rand);
+        if (!id && allowRepeat)
+            id = Arpg::Core::NextSuperunique(pool, 0, {}, &Rand);
+        return id;
     }
 
     bool RandomPoint(uint32 id, uint32 mapId, Position& pos)
@@ -182,6 +201,68 @@ namespace
             return false;
         Point const& pt = pts[Rand(uint32(pts.size()))];
         pos.Relocate(pt.x, pt.y, pt.z, pt.o);
+        return true;
+    }
+
+    // Caller holds g_lock. A square's Superunique is gone: killed (or vanished) -> its square waits SquareRespawn; left behind
+    // (despawned) -> the square may get one again at once when someone comes back.
+    void FreeSquare(Live const& lv, bool killed)
+    {
+        if (!lv.square)
+            return;
+        SquareState& sq = g_squares[lv.square];
+        sq.slot = 0;
+        sq.readyAtS = killed ? uint32(GameTime::GetGameTime()) + sArpgConfig.Get().m9.suSquareRespawnS : 0;
+    }
+
+    // A spot for a square's Superunique: the pool's own point in this square if one is free (the rare's real lair), else next
+    // to a random monster of the square near the player (not on top of the player). False: nothing suitable here.
+    bool SquareSpot(Player* p, uint32 zone, uint64 square, float size, uint32& id, Position& pos)
+    {
+        std::vector<std::pair<uint32, Point>> own;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            std::vector<uint32> alive;
+            for (auto const& kv : g_zones[zone].alive)
+                alive.push_back(kv.second.id);
+            for (uint32 pid : g_pools[zone])
+                if (std::find(alive.begin(), alive.end(), pid) == alive.end() && g_defs[pid].weight)
+                    for (Point const& pt : g_points[pid])
+                        if (pt.map == p->GetMapId() && Arpg::Core::CampKey(pt.map, pt.x, pt.y, size) == square)
+                            own.push_back({ pid, pt });
+        }
+        if (!own.empty())
+        {
+            auto const& pick = own[Rand(uint32(own.size()))];
+            id = pick.first;
+            pos.Relocate(pick.second.x, pick.second.y, pick.second.z, pick.second.o);
+            return true;
+        }
+        float const radius = std::min(size, 150.0f);
+        std::list<Unit*> units;
+        Trinity::AnyUnitInObjectRangeCheck check(p, radius);
+        Trinity::UnitListSearcher<Trinity::AnyUnitInObjectRangeCheck> searcher(p, units, check);
+        Cell::VisitAllObjects(p, searcher, radius);
+        std::vector<Creature*> spots;
+        for (Unit* u : units)
+        {
+            Creature* c = u->ToCreature();
+            if (!c || !c->IsAlive() || c->IsInCombat() || c->IsSummon() || c->IsTrigger() || c->IsCivilian() || c->IsPet())
+                continue;
+            CreatureTemplate const* t = c->GetCreatureTemplate();
+            if (!t || t->type == CREATURE_TYPE_CRITTER || t->rank > CREATURE_ELITE_ELITE || t->npcflag || t->npcflag2 || c->IsDungeonBoss())
+                continue;
+            if (!p->IsValidAttackTarget(c) || p->GetReactionTo(c) >= REP_FRIENDLY || p->GetDistance(c) < 40.0f)
+                continue;
+            if (Arpg::Core::CampKey(c->GetMapId(), c->GetPositionX(), c->GetPositionY(), size) != square)
+                continue;
+            spots.push_back(c);
+        }
+        if (spots.empty())
+            return false;
+        Creature* at = spots[Rand(uint32(spots.size()))];
+        id = 0;   // the rotation picks
+        pos.Relocate(at->GetPositionX(), at->GetPositionY(), at->GetPositionZ(), at->GetOrientation());
         return true;
     }
 
@@ -210,6 +291,8 @@ namespace
         int aliveCount = 0;
         bool due = false;
         std::vector<std::pair<uint32, uint64>> check;    // (zone, guid) of everything we track on this map
+        uint32 const nowS = uint32(GameTime::GetGameTime());
+        float const sqSize = s.m9.suSquareSize;
         {
             std::lock_guard<std::mutex> l(g_lock);
             uint32& last = g_lastTick[key];
@@ -225,7 +308,7 @@ namespace
                 target = Arpg::Core::TargetAliveCount(c, s.superuniquePerZone);
                 ZoneState& z = g_zones[zone];
                 z.lastPlayerSeen = now;
-                aliveCount = int(z.alive.size());
+                aliveCount = int(std::count_if(z.alive.begin(), z.alive.end(), [](auto const& kv) { return !kv.second.square; }));
                 due = z.respawnAt == 0 || int32(now - z.respawnAt) >= 0;
             }
             // Only this player's map: a creature on another continent isn't found from here and must not count as gone
@@ -245,6 +328,19 @@ namespace
                 std::lock_guard<std::mutex> l(g_lock);
                 ZoneState& z = g_zones[zc.first];
                 abandoned = zc.first != zone && z.lastPlayerSeen && getMSTimeDiff(z.lastPlayerSeen, now) > 120000;
+                // A square's Superunique: kept while a real player is within two squares, despawned once left behind.
+                auto it = g_byGuid.find(zc.second);
+                if (it != g_byGuid.end())
+                {
+                    Live& lv = z.alive[it->second.second];
+                    if (lv.square && sqSize > 0.0f)
+                    {
+                        if (c && c->GetMapId() == p->GetMapId() && p->GetExactDist2d(c) <= sqSize * 2.0f)
+                            lv.lastNearS = nowS;
+                        else if (Arpg::Core::SquareAbandoned(lv.lastNearS, nowS, s.m9.suSquareLeaveS))
+                            abandoned = true;
+                    }
+                }
             }
             if (c && c->GetMapId() != p->GetMapId())
                 continue;
@@ -257,8 +353,11 @@ namespace
                 if (it != g_byGuid.end())
                 {
                     ZoneState& gz = g_zones[it->second.first];
+                    Live const lv = gz.alive[it->second.second];
                     gz.alive.erase(it->second.second);
-                    if (gone)   // killed by a guard/bot/other creature: same rotation and delay as a player kill
+                    if (lv.square)
+                        FreeSquare(lv, gone);
+                    else if (gone)   // killed by a guard/bot/other creature: same rotation and delay as a player kill
                     {
                         gz.lastKilled = it->second.second;
                         gz.respawnAt = now + sArpgConfig.Get().superuniqueRespawnDelaySec * IN_MILLISECONDS;
@@ -282,6 +381,41 @@ namespace
                     g_zones[zone].respawnAt = 0;
                 }
             }
+        // Squares (m10-superunique-squares): the square the player stands in holds one of the zone's Superuniques.
+        if (sqSize > 0.0f && target > 0)
+        {
+            uint64 const square = Arpg::Core::CampKey(p->GetMapId(), p->GetPositionX(), p->GetPositionY(), sqSize);
+            bool want;
+            {
+                std::lock_guard<std::mutex> l(g_lock);
+                SquareState const& sq = g_squares[square];
+                want = Arpg::Core::CampWantsChampion(sq.slot != 0, nowS, sq.readyAtS, 1, 1);
+            }
+            uint32 id = 0;
+            Position pos;
+            if (want && SquareSpot(p, zone, square, sqSize, id, pos))
+            {
+                if (!id)
+                    id = PickNext(zone, true);
+                uint32 slot;
+                {
+                    std::lock_guard<std::mutex> l(g_lock);
+                    slot = 0x80000000u | (++g_nextSlot & 0x7FFFFFFFu);
+                }
+                std::string out;
+                if (id && Spawn(p, zone, id, pos, out, slot, square))
+                {
+                    std::lock_guard<std::mutex> l(g_lock);
+                    g_squares[square].slot = slot;
+                }
+            }
+            else if (want)
+            {
+                std::lock_guard<std::mutex> l(g_lock);
+                g_squares[square].readyAtS = nowS + 30;   // nothing to stand next to here (water, town): look again later
+            }
+        }
+
         // Abilities: one per tick for each Superunique fighting this player.
         std::vector<Live> fighting;
         {
@@ -392,7 +526,10 @@ namespace
                 lv = z.alive[it->second.second];
                 z.alive.erase(it->second.second);
                 z.lastKilled = lv.id;
-                z.respawnAt = getMSTime() + sArpgConfig.Get().superuniqueRespawnDelaySec * IN_MILLISECONDS;
+                if (lv.square)
+                    FreeSquare(lv, true);
+                else
+                    z.respawnAt = getMSTime() + sArpgConfig.Get().superuniqueRespawnDelaySec * IN_MILLISECONDS;
                 g_byGuid.erase(it);
                 g_lastKilledBy[killer->GetGUID().GetCounter()] = raw;
             }
@@ -548,7 +685,8 @@ namespace Arpg::Monsters
             if (!g_pools.count(zone)) { out = "no superunique pool for zone " + std::to_string(zone); return false; }
             if (id && (!g_defs.count(id) || g_defs[id].zone != zone)) { out = "superunique " + std::to_string(id) + " is not in zone " + std::to_string(zone); return false; }
             for (auto const& kv : g_zones[zone].alive)
-                old.push_back(kv.second.guid);
+                if (!kv.second.square)
+                    old.push_back(kv.second.guid);
         }
         for (uint64 g : old)
         {
@@ -571,6 +709,9 @@ namespace Arpg::Monsters
     {
         std::lock_guard<std::mutex> l(g_lock);
         g_zones[player->GetZoneId()].respawnAt = 0;
+        for (auto& kv : g_squares)
+            if (!kv.second.slot)
+                kv.second.readyAtS = 0;
     }
 
     Creature* ZoneSuperunique(Player* player)
@@ -628,7 +769,8 @@ namespace Arpg::Monsters
             " alive=" + std::to_string(z.alive.size());
         for (auto const& kv : z.alive)
         {
-            out += " [id=" + std::to_string(kv.first) + " entry=" + std::to_string(g_defs[kv.first].entry) + " abilities=" +
+            out += std::string(" [") + (kv.second.square ? "square " : "") + "id=" + std::to_string(kv.second.id) + " entry=" +
+                std::to_string(g_defs[kv.second.id].entry) + " abilities=" +
                 std::to_string(kv.second.abilities.size());
             if (Creature* c = ObjectAccessor::GetCreature(*player, ObjectGuid(kv.second.guid)))
                 out += " level=" + std::to_string(c->GetLevel()) + " hp=" + std::to_string(c->GetMaxHealth()) + " dist=" +
@@ -639,6 +781,12 @@ namespace Arpg::Monsters
         }
         int32 left = z.respawnAt ? int32(z.respawnAt - now) : 0;
         out += " respawn_in=" + std::to_string(std::max(0, left / 1000)) + " last_killed=" + std::to_string(z.lastKilled);
+        if (float size = sArpgConfig.Get().m9.suSquareSize; size > 0.0f)
+        {
+            SquareState const& sq = g_squares[Arpg::Core::CampKey(player->GetMapId(), player->GetPositionX(), player->GetPositionY(), size)];
+            uint32 const nowS = uint32(GameTime::GetGameTime());
+            out += " square live=" + std::to_string(sq.slot ? 1 : 0) + " wait=" + std::to_string(sq.readyAtS > nowS ? sq.readyAtS - nowS : 0);
+        }
         return out;
     }
 }
