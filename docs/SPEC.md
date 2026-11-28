@@ -341,6 +341,8 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   ("[ARPG] <char> profession ..." in Server.log); the companion's "Class trainer" page teaches the Apprentice rank of any
   missing profession. Higher ranks and recipes come from the normal profession trainers (they check the skill only).
 
+- **Gathering nodes (owner 2026-11-28 "respawn VERY fast"):** herbs, ore veins and fishing pools respawn after 30 s (`arpg_node_respawn.seconds`, server start; stock timers in `arpg_node_respawn_stock`). Pools unchanged.
+
 ### 4.9 Character creation (m6)
 - Any race with any class (e.g. Undead Monk): server SQL (playercreateinfo, spells, skills) + client `CharBaseInfo` patch.
 - *Implemented 2026-11-23:* `sql/tools/gen_any_race_class.py` adds the 43 missing pairs (165 total): start at the race's own start

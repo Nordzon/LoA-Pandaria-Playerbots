@@ -104,6 +104,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-28 22:40 — Gathering nodes respawn in 30 s (66,258 herb/ore/fishing spawns, arpg_node_respawn, stock kept; 2 script-only negative timers left alone). Full run: only 30-champions nuke timing failed, passed alone 22:40 (flaky: watch).
 - 2026-11-28 21:35 — Owner: TomTom shows no "out of date" warning (item closed).
 - 2026-11-28 21:30 — ALL OK 41 GM files, 106 unit tests: m10-caster-power + m10-spec-drops + free respec + auction affix lines + minor professions; test fixes: heal test revives, combat-bot test revives a dead bot (54 had failed twice), orphaned `tail` watchers locked rebuild.log (killed; TaskStop does not end them). Committed + pushed.
 - 2026-11-28 20:30 — m10-spec-drops: spec-weighted drops 65/25/10 (main-stat index in Substitution), heal proc cooldowns 500/1000 ms; heal procs fall back to the nearest attacker / enemy in 30 yd; GM test 67, unit 106.
