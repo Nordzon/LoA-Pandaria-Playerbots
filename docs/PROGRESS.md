@@ -104,6 +104,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-28 23:00 — Loot filter: `gear=` condition (Core + unit test filter_gear_only, 107), quick buttons sell grey/white gear only (owner: White: Sell sold copper/stones), ArpgUI LootFilterBuilder.lua ("New rule..." window, /lootrule).
 - 2026-11-28 22:40 — Gathering nodes respawn in 30 s (66,258 herb/ore/fishing spawns, arpg_node_respawn, stock kept; 2 script-only negative timers left alone). Full run: only 30-champions nuke timing failed, passed alone 22:40 (flaky: watch).
 - 2026-11-28 21:35 — Owner: TomTom shows no "out of date" warning (item closed).
 - 2026-11-28 21:30 — ALL OK 41 GM files, 106 unit tests: m10-caster-power + m10-spec-drops + free respec + auction affix lines + minor professions; test fixes: heal test revives, combat-bot test revives a dead bot (54 had failed twice), orphaned `tail` watchers locked rebuild.log (killed; TaskStop does not end them). Committed + pushed.

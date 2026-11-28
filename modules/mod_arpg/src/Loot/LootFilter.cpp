@@ -165,6 +165,7 @@ namespace Arpg::Loot
         f.usable = player->CanUseItem(proto) == EQUIP_ERR_OK;
         f.itemClass = int(proto->Class);
         f.itemSubClass = int(proto->SubClass);
+        f.gear = (proto->Class == ITEM_CLASS_WEAPON || proto->Class == ITEM_CLASS_ARMOR) && proto->InventoryType != INVTYPE_NON_EQUIP;
         f.affixCount = affixCount;
         f.bestTier = bestTier;
         f.itemLevel = int(proto->ItemLevel);

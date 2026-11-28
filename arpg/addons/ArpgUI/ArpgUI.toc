@@ -5,6 +5,7 @@
 ## SavedVariablesPerCharacter: ArpgUIDB
 Paragon.lua
 Loot.lua
+LootFilterBuilder.lua
 Professions.lua
 PotionData.lua
 Potions.lua

@@ -76,3 +76,19 @@ TEST(filter_text_round_trip_and_bad_input)
     CHECK(!RuleFromText("colour=red -> sell", bad));        // unknown key
     CHECK(!RuleFromText("quality<=1 -> burn", bad));        // unknown action
 }
+
+TEST(filter_gear_only)
+{
+    // Owner 2026-11-28: "White: Sell" sold copper ore and rough stones - gear=1 limits a rule to weapons / armour.
+    std::vector<FilterRule> rules = { Rule("quality=1 gear=1 -> sell") };
+    ItemFacts whiteSword; whiteSword.quality = 1; whiteSword.gear = true;
+    ItemFacts copperOre; copperOre.quality = 1; copperOre.gear = false;
+    int m = 0;
+    CHECK(EvaluateFilter(rules, whiteSword, m) == FilterAction::AutoSell);
+    CHECK(EvaluateFilter(rules, copperOre, m) == FilterAction::Pickup);
+    CHECK(RuleToText(Rule("quality=1 gear=1 -> sell")) == RuleToText(rules[0]));
+    CHECK(RuleToText(rules[0]).find("gear=1") != std::string::npos);
+    std::vector<FilterRule> mats = { Rule("gear=0 -> highlight") };
+    CHECK(EvaluateFilter(mats, copperOre, m) == FilterAction::Highlight);
+    CHECK(EvaluateFilter(mats, whiteSword, m) == FilterAction::Pickup);
+}

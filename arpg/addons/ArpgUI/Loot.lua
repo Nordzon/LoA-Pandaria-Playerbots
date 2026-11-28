@@ -31,6 +31,8 @@ local function Pretty(rule)
     elseif qmin then parts[#parts + 1] = (QUALITY[qmin] or qmin) .. " and above" end
     if string.find(cond, "usable=0") then parts[#parts + 1] = "not usable by my class" end
     if string.find(cond, "usable=1") then parts[#parts + 1] = "usable" end
+    if string.find(cond, "gear=1") then parts[#parts + 1] = "gear only" end
+    if string.find(cond, "gear=0") then parts[#parts + 1] = "not gear (materials, consumables)" end
     local a = string.match(cond, "affixes>=(%d+)"); if a then parts[#parts + 1] = a .. "+ affixes" end
     local t = string.match(cond, "tier>=(%d+)"); if t then parts[#parts + 1] = "a T" .. t .. "+ affix" end
     if string.find(cond, "vs=0") then parts[#parts + 1] = "worse than equipped" end
@@ -41,6 +43,10 @@ local function Pretty(rule)
     local verbs = { pickup = "|cff00ff00pick up|r", leave = "|cffff8000leave|r", sell = "|cffffd100sell|r", highlight = "|cff66ccffhighlight|r" }
     return what .. ": " .. (verbs[action] or action)
 end
+
+-- Shared with LootFilterBuilder.lua (the "New rule..." window).
+ArpgLootFilterSend = function(cmd) Send(cmd) end
+ArpgLootFilterPretty = function(rule) return Pretty(rule) end
 
 -- ---------------------------------------------------------------- filter window
 local frame = CreateFrame("Frame", "ArpgLootFilterFrame", UIParent)
@@ -109,12 +115,12 @@ add:SetText("Add")
 add:SetScript("OnClick", function() edit:GetScript("OnEnterPressed")(edit) end)
 local syntax = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 syntax:SetPoint("BOTTOMLEFT", edit, "TOPLEFT", -4, 4)
-syntax:SetText("Rule: quality<=0 usable=0 affixes>=3 tier>=5 vs=0 class=4 ids=1,2 -> sell|leave|pickup|highlight")
+syntax:SetText("Rule: quality<=0 gear=1 usable=0 affixes>=3 tier>=5 vs=0 class=4 ids=1,2 -> sell|leave|pickup|highlight")
 
 -- Quick rules.
 local quick = {
-    { "Sell greys", "quality<=0 -> sell" },
-    { "Sell whites", "quality=1 -> sell" },
+    { "Sell grey gear", "quality<=0 gear=1 -> sell" },
+    { "Sell white gear", "quality=1 gear=1 -> sell" },
     { "Leave unusable", "usable=0 -> leave" },
     { "Highlight T5", "tier>=5 -> highlight" },
 }

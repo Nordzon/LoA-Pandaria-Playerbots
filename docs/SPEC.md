@@ -304,6 +304,8 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   trainer window with every rank and recipe of all its trainers, and "Reputation recipes for gold" pages (rep / token / daily
   recipes as copies without reputation; `arpg_recipe_price`: 25 / 75 / 150 / 300 / 600 g by required skill <=300/375/450/525/600, epic x2).
 
+- **Loot filter gear rules + builder (owner 2026-11-28):** rule condition `gear=1/0` (weapons+armour / everything else); quick buttons sell only grey/white **gear**; ArpgUI "New rule..." window (`/lootrule`, LootFilterBuilder.lua) builds rules from cycle buttons.
+
 ### 4.8 All professions (m1b)
 - Primary-profession limit 2 → 11: `MaxPrimaryTradeSkill = 11` (config, no core patch; set by `write-confs.ps1`). ArpgUI professions panel
   (spellbook only shows 2 primaries).

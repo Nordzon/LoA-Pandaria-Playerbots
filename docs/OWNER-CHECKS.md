@@ -15,6 +15,16 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## I. New 2026-11-28 23:00 - loot filter: gear-only rules + rule builder
+1. `/lootfilter` (or the L button): quick buttons are now **Sell grey gear** / **Sell white gear** - copper, stone and other
+   materials are never sold by them.
+2. **New rule...** (bottom right of the filter window, or `/lootrule`): a window with one button per condition (click to
+   change, right-click back): quality from/to, item type (any / gear only / not gear), usable, affixes, best tier, vs
+   equipped, then sell / leave / pick up / highlight. The preview shows the rule in words; **Add rule** saves it.
+3. Typed rules can use `gear=1` (weapons/armour only) or `gear=0` (everything else).
+
+> Result:
+
 ## H. New 2026-11-28 20:00 - healer / caster power (make a healer and play)
 Client patch rebuilt (new tooltip texts): start `Wow-64-all.exe` fresh.
 1. Caster gear (anything with Intellect) can now roll: **of the Soul-Drinker** (spell life leech), **Steady** (less pushback +

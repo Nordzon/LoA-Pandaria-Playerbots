@@ -11,6 +11,7 @@ namespace Arpg::Core
         if (r.maxQuality >= 0 && f.quality > r.maxQuality) return false;
         if (r.usable >= 0 && f.usable != (r.usable == 1)) return false;
         if (r.itemClass >= 0 && f.itemClass != r.itemClass) return false;
+        if (r.gear >= 0 && f.gear != (r.gear == 1)) return false;
         if (r.itemSubClass >= 0 && f.itemSubClass != r.itemSubClass) return false;
         if (r.minAffixes >= 0 && f.affixCount < r.minAffixes) return false;
         if (r.maxAffixes >= 0 && f.affixCount > r.maxAffixes) return false;
@@ -54,6 +55,7 @@ namespace Arpg::Core
         put("quality>=", r.minQuality);
         put("quality<=", r.maxQuality);
         put("usable=", r.usable);
+        put("gear=", r.gear);
         put("class=", r.itemClass);
         put("sub=", r.itemSubClass);
         put("affixes>=", r.minAffixes);
@@ -123,6 +125,7 @@ namespace Arpg::Core
             else if (key == "quality" && op == "=") r.minQuality = r.maxQuality = v;
             else if (key == "usable" && op == "=") r.usable = v ? 1 : 0;
             else if (key == "class" && op == "=") r.itemClass = v;
+            else if (key == "gear" && op == "=") r.gear = v ? 1 : 0;
             else if (key == "sub" && op == "=") r.itemSubClass = v;
             else if (key == "affixes" && op == ">=") r.minAffixes = v;
             else if (key == "affixes" && op == "<=") r.maxAffixes = v;
