@@ -71,6 +71,11 @@ namespace Arpg
         uint32_t healNovaCooldownMs = 1000; // Arpg.Affix.HealNovaCooldown (ms per area heal proc effect)
         int specDropPct = 65;               // Arpg.Loot.SpecDropPct (gear drops swapped to your spec's main stat + class armour)
         int classDropPct = 25;              // Arpg.Loot.ClassDropPct (... to another spec's main stat of your class; rest as dropped)
+        bool gatherAnySkill = true;         // Arpg.Gather.AnySkill (herbs / ore / fishing at any skill: below = no loot, skill-up)
+        int materialMultMin = 2;            // Arpg.Loot.MaterialMultMin (trade goods in loot x min..max, rolled per stack)
+        int materialMultMax = 4;            // Arpg.Loot.MaterialMultMax
+        uint32_t craftYellowExtend = 25;    // Arpg.Craft.YellowExtend (recipes stay yellow this many skill points longer)
+        uint32_t craftGreyExtend = 50;      // Arpg.Craft.GreyExtend (... and turn grey this many later)
         bool freeRespec = true;             // Arpg.Companion.FreeRespec (companion resets spec / talents at no cost, any number of times)
         bool allowClientAbandon = false;    // Arpg.Professions.AllowClientAbandon (0 = the client's abandon is refused)
         bool companionProfessions = true;   // Arpg.Companion.ProfessionTrainer (companion "Professions": trainers per profession)
@@ -145,6 +150,11 @@ namespace Arpg
             companionTrainer = f.GetBool("Arpg.Companion.Trainer", true);
             dualSpecCost = uint32_t(std::max(0, f.GetInt("Arpg.Companion.DualSpecCost", 0)));
             freeRespec = f.GetBool("Arpg.Companion.FreeRespec", true);
+            gatherAnySkill = f.GetBool("Arpg.Gather.AnySkill", true);
+            materialMultMin = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMin", 2), 1, 20);
+            materialMultMax = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMax", 4), materialMultMin, 20);
+            craftYellowExtend = uint32_t(std::clamp(f.GetInt("Arpg.Craft.YellowExtend", 25), 0, 600));
+            craftGreyExtend = uint32_t(std::clamp(f.GetInt("Arpg.Craft.GreyExtend", 50), 0, 600));
             specDropPct = std::clamp(f.GetInt("Arpg.Loot.SpecDropPct", 65), 0, 100);
             classDropPct = std::clamp(f.GetInt("Arpg.Loot.ClassDropPct", 25), 0, 100 - specDropPct);
             healProcCooldownMs = uint32_t(std::max(0, f.GetInt("Arpg.Affix.HealProcCooldown", 500)));
@@ -171,7 +181,9 @@ namespace Arpg
                                   "Arpg.Superunique.MaxHealthMod",
                                   "Arpg.Companion.FreeRespec",
                                   "Arpg.Affix.HealProcCooldown", "Arpg.Affix.HealNovaCooldown",
-                                  "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct" })
+                                  "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
+                                  "Arpg.Gather.AnySkill", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
+                                  "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend" })
                 if (key.rfind(p, 0) == 0)
                     return true;
             return false;

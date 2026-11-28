@@ -19,8 +19,9 @@ Arpg.Scale.LevelOffset = 0
 Arpg.Scale.LevelBelowMin = 2
 Arpg.Scale.LevelBelowMax = 4
 
-#    Arpg.Scale.Radius       yards around the player in which creatures are scaled (~visibility range)
-Arpg.Scale.Radius = 100
+#    Arpg.Scale.Radius       yards around the player in which creatures are scaled (beyond the 90-yd view range, so the
+#                            client never shows the level change - 2026-11-28 "remove the levelup effect")
+Arpg.Scale.Radius = 150
 
 #    Arpg.Scale.HealthMod    extra multiplier on a scaled creature's health (1.0 = core stats for that level)
 Arpg.Scale.HealthMod = 1.0
@@ -29,7 +30,7 @@ Arpg.Scale.HealthMod = 1.0
 Arpg.Scale.DamageMod = 1.0
 
 #    Arpg.Scale.TickMs       how often (ms) each real player's surroundings are checked (min 200)
-Arpg.Scale.TickMs = 1000
+Arpg.Scale.TickMs = 500
 
 #    Arpg.Scale.ZoneCapAbove   monsters scale to at most the zone's normal max level (arpg_zone_level) + this many levels
 #                              (owner 2026-11-22: 15). Zones without a range (cities, unknown) are not capped.
@@ -288,6 +289,10 @@ Arpg.Display.EnchantStride = 2000
 #    Arpg.Display.EffectBase    first id of the effect affix rows (id = base + effect * 1000 + value in tenths of a %).
 Arpg.Display.EffectBase = 100000
 
+#    Arpg.Client.MuteLevelUp    client patch only (build-client-patch.py): 1 = no level-up glow or sound on any unit, your own
+#                               level-ups included (scaled monsters change level in view; owner 2026-11-29). 0 = stock.
+Arpg.Client.MuteLevelUp = 1
+
 #    Arpg.Display.SuffixBase    random-suffix rows (id = base + affix id): an affixed item shows 5 lines (slots 8-12) and is
 #                               named after its highest-tier affix ("... of the Phoenix"). Client patch AND server DBC.
 Arpg.Display.SuffixBase = 30000
@@ -441,3 +446,15 @@ Arpg.Affix.HealNovaCooldown = 1000
 # ClassDropPct % (single-stat classes: same as in spec); the rest stays as dropped.
 Arpg.Loot.SpecDropPct = 65
 Arpg.Loot.ClassDropPct = 25
+
+# Less profession grind (owner 2026-11-28):
+#    Arpg.Gather.AnySkill        - 1 = herbs, ore and fishing at any skill; below the requirement: no materials, still a skill-up.
+#                                  (The client patch zeroes the client's own requirement so it lets you try.)
+#    Arpg.Loot.MaterialMultMin/Max - trade goods in loot (corpses, nodes, skinning, chests) x a random min..max per stack.
+Arpg.Gather.AnySkill = 1
+Arpg.Loot.MaterialMultMin = 2
+Arpg.Loot.MaterialMultMax = 4
+#    Arpg.Craft.YellowExtend / GreyExtend - recipes stay yellow / turn grey this many skill points later (crafting skill-ups
+#                                  are SkillGain.Crafting = 5 points each, set in worldserver.conf by write-confs.ps1).
+Arpg.Craft.YellowExtend = 25
+Arpg.Craft.GreyExtend = 50

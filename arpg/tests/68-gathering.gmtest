@@ -1,0 +1,39 @@
+# Less profession grind (owner 2026-11-28): gather at any skill (below the requirement: no loot, skill-up), and trade
+# goods in loot x2-4. Arpgtest knows Mining and Herbalism (15-professions). Needs Arpgtest online.
+
+> .arpg test setup Arpgtest 60 elwynn-northshire
+? ok .*\(online\)
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+# Mining 186: skill 1 vs a 150 node - let through (the effect then gives no loot but the skill-up).
+> .arpg test gather Arpgtest 186 1 150
+? ok gather allowed=1
+> .arpg test events Arpgtest
+? gather underskilled skill=186 have=1 need=150
+# Off: refused as before.
+> .arpg config set Arpg.Gather.AnySkill 0
+? ok
+> .arpg test gather Arpgtest 186 1 150
+? ok gather allowed=0
+> .arpg config set Arpg.Gather.AnySkill 1
+? ok
+
+# Copper Ore (2770, trade goods) x2-4; a sword (2489, gear) untouched.
+> .arpg test materials Arpgtest 2770 3
+? ok materials item=2770 count=([6-9]|1[0-2])\b
+> .arpg test materials Arpgtest 2489 1
+? ok materials item=2489 count=1\b
+
+> .arpg config set Arpg.Test.RecordEvents 0
+? ok
+
+# Wider recipe ranges (Arpg.Craft.YellowExtend 25 / GreyExtend 50): a 50/75 recipe becomes 75/125.
+> .arpg test craftrange 50 75
+? ok craftrange yellow=75 grey=125\b
+
+# Catch-up (owner 2026-11-28 "mining thorium with 1 skill will grant copper instead"): Small Thorium Vein (324) at Mining 1
+# gives the loot of the most common node a 1-skill miner can mine (Copper Vein, loot 1731); at 300 its own loot.
+> .arpg test catchup 324 1
+? ok catchup node=324 skill=1 loot=1731\b
+> .arpg test catchup 324 300
+? ok catchup node=324 skill=300 loot=0 \(own\)

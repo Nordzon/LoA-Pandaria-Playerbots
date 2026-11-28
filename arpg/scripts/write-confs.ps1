@@ -26,8 +26,9 @@ param(
   [double]$DropGreenBlue = 2.0,                      # Rate.Drop.Item.Uncommon / .Rare
   [double]$DropEpic = 1.5,                           # Rate.Drop.Item.Epic
   [double]$DropMoney = 1.5,                          # Rate.Drop.Money
-  [int]$SkillGain = 2,                               # SkillGain.Gathering / .Crafting: points per skill-up
-  [double]$GatherXpRate = 3.0,                       # Rate.XP.Gather (overrides XpRate for gathering)
+  [int]$SkillGain = 2,                               # SkillGain.Gathering: points per skill-up
+  [int]$CraftSkillGain = 5,                          # SkillGain.Crafting (owner 2026-11-28: one recipe jumps several levels)
+  [double]$GatherXpRate = 1.5,                       # Rate.XP.Gather (owner 2026-11-28: half of the former 3.0)
   [string]$BindIP = ''                               # m8: '' = network.local.ps1's $BindIP, else 127.0.0.1
 )
 # m8-friends: friends' access is configured once in network.local.ps1, so every rebuild keeps it.
@@ -92,7 +93,7 @@ $overrides = @{
       'Rate.Drop.Item.Rare'    = (Num $DropGreenBlue)
       'Rate.Drop.Item.Epic'    = (Num $DropEpic)
       'Rate.Drop.Money'        = (Num $DropMoney)
-      'SkillGain.Crafting'     = "$SkillGain"
+      'SkillGain.Crafting'     = "$CraftSkillGain"
       'SkillGain.Gathering'    = "$SkillGain"
       'SkillChance.Yellow'     = '100'                # default 75
       'SkillChance.Green'      = '50'                 # default 25

@@ -2,6 +2,7 @@
 #include "Items/Stacks.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
+#include "Character/Gathering.h"
 #include "Loot/LootPet.h"
 #include "Opcodes.h"
 #include "ArpgConfig.h"
@@ -229,6 +230,10 @@ public:
             { "setskill", &HandleTestSetSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "ahpreview", &HandleTestAhPreview, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "heal",     &HandleTestHeal,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "gather",   &HandleTestGather,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "materials", &HandleTestMaterials, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "craftrange", &HandleTestCraftRange, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "catchup",  &HandleTestCatchUp,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "weapons",  &HandleTestWeapons,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "spellreq", &HandleTestSpellReq, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questproxy", &HandleTestQuestProxy, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -453,7 +458,8 @@ public:
         std::string wskills = Arpg::Character::ApplyAnyWeaponSkills();
         std::string squests = Arpg::Character::LoadStartQuests();
         std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " +
-            Arpg::Items::ApplyStacks() + ", " + Arpg::Character::LoadProfessionShop();
+            Arpg::Items::ApplyStacks() + ", " + Arpg::Character::LoadProfessionShop() +
+            ", " + Arpg::Character::LoadGatherNodes();
         handler->PSendSysMessage("%s %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s", ok ? "ok" : "error:", msg.c_str(), loot.c_str(), fx.c_str(), zones.c_str(),
             subst.c_str(), uniq.c_str(), champ.c_str(), su.c_str(), pot.c_str(), dun.c_str(), comp.c_str(), mounts.c_str(), blanks.c_str(), wskills.c_str(), squests.c_str(), m9.c_str());
         return ok;
@@ -1462,6 +1468,63 @@ public:
         uint32 const check = t.size() == 5 ? uint32(std::strtoul(t[4].c_str(), nullptr, 10)) : spell;
         handler->PSendSysMessage("ok %s learned=%u %s", p->GetName().c_str(), p->HasSpell(check) ? 1u : 0u,
             Arpg::Character::DescribeServedTrainer(p).c_str());
+        return true;
+    }
+
+    // .arpg test gather <char> <skillId> <have> <need>   what the gather check answers below the requirement (2026-11-28)
+    static bool HandleTestGather(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 4 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test gather <char> <skillId> <have> <need>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        bool allowed = ArpgHooks::GatherUnderskilled && ArpgHooks::GatherUnderskilled(p, uint32(std::stoul(t[1])),
+            std::stoi(t[2]), std::stoi(t[3]));
+        handler->PSendSysMessage("ok gather allowed=%u", allowed ? 1u : 0u);
+        return true;
+    }
+
+    // .arpg test catchup <nodeEntry> <skill>   the loot id a character of that skill gets from the node (0 = its own / none)
+    static bool HandleTestCatchUp(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2)
+            return Fail(handler, "usage: .arpg test catchup <nodeEntry> <skill>");
+        uint32 node = uint32(std::stoul(t[0]));
+        uint32 loot = Arpg::Character::CatchUpLootId(node, std::stoi(t[1]));
+        GameObjectTemplate const* go = loot ? nullptr : sObjectMgr->GetGameObjectTemplate(node);
+        handler->PSendSysMessage("ok catchup node=%u skill=%s loot=%u%s", node, t[1].c_str(), loot, go ? " (own)" : "");
+        return true;
+    }
+
+    // .arpg test craftrange <yellow> <grey>   a recipe's thresholds after the widening
+    static bool HandleTestCraftRange(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2)
+            return Fail(handler, "usage: .arpg test craftrange <yellow> <grey>");
+        handler->PSendSysMessage("ok %s", Arpg::Character::DescribeCraftRange(uint32(std::stoul(t[0])), uint32(std::stoul(t[1]))).c_str());
+        return true;
+    }
+
+    // .arpg test materials <char> <itemId> <count>   a loot with that one item through the materials multiplier
+    static bool HandleTestMaterials(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 3 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test materials <char> <itemId> <count>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        ::Loot loot;
+        LootItem li;
+        li.itemid = uint32(std::stoul(t[1]));
+        li.count = uint32(std::stoul(t[2]));
+        loot.items.push_back(li);
+        Arpg::Character::MultiplyMaterials(&loot, p);
+        handler->PSendSysMessage("ok materials item=%u count=%u", loot.items[0].itemid, loot.items[0].count);
         return true;
     }
 

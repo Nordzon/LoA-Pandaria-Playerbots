@@ -1,5 +1,6 @@
 #include "Loot/Substitution.h"
 #include "Loot/AffixRoller.h"
+#include "Character/Gathering.h"
 
 #include "ArpgConfig.h"
 #include "ArpgHooks.h"
@@ -161,6 +162,8 @@ namespace
             return;
         if (!Arpg::Scaling::IsRealPlayer(owner) && !sArpgConfig.Get().affixBotItems)
             return;   // bots' loot stays vanilla
+        Arpg::Character::DowngradeGatherLoot(loot, owner); // above-skill nodes / skins: materials of your level
+        Arpg::Character::MultiplyMaterials(loot, owner);   // 2-4x trade goods (Character/Gathering)
         for (LootItem& li : loot->items)
         {
             if (li.type != 0 || li.needs_quest)

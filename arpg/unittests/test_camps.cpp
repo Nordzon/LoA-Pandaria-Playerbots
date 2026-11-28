@@ -4,6 +4,7 @@
 #include "Scaling.h"
 #include "AffixEffects.h"
 #include "LootSubstitution.h"
+#include "Gathering.h"
 
 using namespace Arpg::Core;
 
@@ -71,4 +72,29 @@ TEST(spec_weighted_drops)
     CHECK_EQ(int(ClassArmorSubclass(8, 90)), 1);        // Mage: cloth
     CHECK_EQ(int(ClassMainStats(10).size()), 2);        // Monk: Agility + Intellect
     CHECK_EQ(int(ClassMainStats(8).size()), 1);         // Mage: Intellect
+}
+
+TEST(gathering_catch_up)
+{
+    CHECK_EQ(SkinningRequired(5), 0);
+    CHECK_EQ(SkinningRequired(15), 50);
+    CHECK_EQ(SkinningRequired(60), 300);
+    std::vector<GatherNode> nodes = { { 1, 900 }, { 65, 400 }, { 125, 300 }, { 230, 200 }, { 1, 50 } };
+    CHECK_EQ(PickFallbackNode(nodes, 1), 0);       // Copper (the common one of the two level-1 nodes)
+    CHECK_EQ(PickFallbackNode(nodes, 100), 1);     // Tin at 100
+    CHECK_EQ(PickFallbackNode(nodes, 300), 3);     // Thorium itself when you can mine it
+    std::vector<GatherNode> shared = { { 1, 5075, 209311 }, { 1, 2609, 1731 } };   // Ghost Iron shares Copper's lock
+    CHECK_EQ(PickFallbackNode(shared, 1), 1);      // the older node (Copper), not the more common one
+    std::vector<GatherNode> none = { { 50, 1 } };
+    CHECK_EQ(PickFallbackNode(none, 10), -1);
+    CHECK_EQ(LeatherBracket(1), 0);                // Light Leather
+    CHECK_EQ(LeatherBracket(160), 2);              // Heavy
+    CHECK_EQ(LeatherBracket(600), 8);              // Exotic
+}
+
+TEST(skinnable_level)
+{
+    CHECK_EQ(SkinnableLevel(1), 10);      // skill 1: up to level 10 (no requirement below 10)
+    CHECK_EQ(SkinnableLevel(110), 22);    // the owner's plainstrider (level 22 needs 110: from 20 on, level x 5)
+    CHECK_EQ(SkinnableLevel(300), 60);
 }

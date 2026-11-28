@@ -2,6 +2,7 @@
 #include "Items/Stacks.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
+#include "Character/Gathering.h"
 #include "ArpgConfig.h"
 #include "Scaling/WorldScaling.h"
 #include "Loot/PersonalLoot.h"
@@ -80,6 +81,7 @@ namespace
             Arpg::Dungeons::LoadRiftData();
             Arpg::Items::ApplyStacks();
             Arpg::Character::LoadProfessionShop();
+            Arpg::Character::LoadGatherNodes();
         }
     };
 }
@@ -107,8 +109,9 @@ void AddSC_mod_arpg()
     Arpg::Bots::InstallBotItemScore();
     Arpg::Loot::InstallAuctionRolls();
     Arpg::Loot::InstallLootBeam();
-    Arpg::Character::InstallProfessionGuard();
-    Arpg::Character::InstallProfessionShop();     // m10: companion profession trainers + recipe shop   // m9-stacks-trainer: refuse the client abandon, log changes
+    Arpg::Character::InstallProfessionGuard();    // m9-stacks-trainer: refuse the client abandon, log changes
+    Arpg::Character::InstallProfessionShop();     // m10: companion profession trainers + recipe shop
+    Arpg::Character::InstallGathering();          // gather at any skill (failed = skill-up only), 2-4x materials
     Arpg::Charms::InstallCharms();        // m9: charm drops are kill extras (before the planner)
     Arpg::World::InstallShrines();
     Arpg::Monsters::InstallTreasureGoblins();

@@ -15,6 +15,29 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## K. New 2026-11-29 00:20 - no level-up glow / sound (client patch reinstalled, server change live)
+1. Walk or ride into a zone with many monsters: their level changes are now done beyond your view (150 yd), and the
+   level-up glow and "ding" are removed from the client entirely. Look for any monster flashing or dinging as you approach.
+2. Champion packs / Superunique adds spawning in view: any flash there? (if yes, say so - next build sets their level before they appear).
+3. Your own level-up: no glow and no sound now (as agreed). The level-up banner text still shows.
+> Result:
+
+## J. New 2026-11-28 23:40 - less profession grind (after the restart + client patch reinstall)
+Start `Wow-64-all.exe` fresh after I reinstall the client patch (the client's own gathering requirement is lifted there).
+1. **Catch-up gathering:** any herb or ore node above your skill can be gathered: you get the materials of the best node
+   your skill allows (Mining 1 on Thorium = copper), plus the skill point. Same for skinning: a creature above your skill
+   gives the leather of your bracket (Light, Medium, Heavy...): its corpse level drops to what your Skinning allows half a
+   second after the kill (the client checks that itself). Fishing pools above your skill: no catch, still the point.
+   An orange line tells you when it happened.
+2. Gathering gives half the XP it used to (Rate.XP.Gather 3 -> 1.5).
+3. Normal gathers, skinning and mob drops: trade goods (ore, stone, herbs, cloth, leather...) come 2-4x per stack.
+3. Crafting: each skill-up gives 5 points (was 2), recipes stay yellow 25 points longer and turn grey 50 later - one
+   recipe should carry you through several brackets.
+4. Settings if it feels off: `Arpg.Gather.AnySkill`, `Arpg.Loot.MaterialMultMin` / `MaterialMultMax`,
+   `Arpg.Craft.YellowExtend` / `GreyExtend` (arpg.conf), `SkillGain.Crafting` (worldserver.conf via write-confs).
+
+> Result:
+
 ## I. New 2026-11-28 23:00 - loot filter: gear-only rules + rule builder
 1. `/lootfilter` (or the L button): quick buttons are now **Sell grey gear** / **Sell white gear** - copper, stone and other
    materials are never sold by them.

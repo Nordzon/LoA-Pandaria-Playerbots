@@ -104,6 +104,11 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-29 00:20 Level-up glow/sound: Arpg.Scale.Radius 100->150 (beyond the 90-yd view), TickMs 1000->500; client patch hides SPELLS\LevelUp\LevelUp.M2 (Invisible.M2) and mutes SoundEntries 124/888 (Arpg.Client.MuteLevelUp). OWNER-CHECKS K.
+- 2026-11-29 00:00 — Owner: "requires skinning 110" is the CLIENT's own check (creature level) -> skinnable corpses drop to the level the killer's Skinning allows 0.5 s after the kill (real level kept for the leather bracket); gathering XP 3 -> 1.5 (write-confs).
+- 2026-11-28 23:45 — Gathering catch-up (owner: "thorium with 1 skill grants copper"): above-skill herb/ore loot refilled from the best node the skill allows (Core::PickFallbackNode, node table from Lock.dbc + spawns), skinning leather by bracket (also unblocks skinning scaled mobs), fishing pools no catch; core: skinning check hook. Unit 108.
+- 2026-11-28 23:50 — Crafting: 5 points per skill-up (write-confs CraftSkillGain), recipes yellow +25 / grey +50 (hook in Player::UpdateCraftSkill). Bundled with the gathering change; needs restart + client patch (client closed).
+- 2026-11-28 23:40 — Less profession grind: gather at any skill (failed = skill-up only; core hook in Spell::CanOpenLock + EffectOpenLock; client Lock.dbc requirement 0 for herb/ore/fishing), trade goods x2-4 per stack; GM test 68. Needs restart + client patch reinstall (client closed).
 - 2026-11-28 23:00 — Loot filter: `gear=` condition (Core + unit test filter_gear_only, 107), quick buttons sell grey/white gear only (owner: White: Sell sold copper/stones), ArpgUI LootFilterBuilder.lua ("New rule..." window, /lootrule).
 - 2026-11-28 22:40 — Gathering nodes respawn in 30 s (66,258 herb/ore/fishing spawns, arpg_node_respawn, stock kept; 2 script-only negative timers left alone). Full run: only 30-champions nuke timing failed, passed alone 22:40 (flaky: watch).
 - 2026-11-28 21:35 — Owner: TomTom shows no "out of date" warning (item closed).

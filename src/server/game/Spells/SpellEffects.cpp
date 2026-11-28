@@ -2339,7 +2339,12 @@ void Spell::EffectOpenLock(SpellEffIndex effIndex)
     if (skillId == SKILL_MINING || skillId == SKILL_HERBALISM)
         lootType = LOOT_MINING_OR_HERBALISM;
 
-    if (gameObjTarget)
+    // ARPG: skill below the lock's requirement and let through by ArpgHooks::GatherUnderskilled. Herbs / ore: normal loot,
+    // which mod_arpg swaps for the best node your skill allows (catch-up); fishing pools: no catch. The skill-up below
+    // still happens (once per node, as always).
+    bool const arpgUnderskilled = skillId == SKILL_FISHING && skillValue < reqSkillValue;
+
+    if (gameObjTarget && !arpgUnderskilled)
     {
         if (gameObjTarget->isSpawned() || player->IsGameMaster())
             if (gameObjTarget->HasFlag(GAMEOBJECT_FIELD_FLAGS, GO_FLAG_LOCKED))

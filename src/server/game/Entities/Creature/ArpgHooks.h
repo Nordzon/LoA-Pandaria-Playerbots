@@ -13,6 +13,7 @@ class Item;
 class Player;
 struct Loot;
 class Map;
+class Unit;
 struct TrainerSpellData;
 enum class ItemPickupSourceType : uint8;
 
@@ -79,6 +80,14 @@ namespace ArpgHooks
     // serves profession trainer lists from the companion (m10-companion-professions; npc_trainer ignores entries >= 200000).
     using TrainerSpellsFn = TrainerSpellData const* (*)(Player* player, Creature* trainer);
     TC_GAME_API extern TrainerSpellsFn TrainerSpells;
+    // Spell::CanOpenLock when the player's gathering skill is below the lock's requirement: return true to let the attempt
+    // through anyway (mod_arpg: gather anywhere; Spell::EffectOpenLock then gives no loot but still the skill-up).
+    using GatherUnderskilledFn = bool (*)(Unit* caster, uint32 skillId, int32 skillValue, int32 reqSkillValue);
+    TC_GAME_API extern GatherUnderskilledFn GatherUnderskilled;
+    // Player::UpdateCraftSkill: the recipe's yellow (min) and grey (max) skill values before the skill-up chance is taken;
+    // mod_arpg widens them (owner 2026-11-28: "one recipe to jump several skill levels").
+    using CraftSkillRangeFn = void (*)(Player* player, uint32 spellId, uint32& yellow, uint32& grey);
+    TC_GAME_API extern CraftSkillRangeFn CraftSkillRange;
 }
 
 #endif

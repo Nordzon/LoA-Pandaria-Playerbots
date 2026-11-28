@@ -161,6 +161,7 @@ ArpgHooks::ItemSellPriceFn ArpgHooks::ItemSellPrice = nullptr; // ARPG: set by m
 ArpgHooks::QuestClassAllowedFn ArpgHooks::QuestClassAllowed = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::SkillChangedFn ArpgHooks::SkillChanged = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::UnlearnSkillAllowedFn ArpgHooks::UnlearnSkillAllowed = nullptr; // ARPG: set by mod_arpg
+ArpgHooks::CraftSkillRangeFn ArpgHooks::CraftSkillRange = nullptr; // ARPG: set by mod_arpg
 
 static uint32 copseReclaimDelay[MAX_DEATH_COUNT] = { 30, 60, 120 };
 
@@ -6078,10 +6079,13 @@ bool Player::UpdateCraftSkill(uint32 spellid)
             if (points && SkillValue < _spell_idx->second->min_value)
                 craft_skill_gain *= points;
 
+            uint32 yellow = _spell_idx->second->min_value, grey = _spell_idx->second->max_value;
+            if (ArpgHooks::CraftSkillRange)   // ARPG: see ArpgHooks.h (wider recipe ranges)
+                ArpgHooks::CraftSkillRange(this, spellid, yellow, grey);
             return UpdateSkillPro(_spell_idx->second->SkillLine, SkillGainChance(SkillValue,
-                _spell_idx->second->max_value,
-                (_spell_idx->second->max_value + _spell_idx->second->min_value)/2,
-                _spell_idx->second->min_value),
+                grey,
+                (grey + yellow)/2,
+                yellow),
                 craft_skill_gain);
         }
     }

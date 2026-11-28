@@ -357,6 +357,27 @@ def read_dbc(name):
     return d, n, f, sz
 
 
+def build_gather_locks(path_out):
+    """Lock.dbc with no skill requirement on herb / ore / fishing locks (owner 2026-11-28: gather anywhere). The client then
+    lets you try any node; the server keeps the real requirement (its own Lock.dbc): below it a gather gives no loot but a
+    skill-up (mod_arpg Character/Gathering, Arpg.Gather.AnySkill). Fields: ID, Type[8], Index[8], Skill[8], Action[8]."""
+    if not conf_int('Arpg.Gather.AnySkill', 1):
+        return 0
+    d, n, f, sz = read_dbc('Lock.dbc')
+    out = bytearray(d)
+    changed = 0
+    for i in range(n):
+        off = 20 + i * sz
+        row = list(struct.unpack_from('<%dI' % f, out, off))
+        for j in range(8):
+            if row[1 + j] == 2 and row[9 + j] in (2, 3, 19) and row[17 + j] > 0:   # LOCK_KEY_SKILL, herb / mining / fishing
+                row[17 + j] = 0
+                changed += 1
+        struct.pack_into('<%dI' % f, out, off, *row)
+    open(path_out, 'wb').write(out)
+    return changed
+
+
 def build_weapon_skills(eq_out, misc_out):
     """Client SpellEquippedItems.dbc (widened rows) and SpellMisc.dbc (REQ_OFFHAND cleared for MainHandSpells).
     Only those fields change; every other byte stays Blizzard's. Returns (widened spells, main-hand spells)."""
@@ -397,6 +418,62 @@ def build_weapon_skills(eq_out, misc_out):
     open(eq_out, 'wb').write(bytes(eq_new))
     open(misc_out, 'wb').write(bytes(misc_new))
     return len(widened), len(main_hand)
+
+
+def extract_from_mpq(mpq_name, inner, path_out):
+    """Copies one plain (non-patch) file out of a client MPQ."""
+    s = ctypes.WinDLL(DLL)
+    s.SFileOpenArchive.argtypes = [ctypes.c_wchar_p, wintypes.DWORD, wintypes.DWORD, ctypes.POINTER(ctypes.c_void_p)]
+    s.SFileOpenArchive.restype = wintypes.BOOL
+    s.SFileOpenFileEx.argtypes = [ctypes.c_void_p, ctypes.c_char_p, wintypes.DWORD, ctypes.POINTER(ctypes.c_void_p)]
+    s.SFileOpenFileEx.restype = wintypes.BOOL
+    s.SFileGetFileSize.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.DWORD)]
+    s.SFileReadFile.argtypes = [ctypes.c_void_p, ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD), ctypes.c_void_p]
+    s.SFileCloseFile.argtypes = [ctypes.c_void_p]
+    s.SFileCloseArchive.argtypes = [ctypes.c_void_p]
+    h, f = ctypes.c_void_p(), ctypes.c_void_p()
+    if not s.SFileOpenArchive(os.path.join(CLIENT_DATA, mpq_name), 0, 0x100, ctypes.byref(h)):   # read-only
+        raise SystemExit(f'cannot open {mpq_name}')
+    try:
+        if not s.SFileOpenFileEx(h, inner, 0, ctypes.byref(f)):
+            raise SystemExit(f'{inner!r} not in {mpq_name}')
+        n = s.SFileGetFileSize(f, None)
+        buf, got = ctypes.create_string_buffer(n), wintypes.DWORD()
+        s.SFileReadFile(f, buf, n, ctypes.byref(got), None)
+        s.SFileCloseFile(f)
+        open(path_out, 'wb').write(buf.raw[:got.value])
+    finally:
+        s.SFileCloseArchive(h)
+
+
+# SoundEntries rows of the level-up sounds: LEVELUPSOUND (the glow on any unit) and LEVELUP (your own level-up fanfare).
+LEVELUP_SOUNDS = (124, 888)
+SOUND_VOLUME_FIELD = 23   # SoundEntries.dbc 5.4.8: float volume
+
+
+def build_levelup_mute(files):
+    """No level-up glow or sound (owner 2026-11-29: scaled monsters / corpses flash and ding when their level changes in
+    view; "fine with silencing and removing the effect of my own levelups"). The glow model SPELLS\\LevelUp\\LevelUp.M2 is
+    replaced by the client's own invisible model and the two level-up sounds get volume 0. Arpg.Client.MuteLevelUp 0 = off."""
+    if not conf_int('Arpg.Client.MuteLevelUp', 1):
+        return 0
+    m2, skin = os.path.join(OUT_DIR, 'LevelUp.M2'), os.path.join(OUT_DIR, 'LevelUp00.skin')
+    extract_from_mpq('model.MPQ', b'SPELLS\\Invisible.M2', m2)
+    extract_from_mpq('model.MPQ', b'SPELLS\\Invisible00.skin', skin)
+    files[b'SPELLS\\LevelUp\\LevelUp.M2'] = m2
+    files[b'SPELLS\\LevelUp\\LevelUp00.skin'] = skin
+    d, n, f, sz = read_dbc('SoundEntries.dbc')
+    out = bytearray(d)
+    muted = 0
+    for i in range(n):
+        off = 20 + i * sz
+        if struct.unpack_from('<I', out, off)[0] in LEVELUP_SOUNDS:
+            struct.pack_into('<f', out, off + SOUND_VOLUME_FIELD * 4, 0.0)
+            muted += 1
+    path = os.path.join(OUT_DIR, 'SoundEntries.client.dbc')
+    open(path, 'wb').write(out)
+    files[b'DBFilesClient\\SoundEntries.dbc'] = path
+    return muted
 
 
 def build_mpq(files, mpq_path):
@@ -450,6 +527,11 @@ def main():
     if wskills:
         files[b'DBFilesClient\\SpellEquippedItems.dbc'] = eq_dbc
         files[b'DBFilesClient\\SpellMisc.dbc'] = misc_dbc
+    lock_dbc = os.path.join(OUT_DIR, 'Lock.client.dbc')
+    locks = build_gather_locks(lock_dbc)
+    if locks:
+        files[b'DBFilesClient\\Lock.dbc'] = lock_dbc
+    levelup = build_levelup_mute(files)
     spells = 0
     write_potion_addon_data()   # the potion tooltip text now comes from ArpgUI (Potions.lua) instead of Spell.dbc
     write_affix_addon_data()    # corpse-loot preview lines (ArpgUI LootTooltip.lua)
@@ -466,6 +548,8 @@ def main():
     print(f'  + {len(srows)} random-suffix rows ({srows[0][0]}..{srows[-1][0]}) for 5 lines + item names')
     print(f'  + CharBaseInfo: {pairs} race x class pairs (any race, any class)')
     print(f'  + Spell: {spells} potion tooltips (% heal / mana, shared cooldown)')
+    print(f'  + level-up glow hidden, {levelup} level-up sounds muted' if levelup else '  + level-up effect: stock')
+    print(f'  + Lock: {locks} herb / ore / fishing skill requirements lifted (gather anywhere)')
     print(f'  + weapon skills: widened={wskills[0]} mainhand={wskills[1]} (server prints the same on startup)' if wskills
           else '  + weapon skills: off (Arpg.AnyWeapon.Skills 0)')
     if '--install' in sys.argv:

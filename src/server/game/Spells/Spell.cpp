@@ -32,6 +32,7 @@
 #include "Unit.h"
 #include "Totem.h"
 #include "Spell.h"
+#include "ArpgHooks.h"   // ARPG
 #include "DynamicObject.h"
 #include "G3DPosition.hpp"
 #include "Guild.h"
@@ -64,6 +65,8 @@
 #include "TradeData.h"
 #include "Random.h"
 #include "VMapManager2.h"
+
+ArpgHooks::GatherUnderskilledFn ArpgHooks::GatherUnderskilled = nullptr; // ARPG: set by mod_arpg
 
 extern pEffect SpellEffects[TOTAL_SPELL_EFFECTS];
 
@@ -6784,11 +6787,14 @@ SpellCastResult Spell::CheckCast(bool strict)
                                  TargetLevel < 85 ? TargetLevel * 5 + 35 :
                                  TargetLevel < 88 ? TargetLevel * 5 + 35 + (TargetLevel - 84) * 10 :
                                                     TargetLevel * 5 + 35 + (TargetLevel - 85) * 15;
-                if (ReqValue > skillValue)
+                // ARPG: see ArpgHooks.h - below the requirement mod_arpg may allow it (catch-up: lower-level leather)
+                bool const arpgCatchUp = ReqValue > skillValue && ArpgHooks::GatherUnderskilled &&
+                    ArpgHooks::GatherUnderskilled(m_caster, skill, skillValue, ReqValue);
+                if (ReqValue > skillValue && !arpgCatchUp)
                     return SPELL_FAILED_LOW_CASTLEVEL;
 
                 // chance for fail at orange skinning attempt
-                if ((m_selfContainer && (*m_selfContainer) == this) &&
+                if (!arpgCatchUp && (m_selfContainer && (*m_selfContainer) == this) &&
                     skillValue < sWorld->GetConfigMaxSkillValue() &&
                     (ReqValue < 0 ? 0 : ReqValue) > irand(skillValue - 25, skillValue + 37))
                     return SPELL_FAILED_TRY_AGAIN;
@@ -8748,7 +8754,8 @@ SpellCastResult Spell::CanOpenLock(uint32 effIndex, uint32 lockId, SkillType& sk
                             skillValue += m_spellInfo->Effects[effIndex].CalcValue();
                     }
 
-                    if (skillValue < reqSkillValue)
+                    if (skillValue < reqSkillValue &&   // ARPG: see ArpgHooks.h (gather below the skill requirement)
+                        !(ArpgHooks::GatherUnderskilled && ArpgHooks::GatherUnderskilled(m_caster, skillId, skillValue, reqSkillValue)))
                         return SPELL_FAILED_LOW_CASTLEVEL;
                 }
 
