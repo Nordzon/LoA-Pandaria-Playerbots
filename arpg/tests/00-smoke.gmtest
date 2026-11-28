@@ -18,6 +18,11 @@
 ? ok
 > .arpg config set Arpg.Scale.LevelBelowMax 0
 ? ok
+# Drops keep their stats during the run (the spec weighting is tested in 67-spec-drops).
+> .arpg config set Arpg.Loot.SpecDropPct 0
+? ok
+> .arpg config set Arpg.Loot.ClassDropPct 0
+? ok
 # The companion starts off (a leftover "on" from an earlier run would loot every test kill; 34 counts its corpses).
 > .arpg lootpet off Arpgtest
 ? ok lootpet off

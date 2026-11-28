@@ -1,0 +1,20 @@
+# Spec-weighted drops (owner 2026-11-28): gear swaps to your spec's main stat and your class's armour type
+# (Arpg.Loot.SpecDropPct), or another spec's main stat of your class (ClassDropPct); the rest stays as dropped.
+# Arpgtest is a Warrior: Strength, plate from level 40. Item 2317 Dark Leather Tunic = leather Agility chest.
+# Vale (no zone ceiling) so the loot level is the character's level. Needs Arpgtest online.
+
+> .arpg test setup Arpgtest 90 vale-krikthik
+? ok .*\(online\)
+~ 4000
+# In spec every time: a plate Strength chest near the loot level.
+> .arpg config set Arpg.Loot.SpecDropPct 100
+? ok
+> .arpg config set Arpg.Loot.ClassDropPct 0
+? ok
+> .arpg loot substitute Arpgtest 2317
+? substitute item=2317 req=15 -> item=\d+ req=\d+ quality=2 .*\(spec stat=4 armour=4 loot level \d+\)
+# Off: only the level rule (a leather chest of the same type).
+> .arpg config set Arpg.Loot.SpecDropPct 0
+? ok
+> .arpg loot substitute Arpgtest 2317
+! spec stat=

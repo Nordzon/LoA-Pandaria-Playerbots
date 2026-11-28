@@ -374,8 +374,11 @@ namespace
             {
                 if (player->GetLevel() >= 10)
                 {
-                    AddGossipItemFor(player, GOSSIP_ICON_TRAINER, "Reset my class specialization", GOSSIP_SENDER_MAIN, ACT_RESET_SPEC);
-                    AddGossipItemFor(player, GOSSIP_ICON_TRAINER, "Reset my talents", GOSSIP_SENDER_MAIN, ACT_RESET_TALENTS);
+                    bool const free = sArpgConfig.Get().m9.freeRespec;
+                    AddGossipItemFor(player, GOSSIP_ICON_TRAINER, free ? "Reset my class specialization (free)" : "Reset my class specialization",
+                        GOSSIP_SENDER_MAIN, ACT_RESET_SPEC, free ? "Reset your specialization? Pick a new one in the talent window." : "", 0, false);
+                    AddGossipItemFor(player, GOSSIP_ICON_TRAINER, free ? "Reset my talents (free)" : "Reset my talents",
+                        GOSSIP_SENDER_MAIN, ACT_RESET_TALENTS, free ? "Reset all your talents?" : "", 0, false);
                 }
                 uint32 const cost = sArpgConfig.Get().m9.dualSpecCost;
                 if (player->GetSpecsCount() == 1 && player->GetLevel() >= sWorld->getIntConfig(CONFIG_MIN_DUALSPEC_LEVEL))
@@ -462,7 +465,18 @@ namespace
             if (action == ACT_RESET_SPEC || action == ACT_RESET_TALENTS)
             {
                 CloseGossipMenuFor(player);
-                if (player->GetLevel() >= 10)
+                if (player->GetLevel() < 10)
+                    return true;
+                if (sArpgConfig.Get().m9.freeRespec)
+                {
+                    // Owner 2026-11-28: "No cost. I want full freedom to play around with builds." The core's no-cost reset.
+                    bool const spec = action == ACT_RESET_SPEC;
+                    player->ResetTalents(true, !spec, spec);
+                    player->SendTalentsInfoData();
+                    ChatHandler(player->GetSession()).SendSysMessage(spec ? "Specialization reset: pick a new one in the talent window (N)."
+                        : "Talents reset: pick new ones in the talent window (N).");
+                }
+                else
                     player->SendTalentWipeConfirm(creature->GetGUID(), action == ACT_RESET_SPEC);
                 return true;
             }

@@ -4,6 +4,40 @@
 
 namespace Arpg::Core
 {
+    int SpecBucket(uint32_t roll, int specPct, int classPct)
+    {
+        int r = int(roll % 100);
+        if (r < specPct)
+            return 0;
+        if (r < specPct + classPct)
+            return 1;
+        return 2;
+    }
+
+    uint32_t ClassArmorSubclass(int classId, int level)
+    {
+        bool const forty = level >= 40;
+        switch (classId)
+        {
+            case 1: case 2: case 6: return forty ? 4u : 3u;      // Warrior, Paladin, Death Knight: plate from 40
+            case 3: case 7: return forty ? 3u : 2u;              // Hunter, Shaman: mail from 40
+            case 4: case 11: case 10: return 2u;                 // Rogue, Druid, Monk: leather
+            default: return 1u;                                  // Mage, Priest, Warlock: cloth
+        }
+    }
+
+    std::vector<uint32_t> ClassMainStats(int classId)
+    {
+        switch (classId)
+        {
+            case 1: case 6: return { 4 };                        // Warrior, Death Knight
+            case 2: return { 4, 5 };                             // Paladin: Ret / Prot, Holy
+            case 3: case 4: return { 3 };                        // Hunter, Rogue
+            case 7: case 11: case 10: return { 3, 5 };          // Shaman, Druid, Monk: Agility specs + healers / casters
+            default: return { 5 };                               // Mage, Priest, Warlock
+        }
+    }
+
     int LootLevel(int playerLevel, ZoneLevels const& zone, int margin, bool inInstance)
     {
         if (playerLevel < 1)

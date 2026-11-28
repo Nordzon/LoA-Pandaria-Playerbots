@@ -28,7 +28,7 @@ CONF_FILES = [os.path.join(ROOT, 'build', 'bin', 'RelWithDebInfo', 'arpg.conf'),
 # Effect affix rows: id = Arpg.Display.EffectBase + effectIndex * 1000 + tenths of a percent (1..999), text below.
 # ORDER = Core::Effect enum in modules/mod_arpg/src/Core/AffixEffects.h (index 1 = first entry). {v} = value in %.
 EFFECTS = [
-    ('leech_pct', '{v}% of damage dealt heals you'),
+    ('leech_pct', '{v}% of physical damage dealt heals you'),
     ('heal_on_hit_pct', 'Heals {v}% of maximum health on hit'),
     ('dmg_vs_elite_pct', '+{v}% damage against elites and bosses'),
     ('weapon_dmg_pct', '+{v}% weapon damage'),
@@ -63,6 +63,18 @@ EFFECTS = [
     ('skillup_pct', '+{v}% profession skill-up chance'),
     ('pet_range_pct', '+{v}% loot pet range'),
     ('prismatic_socket', 'Socketed'),
+    # caster / healer power (2026-11-28), appended in Core::Effect order
+    ('spell_leech_pct', '{v}% of spell damage dealt heals you'),
+    ('steady_pct', '-{v}% spell pushback, less damage per extra attacker'),
+    ('heal_shield_pct', 'Healing yourself also shields you for {v}% of the heal'),
+    ('heal_proc_fire', '{v}% chance when you heal to burn your target'),
+    ('heal_proc_frost', '{v}% chance when you heal to freeze your target'),
+    ('heal_proc_nature', '{v}% chance when you heal to shock your target'),
+    ('heal_proc_holy', '{v}% chance when you heal to smite your target'),
+    ('heal_nova_fire', '{v}% chance when you heal to burn all nearby enemies'),
+    ('heal_nova_frost', '{v}% chance when you heal to chill all nearby enemies'),
+    ('heal_nova_nature', '{v}% chance when you heal to shock all nearby enemies'),
+    ('heal_nova_holy', '{v}% chance when you heal to smite all nearby enemies'),
 ]
 EFFECT_ROWS_PER = 1000
 

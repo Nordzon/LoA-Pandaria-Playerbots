@@ -26,7 +26,16 @@ namespace Arpg::Core
     {
         uint32_t itemId = 0;
         int requiredLevel = 0;
+        uint32_t mainStat = 0;   // ITEM_MOD id of its Strength / Agility / Intellect line (0 = none)
     };
+
+    // Spec-weighted drops (owner 2026-11-28: "weight towards in-spec drops, but allow a good margin for dropping from other
+    // specs of the same base class"): roll 0..99 -> 0 = in spec (specPct), 1 = another spec of the class (classPct), 2 = as dropped.
+    int SpecBucket(uint32_t roll0to99, int specPct, int classPct);
+    // Armour type a class wears at a level (ITEM_SUBCLASS_ARMOR_*: 1 cloth, 2 leather, 3 mail, 4 plate). Class ids as in the game.
+    uint32_t ClassArmorSubclass(int classId, int level);
+    // Main stats (ITEM_MOD 3 Agility, 4 Strength, 5 Intellect) the class's specs use.
+    std::vector<uint32_t> ClassMainStats(int classId);
 
     using SubstituteRandFn = std::function<uint32_t(uint32_t n)>;   // uniform in [0, n)
 

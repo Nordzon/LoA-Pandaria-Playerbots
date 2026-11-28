@@ -2,6 +2,8 @@
 #include "TestHarness.h"
 #include "ChampionCamps.h"
 #include "Scaling.h"
+#include "AffixEffects.h"
+#include "LootSubstitution.h"
 
 using namespace Arpg::Core;
 
@@ -39,4 +41,34 @@ TEST(trash_level_below)
     CHECK_EQ(int(ScaledLevel(none, 1, 60, 7)), 60);    // range 0..0 = the player level
     s.levelBelowMin = 5; s.levelBelowMax = 1;           // max below min = min
     CHECK_EQ(LevelBelow(s, 9), 5);
+}
+
+TEST(caster_power_formulas)
+{
+    CHECK_EQ(HealProcDamagePct(500, false), 2000);     // T1 single: 5 % chance -> 20 % of the heal
+    CHECK_EQ(HealProcDamagePct(3500, false), 6000);    // T5: 35 % -> 60 %
+    CHECK_EQ(HealProcDamagePct(2000, false), 4000);    // halfway
+    CHECK_EQ(HealProcDamagePct(100, false), 2000);     // clamped low
+    CHECK_EQ(HealProcDamagePct(1000, true), 1000);     // nova T1: 10 % -> 10 %
+    CHECK_EQ(HealProcDamagePct(4500, true), 3000);     // nova T5: 45 % -> 30 %
+    CHECK_EQ(SteadyPackReduction(7000, 1), 0);         // one attacker: nothing
+    CHECK_EQ(SteadyPackReduction(7000, 3), 1400);      // 2 extra x 7 %
+    CHECK_EQ(SteadyPackReduction(7000, 9), 2800);      // at most 4 extra
+    CHECK_EQ(SteadyPackReduction(1000, 5), 400);       // T1 10 %: 1 % per extra attacker
+}
+
+TEST(spec_weighted_drops)
+{
+    CHECK_EQ(SpecBucket(0, 65, 25), 0);
+    CHECK_EQ(SpecBucket(64, 65, 25), 0);
+    CHECK_EQ(SpecBucket(65, 65, 25), 1);
+    CHECK_EQ(SpecBucket(89, 65, 25), 1);
+    CHECK_EQ(SpecBucket(90, 65, 25), 2);
+    CHECK_EQ(SpecBucket(50, 0, 0), 2);                  // off
+    CHECK_EQ(int(ClassArmorSubclass(1, 39)), 3);        // Warrior: mail before 40
+    CHECK_EQ(int(ClassArmorSubclass(1, 40)), 4);        // plate from 40
+    CHECK_EQ(int(ClassArmorSubclass(10, 90)), 2);       // Monk: leather
+    CHECK_EQ(int(ClassArmorSubclass(8, 90)), 1);        // Mage: cloth
+    CHECK_EQ(int(ClassMainStats(10).size()), 2);        // Monk: Agility + Intellect
+    CHECK_EQ(int(ClassMainStats(8).size()), 1);         // Mage: Intellect
 }

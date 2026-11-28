@@ -62,10 +62,22 @@ namespace
         std::string effect;
         std::string unit;        // "B", "pct", "flag"
         uint8 materialMask = 0;  // 1 cloth, 2 leather, 4 mail, 8 plate; 0 = any
+        uint8 itemStat = 0;      // 0 = any item; else only items that carry this ITEM_MOD stat (5 = Intellect: caster lines)
     };
 
     std::mutex g_lock;
     std::vector<AffixInfo> g_affixes;
+
+    // Caster lines (item_stat 5) only on items that carry Intellect; 0 = any item.
+    bool ItemCarriesStat(ItemTemplate const* proto, uint8 stat)
+    {
+        if (!stat)
+            return true;
+        for (uint8 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+            if (proto->ItemStat[i].ItemStatType == stat && proto->ItemStat[i].ItemStatValue > 0)
+                return true;
+        return false;
+    }
     std::map<std::pair<uint32, int>, Arpg::Core::TierRange> g_ranges;    // (affix, tier) -> range
     std::vector<Arpg::Core::TierRule> g_tiers;
     std::unordered_map<uint32, int> g_botRoll;   // bot guid -> tier offset for its next roll (party gear)
@@ -265,7 +277,7 @@ namespace Arpg::Loot
         std::vector<AffixInfo> affixes;
         std::map<std::pair<uint32, int>, Core::TierRange> ranges;
         std::map<int, int> unlock;
-        if (QueryResult r = WorldDatabase.Query("SELECT id, name, kind, effect, slot_mask, material_mask, weight, exclusive_group, main_stat, unit FROM arpg_affix"))
+        if (QueryResult r = WorldDatabase.Query("SELECT id, name, kind, effect, slot_mask, material_mask, weight, exclusive_group, main_stat, unit, item_stat FROM arpg_affix"))
             do
             {
                 Field* f = r->Fetch();
@@ -280,6 +292,7 @@ namespace Arpg::Loot
                 a.def.exclusiveGroup = f[7].GetUInt32();
                 a.def.mainStat = f[8].GetUInt8();
                 a.unit = f[9].GetString();
+                a.itemStat = f[10].GetUInt8();
                 affixes.push_back(a);
             } while (r->NextRow());
         if (QueryResult r = WorldDatabase.Query("SELECT affix_id, tier, unlock_level, min_value, max_value FROM arpg_affix_tier"))
@@ -433,7 +446,7 @@ namespace Arpg::Loot
             std::lock_guard<std::mutex> l(g_lock);
             uint8 mat = Material(proto);
             for (AffixInfo const& a : g_affixes)
-                if (!a.materialMask || !mat || (a.materialMask & mat))
+                if ((!a.materialMask || !mat || (a.materialMask & mat)) && ItemCarriesStat(proto, a.itemStat))
                     pool.push_back(a.def);
             tiers = g_tiers;
         }
@@ -702,7 +715,7 @@ namespace Arpg::Loot
             std::lock_guard<std::mutex> l(g_lock);
             uint8 mat = Material(proto);
             for (AffixInfo const& a : g_affixes)
-                if (!a.materialMask || !mat || (a.materialMask & mat))
+                if ((!a.materialMask || !mat || (a.materialMask & mat)) && ItemCarriesStat(proto, a.itemStat))
                     pool.push_back(a.def);
             tiers = g_tiers;
         }
@@ -874,6 +887,41 @@ namespace Arpg::Loot
         }
         if (plan.makeUnique)
             out += std::string(out.empty() ? "" : ";") + "u:" + std::to_string(plan.makeUnique) + ":0";
+        return out;
+    }
+
+    std::string StoredItemPreview(uint32 itemGuid)
+    {
+        std::map<uint32, AffixInfo> byId;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            for (AffixInfo const& a : g_affixes)
+                byId[a.def.id] = a;
+        }
+        std::string out;
+        if (QueryResult r = CharacterDatabase.PQuery("SELECT affix_id, value FROM item_instance_arpg_affix WHERE item_guid = %u "
+            "ORDER BY position", itemGuid))
+            do
+            {
+                Field* f = r->Fetch();
+                auto a = byId.find(f[0].GetUInt32());
+                if (a == byId.end())
+                    continue;
+                int32 const value = f[1].GetInt32();
+                std::string part;
+                if (uint32 stat = a->second.unit == "B" ? EffectStat(a->second.effect) : 0)
+                {
+                    int ds = Core::DisplayStatFromItemMod(stat);
+                    if (ds >= 0)
+                        part = "s:" + std::to_string(ds) + ":" + std::to_string(value);
+                }
+                else if (Core::Effect e = Core::EffectFromName(a->second.effect); e != Core::Effect::None)
+                    part = "e:" + std::to_string(int(e)) + ":" + std::to_string(a->second.unit == "pct" ? (value + 5) / 10 : 0);
+                if (!part.empty())
+                    out += (out.empty() ? "" : ";") + part;
+            } while (r->NextRow());
+        if (QueryResult r = CharacterDatabase.PQuery("SELECT unique_id FROM item_instance_arpg_unique WHERE item_guid = %u", itemGuid))
+            out += std::string(out.empty() ? "" : ";") + "u:" + std::to_string(r->Fetch()[0].GetUInt32()) + ":0";
         return out;
     }
 

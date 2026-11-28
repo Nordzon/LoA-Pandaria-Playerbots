@@ -400,7 +400,8 @@ Arpg.Rift.UniqueCharmChance = 10
 #    Arpg.Companion.DualSpecCost   - copper for Dual Specialization from the companion (stock trainers: 10 g = 100000).
 Arpg.Stacks.Max = 999
 Arpg.Companion.Trainer = 1
-Arpg.Companion.DualSpecCost = 100000
+Arpg.Companion.DualSpecCost = 0
+Arpg.Companion.FreeRespec = 1
 #    Arpg.Companion.ProfessionCost - copper for an Apprentice rank from the companion ("Learn a new profession").
 #    Arpg.Companion.ProfessionLevel - level for that.
 #    Arpg.Professions.AllowClientAbandon - 1 = the game's own "abandon profession" works; 0 (default) = refused, use
@@ -430,3 +431,13 @@ Arpg.Champion.CampRespawn = 600
 #                                       arpg_recipe_price: price by required skill, epic x2; arpg_recipe_shop: the list).
 Arpg.Companion.ProfessionTrainer = 1
 Arpg.Companion.RecipeShop = 1
+
+# Heal proc cooldowns (owner 2026-11-28: short, so a higher proc chance still pays): ms per effect before it may proc again.
+Arpg.Affix.HealProcCooldown = 500
+Arpg.Affix.HealNovaCooldown = 1000
+
+# Spec-weighted drops (owner 2026-11-28): a gear drop for a real player is swapped (same slot, quality, at the loot level) to
+# your spec's main stat and your class's armour type SpecDropPct % of the time, to another spec's main stat of your class
+# ClassDropPct % (single-stat classes: same as in spec); the rest stays as dropped.
+Arpg.Loot.SpecDropPct = 65
+Arpg.Loot.ClassDropPct = 25

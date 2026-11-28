@@ -1,0 +1,65 @@
+# Caster / healer power affixes (owner 2026-11-28: earned through loot). Rules, not rates: Arpg.Test.ForceProcs makes every
+# chance proc; ".arpg test effect" gives the totals without items; ".arpg test heal" heals through the core's heal path.
+# Monsters: Blackrock Battle Worgs (Northshire), as in 23-affix-effects. Needs Arpgtest online.
+
+> .arpg test setup Arpgtest 20 elwynn-northshire
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg config set Arpg.Test.ForceProcs 1
+? ok
+
+# --- Heal effects: shield on a self-heal, single-target fire proc, frost nova on every enemy near.
+> .arpg test effect Arpgtest heal_shield_pct 2000
+? ok
+> .arpg test effect Arpgtest heal_proc_fire 500
+? ok
+> .arpg test effect Arpgtest heal_nova_frost 1000
+? ok
+> .arpg test pack Arpgtest 49871 3 aggro
+? spawned=3
+> .arpg test strike Arpgtest 1
+? ok strike
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test heal Arpgtest 200
+? ok healed=[1-9]\d*
+> .arpg test events Arpgtest
+? fx heal_shield shield=[1-9]\d*
+? fx heal_proc heal_proc_fire dmg=\d+
+? fx heal_nova heal_nova_frost dmg=\d+ targets=[1-9]
+
+# --- Steady: with several attackers, each hit is cut (pushback part: the Suppression aura).
+> .arpg test effect Arpgtest steady_pct 7000
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 3 aggro
+? spawned=3
+~ 2000
+> .arpg test struck Arpgtest 4
+? ok struck
+> .arpg test events Arpgtest
+? fx steady cut=[1-9]\d* attackers=[2-9]
+~ 2000
+> .arpg loot effects Arpgtest
+? aura_steady_pct=70\b
+
+# --- Clean up.
+> .arpg test effect Arpgtest heal_shield_pct -2000
+? ok
+> .arpg test effect Arpgtest heal_proc_fire -500
+? ok
+> .arpg test effect Arpgtest heal_nova_frost -1000
+? ok
+> .arpg test effect Arpgtest steady_pct -7000
+? ok
+~ 3000
+> .arpg loot effects Arpgtest
+! aura_steady_pct
+> .arpg config set Arpg.Test.ForceProcs 0
+? ok
+> .arpg config set Arpg.Test.RecordEvents 0
+? ok

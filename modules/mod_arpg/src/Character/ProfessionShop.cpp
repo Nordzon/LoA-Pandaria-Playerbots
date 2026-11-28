@@ -73,6 +73,15 @@ namespace Arpg::Character
                     continue;
                 t.learnedSpell[i] = info->Effects[i].TriggerSpell;
             }
+            // The rank that teaches the profession itself (Apprentice Cook, First Aid, Fisherman...) cannot require that
+            // profession's skill (owner 2026-11-28: Cooking / First Aid / Fishing could not be learned): no requirement.
+            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+                if (uint32 learned = t.learnedSpell[i])
+                    if (sSpellMgr->GetSpellLearnSkill(learned) && !sSpellMgr->GetPrevSpellInChain(learned))
+                    {
+                        t.reqSkill = 0;
+                        t.reqSkillValue = 0;
+                    }
             data.trainerType = 2;   // profession trainer window
             return true;
         }

@@ -11,3 +11,8 @@
 # Materials and stock random-stat items are left plain.
 > .arpg test ah 2589
 ? affixes=0 .*\(not gear\)
+
+# The auction window's tooltip (ArpgUI AuctionTooltip.lua -> ".ahinfo data"): a listed affixed item's lines come from its
+# saved rows (the auction list packet carries no affix enchant slots).
+> .arpg test ahpreview
+? ok auction=\d+ item=\d+ suffix=-\d+ buyout=\d+ lines=[seu]:\d+:-?\d+

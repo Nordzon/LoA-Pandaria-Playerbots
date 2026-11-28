@@ -22,6 +22,10 @@ namespace Arpg::Core
         OverhealToDmgPct, HealToDmgPct, AtonementPct, MartyrDmgPct,
         // utility
         GoldFindPct, MagicFindPct, XpPct, SkillupPct, PetRangePct, PrismaticSocket,
+        // caster / healer power (owner 2026-11-28; appended: the client patch's display rows use these indexes)
+        SpellLeechPct, SteadyPct, HealShieldPct,
+        HealProcFire, HealProcFrost, HealProcNature, HealProcHoly,
+        HealNovaFire, HealNovaFrost, HealNovaNature, HealNovaHoly,
         Count
     };
 
@@ -44,6 +48,12 @@ namespace Arpg::Core
         static bool Valid(Effect e) { return int(e) > 0 && int(e) < int(Effect::Count); }
         std::array<int32_t, size_t(Effect::Count)> _v{};
     };
+
+    // Heal procs (heal_proc_* / heal_nova_*): the damage share (hundredths of a percent of the heal) follows the proc chance:
+    // single target 5 % -> 20 %, 35 % -> 60 %; nova (all enemies near) 10 % -> 10 %, 45 % -> 30 %. Clamped to those ends.
+    int32_t HealProcDamagePct(int32_t chanceHundredths, bool nova);
+    // Steady: damage reduction (hundredths) against a pack: steady / 10 per attacker beyond the first, at most 4 extra.
+    int32_t SteadyPackReduction(int32_t steadyHundredths, int attackers);
 
     // Percent-of helper: amount * hundredths / 10000, rounded down, never negative.
     uint32_t PctOf(uint32_t amount, int32_t hundredths);

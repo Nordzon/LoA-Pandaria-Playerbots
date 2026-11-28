@@ -16,8 +16,8 @@ local function Tenths(t)
     return string.format("%d.%d", math.floor(t / 10), t % 10)
 end
 
-local function AddPreviewLines(tooltip, slot)
-    local data = preview[KeyOf(GetLootSlotLink(slot)) or ""]
+-- Shared with AuctionTooltip.lua: adds encoded lines ("s:..;e:..;u:..") to a tooltip.
+function ArpgAddAffixLines(tooltip, data)
     if not data then return end
     for kind, idx, value in data:gmatch("(%a):(%d+):(%-?%d+)") do
         idx, value = tonumber(idx), tonumber(value)
@@ -30,6 +30,10 @@ local function AddPreviewLines(tooltip, slot)
         end
     end
     tooltip:Show()
+end
+
+local function AddPreviewLines(tooltip, slot)
+    ArpgAddAffixLines(tooltip, preview[KeyOf(GetLootSlotLink(slot)) or ""])
 end
 
 hooksecurefunc(GameTooltip, "SetLootItem", AddPreviewLines)

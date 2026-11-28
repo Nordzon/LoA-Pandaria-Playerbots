@@ -14,7 +14,7 @@ ArpgStatNames = {
   [11] = "Parry",
 }
 ArpgEffectTexts = {
-  [1] = "{v}% of damage dealt heals you",
+  [1] = "{v}% of physical damage dealt heals you",
   [2] = "Heals {v}% of maximum health on hit",
   [3] = "+{v}% damage against elites and bosses",
   [4] = "+{v}% weapon damage",
@@ -49,4 +49,15 @@ ArpgEffectTexts = {
   [33] = "+{v}% profession skill-up chance",
   [34] = "+{v}% loot pet range",
   [35] = "Socketed",
+  [36] = "{v}% of spell damage dealt heals you",
+  [37] = "-{v}% spell pushback, less damage per extra attacker",
+  [38] = "Healing yourself also shields you for {v}% of the heal",
+  [39] = "{v}% chance when you heal to burn your target",
+  [40] = "{v}% chance when you heal to freeze your target",
+  [41] = "{v}% chance when you heal to shock your target",
+  [42] = "{v}% chance when you heal to smite your target",
+  [43] = "{v}% chance when you heal to burn all nearby enemies",
+  [44] = "{v}% chance when you heal to chill all nearby enemies",
+  [45] = "{v}% chance when you heal to shock all nearby enemies",
+  [46] = "{v}% chance when you heal to smite all nearby enemies",
 }

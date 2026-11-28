@@ -66,7 +66,12 @@ namespace Arpg
         // Stacks + companion class trainer (change m9-stacks-trainer)
         int stackMax = 999;                 // Arpg.Stacks.Max (every stackable item stacks to this; 0 = stock sizes)
         bool companionTrainer = true;       // Arpg.Companion.Trainer (class trainer page on the companion)
-        uint32_t dualSpecCost = 100000;     // Arpg.Companion.DualSpecCost (copper; stock trainers ask 10 g)
+        uint32_t dualSpecCost = 0;          // Arpg.Companion.DualSpecCost (copper; stock trainers ask 10 g; owner: free)
+        uint32_t healProcCooldownMs = 500;  // Arpg.Affix.HealProcCooldown (ms per single-target heal proc effect)
+        uint32_t healNovaCooldownMs = 1000; // Arpg.Affix.HealNovaCooldown (ms per area heal proc effect)
+        int specDropPct = 65;               // Arpg.Loot.SpecDropPct (gear drops swapped to your spec's main stat + class armour)
+        int classDropPct = 25;              // Arpg.Loot.ClassDropPct (... to another spec's main stat of your class; rest as dropped)
+        bool freeRespec = true;             // Arpg.Companion.FreeRespec (companion resets spec / talents at no cost, any number of times)
         bool allowClientAbandon = false;    // Arpg.Professions.AllowClientAbandon (0 = the client's abandon is refused)
         bool companionProfessions = true;   // Arpg.Companion.ProfessionTrainer (companion "Professions": trainers per profession)
         bool recipeShop = true;             // Arpg.Companion.RecipeShop (reputation / token recipes for gold per profession)
@@ -138,7 +143,12 @@ namespace Arpg
 
             stackMax = std::clamp(f.GetInt("Arpg.Stacks.Max", 999), 0, 100000);
             companionTrainer = f.GetBool("Arpg.Companion.Trainer", true);
-            dualSpecCost = uint32_t(std::max(0, f.GetInt("Arpg.Companion.DualSpecCost", 100000)));
+            dualSpecCost = uint32_t(std::max(0, f.GetInt("Arpg.Companion.DualSpecCost", 0)));
+            freeRespec = f.GetBool("Arpg.Companion.FreeRespec", true);
+            specDropPct = std::clamp(f.GetInt("Arpg.Loot.SpecDropPct", 65), 0, 100);
+            classDropPct = std::clamp(f.GetInt("Arpg.Loot.ClassDropPct", 25), 0, 100 - specDropPct);
+            healProcCooldownMs = uint32_t(std::max(0, f.GetInt("Arpg.Affix.HealProcCooldown", 500)));
+            healNovaCooldownMs = uint32_t(std::max(0, f.GetInt("Arpg.Affix.HealNovaCooldown", 1000)));
             allowClientAbandon = f.GetBool("Arpg.Professions.AllowClientAbandon", false);
             companionProfessions = f.GetBool("Arpg.Companion.ProfessionTrainer", true);
             recipeShop = f.GetBool("Arpg.Companion.RecipeShop", true);
@@ -158,7 +168,10 @@ namespace Arpg
                                   "Arpg.Companion.Trainer", "Arpg.Companion.DualSpecCost", "Arpg.Professions.AllowClientAbandon",
                                   "Arpg.Companion.ProfessionCost", "Arpg.Companion.ProfessionLevel", "Arpg.Champion.Camp",
                                   "Arpg.Companion.ProfessionTrainer", "Arpg.Companion.RecipeShop",
-                                  "Arpg.Superunique.MaxHealthMod" })
+                                  "Arpg.Superunique.MaxHealthMod",
+                                  "Arpg.Companion.FreeRespec",
+                                  "Arpg.Affix.HealProcCooldown", "Arpg.Affix.HealNovaCooldown",
+                                  "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct" })
                 if (key.rfind(p, 0) == 0)
                     return true;
             return false;

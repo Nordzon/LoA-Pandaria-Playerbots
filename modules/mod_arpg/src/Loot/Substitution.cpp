@@ -23,12 +23,49 @@
 namespace
 {
     std::mutex g_lock;
+
+    uint32 NormalInvTypeOf(uint32 inv)
+    {
+        return inv == INVTYPE_ROBE ? uint32(INVTYPE_CHEST) : inv;   // robes and chests are the same slot
+    }
     // key (class, subclass, normalised inventory type, quality) -> candidates
     std::unordered_map<uint64, std::vector<Arpg::Core::SubstituteCandidate>> g_index;
+    // Spec pass: key (armour subclass or 0 for weapons, normalised inventory type, quality) -> candidates with their main stat.
+    std::unordered_map<uint64, std::vector<Arpg::Core::SubstituteCandidate>> g_byStat;
+
+    // Armour pieces that come in cloth/leather/mail/plate (cloaks, jewellery, shields, off-hands keep their own type).
+    bool TypedArmour(ItemTemplate const* p)
+    {
+        if (p->Class != ITEM_CLASS_ARMOR || p->SubClass < ITEM_SUBCLASS_ARMOR_CLOTH || p->SubClass > ITEM_SUBCLASS_ARMOR_PLATE)
+            return false;
+        switch (p->InventoryType)
+        {
+            case INVTYPE_HEAD: case INVTYPE_SHOULDERS: case INVTYPE_CHEST: case INVTYPE_ROBE: case INVTYPE_WAIST:
+            case INVTYPE_LEGS: case INVTYPE_FEET: case INVTYPE_WRISTS: case INVTYPE_HANDS: return true;
+            default: return false;
+        }
+    }
+
+    uint32 ItemMainStat(ItemTemplate const* p)
+    {
+        for (uint8 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+        {
+            uint32 t = p->ItemStat[i].ItemStatType;
+            if ((t == ITEM_MOD_AGILITY || t == ITEM_MOD_STRENGTH || t == ITEM_MOD_INTELLECT) && p->ItemStat[i].ItemStatValue > 0)
+                return t;
+        }
+        return 0;
+    }
+
+    uint64 StatKey(ItemTemplate const* p, uint32 armourSubclass)
+    {
+        uint32 sub = p->Class == ITEM_CLASS_WEAPON ? 0u : armourSubclass;
+        return (uint64(p->Class) << 56) | (uint64(sub) << 40) | (uint64(NormalInvTypeOf(p->InventoryType)) << 8) | uint64(p->Quality);
+    }
 
     uint32 NormalInvType(uint32 inv)
     {
-        return inv == INVTYPE_ROBE ? uint32(INVTYPE_CHEST) : inv;   // robes and chests are the same slot
+        return NormalInvTypeOf(inv);
     }
 
     uint64 Key(uint32 cls, uint32 subclass, uint32 inv, uint32 quality)
@@ -42,6 +79,43 @@ namespace
             p->Quality <= ITEM_QUALITY_EPIC && p->RequiredLevel >= 1 && p->InventoryType != INVTYPE_NON_EQUIP;
     }
 
+    // Spec pass: an item of the same slot and quality at the loot level, of the class's armour type and the wanted main stat.
+    uint32 SpecPick(Player* player, ItemTemplate const* proto, int lootLevel, int bucket, std::string& why)
+    {
+        std::vector<uint32_t> stats = Arpg::Core::ClassMainStats(int(player->GetClass()));
+        uint32 const specStat = Arpg::Loot::SpecMainStat(player);
+        uint32 stat = specStat;
+        if (bucket == 1)   // another spec of the class: one of the class's other main stats (single-stat classes: the same)
+        {
+            std::vector<uint32_t> other;
+            for (uint32_t st : stats)
+                if (st != specStat)
+                    other.push_back(st);
+            if (!other.empty())
+                stat = other[urand(0, uint32(other.size() - 1))];
+        }
+        uint32 const armour = TypedArmour(proto) ? Arpg::Core::ClassArmorSubclass(int(player->GetClass()), int(player->GetLevel()))
+                                                 : (proto->Class == ITEM_CLASS_ARMOR ? proto->SubClass : 0u);
+        bool const typeOk = !TypedArmour(proto) || proto->SubClass == armour;
+        if (typeOk && ItemMainStat(proto) == stat)
+            return 0;   // already fits; the level rule below may still swap it
+        std::vector<Arpg::Core::SubstituteCandidate> c;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = g_byStat.find(StatKey(proto, armour));
+            if (it != g_byStat.end())
+                for (auto const& cand : it->second)
+                    if (cand.mainStat == stat)
+                        c.push_back(cand);
+        }
+        uint32 pick = Arpg::Core::PickSubstitute(c, lootLevel, [](uint32 n) { return n ? urand(0, n - 1) : 0u; });
+        if (!pick || pick == proto->ItemId)
+            return 0;
+        why = std::string(bucket == 0 ? "spec" : "class") + " stat=" + std::to_string(stat) + " armour=" + std::to_string(armour) +
+            " loot level " + std::to_string(lootLevel);
+        return pick;
+    }
+
     // The core of the swap: 0 = keep the item.
     uint32 Choose(Player* player, ItemTemplate const* proto, std::string& why)
     {
@@ -52,6 +126,13 @@ namespace
             return 0;
         }
         int lootLevel = Arpg::Loot::LootLevelFor(player);
+        if (Arpg::Scaling::IsRealPlayer(player) && (s.m9.specDropPct > 0 || s.m9.classDropPct > 0))
+        {
+            int bucket = Arpg::Core::SpecBucket(urand(0, 99), s.m9.specDropPct, s.m9.classDropPct);
+            if (bucket < 2)
+                if (uint32 pick = SpecPick(player, proto, lootLevel, bucket, why))
+                    return pick;
+        }
         if (!Arpg::Core::ShouldSubstitute(int(proto->RequiredLevel), lootLevel, s.lootSubstituteGap))
         {
             why = "close enough to loot level " + std::to_string(lootLevel);
@@ -115,7 +196,7 @@ namespace Arpg::Loot
                     drops.insert(r->Fetch()[0].GetUInt32());
                 while (r->NextRow());
 
-        std::unordered_map<uint64, std::vector<Core::SubstituteCandidate>> index;
+        std::unordered_map<uint64, std::vector<Core::SubstituteCandidate>> index, byStat;
         size_t n = 0;
         for (auto const& kv : *sObjectMgr->GetItemTemplateStore())
         {
@@ -129,10 +210,13 @@ namespace Arpg::Loot
                 name.find("[PH]") != std::string::npos || name.rfind("OLD", 0) == 0 || name.find("Monster -") != std::string::npos)
                 continue;
             index[Key(p.Class, p.SubClass, p.InventoryType, p.Quality)].push_back({ p.ItemId, int(p.RequiredLevel) });
+            if (uint32 st = ItemMainStat(&p))
+                byStat[StatKey(&p, p.Class == ITEM_CLASS_ARMOR ? p.SubClass : 0u)].push_back({ p.ItemId, int(p.RequiredLevel), st });
             ++n;
         }
         std::lock_guard<std::mutex> l(g_lock);
         g_index = std::move(index);
+        g_byStat = std::move(byStat);
         std::string msg = "substitution candidates=" + std::to_string(n) + " groups=" + std::to_string(g_index.size());
         TC_LOG_INFO("server.loading", "mod_arpg: %s", msg.c_str());
         return msg;

@@ -80,6 +80,7 @@
 #include <list>
 #include <sstream>
 #include <vector>
+#include "AuctionHouseMgr.h"
 
 namespace
 {
@@ -226,6 +227,8 @@ public:
             { "abandon", &HandleTestAbandon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "profshop", &HandleTestProfShop, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "setskill", &HandleTestSetSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "ahpreview", &HandleTestAhPreview, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "heal",     &HandleTestHeal,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "weapons",  &HandleTestWeapons,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "spellreq", &HandleTestSpellReq, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questproxy", &HandleTestQuestProxy, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -384,6 +387,11 @@ public:
             { "test",    testTable,       rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "scale",   scaleTable,      rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
+        // .ahinfo data <itemId> <suffixId> <buyout> - affix lines of an auction house item (ArpgUI auction tooltip)
+        static std::vector<ChatCommand> playerAhInfoTable =
+        {
+            { "data", &HandleMyAhInfoData, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+        };
         // .lootinfo data - affix lines of the open loot window's items (ArpgUI shows them on the loot tooltip)
         static std::vector<ChatCommand> playerLootInfoTable =
         {
@@ -402,6 +410,7 @@ public:
             { "lootfilter", playerFilterTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "professions", playerProfessionsTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lootinfo", playerLootInfoTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "ahinfo", playerAhInfoTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
         };
         return commandTable;
     }
@@ -1114,6 +1123,40 @@ public:
         return true;
     }
 
+    // .ahinfo data <itemId> <suffixId> <buyout>   "ARPGA|<item>|<suffix>|<buyout>|<lines>" for the first auction of that item,
+    // suffix and buyout (copper) in any auction house; nothing when it has no affix lines. The auction list packet only
+    // carries enchant slots 0-7 (client format), our affix lines live in slots 8-12, so the tooltip asks for them.
+    static bool HandleMyAhInfoData(ChatHandler* handler, char const* args)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 3)
+            return true;
+        uint32 const itemId = uint32(std::strtoul(t[0].c_str(), nullptr, 10));
+        int32 const suffix = int32(std::strtol(t[1].c_str(), nullptr, 10));
+        uint64 const buyout = std::strtoull(t[2].c_str(), nullptr, 10);
+        for (uint8 house : { uint8(AUCTIONHOUSE_ALLIANCE), uint8(AUCTIONHOUSE_HORDE), uint8(AUCTIONHOUSE_NEUTRAL) })
+        {
+            AuctionHouseObject* ah = sAuctionMgr->GetAuctionsMapByHouseId(house);
+            for (auto it = ah->GetAuctionsBegin(); it != ah->GetAuctionsEnd(); ++it)
+            {
+                AuctionEntry const* a = it->second;
+                if (a->itemEntry != itemId || a->buyout != buyout)
+                    continue;
+                Item* item = sAuctionMgr->GetAItem(a->itemGUIDLow);
+                if (!item || item->GetItemRandomPropertyId() != suffix)
+                    continue;
+                std::string lines = Arpg::Loot::StoredItemPreview(uint32(a->itemGUIDLow));
+                if (!lines.empty())
+                    handler->PSendSysMessage("ARPGA|%u|%d|%llu|%s", itemId, suffix, (unsigned long long)buyout, lines.c_str());
+                return true;
+            }
+        }
+        return true;
+    }
+
     // .lootinfo data   one "ARPGV|<item>|<suffix id>|<lines>" per planned item of the loot window the player has open
     static bool HandleMyLootInfoData(ChatHandler* handler, char const* /*args*/)
     {
@@ -1420,6 +1463,46 @@ public:
         handler->PSendSysMessage("ok %s learned=%u %s", p->GetName().c_str(), p->HasSpell(check) ? 1u : 0u,
             Arpg::Character::DescribeServedTrainer(p).c_str());
         return true;
+    }
+
+    // .arpg test heal <char> <amount>   the character drops to half health, then heals itself for <amount> through the
+    // core's heal path (Unit::DealHeal -> OnHeal hooks: heal shield, heal procs, heal -> damage).
+    static bool HandleTestHeal(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test heal <char> <amount>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        if (!p->IsAlive())
+            p->ResurrectPlayer(0.5f);   // a test pack may have killed it
+        p->SetHealth(std::max<uint32>(1, p->GetMaxHealth() / 2));
+        int32 gain = p->DealHeal(p, uint32(std::strtoul(t[1].c_str(), nullptr, 10)));
+        handler->PSendSysMessage("ok healed=%d health=%u/%u", gain, p->GetHealth(), p->GetMaxHealth());
+        return true;
+    }
+
+    // .arpg test ahpreview   the first auction whose item has affix lines: what ".ahinfo data" answers for it
+    static bool HandleTestAhPreview(ChatHandler* handler, char const* /*args*/)
+    {
+        for (uint8 house : { uint8(AUCTIONHOUSE_ALLIANCE), uint8(AUCTIONHOUSE_HORDE), uint8(AUCTIONHOUSE_NEUTRAL) })
+        {
+            AuctionHouseObject* ah = sAuctionMgr->GetAuctionsMapByHouseId(house);
+            for (auto it = ah->GetAuctionsBegin(); it != ah->GetAuctionsEnd(); ++it)
+            {
+                Item* item = sAuctionMgr->GetAItem(it->second->itemGUIDLow);
+                if (!item || item->GetItemRandomPropertyId() >= 0)
+                    continue;
+                std::string lines = Arpg::Loot::StoredItemPreview(uint32(it->second->itemGUIDLow));
+                if (lines.empty())
+                    continue;
+                handler->PSendSysMessage("ok auction=%u item=%u suffix=%d buyout=%llu lines=%s", it->second->Id,
+                    it->second->itemEntry, item->GetItemRandomPropertyId(), (unsigned long long)it->second->buyout, lines.c_str());
+                return true;
+            }
+        }
+        return Fail(handler, "no affixed auction");
     }
 
     // .arpg test setskill <char> <skillId> <value>   sets a skill the character has (max raised if needed)
@@ -2963,6 +3046,8 @@ public:
             Player* b = TestBotOf(p);
             if (!b || !b->IsInWorld() || b->GetMapId() != c->GetMapId())
                 return Fail(handler, "no grouped bot on this map (.arpg test bot <char> join, then bring)");
+            if (!b->IsAlive())
+                b->ResurrectPlayer(1.0f);   // bots are reused across runs; a dead one cannot be attacked
             Position pos = c->GetNearPosition(2.0f, 0.0f);
             b->NearTeleportTo(pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ(), c->GetOrientation());
             b->SetMaxHealth(1000000);
@@ -2974,7 +3059,9 @@ public:
             c->GetThreatManager().AddThreat(b, 1000.0f, nullptr, true, true);
             if (c->AI())
                 c->AI()->AttackStart(b);
-            handler->PSendSysMessage("ok combat bot spawn=%u bot=%s incombat=%u", spawnId, b->GetName().c_str(), c->IsInCombat() ? 1u : 0u);
+            handler->PSendSysMessage("ok combat bot spawn=%u bot=%s incombat=%u (valid=%u bot_alive=%u phase=%u/%u dist=%.1f flight=%u gm=%u)",
+                spawnId, b->GetName().c_str(), c->IsInCombat() ? 1u : 0u, c->IsValidAttackTarget(b) ? 1u : 0u, b->IsAlive() ? 1u : 0u,
+                b->GetPhaseMask(), c->GetPhaseMask(), c->GetDistance(b), b->IsInFlight() ? 1u : 0u, b->IsGameMaster() ? 1u : 0u);
             return true;
         }
 

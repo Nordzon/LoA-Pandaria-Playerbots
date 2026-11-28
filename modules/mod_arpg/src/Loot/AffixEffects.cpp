@@ -61,6 +61,7 @@ namespace
         std::vector<uint32> pendingCooldowns;            // spells just cast: their cooldown is shortened next update
         std::map<uint32, uint16> skills;                 // profession skill values seen (skill-up affix)
         uint32 lastSkillCheck = 0;
+        std::map<int, uint32> healProcReadyAt;           // heal proc effect -> getMSTime() when it may proc again
     };
 
     // Profession skill lines (primary + secondary) the skill-up affix watches.
@@ -377,6 +378,50 @@ namespace
             eff->ChangeAmount(float(totalHundredths) / 100.0f);
     }
 
+    // Life leech split by school (owner 2026-11-28): Vampiric = physical, of the Soul-Drinker = spells (and DoT ticks).
+    void LeechFor(Player* p, EffectTotals const& t, uint32 damage, bool physical)
+    {
+        Effect const e = physical ? Effect::LeechPct : Effect::SpellLeechPct;
+        if (int32 l = t.Get(e))
+        {
+            uint32 heal = PctOf(damage, l);
+            Heal(p, p, heal, Tuning(Effect::LeechPct).spellId);
+            Record(p, std::string(physical ? "leech" : "spell_leech") + " heal=" + std::to_string(heal));
+        }
+    }
+
+    // Heal procs have a short cooldown each (owner 2026-11-28: "short though so it's work to maximize the proc chance"):
+    // the chance is rolled only when the effect is ready; a successful proc starts the cooldown.
+    bool HealProcReady(Player* p, Effect e)
+    {
+        std::lock_guard<std::mutex> l(g_lock);
+        auto& m = g_fx[p->GetGUID().GetCounter()].healProcReadyAt;
+        auto it = m.find(int(e));
+        return it == m.end() || int32(getMSTime() - it->second) >= 0;
+    }
+
+    void HealProcUsed(Player* p, Effect e, bool nova)
+    {
+        Arpg::M9Settings const& s = sArpgConfig.Get().m9;
+        std::lock_guard<std::mutex> l(g_lock);
+        g_fx[p->GetGUID().GetCounter()].healProcReadyAt[int(e)] = getMSTime() + (nova ? s.healNovaCooldownMs : s.healProcCooldownMs);
+    }
+
+    // Steady (owner 2026-11-28 "protect you on a pack-basis"): less damage per attacker beyond the first.
+    void SteadyReduce(Unit* target, uint32& damage)
+    {
+        EffectTotals vt;
+        if (!damage || !TotalsOf(target, vt))
+            return;
+        int32 const red = Arpg::Core::SteadyPackReduction(vt.Get(Effect::SteadyPct), int(target->getAttackers().size()));
+        if (red > 0)
+        {
+            uint32 const cut = std::max<uint32>(1, PctOf(damage, red));   // small hits still lose a point
+            damage -= std::min(cut, damage);
+            Record(target->ToPlayer(), "steady cut=" + std::to_string(cut) + " attackers=" + std::to_string(target->getAttackers().size()));
+        }
+    }
+
     void LootMoneyHook(Player* player, uint32& gold)
     {
         EffectTotals t;
@@ -424,12 +469,14 @@ namespace
         {
             if (t_depth || !target || !attacker)
                 return;
+            SteadyReduce(target, damage);
             EffectTotals t;
             if (TotalsOf(attacker, t))
             {
                 Player* p = attacker->ToPlayer();
                 if (int32 w = t.Get(Effect::WeaponDmgPct))
                     damage += PctOf(damage, w);
+                LeechFor(p, t, damage, true);
                 if (int32 h = t.Get(Effect::HealOnHitPct))
                 {
                     uint32 heal = PctOf(p->GetMaxHealth(), h);
@@ -486,7 +533,14 @@ namespace
                 return;
             if (Player* pa = attacker->ToPlayer())
                 FireUniquePowersOnHit(pa, target);
+            {
+                uint32 d = uint32(damage);
+                SteadyReduce(target, d);
+                damage = int32(d);
+            }
             EffectTotals t;
+            if (TotalsOf(attacker, t))
+                LeechFor(attacker->ToPlayer(), t, uint32(damage), spellInfo && (spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL));
             if (!TotalsOf(attacker, t))
                 return;
             Player* p = attacker->ToPlayer();
@@ -494,6 +548,19 @@ namespace
                 if (int32 sp = t.Get(Effect::SpellPowerPct))
                     damage += int32(PctOf(uint32(damage), sp));
             FireProcs(p, target, uint32(damage), t);
+        }
+
+        // DoT ticks: Steady for the victim, spell leech for the attacker (2026-11-28).
+        void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+        {
+            if (t_depth || !target || !attacker || damage <= 0)
+                return;
+            uint32 d = uint32(damage);
+            SteadyReduce(target, d);
+            damage = int32(d);
+            EffectTotals t;
+            if (TotalsOf(attacker, t))
+                LeechFor(attacker->ToPlayer(), t, d, spellInfo && (spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL));
         }
 
         // Every damage (after absorbs), proc damage included: attacker leech / power leech / atonement / elite and martyr
@@ -511,12 +578,6 @@ namespace
                     damage += PctOf(damage, t.Get(Effect::DmgVsElitePct));
                 if (p->GetHealthPct() < 50.0f)
                     damage += PctOf(damage, t.Get(Effect::MartyrDmgPct));
-                if (int32 l = t.Get(Effect::LeechPct))
-                {
-                    uint32 heal = PctOf(damage, l);
-                    Heal(p, p, heal, Tuning(Effect::LeechPct).spellId);
-                    Record(p, "leech heal=" + std::to_string(heal));
-                }
                 if (int32 ml = t.Get(Effect::PowerLeechPct))
                     if (p->GetMaxPower(POWER_MANA) > 0)
                         p->ModifyPower(POWER_MANA, int32(PctOf(damage, ml)));
@@ -579,14 +640,58 @@ namespace
                 return;
             EffectTotals t;
             TotalsOf(healer, t);   // may be empty: Unique powers still apply
+            // Caster / healer power (owner 2026-11-28), on any heal the player casts:
+            // of Warding Light - a self-heal also shields (the Warding absorb pool); novas - chance to hit every enemy near.
+            if (receiver == healer)
+                if (int32 sh = t.Get(Effect::HealShieldPct))
+                {
+                    uint32 shield = PctOf(gain, sh);
+                    {
+                        std::lock_guard<std::mutex> l(g_lock);
+                        g_fx[p->GetGUID().GetCounter()].absorbPool += shield;
+                    }
+                    Record(p, "heal_shield shield=" + std::to_string(shield));
+                }
+            for (Effect e : { Effect::HealNovaFire, Effect::HealNovaFrost, Effect::HealNovaNature, Effect::HealNovaHoly })
+                if (int32 c = t.Get(e); c && HealProcReady(p, e) && Arpg::Core::ProcRoll(c, urand(0, 9999), ForceProcs()))
+                {
+                    HealProcUsed(p, e, true);
+                    EffectTuning tn = Tuning(e);
+                    uint32 const dmg = PctOf(gain, Arpg::Core::HealProcDamagePct(c, true));
+                    uint32 n = 0;
+                    for (Unit* u : EnemiesNear(p, p, tn.radius ? tn.radius : 8.0f))
+                        if (n < std::max<uint32>(1, tn.maxTargets) && DealProcDamage(p, u, dmg, 0, tn.schoolMask))
+                            ++n;
+                    Record(p, std::string("heal_nova ") + Arpg::Core::EffectName(e) + " dmg=" + std::to_string(dmg) + " targets=" + std::to_string(n));
+                }
             Unit* enemy = p->GetSelectedUnit();
             if (!enemy || !p->IsValidAttackTarget(enemy))
                 enemy = p->GetVictim();
+            // A healer often has an ally selected: then the nearest monster attacking the healer, else the nearest enemy
+            // within 30 yd (2026-11-28, heal procs).
+            if (!enemy || !p->IsValidAttackTarget(enemy))
+            {
+                enemy = nullptr;
+                for (Unit* a : p->getAttackers())
+                    if (p->IsValidAttackTarget(a) && (!enemy || p->GetDistance(a) < p->GetDistance(enemy)))
+                        enemy = a;
+                if (!enemy)
+                    for (Unit* u : EnemiesNear(p, p, 30.0f))
+                        if (!enemy || p->GetDistance(u) < p->GetDistance(enemy))
+                            enemy = u;
+            }
             if (!enemy || !p->IsValidAttackTarget(enemy))
                 return;
             for (ActivePower const& a : PowersOf(p, PowerTrigger::ChanceOnHeal))
                 if (a.kind == PowerKind::Damage && PowerTriggers(p, a))
                     FireDamagePower(p, enemy, a);
+            for (Effect e : { Effect::HealProcFire, Effect::HealProcFrost, Effect::HealProcNature, Effect::HealProcHoly })
+                if (int32 c = t.Get(e); c && HealProcReady(p, e) && Arpg::Core::ProcRoll(c, urand(0, 9999), ForceProcs()))
+                {
+                    HealProcUsed(p, e, false);
+                    uint32 const dmg = DealProcDamage(p, enemy, PctOf(gain, Arpg::Core::HealProcDamagePct(c, false)), 0, Tuning(e).schoolMask);
+                    Record(p, std::string("heal_proc ") + Arpg::Core::EffectName(e) + " dmg=" + std::to_string(dmg));
+                }
             uint32 missing = receiver->GetMaxHealth() - receiver->GetHealth();
             uint32 overheal = gain > missing ? gain - missing : 0;
             uint32 dmg = PctOf(overheal, t.Get(Effect::OverhealToDmgPct)) + PctOf(gain, t.Get(Effect::HealToDmgPct));
@@ -703,7 +808,7 @@ namespace
             TickCooldownsAndSkills(player);
             uint64 key = player->GetGUID().GetCounter();
             bool dirty = false, refill = false, regen = false;
-            int32 move = 0, cast = 0, absorb = 0, regenPct = 0;
+            int32 move = 0, cast = 0, absorb = 0, regenPct = 0, steady = 0;
             uint32 now = getMSTime();
             {
                 std::lock_guard<std::mutex> l(g_lock);
@@ -719,6 +824,7 @@ namespace
                         move += a.magnitude * 100;
                 move += fx.paragonMove;                  // Paragon Utility, also above the cap
                 cast = fx.totals.Get(Effect::CastSpeedPct);
+                steady = fx.totals.Get(Effect::SteadyPct);
                 absorb = fx.totals.Get(Effect::CombatAbsorbPct);
                 regenPct = fx.totals.Get(Effect::RegenPct);
                 bool combat = player->IsInCombat();
@@ -740,6 +846,7 @@ namespace
             {
                 RefreshAura(player, Effect::MoveSpeedPct, move);
                 RefreshAura(player, Effect::CastSpeedPct, cast);
+                RefreshAura(player, Effect::SteadyPct, steady);   // Suppression: less spell pushback
             }
             if (refill)
                 Record(player, "warding pool=" + std::to_string(PctOf(player->GetMaxHealth(), absorb)));
@@ -849,7 +956,7 @@ namespace Arpg::Loot
                 if (int32 v = t.Get(Effect(i)))
                     out += std::string(" ") + Core::EffectName(Effect(i)) + "=" + std::to_string(v);
         // The live aura amounts (refreshed on the next player update after a change).
-        for (Effect e : { Effect::MoveSpeedPct, Effect::CastSpeedPct })
+        for (Effect e : { Effect::MoveSpeedPct, Effect::CastSpeedPct, Effect::SteadyPct })
             if (uint32 spell = Tuning(e).spellId)
                 if (Aura* a = player->GetAura(spell))
                     if (AuraEffect* eff = a->GetEffect(0))

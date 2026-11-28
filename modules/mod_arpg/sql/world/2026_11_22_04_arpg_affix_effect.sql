@@ -23,4 +23,16 @@ REPLACE INTO `arpg_affix_effect` VALUES
 ('leech_pct',        15290, 0,   0,  1, 0,     0,      32),
 ('phoenix_heal_pct',     0, 0,   0,  1, 0,     120000, 4),
 ('move_speed_pct',   13889, 0,   0,  1, 0,     0,      1),
-('cast_speed_pct',   44605, 0,   0,  1, 0,     0,      1);
+('cast_speed_pct',   44605, 0,   0,  1, 0,     0,      1),
+-- caster / healer power (2026-11-28): spell leech heals like Vampiric; Steady = Suppression (aura 149, reduce pushback);
+-- heal procs: school per element, novas 8 yd up to 10 enemies.
+('spell_leech_pct',  15290, 0,   0,  1, 0,     0,      32),
+('steady_pct',       87330, 0,   0,  1, 0,     0,      1),
+('heal_proc_fire',       0, 0,   0,  1, 0,     0,      4),
+('heal_proc_frost',      0, 0,   0,  1, 0,     0,      16),
+('heal_proc_nature',     0, 0,   0,  1, 0,     0,      8),
+('heal_proc_holy',       0, 0,   0,  1, 0,     0,      2),
+('heal_nova_fire',       0, 0,   8, 10, 0,     0,      4),
+('heal_nova_frost',      0, 0,   8, 10, 0,     0,      16),
+('heal_nova_nature',     0, 0,   8, 10, 0,     0,      8),
+('heal_nova_holy',       0, 0,   8, 10, 0,     0,      2);

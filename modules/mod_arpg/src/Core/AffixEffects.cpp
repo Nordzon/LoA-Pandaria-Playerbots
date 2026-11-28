@@ -26,6 +26,11 @@ namespace Arpg::Core
             { Effect::MartyrDmgPct, "martyr_dmg_pct" }, { Effect::GoldFindPct, "gold_find_pct" },
             { Effect::MagicFindPct, "magic_find_pct" }, { Effect::XpPct, "xp_pct" }, { Effect::SkillupPct, "skillup_pct" },
             { Effect::PetRangePct, "pet_range_pct" }, { Effect::PrismaticSocket, "prismatic_socket" },
+            { Effect::SpellLeechPct, "spell_leech_pct" }, { Effect::SteadyPct, "steady_pct" }, { Effect::HealShieldPct, "heal_shield_pct" },
+            { Effect::HealProcFire, "heal_proc_fire" }, { Effect::HealProcFrost, "heal_proc_frost" },
+            { Effect::HealProcNature, "heal_proc_nature" }, { Effect::HealProcHoly, "heal_proc_holy" },
+            { Effect::HealNovaFire, "heal_nova_fire" }, { Effect::HealNovaFrost, "heal_nova_frost" },
+            { Effect::HealNovaNature, "heal_nova_nature" }, { Effect::HealNovaHoly, "heal_nova_holy" },
         };
     }
 
@@ -52,7 +57,9 @@ namespace Arpg::Core
         {
             case Effect::MoveSpeedPct: case Effect::CastSpeedPct: case Effect::CooldownRatePct: return std::min(v, 3000);
             case Effect::CcReductionPct: case Effect::SnareReductionPct: return std::min(v, 7500);
-            case Effect::LeechPct: return std::min(v, 2000);
+            case Effect::LeechPct: case Effect::SpellLeechPct: return std::min(v, 2000);
+            case Effect::SteadyPct: return std::min(v, 9000);
+            case Effect::HealShieldPct: return std::min(v, 5000);
             case Effect::DrVsElitePct: return std::min(v, 5000);
             default: return v;
         }
@@ -64,6 +71,22 @@ namespace Arpg::Core
             if (v)
                 return true;
         return false;
+    }
+
+    int32_t HealProcDamagePct(int32_t chance, bool nova)
+    {
+        int32_t const c0 = nova ? 1000 : 500, c1 = nova ? 4500 : 3500;   // chance range (T1 .. T5)
+        int32_t const d0 = nova ? 1000 : 2000, d1 = nova ? 3000 : 6000;  // damage share range
+        int32_t c = std::clamp(chance, c0, c1);
+        return d0 + (c - c0) * (d1 - d0) / (c1 - c0);
+    }
+
+    int32_t SteadyPackReduction(int32_t steady, int attackers)
+    {
+        if (steady <= 0 || attackers <= 1)
+            return 0;
+        int extra = std::min(attackers - 1, 4);
+        return std::min(5000, steady / 10 * extra);
     }
 
     uint32_t PctOf(uint32_t amount, int32_t hundredths)

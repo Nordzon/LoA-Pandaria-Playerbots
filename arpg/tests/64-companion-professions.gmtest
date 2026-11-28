@@ -36,6 +36,9 @@
 ? ok Arpgtest learned=1 served skill=165
 > .arpg test learnall Arpgtest
 ? professions=11 of 11
+# A secondary profession from the companion: Apprentice First Aid (3279 teaches 3273) needs no First Aid skill.
+> .arpg test profshop Arpgtest buy 129 3279 3273
+? ok Arpgtest learned=1 served skill=129
 
 > .arpg lootpet off Arpgtest
 ? ok lootpet off

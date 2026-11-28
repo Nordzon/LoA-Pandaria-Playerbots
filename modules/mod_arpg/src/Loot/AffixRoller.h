@@ -78,6 +78,9 @@ namespace Arpg::Loot
     // The affix lines a planned loot item will get when `player` picks it up (exact values: the plan fixes its rolls), for the
     // loot window: "s:<display stat>:<value>;e:<effect>:<tenths, 0 = flag>;u:<unique id>:0". Empty = no plan. Nothing is taken.
     std::string PlanPreview(Player* player, uint32 itemId, int32 rp);
+    // The same encoded lines for an item that already exists, from its saved rows (auction house items, 2026-11-28:
+    // the auction list packet carries no affix enchant slots, so ArpgUI adds the lines to the tooltip).
+    std::string StoredItemPreview(uint32 itemGuid);
     // ITEM_MOD id of the player's spec main stat (class fallback below level 10).
     uint32 SpecMainStat(Player* player);
     // The same encoding (stats first, then effects; no "u:") for the last item rolled for `player` (tests).

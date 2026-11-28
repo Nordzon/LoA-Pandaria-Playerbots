@@ -10,5 +10,6 @@ PotionData.lua
 Potions.lua
 AffixText.lua
 LootTooltip.lua
+AuctionTooltip.lua
 Rift.lua
 Camera.lua
