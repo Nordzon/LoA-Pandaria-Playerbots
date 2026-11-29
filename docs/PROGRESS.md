@@ -118,6 +118,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-29 22:05 Owner: queue removal of dead monsters fixed (rows grey out in combat, removed after). Event recording switched back off.
 - 2026-11-29 22:00 UniqueAlert: TomTom arrow per monster id, removed on ARPGX (dead/gone/out of range) and on x-dismiss; installed in the client (/reload).
 - 2026-11-29 21:00 Move speed affixes (of Speed, Long Road, Paragon) via new core hook ArpgHooks::SpeedMultiplier in Unit::UpdateSpeed (run/swim/flight, mounted too, stacking) instead of the run-speed aura 13889. Rebuild started.
 - 2026-11-29 20:35 Unique alert v3: server follows announced monsters (UpdateAlerts: dead/gone/beyond leave 350 -> ARPGX, re-announced when back within 100), per-character distances from ArpgUI sliders (`.alertrange set`), x-dismiss until logout. Rebuild started.
