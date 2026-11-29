@@ -14,10 +14,13 @@
 #include "LootMgr.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "ScriptMgr.h"
 
 #include <map>
 #include <mutex>
+#include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 namespace
 {
@@ -26,6 +29,7 @@ namespace
     std::mutex g_lock;
     std::map<Key, std::map<int, std::map<uint32, uint32>>> g_blanks;
     std::unordered_set<uint32> g_ids;
+    std::unordered_map<uint32, std::vector<uint64>> g_questQueue;   // player guid -> quest reward items to swap (m10-quest-loot)
 
     uint32 const SalvagedEssence = 700010;
 
@@ -87,9 +91,19 @@ namespace Arpg::Loot
         return "blank bases=" + std::to_string(n);
     }
 
+    Item* UpgradeQuestReward(Player* player, Item* item);
+
+    class ArpgQuestRewardPlayerScript : public PlayerScript
+    {
+    public:
+        ArpgQuestRewardPlayerScript() : PlayerScript("arpg_quest_rewards") { }
+        void OnUpdate(Player* player, uint32 /*diff*/) override { ProcessQuestRewards(player); }
+    };
+
     void InstallBlanks()
     {
         ArpgHooks::CraftedItem = &CraftedItemHook;
+        new ArpgQuestRewardPlayerScript();
     }
 
     bool IsBlank(uint32 itemId)
@@ -112,6 +126,74 @@ namespace Arpg::Loot
         for (auto const& v : variants)
             stats.push_back(v.first);
         return variants.at(Core::PickBlankMainStat(stats, mainStat));
+    }
+
+    bool QueueQuestReward(Player* player, Item* item)
+    {
+        if (!player || !item || !sArpgConfig.Get().blankEnabled || !sArpgConfig.Get().m9.questBlankRewards ||
+            !Arpg::Scaling::IsRealPlayer(player))
+            return false;
+        ItemTemplate const* p = item->GetTemplate();
+        if (!Eligible(p) || IsBlank(p->ItemId) || p->InventoryType == INVTYPE_NON_EQUIP || item->GetCount() != 1)
+            return false;
+        std::lock_guard<std::mutex> l(g_lock);
+        g_questQueue[player->GetGUID().GetCounter()].push_back(item->GetGUID().GetRawValue());
+        return true;
+    }
+
+    void ProcessQuestRewards(Player* player)
+    {
+        std::vector<uint64> due;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = g_questQueue.find(player->GetGUID().GetCounter());
+            if (it == g_questQueue.end())
+                return;
+            due.swap(it->second);
+            g_questQueue.erase(it);
+        }
+        for (uint64 raw : due)
+            if (Item* item = player->GetItemByGuid(ObjectGuid(raw)))
+            {
+                Item* now = UpgradeQuestReward(player, item);
+                if (now)
+                    Arpg::Loot::ApplyPickupRoll(player, now, ItemPickupSourceType::QuestReward, 0);
+            }
+    }
+
+    Item* UpgradeQuestReward(Player* player, Item* item)
+    {
+        ItemTemplate const* p = item->GetTemplate();
+        // Keep the reward's own main stat (the quest offered it for a reason); a reward without one takes the spec's.
+        uint32 stat = 0;
+        for (uint8 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+            if (p->ItemStat[i].ItemStatType == ITEM_MOD_STRENGTH || p->ItemStat[i].ItemStatType == ITEM_MOD_AGILITY ||
+                p->ItemStat[i].ItemStatType == ITEM_MOD_INTELLECT)
+            {
+                stat = p->ItemStat[i].ItemStatType;
+                break;
+            }
+        if (!stat)
+            stat = SpecMainStat(player);
+        int const level = int(player->GetLevel());
+        uint32 const blank = BlankFor(p->InventoryType, p->Class, p->SubClass, p->Quality, level, stat);
+        ItemTemplate const* bp = blank ? sObjectMgr->GetItemTemplate(blank) : nullptr;
+        if (!bp || int(bp->RequiredLevel) > level)
+            return item;   // no blank of this kind at or below the player's level: the reward stays
+        uint8 const bag = item->GetBagSlot(), slot = item->GetSlot();
+        uint32 const from = p->ItemId;
+        player->DestroyItem(bag, slot, true);
+        ItemPosCountVec dest;
+        if (player->CanStoreNewItem(bag, slot, dest, blank, 1) != EQUIP_ERR_OK &&
+            player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, blank, 1) != EQUIP_ERR_OK)
+            return nullptr;   // cannot happen (the reward's own slot was just freed)
+        Item* n = player->StoreNewItem(dest, blank, true);
+        if (!n)
+            return nullptr;
+        player->SendNewItem(n, 1, true, false);
+        Rec(player, "quest reward blank from=" + std::to_string(from) + " to=" + std::to_string(blank) + " level=" +
+            std::to_string(level) + " req=" + std::to_string(bp->RequiredLevel));
+        return n;
     }
 
     uint32 BlankForItem(Player* player, uint32 itemId)

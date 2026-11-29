@@ -1,0 +1,42 @@
+# Quest loot and down-scaled blues/epics (m10-quest-loot, owner 2026-11-29). Needs Arpgtest (a Warrior: mail + Strength
+# below level 40) online.
+> .arpg test setup Arpgtest 25 elwynn-wilds
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg test events Arpgtest clear
+? ok
+
+# A gear quest reward becomes its blank (same slot, type, quality and main stat) at the character's level.
+# Runed Copper Breastplate (2864): green mail chest, Strength, required level 13.
+> .arpg test questreward Arpgtest 2864
+? ok questreward from=2864 to=7\d{5} quality=2 req=(\d|1\d|2[0-5]) level=25
+> .arpg test events Arpgtest
+? quest reward blank from=2864 to=7\d{5} level=25
+
+# Spec pass with no real item at this level: an epic plate chest (16473, required level 60) for a level-25 Warrior becomes
+# the down-scaled epic mail blank of the spec's stat, wearable now (before: kept as level-60 plate).
+> .arpg config set Arpg.Loot.SpecDropPct 100
+? ok
+> .arpg loot substitute Arpgtest 16473
+? substitute item=16473 req=60 -> item=7\d{5} req=(\d|1\d|2[0-5]) quality=4 .*spec blank stat=4 armour=3
+> .arpg config set Arpg.Loot.SpecDropPct 0
+? ok
+
+# Above the character's level without the spec pass: swapped down too (before: "close enough", kept unwearable).
+> .arpg loot substitute Arpgtest 16473
+? substitute item=16473 req=60 -> item=\d+ req=(\d|1\d|2[0-5]) quality=4 .*above level
+
+# Off: the reward stays as it is.
+> .arpg config set Arpg.Quest.BlankRewards 0
+? ok
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test questreward Arpgtest 2864
+? ok questreward from=2864 to=2864 quality=2 req=13 level=25
+> .arpg config set Arpg.Quest.BlankRewards 1
+? ok
+> .arpg test clearbags Arpgtest
+? ok

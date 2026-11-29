@@ -237,6 +237,7 @@ public:
             { "catchup",  &HandleTestCatchUp,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "weapons",  &HandleTestWeapons,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "unitstate", &HandleTestUnitState, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "questreward", &HandleTestQuestReward, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "spellreq", &HandleTestSpellReq, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questproxy", &HandleTestQuestProxy, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "cantake",  &HandleTestCanTake,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -1336,6 +1337,36 @@ public:
             line += " item=" + std::to_string(itemId) + " canuse=" + std::to_string(uint32(p->CanUseItem(proto)));
         }
         handler->SendSysMessage(line.c_str());
+        return true;
+    }
+
+    // .arpg test questreward <char> <itemId>   (m10-quest-loot) the item arrives as a quest reward would: stored, upgraded to
+    // its blank at the character's level, affixes rolled. Prints what ended up in the bags.
+    static bool HandleTestQuestReward(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test questreward <char> <itemId>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        uint32 itemId = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
+        ItemPosCountVec dest;
+        if (!sObjectMgr->GetItemTemplate(itemId) || p->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, 1) != EQUIP_ERR_OK)
+            return Fail(handler, "cannot store item " + t[1]);
+        Item* item = p->StoreNewItem(dest, itemId, true);
+        if (!item)
+            return Fail(handler, "store failed");
+        sScriptMgr->OnItemPickup(p, item, ItemPickupSourceType::QuestReward, 0);   // the same call Player::RewardQuest makes
+        Arpg::Loot::ProcessQuestRewards(p);   // what the player's next update does
+        Item* now = nullptr;
+        for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END && !now; ++slot)
+            if (Item* i = p->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+                if (i->GetEntry() == itemId || Arpg::Loot::IsBlank(i->GetEntry()))
+                    now = i;
+        ItemTemplate const* np = now ? now->GetTemplate() : nullptr;
+        handler->PSendSysMessage("ok questreward from=%u to=%u quality=%u req=%u level=%u", itemId, np ? np->ItemId : 0u,
+            np ? np->Quality : 0u, np ? np->RequiredLevel : 0u, uint32(p->GetLevel()));
         return true;
     }
 

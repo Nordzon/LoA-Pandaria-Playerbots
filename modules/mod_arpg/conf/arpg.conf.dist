@@ -149,6 +149,11 @@ Arpg.Blank.EssenceCost.Green = 5
 Arpg.Blank.EssenceCost.Blue = 15
 Arpg.Blank.EssenceCost.Epic = 45
 
+#    Arpg.Quest.BlankRewards  (m10-quest-loot, owner 2026-11-29) 1 = a green/blue/epic gear quest reward becomes its blank
+#                             (same slot, item type, quality and main stat) at your level when it lands in the bags, and rolls
+#                             the most affixes for its quality. The quest window still shows the original. 0 = rewards stay.
+Arpg.Quest.BlankRewards = 1
+
 # --- Salvage (companion dialogue) -------------------------------------------------------------
 #    Takes affixed items from the bags (never equipped gear or the bank) up to MaxQuality (3 = blue); Uniques only with
 #    IncludeUniques = 1. Essences per item = affixes x EssencePerAffix (+ UniqueBonus, + AscendedBonus for T6+ affixes).

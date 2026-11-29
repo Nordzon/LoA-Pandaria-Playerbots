@@ -192,6 +192,9 @@ namespace
 
     void PickupHook(Player* player, Item* item, ItemPickupSourceType source, uint32 sourceId)
     {
+        // m10-quest-loot: a gear reward becomes its blank at your level - queued, swapped and rolled on the next update
+        if (source == ItemPickupSourceType::QuestReward && Arpg::Loot::QueueQuestReward(player, item))
+            return;
         Arpg::Loot::ApplyPickupRoll(player, item, source, sourceId);
     }
 }

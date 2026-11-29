@@ -15,6 +15,13 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## N. New 2026-11-29 14:30 - quest loot at your level, wearable blues/epics (after the restart)
+1. **Quest rewards:** take a gear reward: in the bags it becomes a "Blank base" of the same slot/type/quality at your level
+   with a full set of our affixes (the quest window still shows the original).
+2. **Epics/blues at low level:** gear drops should always be your armour type and wearable at your level (down-scaled
+   epics/blues exist now for every bracket).
+> Result:
+
 ## M. New 2026-11-29 13:20 - friendly Superuniques, Brutusk, Treasure Goblins in NPCScan (after the restart)
 1. **Superuniques of your own side** (Apothecary Falthis, Ashenvale): now hostile and attackable.
 2. **"Got Wood?" (13628):** clicking Brutusk gives the credit and teleports you to Gorka, Warsong Labor Camp (72.9, 80.4).

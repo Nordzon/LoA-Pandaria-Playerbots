@@ -4,7 +4,9 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
-- **NOW (2026-11-29 13:45, owner playing Morda):** all committed + pushed (unitstate diagnostic, goblins in ArpgNPCScan,
+- **NOW (2026-11-29 16:20, owner playing Morda):** m10-quest-loot done: ALL OK 44 GM files, committed + pushed. **Next:**
+  OWNER-CHECKS K/L/M/N. Note: after adding affixes, run `build-client-patch.py --server` (server ItemRandomSuffix.dbc) + restart.
+- **(earlier) NOW (2026-11-29 13:45, owner playing Morda):** all committed + pushed (unitstate diagnostic, goblins in ArpgNPCScan,
   68 event fix, friendly Superuniques turn hostile, Brutusk teleport). **Next:** OWNER-CHECKS K/L/M. Auto-attack loss: on the
   next occurrence run `.arpg test unitstate Morda` BEFORE any relog, then `... fix`. Watch: 60-goblins once got 3 of 4 gear
   items (a gear roll found no base?) - passed on rerun.
@@ -111,6 +113,8 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-29 16:20 ALL OK 44 GM files. Fixes on the way: quest swap deferred to the next player update (hook freed the item -> crash 15:17), above-level items always swapped down, blank fallback by loot level + class armour type, server ItemRandomSuffix.dbc regenerated (affixes 77+ had no name rows). Overlapping test runs (rebuild while a run tested) wipe test overrides - wait for a run to end.
+- 2026-11-29 14:30 m10-quest-loot: quest rewards -> blank at player level, 464 new blanks (down-scaled blue/epic + Str mail, ids appended), spec-pass blank fallback, 10% share wearable; GM test 70. SQL applied, rebuild started.
 - 2026-11-29 13:45 Full run 41/43 (30-champions nuke timing, 60-goblins 3/4 gear) - both PASS on rerun (7 files ALL OK 13:42); committed + pushed.
 - 2026-11-29 13:20 Superuniques friendly to the player turn hostile (faction 14; Apothecary Falthis Forsaken vs Horde Morda); Brutusk click teleports to Gorka (SQL 2026_11_29_00, quest 13628 had no ride script); Brewmaster x85% = Blizzard "Hotfix Passive" 137023 (owner: keep). Rebuild started.
 - 2026-11-29 13:10 `.arpg test unitstate <char> [fix]` live (13:03 build). Run: 54-bots (Spy fought by another bot, flaky) + 68-gathering (event only recorded with the throttled notice - fixed in source, needs a rebuild) failed; NOT committed yet. Owner could not reproduce the auto-attack loss with spec swaps; affix auras 44605/13889/87330 checked (speed/haste/pushback only), Superunique/Champion spells only slow/damage. Treasure Goblins added to ArpgNPCScan (installed).

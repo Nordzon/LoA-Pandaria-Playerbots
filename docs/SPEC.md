@@ -187,6 +187,9 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   else next to a monster of the square, >= 40 yd from the player); a new one 10 min after it dies; despawned after 2 min with
   nobody within two squares (`Arpg.Superunique.SquareSize/SquareRespawn/SquareLeave`, 0 = off). Names may repeat when the
   pool is used up.
+- **Quest loot (m10-quest-loot, owner 2026-11-29):** gear quest rewards become their blank at the player's level on arrival
+  (`Arpg.Quest.BlankRewards`); down-scaled blue/epic blanks fill every bracket without real ones (stats x1.2 per quality step),
+  Strength mail up to 40; the spec pass falls back to the blank, the 10% as-dropped share keeps the class's armour type.
 - **Less swarmy (owner 2026-11-29):** aggro radius x0.6 (`Rate.Creature.Aggro`), call-for-help radius 6 / flee-for-help 18
   (stock 10 / 30), set by `write-confs.ps1`.
 - **Rare-exclusive loot floor (m9-rare-loot-floor, owner 2026-11-28):** pooled rares (and so their Unique copies) drop their own exclusive items (<= 3 sources: mounts, toys, pets, special gear) at least 30% (`arpg_rare_loot_floor` keeps stock chances).

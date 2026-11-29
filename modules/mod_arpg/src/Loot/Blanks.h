@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+class Item;
 class Player;
 struct Loot;
 
@@ -26,6 +27,14 @@ namespace Arpg::Loot
     uint32 BlankFor(uint32 inventoryType, uint32 itemClass, uint32 subclass, uint32 quality, int level, uint32 mainStat);
     // The blank `player` would get for this item (its loot level, its spec's main stat). 0 = none.
     uint32 BlankForItem(Player* player, uint32 itemId);
+
+    // Quest rewards (m10-quest-loot, owner 2026-11-29 "keep the slot and base, roll our affixes and scale to player level"):
+    // a green/blue/epic gear reward just stored in the bags is replaced by its blank (same slot, item type, quality and main
+    // stat) at the player's level. The pickup hook only QUEUES it (true = queued, don't roll it now): the core still reads
+    // the item after the hook (ScriptMgr::OnItemPickup), so it is swapped on the player's next update and then rolled.
+    bool QueueQuestReward(Player* player, Item* item);
+    // Runs the player's queued swaps now (the player update does this; tests call it directly).
+    void ProcessQuestRewards(Player* player);
 
     // (a) Loot filled for `owner`: each affix-eligible gear item becomes its blank with Arpg.Blank.DropChance.
     void MaybeBlankLoot(Player* owner, ::Loot& loot);

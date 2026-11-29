@@ -1,5 +1,6 @@
 #include "Loot/Substitution.h"
 #include "Loot/AffixRoller.h"
+#include "Loot/Blanks.h"
 #include "Character/Gathering.h"
 
 #include "ArpgConfig.h"
@@ -95,7 +96,7 @@ namespace
             if (!other.empty())
                 stat = other[urand(0, uint32(other.size() - 1))];
         }
-        uint32 const armour = TypedArmour(proto) ? Arpg::Core::ClassArmorSubclass(int(player->GetClass()), int(player->GetLevel()))
+        uint32 const armour = TypedArmour(proto) ? Arpg::Core::ClassArmorSubclass(int(player->GetClass()), lootLevel)
                                                  : (proto->Class == ITEM_CLASS_ARMOR ? proto->SubClass : 0u);
         bool const typeOk = !TypedArmour(proto) || proto->SubClass == armour;
         if (typeOk && ItemMainStat(proto) == stat)
@@ -111,7 +112,18 @@ namespace
         }
         uint32 pick = Arpg::Core::PickSubstitute(c, lootLevel, [](uint32 n) { return n ? urand(0, n - 1) : 0u; });
         if (!pick || pick == proto->ItemId)
-            return 0;
+        {
+            // No real item of that type and stat at this level (low-level blues / epics hardly exist): its blank, the
+            // down-scaled copies included (m10-quest-loot, owner 2026-11-29 "item that my toon cannot wear").
+            uint32 const sub = TypedArmour(proto) ? armour : proto->SubClass;
+            uint32 const blank = Arpg::Loot::BlankFor(proto->InventoryType, proto->Class, sub, proto->Quality, lootLevel, stat);
+            ItemTemplate const* bp = blank ? sObjectMgr->GetItemTemplate(blank) : nullptr;
+            if (!bp || blank == proto->ItemId || int(bp->RequiredLevel) > lootLevel)
+                return 0;   // only a blank at or below the loot level (plate starts at 40)
+            why = std::string(bucket == 0 ? "spec" : "class") + " blank stat=" + std::to_string(stat) + " armour=" +
+                std::to_string(armour) + " loot level " + std::to_string(lootLevel);
+            return blank;
+        }
         why = std::string(bucket == 0 ? "spec" : "class") + " stat=" + std::to_string(stat) + " armour=" + std::to_string(armour) +
             " loot level " + std::to_string(lootLevel);
         return pick;
@@ -130,11 +142,19 @@ namespace
         if (Arpg::Scaling::IsRealPlayer(player) && (s.m9.specDropPct > 0 || s.m9.classDropPct > 0))
         {
             int bucket = Arpg::Core::SpecBucket(urand(0, 99), s.m9.specDropPct, s.m9.classDropPct);
+            // The "as dropped" share only keeps gear the class can wear (owner 2026-11-29): another armour type goes
+            // through the class pass instead.
+            if (bucket == 2 && TypedArmour(proto) &&
+                proto->SubClass != Arpg::Core::ClassArmorSubclass(int(player->GetClass()), int(player->GetLevel())))
+                bucket = 1;
             if (bucket < 2)
                 if (uint32 pick = SpecPick(player, proto, lootLevel, bucket, why))
                     return pick;
         }
-        if (!Arpg::Core::ShouldSubstitute(int(proto->RequiredLevel), lootLevel, s.lootSubstituteGap))
+        // Above the player's level (a level-60 epic off a low-level rare): always swapped down, never kept unwearable
+        // (owner 2026-11-29 "item that my toon cannot wear").
+        bool const tooHigh = Arpg::Scaling::IsRealPlayer(player) && int(proto->RequiredLevel) > int(player->GetLevel());
+        if (!tooHigh && !Arpg::Core::ShouldSubstitute(int(proto->RequiredLevel), lootLevel, s.lootSubstituteGap))
         {
             why = "close enough to loot level " + std::to_string(lootLevel);
             return 0;
@@ -147,12 +167,27 @@ namespace
                 c = it->second;
         }
         uint32 pick = Arpg::Core::PickSubstitute(c, lootLevel, [](uint32 n) { return n ? urand(0, n - 1) : 0u; });
+        if ((!pick || pick == proto->ItemId) && tooHigh)
+        {
+            // No real one at this level: the blank of the same type (down-scaled blues / epics included).
+            // Typed armour takes the class's armour type at this level (no plate below 40).
+            uint32 const sub = TypedArmour(proto) ? Arpg::Core::ClassArmorSubclass(int(player->GetClass()), lootLevel)
+                                                  : proto->SubClass;
+            uint32 const blank = Arpg::Loot::BlankFor(proto->InventoryType, proto->Class, sub, proto->Quality, lootLevel,
+                Arpg::Loot::SpecMainStat(player));
+            ItemTemplate const* bp = blank ? sObjectMgr->GetItemTemplate(blank) : nullptr;
+            if (bp && int(bp->RequiredLevel) <= lootLevel)
+            {
+                why = "above level " + std::to_string(player->GetLevel()) + ": blank, loot level " + std::to_string(lootLevel);
+                return blank;
+            }
+        }
         if (!pick || pick == proto->ItemId)
         {
             why = "no closer candidate for loot level " + std::to_string(lootLevel);
             return 0;
         }
-        why = "loot level " + std::to_string(lootLevel);
+        why = (tooHigh ? "above level, " : "") + std::string("loot level ") + std::to_string(lootLevel);
         return pick;
     }
 
