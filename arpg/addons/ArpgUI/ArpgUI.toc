@@ -14,4 +14,5 @@ LootTooltip.lua
 AuctionTooltip.lua
 Rift.lua
 Camera.lua
+MapAreas.lua
 UniqueAlert.lua

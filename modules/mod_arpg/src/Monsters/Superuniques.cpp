@@ -920,9 +920,11 @@ namespace Arpg::Monsters
         std::string name = creature->GetName();
         std::replace(name.begin(), name.end(), '|', '/');
         char buf[256];
-        // Last field: the creature's id, so ArpgUI can dismiss one monster for good (its respawn keeps the id).
-        snprintf(buf, sizeof(buf), "ARPGU|%s|%s|%.1f|%.1f|%d|%s|%llu", kind, name.c_str(), x, y, int(player->GetExactDist2d(creature)),
-            area ? area->area_name : "", (unsigned long long)creature->GetGUID().GetCounter());
+        // Then the creature's id (ArpgUI dismisses one monster for good; its respawn keeps the id) and its ZONE: x/y are on that
+        // zone's map, which is not always the player's (a square Superunique across a zone border put the TomTom arrow
+        // 1600 yd off - owner 2026-11-29).
+        snprintf(buf, sizeof(buf), "ARPGU|%s|%s|%.1f|%.1f|%d|%s|%llu|%u", kind, name.c_str(), x, y, int(player->GetExactDist2d(creature)),
+            area ? area->area_name : "", (unsigned long long)creature->GetGUID().GetCounter(), zone);
         ChatHandler(player->GetSession()).SendSysMessage(buf);
         Rec(player, std::string("unique alert kind=") + kind + " name=" + name + " dist=" + std::to_string(int(player->GetExactDist2d(creature))));
     }

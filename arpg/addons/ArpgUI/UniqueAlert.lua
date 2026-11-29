@@ -138,11 +138,16 @@ local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:SetScript("OnEvent", function() if pending then Layout() end end)
 
-local function AddTomTom(id, name, x, y)
+local function AddTomTom(id, name, x, y, zone)
     if not Opt("tomtom") or not TomTom or not TomTom.AddMFWaypoint then return end
     RemoveTomTom(id)   -- a respawn: one arrow per monster
-    SetMapToCurrentZone()
-    local mapId, floor = GetCurrentMapAreaID(), GetCurrentMapDungeonLevel()
+    -- x/y are on the MONSTER's zone map (the server sends its zone): a monster across a zone border is not on the player's
+    -- map (owner 2026-11-29: arrow 1600 yd off). MapAreas.lua (generated) maps zone -> world map area.
+    local mapId, floor = ArpgMapAreaByZone and zone and ArpgMapAreaByZone[zone], 0
+    if not mapId then
+        SetMapToCurrentZone()
+        mapId, floor = GetCurrentMapAreaID(), GetCurrentMapDungeonLevel()
+    end
     -- TomTom v50400: AddMFWaypoint(map, floor, x, y, opts), x/y 0-1 (AddWaypoint is the old (x, y, desc) form)
     local ok, uid = pcall(TomTom.AddMFWaypoint, TomTom, mapId, floor, x / 100, y / 100,
         { title = name, persistent = false, minimap = true, world = true, cleardistance = 15 })
@@ -181,7 +186,8 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
         return true
     end
     if tag ~= "ARPGU|" then return false end
-    local _, kind, name, x, y, dist, area, id = strsplit("|", msg)
+    local _, kind, name, x, y, dist, area, id, zone = strsplit("|", msg)
+    zone = tonumber(zone)
     x, y, dist = tonumber(x) or 0, tonumber(y) or 0, tonumber(dist) or 0
     id = (id and id ~= "") and (kind .. ":" .. id) or (kind .. ":" .. name)
     local k = KIND[kind] or KIND.rare
@@ -191,7 +197,7 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
         if Opt("sound") then PlaySound("RaidWarning") end
         DEFAULT_CHAT_FRAME:AddMessage(string.format("%s[%s]|r %s - %s (%.1f, %.1f), %d yd", k.color, k.label, name,
             (area and area ~= "") and area or GetZoneText(), x, y, dist))
-        AddTomTom(id, name, x, y)
+        AddTomTom(id, name, x, y, zone)
     end
     if Opt(kind .. "_queue") then
         for i = #entries, 1, -1 do   -- the same monster again (a respawn): move it to the top

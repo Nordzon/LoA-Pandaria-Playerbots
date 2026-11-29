@@ -121,6 +121,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-29 23:35 TomTom arrow 1600 yd off for a square Superunique across a zone border (coords on the monster's zone map, arrow on the player's): ARPGU now ends with the zone; ArpgUI MapAreas.lua (generated from WorldMapArea.dbc, 265 zones) picks the map. Needs client restart (new toc file). Rebuild started.
 - 2026-11-29 23:15 Full run 43/44 (69: event log flooded by scaling lines -> event check dropped), 69 alone OK. Owner saw no Champions during the run: smoke pins Camps 0 server-wide.
 - 2026-11-29 23:00 No soulbound: Items/Binding (Arpg.Items.NoBinding: template Bonding 1-3 -> 0 except account-bound, frees bound items at login), client patch Item-sparse.db2 (54935 items). Patch install needs the client closed. Rebuild started.
 - 2026-11-29 22:35 Blank bases require their bracket's FIRST level (bracket 10 -> 1, 20 -> 11 ...; was the top) so levels 1-9 get spec gear, not just cloaks; hotfix date 2026-11-29 22:30. "Saving the Young" (24623) = Lorida's bags full (start item needs a slot). Restart started.
