@@ -161,10 +161,23 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
         local _, kind, id = strsplit("|", msg)
         id = (kind or "") .. ":" .. (id or "")
         RemoveTomTom(id)
-        for i = #entries, 1, -1 do
-            if entries[i].id == id then table.remove(entries, i) end
+        if InCombatLockdown() then
+            -- Secure rows can't move or hide in combat: grey it out now, it goes when the fight ends.
+            for _, b in ipairs(rows) do
+                local e = b.entry
+                if e and e.id == id and not e.dismissed then
+                    e.dismissed = true
+                    b:SetText("|cff808080" .. e.name .. " (gone)|r")
+                    b.close:Hide()
+                end
+            end
+            pending = true
+        else
+            for i = #entries, 1, -1 do
+                if entries[i].id == id then table.remove(entries, i) end
+            end
+            Layout()
         end
-        Layout()
         return true
     end
     if tag ~= "ARPGU|" then return false end
