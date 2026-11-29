@@ -1,4 +1,4 @@
--- ArpgNPCScan (owner 2026-11-28): feeds _NPCScan with our Superuniques. Runs at PLAYER_LOGIN, after _NPCScan has loaded its
+-- ArpgNPCScan (owner 2026-11-28): feeds _NPCScan with our Superuniques and Treasure Goblins (2026-11-29). Runs at PLAYER_LOGIN, after _NPCScan has loaded its
 -- options (it registers for the event first, so its handler runs first), and only fills entries that are missing: your own
 -- NPCScan edits (removing one, renaming) stay. _NPCScan activates custom NPCs when you enter the world.
 -- /arpgnpcscan shows the counts; "/arpgnpcscan reset" re-adds anything you removed.
@@ -39,7 +39,7 @@ end
 frame:SetScript("OnEvent", function()
     local added, ignored = Apply(false)
     if added > 0 or ignored > 0 then
-        DEFAULT_CHAT_FRAME:AddMessage(string.format("|cff66ccffArpgNPCScan|r: %d Superuniques added to _NPCScan, %d replaced rares ignored.",
+        DEFAULT_CHAT_FRAME:AddMessage(string.format("|cff66ccffArpgNPCScan|r: %d Superuniques / goblins added to _NPCScan, %d replaced rares ignored.",
             added, ignored))
     end
 end)

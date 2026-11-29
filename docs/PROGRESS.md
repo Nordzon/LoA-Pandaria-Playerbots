@@ -4,7 +4,11 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
-- **NOW (2026-11-29 01:10, owner playing Morda, allowed restarts):** m10-superunique-squares built (squares, trash +1..-4,
+- **NOW (2026-11-29 13:45, owner playing Morda):** all committed + pushed (unitstate diagnostic, goblins in ArpgNPCScan,
+  68 event fix, friendly Superuniques turn hostile, Brutusk teleport). **Next:** OWNER-CHECKS K/L/M. Auto-attack loss: on the
+  next occurrence run `.arpg test unitstate Morda` BEFORE any relog, then `... fix`. Watch: 60-goblins once got 3 of 4 gear
+  items (a gear roll found no base?) - passed on rerun.
+- **(earlier) NOW (2026-11-29 01:10, owner playing Morda, allowed restarts):** m10-superunique-squares built (squares, trash +1..-4,
   aggro x0.6 / assist 6/18): ALL OK 01:45 (43 GM files, 110 unit), committed + pushed, live. **Next:** OWNER-CHECKS K/L results.
   Pushed before: 9b870eb1 (gathering catch-up, crafting, level-up glow removed). Open: add-on pack, `.arpg test unitstate`.
 - **NOW (2026-11-28 21:35, owner away, asked to launch the client when green):** all of today is live and pushed (see Log).
@@ -107,6 +111,10 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-29 13:45 Full run 41/43 (30-champions nuke timing, 60-goblins 3/4 gear) - both PASS on rerun (7 files ALL OK 13:42); committed + pushed.
+- 2026-11-29 13:20 Superuniques friendly to the player turn hostile (faction 14; Apothecary Falthis Forsaken vs Horde Morda); Brutusk click teleports to Gorka (SQL 2026_11_29_00, quest 13628 had no ride script); Brewmaster x85% = Blizzard "Hotfix Passive" 137023 (owner: keep). Rebuild started.
+- 2026-11-29 13:10 `.arpg test unitstate <char> [fix]` live (13:03 build). Run: 54-bots (Spy fought by another bot, flaky) + 68-gathering (event only recorded with the throttled notice - fixed in source, needs a rebuild) failed; NOT committed yet. Owner could not reproduce the auto-attack loss with spec swaps; affix auras 44605/13889/87330 checked (speed/haste/pushback only), Superunique/Champion spells only slow/damage. Treasure Goblins added to ArpgNPCScan (installed).
+- 2026-11-29 12:40 Owner lost auto-attack again after weapon swaps (Monk Morda): weapon skills intact (15/15, dual wield) - not the off-class weapon. Added `.arpg test unitstate <char>` (read-only, not built yet; deploy with the next restart) + check in 16-any-weapon.
 - 2026-11-29 01:46 ALL OK 43 GM files; test 10 made self-contained (level pins) + Spy probes retry 75 s (bots kill it); m10-superunique-squares committed + pushed.
 - 2026-11-29 01:10 m10-superunique-squares: one Superunique per 400-yd square (Arpg.Superunique.Square*), trash +1..-4 (LevelBelowMin -1), aggro x0.6 + assist radii 6/18 (write-confs); GM test 69, 110 unit tests; full run started.
 - 2026-11-29 00:40 Full run ALL OK (42 GM files, 109 unit); catch-up tie fix (Ghost Iron shares Copper lock 38 -> older entry wins); committed 9b870eb1 + pushed.

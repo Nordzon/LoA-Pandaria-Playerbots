@@ -17,3 +17,11 @@
 ? applies=0 added=0\b
 > .arpg config set Arpg.AnyWeapon.Enabled 1
 ? ok
+
+# Diagnostic (owner 2026-11-29: auto-attack lost after cutscenes / weapon swaps): read-only state dump.
+> .arpg test unitstate Arpgtest
+? ok unitstate Arpgtest flags=0x[0-9A-F]+ .* use_mh=1 can_mh=1 .* mover=self
+
+# Recovery (2026-11-29): fix clears a stale casting state and resets swing timers.
+> .arpg test unitstate Arpgtest fix
+? ok fixed

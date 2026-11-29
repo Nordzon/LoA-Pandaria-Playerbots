@@ -116,6 +116,10 @@ namespace
         TempSummon* c = map->SummonCreature(entry, pos);
         if (!c) { out = "could not spawn entry " + std::to_string(def.entry); return false; }
         c->setActive(true, ActiveFlags::Script);
+        // A pool creature of the player's own side (Apothecary Falthis, Forsaken, in Ashenvale for a Horde player - owner
+        // 2026-11-29 "cannot target"): a Superunique is always a fight, so it turns hostile.
+        if (!p->IsValidAttackTarget(c) || p->GetReactionTo(c) >= REP_FRIENDLY)
+            c->SetFaction(14);
         if (uint32 glow = sArpgConfig.Get().superuniqueVisualAura)   // owner pick 2026-11-26 (117230 "Empowered")
             c->AddAura(glow, c);
         // Patrol (m3 3.4): roams around its spawn point instead of standing still.

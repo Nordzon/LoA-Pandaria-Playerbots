@@ -61,6 +61,7 @@
 #include "Creature.h"
 #include "DatabaseEnv.h"
 #include "DBCStores.h"
+#include "Spell.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "GridNotifiers.h"
@@ -235,6 +236,7 @@ public:
             { "craftrange", &HandleTestCraftRange, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "catchup",  &HandleTestCatchUp,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "weapons",  &HandleTestWeapons,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "unitstate", &HandleTestUnitState, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "spellreq", &HandleTestSpellReq, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questproxy", &HandleTestQuestProxy, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "cantake",  &HandleTestCanTake,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -1334,6 +1336,72 @@ public:
             line += " item=" + std::to_string(itemId) + " canuse=" + std::to_string(uint32(p->CanUseItem(proto)));
         }
         handler->SendSysMessage(line.c_str());
+        return true;
+    }
+
+    // .arpg test unitstate <char>   read-only: why a character might not auto-attack (owner 2026-11-29: auto-attack lost after
+    // cutscenes / weapon swaps, a relog fixes it). Flags, unit states, victim, swing timers, weapon, who moves the character.
+    static bool HandleTestUnitState(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.empty() || t.size() > 2 || !IsNameLike(t[0]) || (t.size() == 2 && t[1] != "fix"))
+            return Fail(handler, "usage: .arpg test unitstate <char> [fix]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        auto hex = [](uint32 v) { char b[16]; snprintf(b, sizeof(b), "0x%X", v); return std::string(b); };
+        uint32 const f = p->GetUInt32Value(UNIT_FIELD_FLAGS), f2 = p->GetUInt32Value(UNIT_FIELD_FLAGS_2);
+        Item* mh = p->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+        Item* oh = p->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+        Unit* victim = p->GetVictim();
+        Unit* sel = ObjectAccessor::GetUnit(*p, p->GetTarget());
+        uint32 states = 0;   // Unit::m_state is private: read it bit by bit
+        for (uint32 b = 0; b < 32; ++b)
+            if (p->HasUnitState(1u << b))
+                states |= 1u << b;
+        std::string line = "ok unitstate " + p->GetName() +
+            " flags=" + hex(f) + " flags2=" + hex(f2) + " states=" + hex(states) +
+            " disarmed=" + std::to_string((f & UNIT_FLAG_DISARMED) ? 1 : 0) +
+            " pacified=" + std::to_string((f & UNIT_FLAG_PACIFIED) ? 1 : 0) +
+            " stunned=" + std::to_string((f & UNIT_FLAG_STUNNED) ? 1 : 0) +
+            " not_selectable=" + std::to_string((f & UNIT_FLAG_NOT_SELECTABLE) ? 1 : 0) +
+            " immune_npc=" + std::to_string((f & UNIT_FLAG_IMMUNE_TO_NPC) ? 1 : 0) +
+            " possessed=" + std::to_string(p->HasUnitState(UNIT_STATE_POSSESSED) ? 1 : 0) +
+            " melee_state=" + std::to_string(p->HasUnitState(UNIT_STATE_MELEE_ATTACKING) ? 1 : 0) +
+            " casting=" + std::to_string(p->HasUnitState(UNIT_STATE_CASTING) ? 1 : 0) +
+            " controlled=" + std::to_string(p->HasUnitState(UNIT_STATE_CONTROLLED) ? 1 : 0) +
+            " incombat=" + std::to_string(p->IsInCombat() ? 1 : 0) +
+            " attackers=" + std::to_string(p->getAttackers().size()) +
+            " victim=" + (victim ? victim->GetName() : std::string("none")) +
+            " selected=" + (sel ? sel->GetName() + " valid=" + std::to_string(p->IsValidAttackTarget(sel) ? 1 : 0) : std::string("none")) +
+            " swing_mh=" + std::to_string(p->getAttackTimer(BASE_ATTACK)) + " swing_oh=" + std::to_string(p->getAttackTimer(OFF_ATTACK)) +
+            " use_mh=" + std::to_string(p->IsUseEquipedWeapon(true) ? 1 : 0) + " can_mh=" + std::to_string(p->CanUseAttackType(BASE_ATTACK) ? 1 : 0) +
+            " mh=" + (mh ? std::to_string(mh->GetEntry()) + (mh->IsBroken() ? "(broken)" : "") : std::string("none")) +
+            " oh=" + (oh ? std::to_string(oh->GetEntry()) + (oh->IsBroken() ? "(broken)" : "") : std::string("none")) +
+            " form=" + std::to_string(uint32(p->GetShapeshiftForm())) +
+            " mover=" + (p->m_mover == p ? std::string("self") : p->m_mover ? p->m_mover->GetName() : std::string("none")) +
+            " charmed=" + std::to_string(p->IsCharmed() ? 1 : 0) +
+            " cinematic=" + std::to_string(uint32(p->getCinematic())) +
+            " vehicle=" + std::to_string(p->GetVehicle() ? 1 : 0) +
+            " override_aa=" + std::to_string(p->GetAutoAttackSpell(BASE_ATTACK));
+        // Current spells: a stale one keeps UNIT_STATE_CASTING set, and Player::Update swings only without it.
+        char const* const slotName[] = { "melee", "generic", "channel", "autorepeat" };
+        for (uint8 i = 0; i < CURRENT_MAX_SPELL; ++i)
+            if (Spell* sp = p->GetCurrentSpell(CurrentSpellTypes(i)))
+                line += std::string(" ") + slotName[i] + "=" + std::to_string(sp->GetSpellInfo()->Id) + "/state" +
+                    std::to_string(uint32(sp->getState()));
+        line += " nonmelee_casting=" + std::to_string(p->IsNonMeleeSpellCasted(false, false, true) ? 1 : 0);
+        handler->SendSysMessage(line.c_str());
+        if (t.size() == 2)
+        {
+            // Recovery without a relog: stop what is cast, drop a stale "casting" / "charging" state, restart the swing timer.
+            p->InterruptNonMeleeSpells(true);
+            p->ClearUnitState(UNIT_STATE_CASTING | UNIT_STATE_CHARGING);
+            p->resetAttackTimer(BASE_ATTACK);
+            p->resetAttackTimer(OFF_ATTACK);
+            TC_LOG_INFO("server.worldserver", "[ARPG] unitstate fix %s: %s", p->GetName().c_str(), line.c_str());
+            handler->SendSysMessage("ok fixed: spells interrupted, casting/charging state cleared, swing timers reset");
+        }
         return true;
     }
 

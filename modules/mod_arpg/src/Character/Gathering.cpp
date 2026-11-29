@@ -87,9 +87,10 @@ namespace Arpg::Character
                 else
                     ChatHandler(p->GetSession()).PSendSysMessage("|cffff8800Above your skill (needs %d, you have %d):|r you get materials of your level and learn from it.",
                         reqSkillValue, skillValue);
-                Arpg::TestEvents::Record(p->GetGUID().GetCounter(), "gather underskilled skill=" + std::to_string(skillId) +
-                    " have=" + std::to_string(skillValue) + " need=" + std::to_string(reqSkillValue));
             }
+            // Every time (the chat notice above is throttled to once per 5 s; tests read this event).
+            Arpg::TestEvents::Record(p->GetGUID().GetCounter(), "gather underskilled skill=" + std::to_string(skillId) +
+                " have=" + std::to_string(skillValue) + " need=" + std::to_string(reqSkillValue));
             return true;
         }
 

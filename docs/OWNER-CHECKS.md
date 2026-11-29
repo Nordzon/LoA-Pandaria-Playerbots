@@ -15,6 +15,13 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## M. New 2026-11-29 13:20 - friendly Superuniques, Brutusk, Treasure Goblins in NPCScan (after the restart)
+1. **Superuniques of your own side** (Apothecary Falthis, Ashenvale): now hostile and attackable.
+2. **"Got Wood?" (13628):** clicking Brutusk gives the credit and teleports you to Gorka, Warsong Labor Camp (72.9, 80.4).
+3. **NPCScan:** a Treasure Goblin spawning near you triggers the _NPCScan alert (`/arpgnpcscan` shows the counts).
+4. **Auto-attack lost again?** Don't relog - tell me; I read `.arpg test unitstate Morda`, then `... fix`.
+> Result:
+
 ## L. New 2026-11-29 01:10 - Superunique squares, levels +1..-4, less aggro (after the restart)
 1. **Superuniques per square:** ride through a big zone (Ashenvale): roughly every 400 yards a "Unique" monster should be
    about (zone message "<name> stalks <area>!"). `.arpg superunique info Morda` shows `square live=1` where you stand.
