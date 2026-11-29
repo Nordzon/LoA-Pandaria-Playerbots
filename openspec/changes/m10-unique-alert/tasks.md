@@ -1,0 +1,9 @@
+# Tasks: m10-unique-alert
+
+- [x] 1 Server: SendUniqueAlert (once per player + creature), Superunique tick + goblin spawn, setting AlertRange
+- [x] 2 ArpgUI UniqueAlert.lua (banner, sound, chat, TomTom, target button, /arpgalert), toc, installed in the client
+- [x] 3 GM tests 31 (Superunique alert) and 60 (goblin alert)
+- [x] 4 Owner 2026-11-29: drop NPCScan (moved to AddOns_disabled; ArpgNPCScan + gen_npcscan.py removed), classic rares
+      (ScanRaresNear every 2 s, `.arpg test rarescan`, GM test 31), bottom-right queue (6 rows, click target / right-click dismiss)
+- [x] 5 Rebuild, full run (43/44, the gap in 31 fixed and passed alone 19:39)
+- [ ] 6 Owner check (OWNER-CHECKS P)

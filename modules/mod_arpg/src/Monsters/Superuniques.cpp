@@ -34,6 +34,9 @@
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "Core/ChampionCamps.h"
+#include "Chat.h"
+#include "DBCStores.h"
+#include <unordered_set>
 
 #include <algorithm>
 #include <list>
@@ -81,6 +84,8 @@ namespace
     std::unordered_map<uint32, uint64> g_lastKilledBy;               // player guid -> corpse guid
     std::unordered_map<uint32, uint32> g_lastTick;                   // player guid -> getMSTime
     std::unordered_map<uint64, SquareState> g_squares;               // square key -> its Superunique
+    std::unordered_map<uint32, std::unordered_set<uint64>> g_alerted; // player guid -> creatures already announced
+    std::unordered_map<uint32, uint32> g_lastRareScan;               // player guid -> getMSTime of the last rare scan
     uint32 g_nextSlot = 0;
 
     uint32 Rand(uint32 n) { return n ? urand(0, n - 1) : 0u; }
@@ -418,6 +423,37 @@ namespace
                 std::lock_guard<std::mutex> l(g_lock);
                 g_squares[square].readyAtS = nowS + 30;   // nothing to stand next to here (water, town): look again later
             }
+        }
+
+        // Unique alert (m10-unique-alert): the first time a live Superunique is within AlertRange of this player.
+        if (float range = s.m9.uniqueAlertRange; range > 0.0f)
+        {
+            std::vector<uint64> nearby;   // ("near" is a Windows macro)
+            {
+                std::lock_guard<std::mutex> l(g_lock);
+                for (auto& zs : g_zones)
+                    for (auto& kv : zs.second.alive)
+                        if (kv.second.mapId == p->GetMapId())
+                            nearby.push_back(kv.second.guid);
+            }
+            for (uint64 g : nearby)
+                if (Creature* c = ObjectAccessor::GetCreature(*p, ObjectGuid(g)))
+                    if (c->IsAlive() && p->GetExactDist2d(c) <= range)
+                        Arpg::Monsters::SendUniqueAlert(p, c, "superunique");
+            // Classic Blizzard rares too (owner 2026-11-29 "drop NPC scan ... make sure our new addon can find the classic
+            // Blizz rares"), every 2 s.
+            bool scan = false;
+            {
+                std::lock_guard<std::mutex> l(g_lock);
+                uint32& last = g_lastRareScan[key];
+                if (!last || getMSTimeDiff(last, now) >= 2000)
+                {
+                    last = now;
+                    scan = true;
+                }
+            }
+            if (scan)
+                Arpg::Monsters::ScanRaresNear(p);
         }
 
         // Abilities: one per tick for each Superunique fighting this player.
@@ -760,6 +796,65 @@ namespace Arpg::Monsters
             if (kv.second.entry == c->GetEntry())
                 return true;
         return false;
+    }
+
+    void ScanRaresNear(Player* player)
+    {
+        float const range = sArpgConfig.Get().m9.uniqueAlertRange;
+        if (!player || range <= 0.0f || !player->IsInWorld())
+            return;
+        std::list<Unit*> units;
+        Trinity::AnyUnitInObjectRangeCheck check(player, range);
+        Trinity::UnitListSearcher<Trinity::AnyUnitInObjectRangeCheck> searcher(player, units, check);
+        Cell::VisitAllObjects(player, searcher, range);
+        for (Unit* u : units)
+        {
+            Creature* c = u->ToCreature();
+            if (!c)
+                continue;
+            CreatureTemplate const* t = c->GetCreatureTemplate();
+            if (!t || (t->rank != CREATURE_ELITE_RARE && t->rank != CREATURE_ELITE_RAREELITE))
+                continue;
+            {
+                std::lock_guard<std::mutex> l(g_lock);
+                if (g_byGuid.count(c->GetGUID().GetRawValue()))
+                    continue;   // one of ours: announced as a Superunique
+                if (!c->IsAlive())
+                {
+                    // Dead (or despawned for its Superunique): its next life is announced again.
+                    g_alerted[player->GetGUID().GetCounter()].erase(c->GetGUID().GetRawValue());
+                    continue;
+                }
+            }
+            if (Arpg::Monsters::IsNativeSuperuniqueRare(c))
+                continue;       // replaced by its Unique version on sight
+            SendUniqueAlert(player, c, "rare");
+        }
+    }
+
+    void SendUniqueAlert(Player* player, Creature* creature, char const* kind)
+    {
+        if (!player || !creature || !player->GetSession() || !Arpg::Scaling::IsRealPlayer(player))
+            return;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto& seen = g_alerted[player->GetGUID().GetCounter()];
+            if (seen.size() > 2000)
+                seen.clear();
+            if (!seen.insert(creature->GetGUID().GetRawValue()).second)
+                return;
+        }
+        float x = creature->GetPositionX(), y = creature->GetPositionY();
+        uint32 const zone = creature->GetZoneId();
+        sDBCManager.Map2ZoneCoordinates(x, y, zone);
+        AreaTableEntry const* area = sAreaTableStore.LookupEntry(creature->GetAreaId());
+        std::string name = creature->GetName();
+        std::replace(name.begin(), name.end(), '|', '/');
+        char buf[256];
+        snprintf(buf, sizeof(buf), "ARPGU|%s|%s|%.1f|%.1f|%d|%s", kind, name.c_str(), x, y, int(player->GetExactDist2d(creature)),
+            area ? area->area_name : "");
+        ChatHandler(player->GetSession()).SendSysMessage(buf);
+        Rec(player, std::string("unique alert kind=") + kind + " name=" + name + " dist=" + std::to_string(int(player->GetExactDist2d(creature))));
     }
 
     std::string DescribeSuperuniques(Player* player)

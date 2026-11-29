@@ -31,6 +31,14 @@ namespace Arpg::Monsters
     // A native spawn of a creature that is in a Superunique pool (the rare's own spawn, not ours): it is despawned on sight so
     // the zone only has the Superunique version.
     bool IsNativeSuperuniqueRare(Creature* c);
+
+    // Unique alert (m10-unique-alert, owner 2026-11-29: _NPCScan misses them - its creature-cache trick sees each monster once):
+    // a hidden system line "ARPGU|<kind>|<name>|<map x>|<map y>|<yards>|<area>" for ArpgUI (UniqueAlert.lua: banner, sound,
+    // chat line, TomTom arrow, target button). Once per player and creature; kind = superunique / goblin.
+    void SendUniqueAlert(Player* player, Creature* creature, char const* kind);
+    // Classic Blizzard rares (rank rare / rare elite) within AlertRange get the same alert, kind = rare (the tick does this
+    // every 2 s; tests call it directly).
+    void ScanRaresNear(Player* player);
 }
 
 #endif

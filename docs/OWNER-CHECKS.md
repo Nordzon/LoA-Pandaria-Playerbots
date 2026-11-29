@@ -15,6 +15,15 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## P. New 2026-11-29 19:20 - ArpgUI alerts replace NPCScan (after the restart; add-on already copied into the client)
+_NPCScan and ArpgNPCScan were moved to `Interface\AddOns_disabled` (move them back to undo).
+1. A Superunique (orange), Treasure Goblin (gold) or classic Blizzard rare (blue) within ~100 yd: raid-warning banner + sound,
+   a chat line "[Unique] <name> - <area> (x, y), N yd", a TomTom arrow (if TomTom is on). Every spawn, not just once.
+2. **Queue, bottom right:** one row per alert (newest on top, up to 6, 2 min): left-click targets, right-click dismisses.
+   Alerts during a fight join the queue when the fight ends (the game blocks secure buttons in combat).
+3. `/arpgalert` toggles alerts, `/arpgalert sound`, `/arpgalert tomtom`, `/arpgalert clear`.
+> Result:
+
 ## O. New 2026-11-29 16:55 - quest rides (live, no restart)
 1. **Crisis at Splintertree:** talking to Gorka now also takes you to Kadrak at Mor'shan Ramparts.
 2. Same fix on Crossroads Caravan Pickup, Raging River Ride, SI:7 Drop, Kor'kron Drop, Up to the Citadel (if you get there).
@@ -31,7 +40,7 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 ## M. New 2026-11-29 13:20 - friendly Superuniques, Brutusk, Treasure Goblins in NPCScan (after the restart)
 1. **Superuniques of your own side** (Apothecary Falthis, Ashenvale): now hostile and attackable.
 2. **"Got Wood?" (13628):** clicking Brutusk gives the credit and teleports you to Gorka, Warsong Labor Camp (72.9, 80.4).
-3. **NPCScan:** a Treasure Goblin spawning near you triggers the _NPCScan alert (`/arpgnpcscan` shows the counts).
+3. (NPCScan dropped 2026-11-29 - see P: ArpgUI alerts instead.)
 4. **Auto-attack lost again?** Don't relog - tell me; I read `.arpg test unitstate Morda`, then `... fix`.
 > Result:
 

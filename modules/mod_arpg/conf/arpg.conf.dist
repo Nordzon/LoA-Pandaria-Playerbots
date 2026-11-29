@@ -250,6 +250,9 @@ Arpg.Superunique.Announce = 1
 Arpg.Superunique.SquareSize = 400
 Arpg.Superunique.SquareRespawn = 600
 Arpg.Superunique.SquareLeave = 120
+#    AlertRange (m10-unique-alert): yards at which a Superunique (and a new Treasure Goblin) is announced to ArpgUI (banner,
+#    sound, chat line with coordinates, TomTom arrow, target button) - once per creature. 0 = off.
+Arpg.Superunique.AlertRange = 100
 
 # --- Champions (SPEC 4.3, BALANCE §14) -----------------------------------------------
 #    An open-world creature becomes a Champion the first time a real player's scaling tick sees it (once per life).

@@ -4,7 +4,10 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
-- **NOW (2026-11-29 16:20, owner playing Morda):** m10-quest-loot done: ALL OK 44 GM files, committed + pushed. **Next:**
+- **NOW (2026-11-29 19:40, owner playing Morda):** m10-unique-alert done (NPCScan dropped; ArpgUI alerts for Superuniques,
+  goblins, classic rares + bottom-right queue), committed + pushed. **Next:** OWNER-CHECKS K-P. Open question to owner: make
+  the "of Speed" affix work mounted / stack (today: run-speed aura, ignored mounted, max-not-stack).
+- **(earlier) NOW (2026-11-29 16:20):** m10-quest-loot done: ALL OK 44 GM files, committed + pushed. **Next:**
   OWNER-CHECKS K/L/M/N. Note: after adding affixes, run `build-client-patch.py --server` (server ItemRandomSuffix.dbc) + restart.
 - **(earlier) NOW (2026-11-29 13:45, owner playing Morda):** all committed + pushed (unitstate diagnostic, goblins in ArpgNPCScan,
   68 event fix, friendly Superuniques turn hostile, Brutusk teleport). **Next:** OWNER-CHECKS K/L/M. Auto-attack loss: on the
@@ -113,6 +116,8 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-29 19:40 m10-unique-alert final: classic rares (ScanRaresNear, 2 s), bottom-right queue, _NPCScan + ArpgNPCScan moved to Interface/AddOns_disabled (ArpgNPCScan + gen_npcscan.py removed from repo). Full run 43/44 + 31 alone OK. Windows macro `near` and sDBCManager is an object (use `.`).
+- 2026-11-29 17:30 m10-unique-alert: _NPCScan sees each monster once (creature-cache trick); server now sends ARPGU lines (Superunique within 100 yd, goblin spawn) -> ArpgUI UniqueAlert.lua (banner, sound, coords, TomTom, target button). Rebuild started.
 - 2026-11-29 16:55 m10-quest-rides: gen_quest_rides.py sweep (70 click/gossip-credit quests, 19 ride-like); 6 credit-only rides get a teleport to the hand-in (SQL 2026_11_29_01, live); flight quests already had taxi links.
 - 2026-11-29 16:20 ALL OK 44 GM files. Fixes on the way: quest swap deferred to the next player update (hook freed the item -> crash 15:17), above-level items always swapped down, blank fallback by loot level + class armour type, server ItemRandomSuffix.dbc regenerated (affixes 77+ had no name rows). Overlapping test runs (rebuild while a run tested) wipe test overrides - wait for a run to end.
 - 2026-11-29 14:30 m10-quest-loot: quest rewards -> blank at player level, 464 new blanks (down-scaled blue/epic + Str mail, ids appended), spec-pass blank fallback, 10% share wearable; GM test 70. SQL applied, rebuild started.

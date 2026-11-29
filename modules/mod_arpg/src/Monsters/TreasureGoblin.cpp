@@ -5,6 +5,7 @@
 #include "Core/Charms.h"
 #include "Loot/PersonalLoot.h"
 #include "Monsters/Champions.h"
+#include "Monsters/Superuniques.h"
 #include "Scaling/WorldScaling.h"
 #include "Test/TestEvents.h"
 
@@ -336,6 +337,8 @@ namespace Arpg::Monsters
         }
         Arpg::Scaling::Pin(c, uint8(player->GetLevel()), m.goblinHealthMult, 1.0f);
         ChatHandler(player->GetSession()).PSendSysMessage("|cffffd200A Treasure Goblin appears!|r");
+        if (sArpgConfig.Get().m9.uniqueAlertRange > 0.0f)
+            Arpg::Monsters::SendUniqueAlert(player, c, "goblin");   // m10-unique-alert
         Rec(pg, "goblin spawn level=" + std::to_string(c->GetLevel()) + " hp=" + std::to_string(c->GetMaxHealth()));
         why = "goblin level=" + std::to_string(c->GetLevel()) + " hp=" + std::to_string(c->GetMaxHealth());
         return c;

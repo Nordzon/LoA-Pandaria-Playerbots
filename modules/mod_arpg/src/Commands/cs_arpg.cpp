@@ -238,6 +238,7 @@ public:
             { "weapons",  &HandleTestWeapons,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "unitstate", &HandleTestUnitState, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questreward", &HandleTestQuestReward, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "rarescan", &HandleTestRareScan, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "spellreq", &HandleTestSpellReq, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questproxy", &HandleTestQuestProxy, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "cantake",  &HandleTestCanTake,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -1337,6 +1338,29 @@ public:
             line += " item=" + std::to_string(itemId) + " canuse=" + std::to_string(uint32(p->CanUseItem(proto)));
         }
         handler->SendSysMessage(line.c_str());
+        return true;
+    }
+
+    // .arpg test rarescan <char> <entry>   (m10-unique-alert) summons creature <entry> 20 yd away for 20 s and runs the rare scan
+    // the player tick runs every 2 s (a classic rare gets the ArpgUI alert, event "unique alert kind=rare").
+    static bool HandleTestRareScan(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test rarescan <char> <entry>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        uint32 entry = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
+        if (!sObjectMgr->GetCreatureTemplate(entry))
+            return Fail(handler, "unknown creature " + t[1]);
+        Position pos = p->GetNearPosition(20.0f, 0.0f);
+        Creature* c = p->SummonCreature(entry, pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ(), 0.0f,
+            TEMPSUMMON_TIMED_DESPAWN, Milliseconds(20000));
+        if (!c)
+            return Fail(handler, "could not summon");
+        Arpg::Monsters::ScanRaresNear(p);
+        handler->PSendSysMessage("ok rarescan entry=%u rank=%u dist=%d", entry, c->GetCreatureTemplate()->rank, int(p->GetExactDist2d(c)));
         return true;
     }
 

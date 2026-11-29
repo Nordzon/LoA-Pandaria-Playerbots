@@ -12,6 +12,8 @@
 ? ok
 > .arpg config set Arpg.Test.RecordEvents 1
 ? ok
+> .arpg config set Arpg.Superunique.SquareSize 0
+? ok
 > .arpg config set Arpg.Superunique.RespawnDelay 5
 ? ok
 ~ 2500
@@ -31,6 +33,8 @@
 # The zone is told (m3 3.4).
 > .arpg test events Arpgtest
 ? superunique announce .*Morgaine the Sly.* stalks
+# ArpgUI alert (m10-unique-alert): the character standing next to her gets the hidden ARPGU line once (next tick).
+* unique alert kind=superunique name=Unique Morgaine the Sly dist=\d+
 
 # Fight: her abilities go at whoever holds her aggro (here the character: threat set by "fight"; Goldshire guards may have
 # drawn her abilities in town - so this test stands in the wilds) and hit for a % of the target's max health.
@@ -100,3 +104,14 @@
 ~ 6000
 > .arpg test setup Arpgtesttwo 20 park-stormwind
 ? ok .*\(online\)
+
+# Classic Blizzard rares get the ArpgUI alert too (m10-unique-alert, owner 2026-11-29 "drop NPC scan"): Vultros (462, rare
+# elite, in no Superunique pool) summoned next to the character.
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test rarescan Arpgtest 462
+? ok rarescan entry=462 rank=4
+> .arpg test events Arpgtest
+? unique alert kind=rare name=Vultros dist=\d+

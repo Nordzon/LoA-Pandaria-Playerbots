@@ -95,6 +95,9 @@ namespace Arpg
         uint32_t suSquareRespawnS = 600;    // Arpg.Superunique.SquareRespawn (seconds after its Superunique is gone)
         uint32_t suSquareLeaveS = 120;      // Arpg.Superunique.SquareLeave (despawn after this long with nobody near)
 
+        // Unique alert (change m10-unique-alert): ArpgUI banner when a Superunique / goblin is near
+        float uniqueAlertRange = 100.0f;    // Arpg.Superunique.AlertRange (yards; 0 = off)
+
         // Quest loot (change m10-quest-loot)
         bool questBlankRewards = true;      // Arpg.Quest.BlankRewards (a gear reward becomes its blank at your level)
 
@@ -183,6 +186,7 @@ namespace Arpg
             suSquareRespawnS = uint32_t(std::max(0, f.GetInt("Arpg.Superunique.SquareRespawn", 600)));
             suSquareLeaveS = uint32_t(std::max(10, f.GetInt("Arpg.Superunique.SquareLeave", 120)));
             questBlankRewards = f.GetBool("Arpg.Quest.BlankRewards", true);
+            uniqueAlertRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertRange", 100.0f), 0.0f, 500.0f);
         }
 
         static bool KnownKey(std::string const& key)
@@ -191,7 +195,7 @@ namespace Arpg
                                   "Arpg.Companion.Trainer", "Arpg.Companion.DualSpecCost", "Arpg.Professions.AllowClientAbandon",
                                   "Arpg.Companion.ProfessionCost", "Arpg.Companion.ProfessionLevel", "Arpg.Champion.Camp",
                                   "Arpg.Companion.ProfessionTrainer", "Arpg.Companion.RecipeShop",
-                                  "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.",
+                                  "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Superunique.AlertRange",
                                   "Arpg.Companion.FreeRespec",
                                   "Arpg.Affix.HealProcCooldown", "Arpg.Affix.HealNovaCooldown",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",

@@ -11,6 +11,9 @@
 # --- Spawn: the player's level (pinned), 8x health.
 > .arpg goblin spawn Arpgtest
 ? ok Arpgtest goblin level=60 hp=\d+
+# ArpgUI alert (m10-unique-alert): its owner gets the hidden ARPGU line at once.
+> .arpg test events Arpgtest
+? unique alert kind=goblin name=Treasure Goblin dist=\d+
 > .arpg goblin info Arpgtest
 ? goblin alive=1 fleeing=0 engaged=0
 
