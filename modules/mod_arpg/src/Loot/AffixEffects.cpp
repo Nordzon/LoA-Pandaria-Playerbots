@@ -58,6 +58,7 @@ namespace
         std::map<uint32, uint32> powerReadyAt;          // item guid -> getMSTime() when the power may fire again
         std::map<uint32, int> powerHits;                 // item guid -> hits counted (every Nth hit)
         int32 paragonMove = 0;                           // Paragon Utility: move speed above the cap (hundredths of %)
+        int32 moveApplied = 0;                           // move speed in the core's speed (ArpgHooks::SpeedMultiplier)
         std::vector<uint32> pendingCooldowns;            // spells just cast: their cooldown is shortened next update
         std::map<uint32, uint16> skills;                 // profession skill values seen (skill-up affix)
         uint32 lastSkillCheck = 0;
@@ -844,7 +845,22 @@ namespace
             }
             if (dirty)
             {
-                RefreshAura(player, Effect::MoveSpeedPct, move);
+                // Movement speed: a final multiplier in Unit::UpdateSpeed (mounted, swimming and flying too, stacks with
+                // every other speed buff - owner 2026-11-29); the old run-speed aura is removed.
+                RefreshAura(player, Effect::MoveSpeedPct, 0);
+                bool changed = false;
+                {
+                    std::lock_guard<std::mutex> l(g_lock);
+                    auto it = g_fx.find(key);
+                    if (it != g_fx.end() && it->second.moveApplied != move)
+                    {
+                        it->second.moveApplied = move;
+                        changed = true;
+                    }
+                }
+                if (changed)
+                    for (UnitMoveType t : { MOVE_RUN, MOVE_SWIM, MOVE_FLIGHT })
+                        player->UpdateSpeed(t, true);
                 RefreshAura(player, Effect::CastSpeedPct, cast);
                 RefreshAura(player, Effect::SteadyPct, steady);   // Suppression: less spell pushback
             }
@@ -891,8 +907,22 @@ namespace Arpg::Loot
         return msg;
     }
 
+    // ArpgHooks::SpeedMultiplier: 1 + the player's movement speed affixes (hundredths of a percent).
+    float SpeedMultiplierHook(Unit* unit)
+    {
+        Player* p = unit ? unit->ToPlayer() : nullptr;
+        if (!p)
+            return 1.0f;
+        std::lock_guard<std::mutex> l(g_lock);
+        auto it = g_fx.find(p->GetGUID().GetCounter());
+        if (it == g_fx.end() || it->second.moveApplied <= 0)
+            return 1.0f;
+        return 1.0f + float(it->second.moveApplied) / 10000.0f;
+    }
+
     void InstallAffixEffects()
     {
+        ArpgHooks::SpeedMultiplier = &SpeedMultiplierHook;
         ArpgHooks::LootMoney = &LootMoneyHook;
         new ArpgEffectsUnitScript();
         new ArpgEffectsPlayerScript();
@@ -955,8 +985,17 @@ namespace Arpg::Loot
             for (int i = 1; i < int(Effect::Count); ++i)
                 if (int32 v = t.Get(Effect(i)))
                     out += std::string(" ") + Core::EffectName(Effect(i)) + "=" + std::to_string(v);
-        // The live aura amounts (refreshed on the next player update after a change).
-        for (Effect e : { Effect::MoveSpeedPct, Effect::CastSpeedPct, Effect::SteadyPct })
+        // Movement speed in the core's speed (percent, as the old aura showed it) and the live aura amounts (both refreshed
+        // on the next player update after a change).
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = g_fx.find(player->GetGUID().GetCounter());
+            if (it != g_fx.end() && it->second.moveApplied > 0)
+                out += " aura_move_speed_pct=" + std::to_string(it->second.moveApplied / 100) + " speed_mult=" +
+                    std::to_string(1.0f + float(it->second.moveApplied) / 10000.0f).substr(0, 5) + " run_rate=" +
+                    std::to_string(player->GetSpeedRate(MOVE_RUN)).substr(0, 5);
+        }
+        for (Effect e : { Effect::CastSpeedPct, Effect::SteadyPct })
             if (uint32 spell = Tuning(e).spellId)
                 if (Aura* a = player->GetAura(spell))
                     if (AuraEffect* eff = a->GetEffect(0))

@@ -88,6 +88,10 @@ namespace ArpgHooks
     // mod_arpg widens them (owner 2026-11-28: "one recipe to jump several skill levels").
     using CraftSkillRangeFn = void (*)(Player* player, uint32 spellId, uint32& yellow, uint32& grey);
     TC_GAME_API extern CraftSkillRangeFn CraftSkillRange;
+    // Unit::UpdateSpeed: a final multiplier for run / swim / flight speed after the aura bonuses (mounted too, stacks with
+    // everything); mod_arpg's movement speed affixes (owner 2026-11-29: "make of Speed work at all times and stack").
+    using SpeedMultiplierFn = float (*)(Unit* unit);
+    TC_GAME_API extern SpeedMultiplierFn SpeedMultiplier;
 }
 
 #endif

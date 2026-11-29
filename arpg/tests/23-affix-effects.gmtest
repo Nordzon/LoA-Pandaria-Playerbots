@@ -60,14 +60,15 @@
 ? fx thorns dmg=\d+
 ? fx proc struck_chain dmg=\d+
 
-# --- Auras: move speed is one aura with the capped total (30%).
+# --- Move speed: the capped total (30%) as a final multiplier in the core's speed (ArpgHooks::SpeedMultiplier, owner
+# 2026-11-29: works mounted and stacks with other speed buffs); the run rate really changes.
 > .arpg test effect Arpgtest move_speed_pct 1500
 ? ok
 > .arpg test effect Arpgtest move_speed_pct 2500
 ? ok effects .*move_speed_pct=3000
 ~ 3000
 > .arpg loot effects Arpgtest
-? aura_move_speed_pct=30\b
+? aura_move_speed_pct=30 speed_mult=1\.300 run_rate=1\.[3-9]
 
 # --- CC / snare reduction (50%): a hostile snare (Hamstring) and stun (Hammer of Justice) last half as long.
 > .arpg test pack Arpgtest 49871 1

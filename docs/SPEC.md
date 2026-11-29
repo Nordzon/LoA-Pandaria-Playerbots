@@ -111,7 +111,7 @@ Every `.arpg` debug command takes an explicit character name or GUID (works over
 | of Fortitude | Suffix | Bonus armour | Armour, shield | 3% → 15% | 60 | Addon |
 | of Thorns | Suffix | Reflects % of melee damage taken | Chest, shield, shoulders | 2% → 12% | 20 | Addon |
 | of Resolve | Suffix | Shorter stun/fear/root | Helm, chest, amulet | 4% → 20% | 20 | Addon |
-| of Speed | Suffix | Movement speed (total cap `Arpg.Affix.MoveSpeedCap` 30%) | Boots only | 2% → 10% | 40 | Addon |
+| of Speed | Suffix | Movement speed (total cap `Arpg.Affix.MoveSpeedCap` 30%; on foot, mounted, swimming and flying, stacks with other speed buffs - 2026-11-29) | Boots only | 2% → 10% | 40 | Addon |
 | of Greed | Suffix | Gold find | Jewellery, helm, cloak | 5% → 40% | 40 | Addon |
 | of Fortune | Suffix | Magic find | Jewellery, helm, cloak | 3% → 25% | 30 | Addon |
 | of Wisdom | Suffix | XP and Paragon XP | Helm, ring | 2% → 10% | 30 | Addon |

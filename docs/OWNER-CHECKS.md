@@ -15,6 +15,11 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## Q. New 2026-11-29 21:00 - "of Speed" works mounted and stacks (after the restart)
+1. Boots with "of Speed" (or Long Road / Paragon move speed): you are faster on foot AND mounted (also swimming / flying), and
+   it adds on top of sprint-type buffs. `.arpg loot effects Morda` shows `speed_mult=` and `run_rate=`.
+> Result:
+
 ## P. New 2026-11-29 20:10 - ArpgUI alerts replace NPCScan (after the restart; add-on already copied into the client)
 _NPCScan and ArpgNPCScan were moved to `Interface\AddOns_disabled` (move them back to undo).
 1. Superuniques (orange), Treasure Goblins (gold), classic rares (blue) and Champions (green) within ~100 yd, every spawn.

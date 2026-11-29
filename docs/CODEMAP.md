@@ -110,4 +110,5 @@ Every edit outside `modules/mod_arpg/`. Keep this list short; each entry is a me
 | `src/server/game/Spells/Spell.cpp` | include + `ArpgHooks::GatherUnderskilled` definition; `CanOpenLock` asks it before `SPELL_FAILED_LOW_CASTLEVEL` | `// ARPG:` | m10 |
 | `src/server/game/Spells/SpellEffects.cpp` (2nd touch) | `EffectOpenLock`: an underskilled gather (let through) skips `SendLoot`; skill-up unchanged | `// ARPG:` | m10 |
 | `src/server/game/Entities/Player/Player.cpp` (6th touch) | `ArpgHooks::CraftSkillRange` definition; `UpdateCraftSkill` lets it widen the recipe yellow/grey values | `// ARPG:` | m10 |
+| `src/server/game/Entities/Unit/Unit.cpp` + `Creature/ArpgHooks.h` | `ArpgHooks::SpeedMultiplier` definition; `UpdateSpeed` multiplies run/swim/flight speed by it after the aura bonuses (mounted too, stacks) | `// ARPG:` | m10 (of Speed) |
 | `CMakeLists.txt` (root) | `enable_testing()` + `add_subdirectory(arpg/unittests)` after modules | `# ARPG:` | m1 |

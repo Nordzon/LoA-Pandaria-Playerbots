@@ -76,6 +76,9 @@
 #include "PetBattle.h"
 #include "GameEventMgr.h"
 #include "BattlegroundAnyLevel.h"  // #702 P4 (#831): Battleground.AnyLevel.PvPScaling heals (off by default)
+#include "ArpgHooks.h"   // ARPG: SpeedMultiplier
+
+ArpgHooks::SpeedMultiplierFn ArpgHooks::SpeedMultiplier = nullptr; // ARPG: set by mod_arpg
 
 float baseMoveSpeed [MAX_MOVE_TYPE] =
 {
@@ -12561,6 +12564,10 @@ void Unit::UpdateSpeed(UnitMoveType mtype, bool forced)
     float speed = std::max(non_stack_bonus, stack_bonus);
     if (main_speed_mod)
         AddPct(speed, main_speed_mod);
+
+    // ARPG: see ArpgHooks.h - item movement speed, mounted too and stacking
+    if (ArpgHooks::SpeedMultiplier && (mtype == MOVE_RUN || mtype == MOVE_SWIM || mtype == MOVE_FLIGHT))
+        speed *= ArpgHooks::SpeedMultiplier(this);
 
     switch (mtype)
     {
