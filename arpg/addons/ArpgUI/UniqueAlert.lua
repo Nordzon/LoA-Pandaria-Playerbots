@@ -104,11 +104,14 @@ ticker:SetScript("OnUpdate", function(_, dt)
     if entries[1] and GetTime() - entries[#entries].at > ROW_SECONDS then Layout() end
 end)
 
+-- TomTom v50400: AddMFWaypoint(map, floor, x, y, opts) with x/y 0-1 (AddWaypoint is the old (x, y, desc) form - passing
+-- the map there put the arrow at "x = map id", 2400 yd away; owner 2026-11-29).
 local function AddTomTom(name, x, y)
-    if not Opt("tomtom") or not TomTom or not TomTom.AddWaypoint then return end
+    if not Opt("tomtom") or not TomTom or not TomTom.AddMFWaypoint then return end
     SetMapToCurrentZone()
     local mapId, floor = GetCurrentMapAreaID(), GetCurrentMapDungeonLevel()
-    pcall(TomTom.AddWaypoint, TomTom, mapId, floor, x / 100, y / 100, { title = name, persistent = false })
+    pcall(TomTom.AddMFWaypoint, TomTom, mapId, floor, x / 100, y / 100,
+        { title = name, persistent = false, minimap = true, world = true, cleardistance = 15 })
 end
 
 ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)

@@ -116,6 +116,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-29 19:50 UniqueAlert TomTom arrow 2400 yd off: TomTom v50400 AddWaypoint is (x, y, desc) - now AddMFWaypoint(map, floor, x, y). Scan radius stays 100 yd (server check was right). Add-on copied to the client.
 - 2026-11-29 19:40 m10-unique-alert final: classic rares (ScanRaresNear, 2 s), bottom-right queue, _NPCScan + ArpgNPCScan moved to Interface/AddOns_disabled (ArpgNPCScan + gen_npcscan.py removed from repo). Full run 43/44 + 31 alone OK. Windows macro `near` and sDBCManager is an object (use `.`).
 - 2026-11-29 17:30 m10-unique-alert: _NPCScan sees each monster once (creature-cache trick); server now sends ARPGU lines (Superunique within 100 yd, goblin spawn) -> ArpgUI UniqueAlert.lua (banner, sound, coords, TomTom, target button). Rebuild started.
 - 2026-11-29 16:55 m10-quest-rides: gen_quest_rides.py sweep (70 click/gossip-credit quests, 19 ride-like); 6 credit-only rides get a teleport to the hand-in (SQL 2026_11_29_01, live); flight quests already had taxi links.
