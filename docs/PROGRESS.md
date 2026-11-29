@@ -118,6 +118,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-29 22:35 Blank bases require their bracket's FIRST level (bracket 10 -> 1, 20 -> 11 ...; was the top) so levels 1-9 get spec gear, not just cloaks; hotfix date 2026-11-29 22:30. "Saving the Young" (24623) = Lorida's bags full (start item needs a slot). Restart started.
 - 2026-11-29 22:05 Owner: queue removal of dead monsters fixed (rows grey out in combat, removed after). Event recording switched back off.
 - 2026-11-29 22:00 UniqueAlert: TomTom arrow per monster id, removed on ARPGX (dead/gone/out of range) and on x-dismiss; installed in the client (/reload).
 - 2026-11-29 21:00 Move speed affixes (of Speed, Long Road, Paragon) via new core hook ArpgHooks::SpeedMultiplier in Unit::UpdateSpeed (run/swim/flight, mounted too, stacking) instead of the run-speed aura 13889. Rebuild started.

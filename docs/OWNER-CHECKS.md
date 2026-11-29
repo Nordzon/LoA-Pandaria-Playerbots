@@ -15,6 +15,10 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## R. New 2026-11-29 22:35 - low-level gear (after the restart)
+1. Below level 10 drops should now include your armour type in every slot (blank bases from level 1), not mostly cloaks.
+> Result:
+
 ## Q. New 2026-11-29 21:00 - "of Speed" works mounted and stacks (after the restart)
 1. Boots with "of Speed" (or Long Road / Paragon move speed): you are faster on foot AND mounted (also swimming / flying), and
    it adds on top of sprint-type buffs. `.arpg loot effects Morda` shows `speed_mult=` and `run_rate=`.

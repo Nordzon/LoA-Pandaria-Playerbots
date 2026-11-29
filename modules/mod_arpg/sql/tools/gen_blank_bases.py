@@ -157,8 +157,11 @@ sql += ['DELETE FROM `item_template` WHERE `entry` BETWEEN %d AND %d;' % (FIRST_
 for b in blanks:
     nid, base, inv, cls, sub, quality, bracket, stat, main, sta = b
     sql.append('INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = %d;' % base)
-    sql.append('UPDATE `arpg_tmp_bl` SET `entry` = %d, `Quality` = %d, `stat_type1` = %d, `stat_value1` = %d, `stat_type2` = 7, '
-               '`stat_value2` = %d WHERE `entry` = %d;' % (nid, quality, stat, main, sta, base))
+    # Required level = the bracket's FIRST level (owner 2026-11-29: a level-4 priest got only cloaks - bracket 10 blanks
+    # required up to level 10, so nothing below 10 was wearable). The stats stay those of the bracket's best item.
+    sql.append('UPDATE `arpg_tmp_bl` SET `entry` = %d, `Quality` = %d, `RequiredLevel` = %d, `stat_type1` = %d, `stat_value1` = %d, '
+               '`stat_type2` = 7, `stat_value2` = %d WHERE `entry` = %d;' % (nid, quality, max(1, bracket - BRACKET + 1), stat, main,
+                                                                             sta, base))
 sql += ['UPDATE `arpg_tmp_bl` t SET %s, %s, t.`itemset` = 0, t.`RandomProperty` = 0, t.`RandomSuffix` = 0, '
         't.`ScalingStatDistribution` = 0, t.`ScalingStatValue` = 0, t.`description` = "%s";'
         % (stat_reset, spell_reset, DESCRIPTION),
@@ -167,7 +170,7 @@ sql += ['UPDATE `arpg_tmp_bl` t SET %s, %s, t.`itemset` = 0, t.`RandomProperty` 
         'DROP TEMPORARY TABLE `arpg_tmp_it`;',
         '-- The client reads the copies from the server (Item + Item-sparse hotfixes).',
         'DELETE FROM `hotfix_data` WHERE `entry` BETWEEN %d AND %d AND `type` IN (1344507586, 2442913102);' % (FIRST_ID, LAST_ID),
-        'INSERT INTO `hotfix_data` (`entry`, `type`, `hotfixDate`) SELECT `entry`, 1344507586, \'2026-11-27 09:00:00\' FROM `arpg_blank` '
-        'UNION ALL SELECT `entry`, 2442913102, \'2026-11-27 09:00:00\' FROM `arpg_blank`;']
+        'INSERT INTO `hotfix_data` (`entry`, `type`, `hotfixDate`) SELECT `entry`, 1344507586, \'2026-11-29 22:30:00\' FROM `arpg_blank` '
+        'UNION ALL SELECT `entry`, 2442913102, \'2026-11-29 22:30:00\' FROM `arpg_blank`;']
 open(OUT, 'w', encoding='utf-8', newline='\n').write('\n'.join(sql) + '\n')
 print('blanks=%d (groups=%d, down-scaled %d) -> %s' % (len(blanks), len(best), scaled, OUT))
