@@ -39,6 +39,12 @@ namespace Arpg::Monsters
     // Classic Blizzard rares (rank rare / rare elite) within AlertRange get the same alert, kind = rare (the tick does this
     // every 2 s; tests call it directly).
     void ScanRaresNear(Player* player);
+    // Each announced monster is followed: dead / gone / farther than the leave distance -> a hidden "ARPGX|<kind>|<id>" line
+    // (ArpgUI drops its queue row) and it is forgotten, so coming back within the alert distance announces it again.
+    void UpdateAlerts(Player* player);
+    // The player's own distances (ArpgUI options -> ".alertrange set <alert> <leave>"); 0 = the arpg.conf defaults.
+    void SetAlertRanges(Player* player, float alert, float leave);
+    void GetAlertRanges(Player* player, float& alert, float& leave);
 }
 
 #endif

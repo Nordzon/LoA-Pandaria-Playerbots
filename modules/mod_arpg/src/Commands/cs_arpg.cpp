@@ -411,9 +411,15 @@ public:
             { "data", &HandleMyProfessionsData, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "abandon", &HandleMyProfessionsAbandon, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
         };
+        // .alertrange set <alert> <leave> - ArpgUI alert distances for this character (m10-unique-alert)
+        static std::vector<ChatCommand> playerAlertRangeTable =
+        {
+            { "set", &HandleMyAlertRange, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+        };
         static std::vector<ChatCommand> commandTable =
         {
             { "arpg",    arpgTable,       rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "alertrange", playerAlertRangeTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "paragon", playerParagonTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lootpet", playerLootPetTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lootfilter", playerFilterTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
@@ -1136,6 +1142,22 @@ public:
     // .ahinfo data <itemId> <suffixId> <buyout>   "ARPGA|<item>|<suffix>|<buyout>|<lines>" for the first auction of that item,
     // suffix and buyout (copper) in any auction house; nothing when it has no affix lines. The auction list packet only
     // carries enchant slots 0-7 (client format), our affix lines live in slots 8-12, so the tooltip asks for them.
+    // .alertrange set <alert> <leave>   (player, ArpgUI) the character's alert / leave distances; 0 0 = the server defaults.
+    // Answers with a hidden "ARPGA|<alert>|<leave>" line.
+    static bool HandleMyAlertRange(ChatHandler* handler, char const* args)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() == 2)
+            Arpg::Monsters::SetAlertRanges(p, float(std::atof(t[0].c_str())), float(std::atof(t[1].c_str())));
+        float alert = 0.0f, leave = 0.0f;
+        Arpg::Monsters::GetAlertRanges(p, alert, leave);
+        handler->PSendSysMessage("ARPGA|%d|%d", int(alert), int(leave));
+        return true;
+    }
+
     static bool HandleMyAhInfoData(ChatHandler* handler, char const* args)
     {
         Player* p = Me(handler);

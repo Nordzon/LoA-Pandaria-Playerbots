@@ -84,7 +84,9 @@ namespace
     std::unordered_map<uint32, uint64> g_lastKilledBy;               // player guid -> corpse guid
     std::unordered_map<uint32, uint32> g_lastTick;                   // player guid -> getMSTime
     std::unordered_map<uint64, SquareState> g_squares;               // square key -> its Superunique
-    std::unordered_map<uint32, std::unordered_set<uint64>> g_alerted; // player guid -> creatures already announced
+    struct Announced { std::string kind; uint64 counter = 0; };
+    std::unordered_map<uint32, std::unordered_map<uint64, Announced>> g_alerted;   // player guid -> announced creatures
+    std::unordered_map<uint32, std::pair<float, float>> g_alertRanges;          // player guid -> (alert, leave) yards
     std::unordered_map<uint32, uint32> g_lastRareScan;               // player guid -> getMSTime of the last rare scan
     uint32 g_nextSlot = 0;
 
@@ -425,8 +427,10 @@ namespace
             }
         }
 
-        // Unique alert (m10-unique-alert): the first time a live Superunique is within AlertRange of this player.
-        if (float range = s.m9.uniqueAlertRange; range > 0.0f)
+        // Unique alert (m10-unique-alert): the first time a live Superunique is within the player's alert distance.
+        float range = 0.0f, leaveRange = 0.0f;
+        Arpg::Monsters::GetAlertRanges(p, range, leaveRange);
+        if (range > 0.0f)
         {
             std::vector<uint64> nearby;   // ("near" is a Windows macro)
             {
@@ -453,7 +457,10 @@ namespace
                 }
             }
             if (scan)
+            {
                 Arpg::Monsters::ScanRaresNear(p);
+                Arpg::Monsters::UpdateAlerts(p);
+            }
         }
 
         // Abilities: one per tick for each Superunique fighting this player.
@@ -800,7 +807,9 @@ namespace Arpg::Monsters
 
     void ScanRaresNear(Player* player)
     {
-        float const range = sArpgConfig.Get().m9.uniqueAlertRange;
+        float range = 0.0f, leave = 0.0f;
+        if (player)
+            GetAlertRanges(player, range, leave);
         if (!player || range <= 0.0f || !player->IsInWorld())
             return;
         std::list<Unit*> units;
@@ -812,23 +821,83 @@ namespace Arpg::Monsters
             Creature* c = u->ToCreature();
             if (!c)
                 continue;
+            // Champions (their "Champion <name>" copy has the rare portrait): their own kind, so ArpgUI can filter them
+            // (owner 2026-11-29 "track champions in the queue, but not get notified").
+            bool const champion = Arpg::Monsters::IsChampion(c);
             CreatureTemplate const* t = c->GetCreatureTemplate();
-            if (!t || (t->rank != CREATURE_ELITE_RARE && t->rank != CREATURE_ELITE_RAREELITE))
+            if (!t || (!champion && t->rank != CREATURE_ELITE_RARE && t->rank != CREATURE_ELITE_RAREELITE))
                 continue;
             {
                 std::lock_guard<std::mutex> l(g_lock);
                 if (g_byGuid.count(c->GetGUID().GetRawValue()))
                     continue;   // one of ours: announced as a Superunique
-                if (!c->IsAlive())
-                {
-                    // Dead (or despawned for its Superunique): its next life is announced again.
-                    g_alerted[player->GetGUID().GetCounter()].erase(c->GetGUID().GetRawValue());
-                    continue;
-                }
             }
-            if (Arpg::Monsters::IsNativeSuperuniqueRare(c))
+            if (!c->IsAlive() || player->GetExactDist2d(c) > range)
+                continue;       // dead ones are dropped by UpdateAlerts (their next life is announced again)
+            {
+            }
+            if (!champion && Arpg::Monsters::IsNativeSuperuniqueRare(c))
                 continue;       // replaced by its Unique version on sight
-            SendUniqueAlert(player, c, "rare");
+            SendUniqueAlert(player, c, champion ? "champion" : "rare");
+        }
+    }
+
+    void SetAlertRanges(Player* player, float alert, float leave)
+    {
+        if (!player)
+            return;
+        std::lock_guard<std::mutex> l(g_lock);
+        if (alert <= 0.0f && leave <= 0.0f)
+            g_alertRanges.erase(player->GetGUID().GetCounter());
+        else
+            g_alertRanges[player->GetGUID().GetCounter()] = { std::clamp(alert, 20.0f, 500.0f), std::clamp(leave, 50.0f, 2000.0f) };
+    }
+
+    void GetAlertRanges(Player* player, float& alert, float& leave)
+    {
+        M9Settings const& m = sArpgConfig.Get().m9;
+        alert = m.uniqueAlertRange;
+        leave = m.uniqueLeaveRange;
+        if (alert <= 0.0f)
+            return;     // switched off on the server
+        std::lock_guard<std::mutex> l(g_lock);
+        auto it = g_alertRanges.find(player->GetGUID().GetCounter());
+        if (it != g_alertRanges.end())
+        {
+            alert = it->second.first;
+            leave = it->second.second;
+        }
+        leave = std::max(leave, alert + 10.0f);
+    }
+
+    void UpdateAlerts(Player* player)
+    {
+        if (!player || !player->GetSession())
+            return;
+        float alert = 0.0f, leave = 0.0f;
+        GetAlertRanges(player, alert, leave);
+        std::vector<std::pair<uint64, Announced>> list;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = g_alerted.find(player->GetGUID().GetCounter());
+            if (it == g_alerted.end())
+                return;
+            list.assign(it->second.begin(), it->second.end());
+        }
+        for (auto const& kv : list)
+        {
+            Creature* c = ObjectAccessor::GetCreature(*player, ObjectGuid(kv.first));
+            bool const gone = !c || !c->IsAlive() || c->GetMapId() != player->GetMapId();
+            if (!gone && player->GetExactDist2d(c) <= leave)
+                continue;
+            {
+                std::lock_guard<std::mutex> l(g_lock);
+                g_alerted[player->GetGUID().GetCounter()].erase(kv.first);
+            }
+            char buf[96];
+            snprintf(buf, sizeof(buf), "ARPGX|%s|%llu", kv.second.kind.c_str(), (unsigned long long)kv.second.counter);
+            ChatHandler(player->GetSession()).SendSysMessage(buf);
+            Rec(player, std::string("unique alert removed kind=") + kv.second.kind + (gone ? " gone" : " far"));
         }
     }
 
@@ -841,7 +910,7 @@ namespace Arpg::Monsters
             auto& seen = g_alerted[player->GetGUID().GetCounter()];
             if (seen.size() > 2000)
                 seen.clear();
-            if (!seen.insert(creature->GetGUID().GetRawValue()).second)
+            if (!seen.emplace(creature->GetGUID().GetRawValue(), Announced{ kind, creature->GetGUID().GetCounter() }).second)
                 return;
         }
         float x = creature->GetPositionX(), y = creature->GetPositionY();
@@ -851,8 +920,9 @@ namespace Arpg::Monsters
         std::string name = creature->GetName();
         std::replace(name.begin(), name.end(), '|', '/');
         char buf[256];
-        snprintf(buf, sizeof(buf), "ARPGU|%s|%s|%.1f|%.1f|%d|%s", kind, name.c_str(), x, y, int(player->GetExactDist2d(creature)),
-            area ? area->area_name : "");
+        // Last field: the creature's id, so ArpgUI can dismiss one monster for good (its respawn keeps the id).
+        snprintf(buf, sizeof(buf), "ARPGU|%s|%s|%.1f|%.1f|%d|%s|%llu", kind, name.c_str(), x, y, int(player->GetExactDist2d(creature)),
+            area ? area->area_name : "", (unsigned long long)creature->GetGUID().GetCounter());
         ChatHandler(player->GetSession()).SendSysMessage(buf);
         Rec(player, std::string("unique alert kind=") + kind + " name=" + name + " dist=" + std::to_string(int(player->GetExactDist2d(creature))));
     }

@@ -115,3 +115,6 @@
 ? ok rarescan entry=462 rank=4
 > .arpg test events Arpgtest
 ? unique alert kind=rare name=Vultros dist=\d+
+# Followed after the alert: the summon despawns after 20 s -> "ARPGX" (ArpgUI drops its queue row), event "removed ... gone".
+> .arpg test events Arpgtest
+*35 unique alert removed kind=rare gone

@@ -253,6 +253,9 @@ Arpg.Superunique.SquareLeave = 120
 #    AlertRange (m10-unique-alert): yards at which a Superunique (and a new Treasure Goblin) is announced to ArpgUI (banner,
 #    sound, chat line with coordinates, TomTom arrow, target button) - once per creature. 0 = off.
 Arpg.Superunique.AlertRange = 100
+#    AlertLeaveRange: an announced monster farther than this (or dead / gone) is dropped from the ArpgUI queue and announced
+#    again when you come back within AlertRange. Both can be changed per character in ArpgUI's options (".alertrange set").
+Arpg.Superunique.AlertLeaveRange = 350
 
 # --- Champions (SPEC 4.3, BALANCE §14) -----------------------------------------------
 #    An open-world creature becomes a Champion the first time a real player's scaling tick sees it (once per life).

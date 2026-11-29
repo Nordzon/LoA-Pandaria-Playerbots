@@ -16,6 +16,9 @@
 ? ok Arpgtest champion entry=49871 tag=Champion Blackrock Battle Worg level=21 band=15 hp=\d+ minions=[23] affixes=[12] \[
 # Only soft affixes or the Enchanted ones (unlocked at 15); Arcane Caster needs 25.
 ! Arcane Caster
+# ArpgUI alert (m10-unique-alert): a Champion near a real player is announced as its own kind "champion" (rare scan, 2 s).
+> .arpg test events Arpgtest
+* unique alert kind=champion name=Champion Blackrock Battle Worg dist=\d+
 
 # The scaling tick leaves a Champion alone (pinned).
 ~ 2500

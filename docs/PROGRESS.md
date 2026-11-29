@@ -4,7 +4,9 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
-- **NOW (2026-11-29 19:40, owner playing Morda):** m10-unique-alert done (NPCScan dropped; ArpgUI alerts for Superuniques,
+- **NOW (2026-11-29 20:45, owner playing Morda):** m10-unique-alert v3 done, ALL OK 44, pushed. **Next:** OWNER-CHECKS K-P;
+  open question: "of Speed" affix mounted / stacking.
+- **(earlier) NOW (2026-11-29 19:40):** m10-unique-alert done (NPCScan dropped; ArpgUI alerts for Superuniques,
   goblins, classic rares + bottom-right queue), committed + pushed. **Next:** OWNER-CHECKS K-P. Open question to owner: make
   the "of Speed" affix work mounted / stack (today: run-speed aura, ignored mounted, max-not-stack).
 - **(earlier) NOW (2026-11-29 16:20):** m10-quest-loot done: ALL OK 44 GM files, committed + pushed. **Next:**
@@ -116,6 +118,8 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-29 20:35 Unique alert v3: server follows announced monsters (UpdateAlerts: dead/gone/beyond leave 350 -> ARPGX, re-announced when back within 100), per-character distances from ArpgUI sliders (`.alertrange set`), x-dismiss until logout. Rebuild started.
+- 2026-11-29 20:10 Unique alert v2: Champions as their own kind (rare scan saw their Rare-portrait copies), creature id in ARPGU, ArpgUI options panel (Queue/Alert per kind, Champions queue-only), queue rolling 10 no expiry + x dismiss/ignore. Rebuild started.
 - 2026-11-29 19:50 UniqueAlert TomTom arrow 2400 yd off: TomTom v50400 AddWaypoint is (x, y, desc) - now AddMFWaypoint(map, floor, x, y). Scan radius stays 100 yd (server check was right). Add-on copied to the client.
 - 2026-11-29 19:40 m10-unique-alert final: classic rares (ScanRaresNear, 2 s), bottom-right queue, _NPCScan + ArpgNPCScan moved to Interface/AddOns_disabled (ArpgNPCScan + gen_npcscan.py removed from repo). Full run 43/44 + 31 alone OK. Windows macro `near` and sDBCManager is an object (use `.`).
 - 2026-11-29 17:30 m10-unique-alert: _NPCScan sees each monster once (creature-cache trick); server now sends ARPGU lines (Superunique within 100 yd, goblin spawn) -> ArpgUI UniqueAlert.lua (banner, sound, coords, TomTom, target button). Rebuild started.

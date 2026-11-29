@@ -15,13 +15,15 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
-## P. New 2026-11-29 19:20 - ArpgUI alerts replace NPCScan (after the restart; add-on already copied into the client)
+## P. New 2026-11-29 20:10 - ArpgUI alerts replace NPCScan (after the restart; add-on already copied into the client)
 _NPCScan and ArpgNPCScan were moved to `Interface\AddOns_disabled` (move them back to undo).
-1. A Superunique (orange), Treasure Goblin (gold) or classic Blizzard rare (blue) within ~100 yd: raid-warning banner + sound,
-   a chat line "[Unique] <name> - <area> (x, y), N yd", a TomTom arrow (if TomTom is on). Every spawn, not just once.
-2. **Queue, bottom right:** one row per alert (newest on top, up to 6, 2 min): left-click targets, right-click dismisses.
-   Alerts during a fight join the queue when the fight ends (the game blocks secure buttons in combat).
-3. `/arpgalert` toggles alerts, `/arpgalert sound`, `/arpgalert tomtom`, `/arpgalert clear`.
+1. Superuniques (orange), Treasure Goblins (gold), classic rares (blue) and Champions (green) within ~100 yd, every spawn.
+2. **Options:** Esc > Interface > AddOns > "ArpgUI Alerts" (or `/arpgalert`): per type "Queue" and "Alert" (banner, sound,
+   chat line, TomTom arrow), plus sound / TomTom. Default: all on, Champions queue only.
+3. **Queue, bottom right:** rolling last 10. Click a row = target it. Its x = remove it and ignore that monster until you log
+   out ("Forget dismissed monsters" undoes it). A monster that dies, despawns or is farther than the leave distance (350 yd)
+   leaves the queue and comes back when you are within the alert distance (100 yd) again - both sliders in the options.
+4. Old persistent TomTom arrows: `/way reset all`.
 > Result:
 
 ## O. New 2026-11-29 16:55 - quest rides (live, no restart)
