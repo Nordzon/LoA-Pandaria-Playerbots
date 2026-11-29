@@ -113,6 +113,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-29 16:55 m10-quest-rides: gen_quest_rides.py sweep (70 click/gossip-credit quests, 19 ride-like); 6 credit-only rides get a teleport to the hand-in (SQL 2026_11_29_01, live); flight quests already had taxi links.
 - 2026-11-29 16:20 ALL OK 44 GM files. Fixes on the way: quest swap deferred to the next player update (hook freed the item -> crash 15:17), above-level items always swapped down, blank fallback by loot level + class armour type, server ItemRandomSuffix.dbc regenerated (affixes 77+ had no name rows). Overlapping test runs (rebuild while a run tested) wipe test overrides - wait for a run to end.
 - 2026-11-29 14:30 m10-quest-loot: quest rewards -> blank at player level, 464 new blanks (down-scaled blue/epic + Str mail, ids appended), spec-pass blank fallback, 10% share wearable; GM test 70. SQL applied, rebuild started.
 - 2026-11-29 13:45 Full run 41/43 (30-champions nuke timing, 60-goblins 3/4 gear) - both PASS on rerun (7 files ALL OK 13:42); committed + pushed.

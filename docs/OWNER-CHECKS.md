@@ -15,6 +15,12 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## O. New 2026-11-29 16:55 - quest rides (live, no restart)
+1. **Crisis at Splintertree:** talking to Gorka now also takes you to Kadrak at Mor'shan Ramparts.
+2. Same fix on Crossroads Caravan Pickup, Raging River Ride, SI:7 Drop, Kor'kron Drop, Up to the Citadel (if you get there).
+   "To the Summit" / "To New Thalanaar" already fly you (real flight paths).
+> Result:
+
 ## N. New 2026-11-29 14:30 - quest loot at your level, wearable blues/epics (after the restart)
 1. **Quest rewards:** take a gear reward: in the bags it becomes a "Blank base" of the same slot/type/quality at your level
    with a full set of our affixes (the quest window still shows the original).
