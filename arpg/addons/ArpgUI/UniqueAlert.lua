@@ -54,8 +54,19 @@ panel:Hide()
 local entries, pending = {}, false   -- newest first: { kind, name, x, y, area, id }
 local Layout
 
+-- TomTom arrows per monster id: removed when the monster dies / despawns / is out of range (ARPGX) or is dismissed
+-- (owner 2026-11-29: "tomtom arrows are not clearing after killing a unique").
+local arrows = {}
+local function RemoveTomTom(id)
+    local uid = id and arrows[id]
+    if not uid then return end
+    arrows[id] = nil
+    if TomTom and TomTom.RemoveWaypoint then pcall(TomTom.RemoveWaypoint, TomTom, uid) end
+end
+
 local function Dismiss(e)
     if not e then return end
+    RemoveTomTom(e.id)
     if e.id and e.id ~= "" then ignored[e.id] = true end
     for j, x in ipairs(entries) do
         if x == e then table.remove(entries, j) break end
@@ -84,6 +95,7 @@ for i = 1, MAX_ROWS do
             e.dismissed = true
             b:SetText("|cff808080" .. e.name .. " (dismissed)|r")
             x:Hide()
+            RemoveTomTom(e.id)
             ignored[e.id or ""] = true
             pending = true
         else
@@ -126,13 +138,15 @@ local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:SetScript("OnEvent", function() if pending then Layout() end end)
 
-local function AddTomTom(name, x, y)
+local function AddTomTom(id, name, x, y)
     if not Opt("tomtom") or not TomTom or not TomTom.AddMFWaypoint then return end
+    RemoveTomTom(id)   -- a respawn: one arrow per monster
     SetMapToCurrentZone()
     local mapId, floor = GetCurrentMapAreaID(), GetCurrentMapDungeonLevel()
     -- TomTom v50400: AddMFWaypoint(map, floor, x, y, opts), x/y 0-1 (AddWaypoint is the old (x, y, desc) form)
-    pcall(TomTom.AddMFWaypoint, TomTom, mapId, floor, x / 100, y / 100,
+    local ok, uid = pcall(TomTom.AddMFWaypoint, TomTom, mapId, floor, x / 100, y / 100,
         { title = name, persistent = false, minimap = true, world = true, cleardistance = 15 })
+    if ok and uid then arrows[id] = uid end
 end
 
 local function SendRanges()
@@ -146,6 +160,7 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
         -- Dead, gone or farther than the leave distance: the row goes (it comes back with a new ARPGU).
         local _, kind, id = strsplit("|", msg)
         id = (kind or "") .. ":" .. (id or "")
+        RemoveTomTom(id)
         for i = #entries, 1, -1 do
             if entries[i].id == id then table.remove(entries, i) end
         end
@@ -163,7 +178,7 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
         if Opt("sound") then PlaySound("RaidWarning") end
         DEFAULT_CHAT_FRAME:AddMessage(string.format("%s[%s]|r %s - %s (%.1f, %.1f), %d yd", k.color, k.label, name,
             (area and area ~= "") and area or GetZoneText(), x, y, dist))
-        AddTomTom(name, x, y)
+        AddTomTom(id, name, x, y)
     end
     if Opt(kind .. "_queue") then
         for i = #entries, 1, -1 do   -- the same monster again (a respawn): move it to the top
