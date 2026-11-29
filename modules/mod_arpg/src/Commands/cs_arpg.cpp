@@ -1,5 +1,6 @@
 // .arpg commands. Every command takes an explicit character name (works over SOAP, which has no selected target).
 #include "Items/Stacks.h"
+#include "Items/Binding.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
 #include "Character/Gathering.h"
@@ -468,7 +469,7 @@ public:
         std::string wskills = Arpg::Character::ApplyAnyWeaponSkills();
         std::string squests = Arpg::Character::LoadStartQuests();
         std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " +
-            Arpg::Items::ApplyStacks() + ", " + Arpg::Character::LoadProfessionShop() +
+            Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Character::LoadProfessionShop() +
             ", " + Arpg::Character::LoadGatherNodes();
         handler->PSendSysMessage("%s %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s", ok ? "ok" : "error:", msg.c_str(), loot.c_str(), fx.c_str(), zones.c_str(),
             subst.c_str(), uniq.c_str(), champ.c_str(), su.c_str(), pot.c_str(), dun.c_str(), comp.c_str(), mounts.c_str(), blanks.c_str(), wskills.c_str(), squests.c_str(), m9.c_str());

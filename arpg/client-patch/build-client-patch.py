@@ -476,6 +476,32 @@ def build_levelup_mute(files):
     return muted
 
 
+def build_no_binding(files):
+    """No soulbound (owner 2026-11-29): Item-sparse.db2 with Bonding 1-3 (pickup / equip / use) set to 0, except account-bound
+    items - the same rule as mod_arpg Items/Binding (Arpg.Items.NoBinding). The tooltip line and the "will bind it to you"
+    prompts come from this client file. Source: the server's extracted (fully patched) enUS copy."""
+    if not conf_int('Arpg.Items.NoBinding', 1):
+        return 0
+    src = os.path.join(SERVER_DBC_DIR, 'enUS', 'Item-sparse.db2')
+    d = bytearray(open(src, 'rb').read())
+    magic, rc, fc, rs, ss, _, _, _, mn, mx, _, _ = struct.unpack('<4s11I', bytes(d[:48]))
+    assert magic == b'WDB2' and rs == fc * 4, 'unexpected Item-sparse.db2 layout'
+    off = 48 + ((mx - mn + 1) * 6 if mx else 0)
+    assert off + rc * rs + ss == len(d), 'Item-sparse.db2 size mismatch'
+    FLAGS, BONDING, ACCOUNT = 2, 99, 0x08000000   # field indices (DB2Structure ItemSparseEntry), ITEM_PROTO_FLAG_BIND_TO_ACCOUNT
+    changed = 0
+    for i in range(rc):
+        o = off + i * rs
+        b = struct.unpack_from('<I', d, o + BONDING * 4)[0]
+        if b in (1, 2, 3) and not (struct.unpack_from('<I', d, o + FLAGS * 4)[0] & ACCOUNT):
+            struct.pack_into('<I', d, o + BONDING * 4, 0)
+            changed += 1
+    path = os.path.join(OUT_DIR, 'Item-sparse.client.db2')
+    open(path, 'wb').write(d)
+    files[b'DBFilesClient\Item-sparse.db2'] = path
+    return changed
+
+
 def build_mpq(files, mpq_path):
     """files: {inner name (bytes): local path}. Plain MPQ v4 entries (the unlocked exe loads plain files)."""
     s = ctypes.WinDLL(DLL)
@@ -532,6 +558,7 @@ def main():
     if locks:
         files[b'DBFilesClient\\Lock.dbc'] = lock_dbc
     levelup = build_levelup_mute(files)
+    unbound = build_no_binding(files)
     spells = 0
     write_potion_addon_data()   # the potion tooltip text now comes from ArpgUI (Potions.lua) instead of Spell.dbc
     write_affix_addon_data()    # corpse-loot preview lines (ArpgUI LootTooltip.lua)
@@ -548,6 +575,7 @@ def main():
     print(f'  + {len(srows)} random-suffix rows ({srows[0][0]}..{srows[-1][0]}) for 5 lines + item names')
     print(f'  + CharBaseInfo: {pairs} race x class pairs (any race, any class)')
     print(f'  + Spell: {spells} potion tooltips (% heal / mana, shared cooldown)')
+    print(f'  + no soulbound: {unbound} items do not bind (Item-sparse.db2)' if unbound else '  + binding: stock')
     print(f'  + level-up glow hidden, {levelup} level-up sounds muted' if levelup else '  + level-up effect: stock')
     print(f'  + Lock: {locks} herb / ore / fishing skill requirements lifted (gather anywhere)')
     print(f'  + weapon skills: widened={wskills[0]} mainhand={wskills[1]} (server prints the same on startup)' if wskills

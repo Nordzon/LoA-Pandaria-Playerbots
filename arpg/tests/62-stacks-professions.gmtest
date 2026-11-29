@@ -58,3 +58,18 @@
 
 > .arpg config set Arpg.Test.RecordEvents 0
 ? ok
+
+# No soulbound (owner 2026-11-29, Arpg.Items.NoBinding): bind-on-pickup Suncrown Hauberk (22985) and the Hearthstone no longer
+# bind; a given BoP item is not soulbound; quest items (Bloodtalon Whistle 52283) keep their quest binding.
+> .arpg stacks bonding 22985
+? ok bonding item=22985 now=0 stock=1
+> .arpg stacks bonding 6948
+? ok bonding item=6948 now=0 stock=1
+> .arpg stacks bonding 52283
+? ok bonding item=52283 now=4 stock=4
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg stacks bound Arpgtest 22985
+? ok Arpgtest item=22985 soulbound=0 freed=0
+> .arpg test clearbags Arpgtest
+? ok

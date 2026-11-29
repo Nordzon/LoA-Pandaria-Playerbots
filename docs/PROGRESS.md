@@ -4,7 +4,10 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
-- **NOW (2026-11-29 20:45, owner playing Morda):** m10-unique-alert v3 done, ALL OK 44, pushed. **Next:** OWNER-CHECKS K-P;
+- **NOW (2026-11-29 23:15, owner playing Nordica/Lorida):** no-soulbound live + client patch installed; full run 43/44 + 69
+  alone OK; pushed. **Next:** OWNER-CHECKS K-S; Unique-corpse-in-queue report pending (event recording on). Note for the
+  owner: tests switch Champion camps / squares off server-wide while they run (offer: keep tests off the live world).
+- **(earlier) NOW (2026-11-29 20:45, owner playing Morda):** m10-unique-alert v3 done, ALL OK 44, pushed. **Next:** OWNER-CHECKS K-P;
   "of Speed" mounted + stacking done (core hook SpeedMultiplier), ALL OK 44 21:54, pushed.
 - **(earlier) NOW (2026-11-29 19:40):** m10-unique-alert done (NPCScan dropped; ArpgUI alerts for Superuniques,
   goblins, classic rares + bottom-right queue), committed + pushed. **Next:** OWNER-CHECKS K-P. Open question to owner: make
@@ -118,6 +121,8 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-29 23:15 Full run 43/44 (69: event log flooded by scaling lines -> event check dropped), 69 alone OK. Owner saw no Champions during the run: smoke pins Camps 0 server-wide.
+- 2026-11-29 23:00 No soulbound: Items/Binding (Arpg.Items.NoBinding: template Bonding 1-3 -> 0 except account-bound, frees bound items at login), client patch Item-sparse.db2 (54935 items). Patch install needs the client closed. Rebuild started.
 - 2026-11-29 22:35 Blank bases require their bracket's FIRST level (bracket 10 -> 1, 20 -> 11 ...; was the top) so levels 1-9 get spec gear, not just cloaks; hotfix date 2026-11-29 22:30. "Saving the Young" (24623) = Lorida's bags full (start item needs a slot). Restart started.
 - 2026-11-29 22:05 Owner: queue removal of dead monsters fixed (rows grey out in combat, removed after). Event recording switched back off.
 - 2026-11-29 22:00 UniqueAlert: TomTom arrow per monster id, removed on ARPGX (dead/gone/out of range) and on x-dismiss; installed in the client (/reload).

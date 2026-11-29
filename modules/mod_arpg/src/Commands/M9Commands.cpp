@@ -5,6 +5,7 @@
 #include "Charms/Charms.h"
 #include "Dungeons/Rifts.h"
 #include "Items/Stacks.h"
+#include "Items/Binding.h"
 #include "Loot/GiveItem.h"
 #include "Monsters/TreasureGoblin.h"
 #include "World/Shrines.h"
@@ -496,6 +497,35 @@ namespace Arpg::Commands
         return true;
     }
 
+    // .arpg stacks bonding <itemId>          the item's binding now and stock (no-soulbound, 2026-11-29)
+    bool HandleStacksBonding(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1)
+            return Fail(handler, "usage: .arpg stacks bonding <itemId>");
+        handler->PSendSysMessage("ok %s", Arpg::Items::DescribeBonding(Num(t[0])).c_str());
+        return true;
+    }
+
+    // .arpg stacks bound <char> <itemId>     gives the item, reports whether it is soulbound, frees bound ones (login path)
+    bool HandleStacksBound(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg stacks bound <char> <itemId>");
+        if (!p)
+            return false;
+        if (t.size() != 2)
+            return Fail(handler, "usage: .arpg stacks bound <char> <itemId>");
+        bool mailed = false;
+        Item* item = Arpg::Loot::GiveItem(p, Num(t[1]), 1, 0, "Binding test", mailed, false);
+        if (!item)
+            return Fail(handler, "could not give the item");
+        bool const bound = item->IsSoulBound();
+        int const freed = Arpg::Items::UnbindItems(p);
+        handler->PSendSysMessage("ok %s item=%u soulbound=%u freed=%d", p->GetName().c_str(), Num(t[1]), bound ? 1u : 0u, freed);
+        return true;
+    }
+
     bool HandleStacksApply(ChatHandler* handler, char const* /*args*/)
     {
         handler->PSendSysMessage("ok %s", Arpg::Items::ApplyStacks().c_str());
@@ -509,6 +539,8 @@ namespace Arpg::Commands
             { "info",  &HandleStacksInfo,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "apply", &HandleStacksApply, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "give",  &HandleStacksGive,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "bonding", &HandleStacksBonding, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "bound", &HandleStacksBound, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         return t;
     }

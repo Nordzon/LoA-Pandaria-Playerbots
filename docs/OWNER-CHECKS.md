@@ -15,6 +15,11 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## S. New 2026-11-29 23:00 - no soulbound (after the restart AND the client patch reinstall)
+1. Tooltips no longer say "Binds when picked up / equipped"; no "will bind it to you" prompts when looting or equipping.
+2. Items that were already soulbound are tradeable / mailable / sellable on the AH after your next login.
+> Result:
+
 ## R. New 2026-11-29 22:35 - low-level gear (after the restart)
 1. Below level 10 drops should now include your armour type in every slot (blank bases from level 1), not mostly cloaks.
 > Result:

@@ -1,5 +1,6 @@
 // mod_arpg entry point: Pandaria ARPG layer (see docs/SPEC.md). Called by the generated modules/ModulesLoader.cpp.
 #include "Items/Stacks.h"
+#include "Items/Binding.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
 #include "Character/Gathering.h"
@@ -80,6 +81,7 @@ namespace
             Arpg::World::LoadShrineData();
             Arpg::Dungeons::LoadRiftData();
             Arpg::Items::ApplyStacks();
+            Arpg::Items::ApplyNoBinding();
             Arpg::Character::LoadProfessionShop();
             Arpg::Character::LoadGatherNodes();
         }
@@ -111,6 +113,7 @@ void AddSC_mod_arpg()
     Arpg::Loot::InstallLootBeam();
     Arpg::Character::InstallProfessionGuard();    // m9-stacks-trainer: refuse the client abandon, log changes
     Arpg::Character::InstallProfessionShop();     // m10: companion profession trainers + recipe shop
+    Arpg::Items::InstallNoBinding();               // no soulbound (2026-11-29)
     Arpg::Character::InstallGathering();          // gather at any skill (failed = skill-up only), 2-4x materials
     Arpg::Charms::InstallCharms();        // m9: charm drops are kill extras (before the planner)
     Arpg::World::InstallShrines();
