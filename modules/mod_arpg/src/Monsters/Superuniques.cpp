@@ -655,6 +655,7 @@ namespace Arpg::Monsters
     {
         std::unordered_map<uint32, Def> defs;
         std::unordered_map<uint32, std::vector<uint32>> pools;
+        uint32 unfightable = 0;
         std::unordered_map<uint32, std::vector<Point>> points;
         std::unordered_map<uint32, std::vector<Ability>> kits;
         std::vector<Core::MonsterBand> bands;
@@ -663,8 +664,18 @@ namespace Arpg::Monsters
             {
                 Field* f = r->Fetch();
                 Def d{ f[0].GetUInt32(), f[1].GetUInt32(), f[2].GetUInt32(), f[3].GetUInt32(), f[4].GetUInt32(), 0 };
-                if (!sObjectMgr->GetCreatureTemplate(d.entry))
+                CreatureTemplate const* ct = sObjectMgr->GetCreatureTemplate(d.entry);
+                if (!ct)
                     continue;
+                // Never a creature one can't fight (owner 2026-11-30: an untargetable "Unique Ash'ari Crystal"): not selectable,
+                // not attackable, immune to players, a trigger, or no real creature type (scenery / quest props).
+                if ((ct->unit_flags & (UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_IMMUNE_TO_PC)) ||
+                    (ct->flags_extra & CREATURE_FLAG_EXTRA_TRIGGER) || ct->type == CREATURE_TYPE_NOT_SPECIFIED ||
+                    ct->type == CREATURE_TYPE_TOTEM || ct->type == CREATURE_TYPE_GAS_CLOUD)
+                {
+                    ++unfightable;
+                    continue;
+                }
                 defs[d.id] = d;
                 pools[d.zone].push_back(d.id);
             } while (r->NextRow());
@@ -714,7 +725,8 @@ namespace Arpg::Monsters
         g_points = points;
         g_kits = kits;
         g_bands = bands;
-        return std::to_string(defs.size()) + " superuniques in " + std::to_string(pools.size()) + " zones";
+        return std::to_string(defs.size()) + " superuniques in " + std::to_string(pools.size()) + " zones (" +
+            std::to_string(unfightable) + " unfightable skipped)";
     }
 
     void InstallSuperuniques()

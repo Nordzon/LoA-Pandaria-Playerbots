@@ -123,6 +123,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-30 09:03 Untargetable "Unique Ash'ari Crystal": pool had 5 unfightable creatures (Ash'ari Crystal, Reth'hedron's Target, Plague Sprayer, Nightmare Figment, Vern - not selectable / trigger / no type / immune to PC); LoadSuperuniqueData skips them, gen_superuniques.py filters them. Rebuild started.
 - 2026-11-30 07:40 Loot filter presets (8 rules, "off ..." = listed not applied; checkbox per rule, "Add presets", new characters get them), upgrade check only when an enabled rule uses vs=; full run 42/44 (33: test expected the list format - fixed, passes alone; 68: event output capped at 30 lines, raised to 120 - takes effect at the next build).
 - 2026-11-30 07:12 Paladin shield kept coming off: the loot filter's upgrade check called Player::FindEquipSlot, which unequips the off-hand when asked about ranged weapons / staves; own InventoryType->slot table now (no side effects), `.arpg filter upgradecheck`, GM test 33. Rebuild started.
 - 2026-11-29 23:35 TomTom arrow 1600 yd off for a square Superunique across a zone border (coords on the monster's zone map, arrow on the player's): ARPGU now ends with the zone; ArpgUI MapAreas.lua (generated from WorldMapArea.dbc, 265 zones) picks the map. Needs client restart (new toc file). Rebuild started.
