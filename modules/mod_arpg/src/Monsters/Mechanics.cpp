@@ -13,6 +13,7 @@
 #include "Map.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "Random.h"
 #include "ScriptMgr.h"
 #include "Spell.h"
 #include "SpellInfo.h"
@@ -30,7 +31,7 @@ namespace
 {
     uint32 const CompanionEntry = 1000001;   // Loot/LootPet
 
-    struct ShapeDef { std::string name; Arpg::Core::GroundShape shape; float size; };
+    struct ShapeDef { std::string name; Arpg::Core::GroundShape shape; float size; uint32 castMs = 0; };   // castMs 0 = Arpg.Mechanic.CastMs
     struct Placed { float ox, oy, oz, angle; std::vector<Arpg::Core::GroundCircle> circles; };
 
     struct State
@@ -40,7 +41,8 @@ namespace
         bool completed = false;   // the carrier cast finished (AfterCast)
         uint32 carrier = 0;
         uint32 nextAt = 0;        // getMSTime() when the next mechanic may start
-        uint32 index = 0;         // alternates interruptible / solid
+        uint32 gen = 0;           // which mechanic the scheduled checks belong to
+        uint32 castMs = 0;        // this mechanic's cast (shape's cast_ms or Arpg.Mechanic.CastMs)
         std::string shape;
         Placed placed;
         std::vector<ObjectGuid> markers;
@@ -115,13 +117,16 @@ namespace
                 at->Remove();
     }
 
-    void Finish(Creature* c);
+    void Finish(Creature* c, uint32 gen);
 
     bool Start(Player* p, Creature* c, ShapeDef const& def, bool interruptible, std::string& out)
     {
         Arpg::M9Settings const m = M();
         SpellInfo const* art = sSpellMgr->GetSpellInfo(m.mechArtSpell);
         uint32 const carrier = interruptible ? m.mechCarrierInterrupt : m.mechCarrierSolid;
+        // Faster with the player's level (5.0 s at 10 -> 3.4 s at 90); the shape's cast_ms is its base.
+        uint32 const castMs = Arpg::Core::MechanicCastMs(def.castMs ? def.castMs : m.mechCastMs, int(p->GetLevel()),
+            m.mechCastBaseLevel, m.mechCastStepMs, m.mechCastStepLevels, m.mechCastMinMs);
         if (!art || !sSpellMgr->GetSpellInfo(carrier))
         {
             out = "missing art / carrier spell";
@@ -152,9 +157,11 @@ namespace
                 return false;
             }
             st.active = true;
+            ++st.gen;
             st.interruptible = interruptible;
             st.completed = false;
             st.carrier = carrier;
+            st.castMs = castMs;
             st.shape = def.name;
             st.placed = pl;
             st.markers.clear();
@@ -169,7 +176,7 @@ namespace
             if (wz < pl.oz - 20.0f)
                 wz = pl.oz;
             AreaTrigger* at = new AreaTrigger;
-            at->SetArpgOverrides(circle.r / 8.0f, int32(m.mechCastMs + 400));   // Earthquake art is ~8 yd at scale 1
+            at->SetArpgOverrides(circle.r / 8.0f, int32(castMs + 400));   // Earthquake art is ~8 yd at scale 1
             if (!at->CreateAreaTrigger(c->GetMap()->GenerateLowGuid<HighGuid::AreaTrigger>(), 0, c, art, Position(wx, wy, wz)))
             {
                 delete at;
@@ -190,9 +197,27 @@ namespace
         bool const casting = curSpell && curSpell->GetSpellInfo()->Id == carrier;
         int32 const castTime = casting ? curSpell->GetCastTime() : -1;
         ObjectGuid const cg = c->GetGUID();
+        uint32 gen = 0;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            gen = g_state[cg.GetRawValue()].gen;
+        }
+        // Interruptible: checked every 250 ms - once the cast is gone (kick, stun, silence) the markers go at once (owner
+        // 2026-11-30: "the earthquake animation continues after the cast is interrupted").
+        if (interruptible)
+            for (uint32 t = 250; t + 300 < castMs; t += 250)
+                c->Schedule(Milliseconds(t), [cg, carrier, gen](Unit* u)
+                {
+                    Creature* cc = u ? u->ToCreature() : nullptr;
+                    if (!cc || cc->GetGUID() != cg)
+                        return;
+                    Spell* cur = cc->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                    if (!cur || cur->GetSpellInfo()->Id != carrier)
+                        Finish(cc, gen);
+                });
         // "Not interrupted" = still casting the carrier just before the end (a cast can also fail its last check, e.g. range,
         // without AfterCast; the player saw a full cast bar, so it goes off). AfterCast sets it too.
-        c->Schedule(Milliseconds(m.mechCastMs > 400 ? m.mechCastMs - 300 : m.mechCastMs / 2), [cg, carrier](Unit* u)
+        c->Schedule(Milliseconds(castMs > 400 ? castMs - 300 : castMs / 2), [cg, carrier, gen](Unit* u)
         {
             Creature* cc = u ? u->ToCreature() : nullptr;
             if (!cc || cc->GetGUID() != cg)
@@ -202,18 +227,18 @@ namespace
             {
                 std::lock_guard<std::mutex> l(g_lock);
                 auto it = g_state.find(cg.GetRawValue());
-                if (it != g_state.end() && it->second.active)
+                if (it != g_state.end() && it->second.active && it->second.gen == gen)
                     it->second.completed = true;
             }
         });
-        c->Schedule(Milliseconds(m.mechCastMs + 150), [cg](Unit* u)
+        c->Schedule(Milliseconds(castMs + 150), [cg, gen](Unit* u)
         {
             if (Creature* cc = u ? u->ToCreature() : nullptr)
                 if (cc->GetGUID() == cg)
-                    Finish(cc);
+                    Finish(cc, gen);
         });
         std::string const name = c->GetName();
-        SendLine(p, "ARPGM|start|" + std::string(interruptible ? "1" : "0") + "|" + std::to_string(m.mechCastMs) + "|" + def.name + "|" + name);
+        SendLine(p, "ARPGM|start|" + std::string(interruptible ? "1" : "0") + "|" + std::to_string(castMs) + "|" + def.name + "|" + name);
         out = "mechanic shape=" + def.name + " interruptible=" + (interruptible ? "1" : "0") + " circles=" +
             std::to_string(markers.size()) + " casting=" + (casting ? "1" : "0") + " carrier=" + std::to_string(carrier) +
             " cast_ms=" + std::to_string(castTime);
@@ -221,18 +246,17 @@ namespace
         return true;
     }
 
-    void Finish(Creature* c)
+    void Finish(Creature* c, uint32 gen)
     {
         State st;
         {
             std::lock_guard<std::mutex> l(g_lock);
             auto it = g_state.find(c->GetGUID().GetRawValue());
-            if (it == g_state.end() || !it->second.active)
+            if (it == g_state.end() || !it->second.active || it->second.gen != gen)
                 return;
             st = it->second;
             it->second.active = false;
-            it->second.nextAt = getMSTime() + M().mechEveryMs;
-            ++it->second.index;
+            it->second.nextAt = getMSTime() + urand(M().mechEveryMinMs, M().mechEveryMaxMs);   // 10-15 s
         }
         Arpg::M9Settings const m = M();
         Player* target = ObjectAccessor::FindPlayer(st.target);   // may have left the map (dodged by teleport)
@@ -339,7 +363,7 @@ namespace
         std::lock_guard<std::mutex> l(g_lock);
         auto it = g_state.find(caster->GetGUID().GetRawValue());
         if (it != g_state.end() && it->second.active && it->second.carrier == spellId)
-            castTime = int32(m.mechCastMs);
+            castTime = int32(it->second.castMs ? it->second.castMs : m.mechCastMs);
     }
 }
 
@@ -348,13 +372,14 @@ namespace Arpg::Monsters
     std::string LoadMechanicData()
     {
         std::vector<ShapeDef> shapes;
-        if (QueryResult r = WorldDatabase.Query("SELECT name, size FROM arpg_mechanic_shape WHERE enabled = 1 ORDER BY name"))
+        if (QueryResult r = WorldDatabase.Query("SELECT name, size, cast_ms FROM arpg_mechanic_shape WHERE enabled = 1 ORDER BY name"))
             do
             {
                 Field* f = r->Fetch();
                 ShapeDef d;
                 d.name = f[0].GetString();
                 d.size = f[1].GetFloat();
+                d.castMs = std::min<uint32>(f[2].GetUInt32(), 15000);
                 if (Arpg::Core::GroundShapeFromName(d.name, d.shape) && d.size > 0.0f)
                     shapes.push_back(d);
             } while (r->NextRow());
@@ -407,7 +432,7 @@ namespace Arpg::Monsters
             auto it = g_state.find(key);
             if (it == g_state.end())
             {
-                g_state[key].nextAt = now + m.mechFirstMs;   // the fight just started
+                g_state[key].nextAt = now + urand(m.mechFirstMinMs, m.mechFirstMaxMs);   // the fight just started: 4-8 s
                 return;
             }
             if (it->second.active || int32(now - it->second.nextAt) < 0)
@@ -418,12 +443,8 @@ namespace Arpg::Monsters
         ShapeDef interruptible, solid;
         if (!ShapesOf(id, interruptible, solid))
             return;
-        uint32 index = 0;
-        {
-            std::lock_guard<std::mutex> l(g_lock);
-            index = g_state[key].index;
-        }
-        bool const useInterruptible = index % 2 == 0;
+        // Which of its two goes off is random each time (owner 2026-11-30: "randomize interruptible/uninterruptible").
+        bool const useInterruptible = urand(0, 1) == 0;
         std::string out;
         if (!Start(p, c, useInterruptible ? interruptible : solid, useInterruptible, out))
         {

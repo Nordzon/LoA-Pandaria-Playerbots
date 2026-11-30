@@ -278,12 +278,21 @@ Arpg.Superunique.DropTable = "1:90/9/1, 50:80/15/5, 90:70/20/10"
 #    (carrier spells: CarrierInterruptible "Pyroblast" / CarrierSolid "Molten Rain", both dummy), Earthquake markers
 #    (ArtSpell) that stay put, then an explosion (BoomSmall under BoomSmallBelow yd radius, else BoomBig) and a hit of
 #    HitPct % of current health on everyone inside circles HitZonePct % of the drawn radius (the loot companion
-#    CompanionPct % of that). Always aimed at the real player within Range yd. FirstMs after the fight starts, then every
-#    EveryMs. Skills: two from arpg_superunique_skill per Superunique + a stun (<= StunCapMs) from player level StunLevel.
+#    CompanionPct % of that). Always aimed at the real player within Range yd. Which of the two goes off is random.
+#    Cast time: the shape's cast_ms (arpg_mechanic_shape; 0 = CastMs) up to CastBaseLevel, then CastStepMs shorter every
+#    CastStepLevels levels (5.0 s at 10 -> 3.4 s at 90), at least CastMinMs. Cadence: first cast FirstMinMs-FirstMaxMs
+#    after the fight starts, then every EveryMinMs-EveryMaxMs (random). Skills: two from arpg_superunique_skill per
+#    Superunique + a stun (<= StunCapMs) from player level StunLevel.
 Arpg.Mechanic.Enabled = 1
 Arpg.Mechanic.CastMs = 5000
-Arpg.Mechanic.EveryMs = 15000
-Arpg.Mechanic.FirstMs = 6000
+Arpg.Mechanic.CastBaseLevel = 10
+Arpg.Mechanic.CastStepMs = 200
+Arpg.Mechanic.CastStepLevels = 10
+Arpg.Mechanic.CastMinMs = 1500
+Arpg.Mechanic.FirstMinMs = 4000
+Arpg.Mechanic.FirstMaxMs = 8000
+Arpg.Mechanic.EveryMinMs = 10000
+Arpg.Mechanic.EveryMaxMs = 15000
 Arpg.Mechanic.HitPct = 90
 Arpg.Mechanic.CompanionPct = 50
 Arpg.Mechanic.HitZonePct = 95

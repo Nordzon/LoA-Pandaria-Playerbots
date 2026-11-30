@@ -71,3 +71,14 @@ TEST(mechanics_hit_zone_still_covers_the_middle_of_filled_shapes)
         CHECK(InsideCircles(hit, 0, 0));
     }
 }
+
+TEST(mechanics_cast_time_shortens_with_level)
+{
+    CHECK_EQ(MechanicCastMs(5000, 1, 10, 200, 10, 1000), 5000u);
+    CHECK_EQ(MechanicCastMs(5000, 10, 10, 200, 10, 1000), 5000u);
+    CHECK_EQ(MechanicCastMs(5000, 19, 10, 200, 10, 1000), 5000u);
+    CHECK_EQ(MechanicCastMs(5000, 20, 10, 200, 10, 1000), 4800u);
+    CHECK_EQ(MechanicCastMs(5000, 55, 10, 200, 10, 1000), 4200u);
+    CHECK_EQ(MechanicCastMs(5000, 90, 10, 200, 10, 1000), 3400u);   // owner: level 90 casts in 3.4 s
+    CHECK_EQ(MechanicCastMs(2000, 90, 10, 200, 10, 1500), 1500u);   // floor
+}

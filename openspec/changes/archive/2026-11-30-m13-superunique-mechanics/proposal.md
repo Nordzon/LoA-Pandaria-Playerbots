@@ -98,3 +98,9 @@ from player level 60 (trinkets) a **5th: a stun of at most 2 s** (3 s left to le
   nova (with its radius-4 centre circle), X and spiral ring the Superunique; circle, square, triangle, checkers and meteors
   land on the player.
 - ArpgUI: DBM-style countdown (5..1), "INTERRUPT <name>!" or "MOVE!" banner, optional sounds; our own code.
+
+## Owner follow-ups after the first play (2026-11-30 23:30-23:55)
+- Markers vanish at once when the interruptible cast is interrupted (250 ms checks).
+- Interruptible / not is random each time (not alternating).
+- Cast time scales with the player: 5.0 s at level 10, 0.2 s faster every 10 levels (3.4 s at 90); base per shape in
+  `arpg_mechanic_shape.cast_ms` (0 = `Arpg.Mechanic.CastMs`). Cadence: first 4-8 s into the fight, then every 10-15 s.

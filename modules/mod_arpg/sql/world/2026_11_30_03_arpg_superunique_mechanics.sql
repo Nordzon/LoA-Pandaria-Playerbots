@@ -5,21 +5,31 @@ CREATE TABLE IF NOT EXISTS `arpg_mechanic_shape` (
   `name`    VARCHAR(16)      NOT NULL COMMENT 'Core/GroundShapes name',
   `size`    FLOAT            NOT NULL COMMENT 'yd: width / length / outer radius (see GroundShapes.h); cone length follows the distance',
   `enabled` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  `cast_ms` INT UNSIGNED     NOT NULL DEFAULT 5000 COMMENT 'cast bar / countdown; 0 = Arpg.Mechanic.CastMs',
   PRIMARY KEY (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='mod_arpg Superunique ground mechanic shapes (two per Superunique, by id)';
 
-REPLACE INTO `arpg_mechanic_shape` (`name`, `size`, `enabled`) VALUES
-('circle',   16, 1),
-('cone',     20, 1),
-('square',   20, 1),
-('triangle', 20, 1),
-('nova',     18, 1),   -- centre circle radius ~4 + rings at ~8 / ~16 (owner pick)
-('checkers', 25, 1),
-('x',        30, 1),
-('spiral',   30, 1),
-('lane',     30, 1),
-('halfmoon', 24, 1),
-('meteors',  32, 1);
+-- cast_ms came after the first version: add it to an existing table (idempotent).
+SET @arpg_c := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()
+                AND TABLE_NAME = 'arpg_mechanic_shape' AND COLUMN_NAME = 'cast_ms');
+SET @arpg_s := IF(@arpg_c = 0, 'ALTER TABLE `arpg_mechanic_shape` ADD COLUMN `cast_ms` INT UNSIGNED NOT NULL DEFAULT 5000', 'SELECT 1');
+PREPARE arpg_st FROM @arpg_s;
+EXECUTE arpg_st;
+DEALLOCATE PREPARE arpg_st;
+
+-- cast_ms = how long the player has to react (cast bar + countdown); 0 = Arpg.Mechanic.CastMs. Owner may lower it.
+REPLACE INTO `arpg_mechanic_shape` (`name`, `size`, `enabled`, `cast_ms`) VALUES
+('circle',   16, 1, 5000),
+('cone',     20, 1, 5000),
+('square',   20, 1, 5000),
+('triangle', 20, 1, 5000),
+('nova',     18, 1, 5000),   -- centre circle radius ~4 + rings at ~8 / ~16 (owner pick)
+('checkers', 25, 1, 5000),
+('x',        30, 1, 5000),
+('spiral',   30, 1, 5000),
+('lane',     30, 1, 5000),
+('halfmoon', 24, 1, 5000),
+('meteors',  32, 1, 5000);
 
 CREATE TABLE IF NOT EXISTS `arpg_superunique_skill` (
   `spell_id`         INT UNSIGNED     NOT NULL,

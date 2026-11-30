@@ -58,6 +58,13 @@ namespace Arpg::Core
         second = (first + 1 + (h / n) % (n - 1)) % n;   // never equal to first
     }
 
+    uint32_t MechanicCastMs(uint32_t baseMs, int level, int baseLevel, uint32_t stepMs, int stepLevels, uint32_t minMs)
+    {
+        int const steps = (level > baseLevel && stepLevels > 0) ? (level - baseLevel) / stepLevels : 0;
+        int64_t const ms = int64_t(baseMs) - int64_t(steps) * int64_t(stepMs);
+        return uint32_t(std::max<int64_t>(ms, int64_t(minMs)));
+    }
+
     float ConeLengthFor(float distance, float minLen, float maxLen)
     {
         return std::clamp(distance / 0.92f, minLen, maxLen);

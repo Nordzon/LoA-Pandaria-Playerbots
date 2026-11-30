@@ -26,6 +26,10 @@ namespace Arpg::Core
     // n < 2 -> both 0.
     void PickTwo(uint32_t id, uint32_t salt, uint32_t n, uint32_t& first, uint32_t& second);
 
+    // Cast time by player level (owner 2026-11-30: "we learn the game and we get better"): baseMs up to baseLevel, then
+    // stepMs shorter every stepLevels levels (5000 at 10, -200 per 10 -> 3400 at 90), never below minMs.
+    uint32_t MechanicCastMs(uint32_t baseMs, int level, int baseLevel, uint32_t stepMs, int stepLevels, uint32_t minMs);
+
     // Cone length so its largest circle lands on the player at `distance` (circle centres at 0.92 of the length).
     float ConeLengthFor(float distance, float minLen, float maxLen);
 }

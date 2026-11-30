@@ -134,6 +134,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-30 23:55 m13 owner follow-ups: markers vanish at once on interrupt (250 ms checks, per-mechanic generation), random interruptible/solid, cast time 5.0 s at 10 -0.2 s per 10 levels (Core MechanicCastMs + unit test, base per shape arpg_mechanic_shape.cast_ms), cadence first 4-8 s / then 10-15 s; test 73 OK, 132 unit tests.
 - 2026-11-30 23:30 m13 done: 2 ground mechanics + 2 pool skills (+ stun from 60) per Superunique, ArpgUI countdown; bugs found by test 73 (movement-interrupted carrier, 95% zone hole in square/triangle, dangling settings ref) fixed; committed, archived.
 - 2026-11-30 22:55 m13 implemented (rules, runtime, cast-time hook, skill pool + stuns, ArpgUI countdown, GM test 73); full run next.
 - 2026-11-30 22:30 m13 spike reviewed live with the owner: Earthquake area triggers (scaled), 11 shapes from circles, explosion mix 60081/46419 (76841 crashes the client), nova with centre circle; design approved, implementing.

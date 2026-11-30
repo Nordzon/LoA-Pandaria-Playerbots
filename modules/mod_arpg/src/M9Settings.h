@@ -121,8 +121,14 @@ namespace Arpg
         // Superunique ground mechanics (change m13-superunique-mechanics, Monsters/Mechanics)
         bool mechEnabled = true;            // Arpg.Mechanic.Enabled
         uint32_t mechCastMs = 5000;         // Arpg.Mechanic.CastMs (cast bar + countdown)
-        uint32_t mechEveryMs = 15000;       // Arpg.Mechanic.EveryMs (between two mechanics of one Superunique)
-        uint32_t mechFirstMs = 6000;        // Arpg.Mechanic.FirstMs (after the fight starts)
+        int mechCastBaseLevel = 10;         // Arpg.Mechanic.CastBaseLevel (CastMs up to this level ...)
+        uint32_t mechCastStepMs = 200;      // Arpg.Mechanic.CastStepMs (... then this much shorter ...)
+        int mechCastStepLevels = 10;        // Arpg.Mechanic.CastStepLevels (... every this many levels)
+        uint32_t mechCastMinMs = 1500;      // Arpg.Mechanic.CastMinMs
+        uint32_t mechFirstMinMs = 4000;     // Arpg.Mechanic.FirstMinMs / FirstMaxMs: first cast after the fight starts
+        uint32_t mechFirstMaxMs = 8000;
+        uint32_t mechEveryMinMs = 10000;    // Arpg.Mechanic.EveryMinMs / EveryMaxMs: between two casts of one Superunique
+        uint32_t mechEveryMaxMs = 15000;
         int mechHitPct = 90;                // Arpg.Mechanic.HitPct (% of current health)
         int mechCompanionPct = 50;          // Arpg.Mechanic.CompanionPct (% of the hit the loot companion takes)
         int mechHitZonePct = 95;            // Arpg.Mechanic.HitZonePct (damage circle radius vs the drawn one)
@@ -235,8 +241,14 @@ namespace Arpg
             imbueRerollEssences = std::clamp(f.GetInt("Arpg.Imbue.RerollEssences", 5), 0, 999);
             mechEnabled = f.GetBool("Arpg.Mechanic.Enabled", true);
             mechCastMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.CastMs", 5000), 1000, 15000));
-            mechEveryMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.EveryMs", 15000), 3000, 600000));
-            mechFirstMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.FirstMs", 6000), 0, 600000));
+            mechCastBaseLevel = std::clamp(f.GetInt("Arpg.Mechanic.CastBaseLevel", 10), 1, 100);
+            mechCastStepMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.CastStepMs", 200), 0, 5000));
+            mechCastStepLevels = std::clamp(f.GetInt("Arpg.Mechanic.CastStepLevels", 10), 1, 100);
+            mechCastMinMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.CastMinMs", 1500), 500, 15000));
+            mechFirstMinMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.FirstMinMs", 4000), 0, 600000));
+            mechFirstMaxMs = std::max(mechFirstMinMs, uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.FirstMaxMs", 8000), 0, 600000)));
+            mechEveryMinMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.EveryMinMs", 10000), 2000, 600000));
+            mechEveryMaxMs = std::max(mechEveryMinMs, uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.EveryMaxMs", 15000), 2000, 600000)));
             mechHitPct = std::clamp(f.GetInt("Arpg.Mechanic.HitPct", 90), 0, 100);
             mechCompanionPct = std::clamp(f.GetInt("Arpg.Mechanic.CompanionPct", 50), 0, 100);
             mechHitZonePct = std::clamp(f.GetInt("Arpg.Mechanic.HitZonePct", 95), 50, 100);

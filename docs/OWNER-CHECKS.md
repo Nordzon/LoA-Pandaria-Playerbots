@@ -16,8 +16,10 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 ## X. New 2026-11-30 - Superunique ground mechanics (after the restart AND a full client restart: new add-on file)
-1. Fight a Superunique: after ~6 s it casts (cast bar) one of its two ground mechanics, then every ~15 s, alternating:
-   the interruptible one ("INTERRUPT <name>!" + 5..1 countdown) and the one with the shield on the cast bar ("MOVE!").
+1. Fight a Superunique: 4-8 s in it casts (cast bar) one of its two ground mechanics, then every 10-15 s, at random
+   the interruptible one ("INTERRUPT <name>!" + countdown) or the one with the shield on the cast bar ("MOVE!"). The cast
+   is 5.0 s at level 10, 0.2 s faster every 10 levels (3.4 s at 90). Kick it -> the circles vanish at once.
+   Tuning: `arpg_mechanic_shape.cast_ms` (base per shape), `Arpg.Mechanic.*` in arpg.conf.
 2. Earthquake circles show the area; at 0 they explode. Inside: 90% of your current health. Interrupt (kick / stun /
    silence) the interruptible one and the circles vanish. Your companion takes half.
 3. Skills: two "ordinary" skills per Superunique from a bigger pool; from level 60 a short stun (max 2 s).
