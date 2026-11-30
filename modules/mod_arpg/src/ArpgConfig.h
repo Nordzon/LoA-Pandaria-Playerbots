@@ -6,6 +6,7 @@
 #include "Core/LevelCurve.h"
 #include "Core/Scaling.h"
 #include "Core/Paragon.h"
+#include "Core/DropTable.h"
 #include "M9Settings.h"
 
 #include <mutex>
@@ -44,7 +45,8 @@ namespace Arpg
         uint32_t superuniqueVisualAura = 117230; // Arpg.Superunique.VisualAura (same glow on Superuniques; 0 = none)
         uint32_t lootBeamAura = 120720;    // Arpg.Loot.BeamAura (light beam on corpses worth looting; owner pick; 0 = none)
         uint32_t lootBeamMinQuality = 2;   // Arpg.Loot.BeamMinQuality (2 green, 3 blue ...)
-        float championLootBlueChancePct = 25.0f; // Arpg.Champion.LootBlueChance (extra blue in the loot floor)
+        // Arpg.Champion.DropTable (m12-drop-tables): one item per kill, green/blue/Unique % by level, interpolated
+        std::vector<Arpg::Core::DropPoint> championDrops = Arpg::Core::ParseDropTable("1:95/5/0, 50:90/9/1, 90:80/15/5");
         uint32_t championChillSpell = 6136;      // Arpg.Champion.ChillSpell (Cold Enchanted slow aura)
         float championSparkChancePct = 25.0f;    // Arpg.Champion.SparkChance (Lightning Enchanted, per hit)
         uint32_t championNukeSpell = 133;        // Arpg.Champion.NukeSpell (Arcane Caster cast; damage replaced by % of max health)
@@ -54,9 +56,8 @@ namespace Arpg
         bool superuniqueEnabled = true;          // Arpg.Superunique.Enabled
         int superuniquePerZone = 3;              // Arpg.Superunique.PerZone
         uint32_t superuniqueRespawnDelaySec = 300; // Arpg.Superunique.RespawnDelay
-        float superuniqueUniqueChancePct = 10.0f;  // Arpg.Superunique.UniqueChance
-        float superuniqueUniqueStepPct = 5.0f;     // Arpg.Superunique.UniqueBadLuckStep
-        bool superuniqueSharedBadLuck = true;      // Arpg.Superunique.SharedBadLuck (one counter for all Superuniques)
+        // Arpg.Superunique.DropTable (m12-drop-tables, no bad-luck counter)
+        std::vector<Arpg::Core::DropPoint> superuniqueDrops = Arpg::Core::ParseDropTable("1:90/9/1, 50:80/15/5, 90:70/20/10");
         float superuniqueScale = 1.4f;             // Arpg.Superunique.Scale
         float superuniquePatrolRadius = 15.0f;     // Arpg.Superunique.PatrolRadius (yards around its point; 0 = stand)
         bool superuniqueAnnounce = true;           // Arpg.Superunique.Announce (zone message on spawn)
@@ -104,17 +105,17 @@ namespace Arpg
         bool blankEnabled = true;           // Arpg.Blank.Enabled
         uint32_t blankDropChance = 10;      // Arpg.Blank.DropChance (% per affix-eligible gear drop)
         bool blankCrafted = true;           // Arpg.Blank.Crafted (crafted gear comes out as its blank)
-        uint32_t blankEssenceGreen = 5;     // Arpg.Blank.EssenceCost.Green (companion shop)
-        uint32_t blankEssenceBlue = 15;     // Arpg.Blank.EssenceCost.Blue
-        uint32_t blankEssenceEpic = 45;     // Arpg.Blank.EssenceCost.Epic
+        uint32_t blankEssenceGreen = 15;    // Arpg.Blank.EssenceCost.Green (companion shop)
+        uint32_t blankEssenceBlue = 45;     // Arpg.Blank.EssenceCost.Blue
+        uint32_t blankEssenceEpic = 135;    // Arpg.Blank.EssenceCost.Epic
         int salvageEssencePerAffix = 1;     // Arpg.Salvage.EssencePerAffix
         int salvageUniqueBonus = 5;         // Arpg.Salvage.UniqueBonus
         int salvageAscendedBonus = 3;       // Arpg.Salvage.AscendedBonus
         int salvageMaxQuality = 3;          // Arpg.Salvage.MaxQuality (3 = blue)
         bool salvageIncludeUniques = false; // Arpg.Salvage.IncludeUniques
-        int catalystCostLesser = 10;        // Arpg.Catalyst.EssenceCostLesser (essences per catalyst at the companion)
-        int catalystCostGreater = 30;       // Arpg.Catalyst.EssenceCostGreater
-        int catalystCostGrand = 90;         // Arpg.Catalyst.EssenceCostGrand
+        int catalystCostLesser = 30;        // Arpg.Catalyst.EssenceCostLesser (essences per catalyst at the companion)
+        int catalystCostGreater = 90;       // Arpg.Catalyst.EssenceCostGreater
+        int catalystCostGrand = 270;        // Arpg.Catalyst.EssenceCostGrand
         float catalystChampionChancePct = 25.0f;     // Arpg.Catalyst.ChampionChance (% per Champion leader kill)
         float catalystSuperuniqueChancePct = 100.0f; // Arpg.Catalyst.SuperuniqueChance
         bool catalystAutoUse = false;       // Arpg.Catalyst.AutoUse (m11-crafting: normal recipes no longer use them up)

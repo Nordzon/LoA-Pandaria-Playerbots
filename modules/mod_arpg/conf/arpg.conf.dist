@@ -106,10 +106,10 @@ Arpg.StartQuests.Enabled = 1
 Arpg.Catalyst.AutoUse = 0
 Arpg.Catalyst.ChampionChance = 25
 Arpg.Catalyst.SuperuniqueChance = 100
-#    Price at the companion ("Buy catalysts"), in Salvaged Essence.
-Arpg.Catalyst.EssenceCostLesser = 10
-Arpg.Catalyst.EssenceCostGreater = 30
-Arpg.Catalyst.EssenceCostGrand = 90
+#    Price at the companion ("Buy catalysts"), in Salvaged Essence (tripled 2026-11-30: professions should matter early).
+Arpg.Catalyst.EssenceCostLesser = 30
+Arpg.Catalyst.EssenceCostGreater = 90
+Arpg.Catalyst.EssenceCostGrand = 270
 
 # --- Playing with friends (m8, owner 2026-11-27) -------------------------------------------
 #    PersonalLoot: when a group with several real players kills a monster, the killer gets the corpse as usual and every
@@ -147,9 +147,9 @@ Arpg.MountShop.Price = 5000
 Arpg.Blank.Enabled = 1
 Arpg.Blank.DropChance = 10
 Arpg.Blank.Crafted = 1
-Arpg.Blank.EssenceCost.Green = 5
-Arpg.Blank.EssenceCost.Blue = 15
-Arpg.Blank.EssenceCost.Epic = 45
+Arpg.Blank.EssenceCost.Green = 15
+Arpg.Blank.EssenceCost.Blue = 45
+Arpg.Blank.EssenceCost.Epic = 135
 
 #    Arpg.Quest.BlankRewards  (m10-quest-loot, owner 2026-11-29) 1 = a green/blue/epic gear quest reward becomes its blank
 #                             (same slot, item type, quality and main stat) at your level when it lands in the bags, and rolls
@@ -265,14 +265,13 @@ Arpg.Potion.DropMult = 1
 
 # --- Superuniques (SPEC 4.3, BALANCE §14) ---------------------------------------------
 #    Zones with a pool (arpg_superunique) keep PerZone alive while a real player is in the zone; RespawnDelay seconds after a
-#    kill a DIFFERENT one spawns at one of its points. Kill: 40% orb, a guaranteed blue, Unique chance + step per kill without.
+#    kill a DIFFERENT one spawns at one of its points. Kill: 40% orb + one item from DropTable.
 Arpg.Superunique.Enabled = 1
 Arpg.Superunique.PerZone = 3
 Arpg.Superunique.RespawnDelay = 300
-Arpg.Superunique.UniqueChance = 10
-Arpg.Superunique.UniqueBadLuckStep = 5
-#    SharedBadLuck 1 = one bad-luck counter for all Superuniques (owner 2026-11-27); 0 = one counter per Superunique.
-Arpg.Superunique.SharedBadLuck = 1
+#    DropTable: the one item a kill gives each player, "level:green/blue/unique" in percent, linear between the levels
+#    (fractional rates; outside them the nearest point). Unique = this Superunique's own Unique. No bad-luck counter.
+Arpg.Superunique.DropTable = "1:90/9/1, 50:80/15/5, 90:70/20/10"
 Arpg.Superunique.Scale = 1.4
 #    Arpg.Superunique.PatrolRadius  yards it roams around its spawn point (0 = stands still)
 #    Arpg.Superunique.Announce      1 = zone message "<name> stalks <area>!" when one spawns
@@ -299,8 +298,8 @@ Arpg.Superunique.AlertLeaveRange = 350
 #    Arpg.Champion.Chance          % extra random Champions per creature on top of the camps (rares and bosses never)
 #    Arpg.Champion.Scale           model size multiplier (0 = unchanged)
 #    Arpg.Champion.VisualAura      spell id of a glow aura on the Champion (0 = none until one is picked in game)
-#    Arpg.Champion.LootBlueChance  % chance the loot floor adds a blue (it always adds a green); items looted from a
-#                                  Champion roll +1 affix tier
+#    Arpg.Champion.DropTable       the one item a kill gives each player, "level:green/blue/unique" % (linear between the
+#                                  levels; Unique = a random Unique); items looted from a Champion roll +1 affix tier
 Arpg.Champion.Enabled = 1
 #    Arpg.Champion.EntryOffset / Arpg.Superunique.EntryOffset: tag copies of creature templates ("Champion <name>" rank Rare,
 #    "Unique <name>" rank Rare Elite) made by sql/tools/gen_monster_tags.py with these offsets; 0 = no tag (keep the name)
@@ -314,7 +313,7 @@ Arpg.Superunique.VisualAura = 117230
 #    Arpg.Loot.BeamAura            light beam over a corpse that still holds an item of BeamMinQuality or better (0 = none)
 Arpg.Loot.BeamAura = 120720
 Arpg.Loot.BeamMinQuality = 2
-Arpg.Champion.LootBlueChance = 25
+Arpg.Champion.DropTable = "1:95/5/0, 50:90/9/1, 90:80/15/5"
 
 #    Monster affixes (damage is always a % of the player's max health from arpg_monster_band.affix_damage_pct, never a kill):
 #    Arpg.Champion.ChillSpell        Cold Enchanted: aura put on the player on each hit (6136 Chilled)

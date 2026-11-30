@@ -1,5 +1,5 @@
 # Champions (m3 tasks 3.1/3.3, BALANCE §14). Needs Arpgtest online. Rules, not rates: the Champion is made by command (the
-# same code the 2% first-sight roll calls); the blue chance is forced to 100% so the loot floor is fully checked.
+# same code the 2% first-sight roll calls); the drop table is forced to one blue (m12-drop-tables) so the drop is checked.
 # Level 20 in Northshire: band 15 (+1 level, 2.5x health, 1.3x damage, 1-2 affixes, 2-3 minions); zone cap 20 -> level 21.
 
 > .arpg test setup Arpgtest 20 elwynn-northshire
@@ -8,7 +8,7 @@
 ? ok
 > .arpg config set Arpg.Test.RecordEvents 1
 ? ok
-> .arpg config set Arpg.Champion.LootBlueChance 100
+> .arpg config set Arpg.Champion.DropTable 1:0/100/0
 ? ok
 
 > .arpg champion make Arpgtest 49871
@@ -25,7 +25,7 @@
 > .arpg champion info Arpgtest
 ? champion entry=49871 tag=Champion Blackrock Battle Worg level=21 .* alive=1 pinned=1
 
-# Kill: health orb (from 50% health), loot floor = a green + a blue added to its loot.
+# Kill: health orb (from 50% health), one blue from the drop table added to its loot.
 > .arpg config set Arpg.Catalyst.ChampionChance 100
 ? ok
 > .arpg test events Arpgtest clear
@@ -33,7 +33,7 @@
 > .arpg champion kill Arpgtest
 ? ok Arpgtest killed champion entry=49871 health_pct=([6-9]\d|100) loot_items=([2-9]|\d\d)
 > .arpg test events Arpgtest
-? champion killed entry=49871 orb_health=[1-9]\d* orb_power=\d+ floor_green=[1-9]\d* floor_blue=[1-9]\d*
+? champion killed entry=49871 orb_health=[1-9]\d* orb_power=\d+ drop=blue item=[1-9]\d*
 # Rolled at the kill: each corpse item carries its final name (suffix id) before anyone loots it.
 ? loot plan item=\d+ rp=-30\d\d\d n=[1-5] unique=0 champion
 # Catalyst of its band (level 21 -> T2 -> Lesser), forced to 100% for the test.
@@ -49,7 +49,6 @@
 > .arpg champion loot Arpgtest
 ? ok Arpgtest looted=\d+
 > .arpg test events Arpgtest
-? affix item=\d+ guid=\d+ q=2 n=\d+ champion
 ? affix item=\d+ guid=\d+ q=3 n=\d+ champion
 
 # --- Monster affixes (m3 task 3.2). Forced ids: 4 Fire, 5 Cold, 6 Lightning Enchanted, 7 Arcane Caster. Damage is a % of
@@ -126,8 +125,8 @@
 > .arpg champion kill Arpgtest
 ? ok .* killed champion
 > .arpg test events Arpgtest
-? champion killed entry=299 .*floor_green=[1-9]\d* floor_blue=[1-9]\d*
-# Loot beam (owner pick 120720): the corpse holds a green and a blue -> a beam goes up; looting it takes the beam down.
+? champion killed entry=299 .*drop=blue item=[1-9]\d*
+# Loot beam (owner pick 120720): the corpse holds a blue -> a beam goes up; looting it takes the beam down.
 ? loot beam corpse=(400)?299\b
 > .arpg champion loot Arpgtest
 ? ok
@@ -143,4 +142,18 @@
 ? ok .*monster bands
 # Camps stay off for the rest of the run (fixed probes elsewhere); 63-champion-camps tests them and reloads at the end.
 > .arpg config set Arpg.Champion.Camps 0
+? ok
+
+# Back to the default table; a Unique-only table gives a Unique base (random Unique) pending for the pickup.
+> .arpg config set Arpg.Champion.DropTable 1:0/0/100
+? ok
+> .arpg champion make Arpgtest 49871
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg champion kill Arpgtest
+? ok .* killed champion
+> .arpg test events Arpgtest
+? champion killed entry=49871 .*drop=unique item=[1-9]\d*
+> .arpg config set Arpg.Champion.DropTable 1:95/5/0,50:90/9/1,90:80/15/5
 ? ok

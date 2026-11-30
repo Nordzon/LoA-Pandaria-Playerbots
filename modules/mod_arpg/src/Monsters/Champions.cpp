@@ -1,5 +1,7 @@
 #include "Monsters/Champions.h"
 #include "Loot/PersonalLoot.h"
+#include "Loot/BossPity.h"
+#include "Loot/Uniques.h"
 
 #include "ArpgConfig.h"
 #include "Core/LootSubstitution.h"
@@ -122,6 +124,48 @@ namespace Arpg::Monsters
             case CLASS_ROGUE: case CLASS_DRUID: case CLASS_MONK: return ITEM_SUBCLASS_ARMOR_LEATHER;
             default: return ITEM_SUBCLASS_ARMOR_CLOTH;
         }
+    }
+
+    uint32 DropTableItem(Player* p, Creature* killed, std::vector<Arpg::Core::DropPoint> const& table, uint32 uniqueId,
+        std::string& quality)
+    {
+        Arpg::Core::DropQuality const q = Arpg::Core::RollDropQuality(Arpg::Core::DropRatesAt(table, int(p->GetLevel())), rand_norm());
+        if (q == Arpg::Core::DropQuality::Unique)
+        {
+            // The Unique sits on a base of its slot added to the loot; picking it up turns it into the Unique.
+            uint32 uid = uniqueId ? uniqueId : Arpg::Loot::RandomUniqueId();
+            uint32 inv = 0, armor = 0, base = 0;
+            if (uid && Arpg::Loot::UniqueSlot(uid, inv, armor))
+            {
+                int lvl = Arpg::Loot::LootLevelFor(p);
+                base = Arpg::Loot::FindBaseItem(inv, armor, ITEM_QUALITY_RARE, lvl);
+                // Low levels have hardly any blues: a green base of the slot, else a blue a little higher up.
+                if (!base)
+                    base = Arpg::Loot::FindBaseItem(inv, armor, ITEM_QUALITY_UNCOMMON, lvl);
+                for (int up = 1; !base && up <= 10; ++up)
+                    base = Arpg::Loot::FindBaseItem(inv, armor, ITEM_QUALITY_RARE, lvl + up);
+            }
+            if (base)
+            {
+                Arpg::Loot::SetPendingUnique(p, killed->GetEntry(), uid);   // matched against the loot's source (tag entry)
+                quality = "unique";
+                return base;
+            }
+            quality = "blue";   // no base for that Unique's slot: a blue instead
+            return FloorItem(p, ITEM_QUALITY_RARE);
+        }
+        if (q == Arpg::Core::DropQuality::Blue)
+        {
+            quality = "blue";
+            return FloorItem(p, ITEM_QUALITY_RARE);
+        }
+        if (q == Arpg::Core::DropQuality::Green)
+        {
+            quality = "green";
+            return FloorItem(p, ITEM_QUALITY_UNCOMMON);
+        }
+        quality = "none";
+        return 0;
     }
 
     // A real, droppable item of a random slot at the loot level (armour of the class's type; jewellery/cloak/weapons any).
@@ -444,28 +488,26 @@ namespace
             Powers pt = killer->GetPowerType();
             int32 power = int32(Arpg::Core::OrbAmount(info.band, uint32(std::max(0, killer->GetMaxPower(pt)))));
             killer->ModifyPower(pt, power);
-            // Loot floor: at least one green, and a blue with Arpg.Champion.LootBlueChance %.
+            // One item from the level table (m12-drop-tables, Arpg.Champion.DropTable): green / blue / a random Unique.
             Arpg::Settings const& s = sArpgConfig.Get();
-            uint32 green = FloorItem(killer, ITEM_QUALITY_UNCOMMON);
-            uint32 blue = float(rand_chance()) < s.championLootBlueChancePct ? FloorItem(killer, ITEM_QUALITY_RARE) : 0;
-            if (green)
-                AddLootItem(killed->loot, green);
-            if (blue)
-                AddLootItem(killed->loot, blue);
-            if (green || blue)
+            std::string quality;
+            uint32 item = Arpg::Monsters::DropTableItem(killer, killed, s.championDrops, 0, quality);
+            if (item)
+            {
+                AddLootItem(killed->loot, item);
                 killed->SetFlag(OBJECT_FIELD_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
+            }
             Arpg::TestEvents::Record(killer->GetGUID().GetCounter(), "champion killed entry=" + std::to_string(Arpg::Monsters::BaseEntry(killed->GetEntry())) +
-                " orb_health=" + std::to_string(heal) + " orb_power=" + std::to_string(power) + " floor_green=" + std::to_string(green) +
-                " floor_blue=" + std::to_string(blue));
+                " orb_health=" + std::to_string(heal) + " orb_power=" + std::to_string(power) + " drop=" + quality +
+                " item=" + std::to_string(item));
             // m8: every other real player of the group nearby gets their own loot floor (personal loot).
             for (Player* m : Arpg::Loot::PersonalRecipients(killer, killed))
             {
-                uint32 g = FloorItem(m, ITEM_QUALITY_UNCOMMON);
-                uint32 b = float(rand_chance()) < s.championLootBlueChancePct ? FloorItem(m, ITEM_QUALITY_RARE) : 0;
-                Arpg::Loot::AddPersonalItem(m, killed, g);
-                Arpg::Loot::AddPersonalItem(m, killed, b);
+                std::string q;
+                uint32 it = Arpg::Monsters::DropTableItem(m, killed, s.championDrops, 0, q);
+                Arpg::Loot::AddPersonalItem(m, killed, it);
                 Arpg::TestEvents::Record(m->GetGUID().GetCounter(), "champion share entry=" + std::to_string(Arpg::Monsters::BaseEntry(killed->GetEntry())) +
-                    " floor_green=" + std::to_string(g) + " floor_blue=" + std::to_string(b));
+                    " drop=" + q + " item=" + std::to_string(it));
             }
         }
     };

@@ -41,13 +41,13 @@
 > .arpg champion kill Arpgtest
 ? ok .* killed champion
 > .arpg test events Arpgtesttwo
-? champion share entry=\d+ floor_green=[1-9]\d*
+? champion share entry=\d+ drop=(green|blue|unique) item=[1-9]\d*
 ? personal loot from=\d+ items=[1-9]\d* mailed=0
 ? affix item=\d+ guid=\d+
 > .arpg champion loot Arpgtest
 ? ok
 
-# 4.3 Superuniques: everyone gets their own share on their OWN (shared-for-all-Superuniques) counter: full pity -> a Unique.
+# 4.3 Superuniques: everyone gets their own share from the drop table (forced Unique-only here).
 > .arpg config set Arpg.Superunique.RespawnDelay 5
 ? ok
 > .arpg test setup Arpgtest 20 elwynn-wilds
@@ -60,17 +60,17 @@
 ~ 2500
 > .arpg superunique spawn Arpgtest 1
 ? ok Arpgtest superunique id=1
-> .arpg pity set Arpgtesttwo unique superunique 18
-? ok unique_misses boss=1 = 18
+> .arpg config set Arpg.Superunique.DropTable 1:0/0/100
+? ok
 > .arpg test events Arpgtesttwo clear
 ? ok
 > .arpg superunique kill Arpgtest
 ? ok Arpgtest killed superunique
 > .arpg test events Arpgtesttwo
-? superunique share id=1 entry=99 .* unique won misses=0 unique_base=[1-9]
-? personal loot from=\d+ items=([2-9]|[1-9]\d+) mailed=0
+? superunique share id=1 entry=99 .* drop=unique item=[1-9]\d*
+? personal loot from=\d+ items=[1-9]\d* mailed=0
 ? affix item=\d+ .*unique=
-> .arpg pity set Arpgtesttwo unique superunique 0
+> .arpg config set Arpg.Superunique.DropTable 1:90/9/1,50:80/15/5,90:70/20/10
 ? ok
 > .arpg pity set Arpgtest unique superunique 0
 ? ok

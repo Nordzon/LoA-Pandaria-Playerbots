@@ -168,7 +168,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 - **Champions:** on open-world spawn, `Arpg.Champion.Chance` (2%) → Champion + 2–4 minions, every zone from level 1.
   Player level +2, ~3× health, 1.5× damage, slightly larger, glow visual. 1–2 monster affixes: Extra Strong, Extra Fast,
   Fire Enchanted (death explosion), Cold Enchanted (slow), Lightning Enchanted, Stoneskin, Arcane Caster (interruptible nuke).
-  Loot: ≥ 1 green, 25% blue, affix tier +1. Identified by skull marker + addon alert (names need the patch).
+  Loot: one item from the Champion drop table (below), affix tier +1. Identified by skull marker + addon alert (names need the patch).
   Variant: Treasure Goblin (flees, drops crafting materials, rare). Optional in dungeons: `Arpg.Champion.InDungeons`.
   *Implemented 2026-11-22 (step 1):* the roll happens once per creature life, the first time a real player's scaling tick sees
   it (open world, attackable, not rare/boss); the Champion's level/multipliers are pinned (the scaling tick leaves it alone);
@@ -207,7 +207,12 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   **Targeting (owner 2026-11-22):** abilities and caster affixes go at whoever holds the monster's aggro: the player, a bot tank
   in the player's party, a pet. The full kit is used on the tank-at-the-time, damage always as a % of *that* target's max
   health. They only act while a real player is near (~100 yd).
-  Loot: guaranteed blue + own Unique at **10%** with bad-luck protection (+5% per kill without it, reset on drop; `Arpg.Superunique.UniqueChance`, `.UniqueBadLuckStep`). **One counter shared by all Superuniques** (owner 2026-11-27, `.SharedBadLuck` 1): any Superunique kill without a Unique raises it, so a Unique comes within 19 Superunique kills whichever ones they are. Boss ladders stay per boss.
+  Loot: one item from the Superunique drop table (below; the Unique is its own).
+- **Drop tables (owner 2026-11-30, change `m12-drop-tables`):** each Champion / Superunique kill gives every real player in
+  reach ONE item, its quality drawn at the player's level (green / blue / Unique %, linear between the points, fractional):
+  Superunique 90/9/1 at 1, 80/15/5 at 50, 70/20/10 at 90; Champion 95/5/0, 90/9/1, 80/15/5. A Unique comes on a base of its
+  slot (Champion: a random Unique). **No bad-luck counter** (boss ladders and crafting pity stay). `Arpg.Champion.DropTable`,
+  `Arpg.Superunique.DropTable` ("1:90/9/1, 50:80/15/5, 90:70/20/10").
 
 ### 4.3c Shrines and Treasure Goblins (owner 2026-11-28, changes m9-shrines, m9-goblins)
 - **Shrines:** a real player's kill raises a shrine at the corpse with `Arpg.Shrine.KillChance` (1%), at most every
@@ -342,7 +347,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   (Salvaged Essence) via `item_template` + `hotfix_data` (no client patch). Champion leaders (25%) and Superuniques (100%) drop a
   catalyst of their band (by the monster level's affix tier); a craft that rolls affixes uses up the lowest fitting one (+1 tier,
   x2 Unique chance). Companion dialogue: Salvage (affixed greens/blues in the bags, confirm; 1 essence per affix, Uniques kept
-  unless `Arpg.Salvage.IncludeUniques`) and Buy catalysts (10/30/90 essences). All numbers in `Arpg.Catalyst.*` / `Arpg.Salvage.*`.
+  unless `Arpg.Salvage.IncludeUniques`) and Buy catalysts (30/90/270 essences; blank bases 15/45/135 - tripled 2026-11-30, change `m11b-exchange-costs`). All numbers in `Arpg.Catalyst.*` / `Arpg.Salvage.*`.
 
 - **Workbench, Imbue, catalysts by choice (owner 2026-11-30, change `m11-crafting`):** normal recipes no longer use a
   catalyst from the bags (`Arpg.Catalyst.AutoUse` 0). **Workbench** (companion > Professions > <profession> > Workbench, ArpgUI

@@ -29,10 +29,10 @@
 # Companion roles (Arpg.Companion.*): gossip + vendor + repair + bank + mailbox + reforge + transmog + void + trainer + profession trainer = 0x3C0210D1.
 > .arpg lootpet info Arpgtest
 ? npcflags=0x3C0210D1\b
-# Full bags: the companion mails what doesn't fit (affixes rolled first). A Champion's floor = a green + a blue.
+# Full bags: the companion mails what doesn't fit (affixes rolled first). A Champion's drop (forced blue) and its minions' loot.
 > .arpg test fillbags Arpgtest 25
 ? ok Arpgtest filled=[1-9]\d*
-> .arpg config set Arpg.Champion.LootBlueChance 100
+> .arpg config set Arpg.Champion.DropTable 1:0/100/0
 ? ok
 > .arpg champion make Arpgtest 49871
 ? ok
@@ -44,7 +44,7 @@
 ~ 12000
 > .arpg test events Arpgtest
 ? lootpet mailed items=[1-9]
-> .arpg config set Arpg.Champion.LootBlueChance 25
+> .arpg config set Arpg.Champion.DropTable 1:95/5/0,50:90/9/1,90:80/15/5
 ? ok
 > .arpg test clearbags Arpgtest
 ? ok

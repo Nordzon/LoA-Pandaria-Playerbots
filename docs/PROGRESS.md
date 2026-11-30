@@ -4,14 +4,12 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
-- **NOW (2026-11-30 17:57) ACTIVE CHANGE: `openspec/changes/m11-crafting/`** (Workbench, no automatic catalysts, Enchanting
-  Imbue, ArpgUI windows). Tasks 1-5 written. 17:49 ALL OK (45 files) = trainer fix + supplies + m11 1-3 (not committed:
-  Imbue edits share files). 17:55 full rebuild-and-test with Imbue (Loot/Imbue, AffixRoller StoredAffixes/AllowedAffixes/
-  RewriteAffixes + RolledAffix.fixedValue, `.imbue`/`.arpg imbue`, companion Enchanting > Imbue, Arpg.Imbue.*,
-  Arpg.Test.ForceAffixCount, GM test 72, ArpgUI Imbue.lua installed in client - needs client restart). **Next:** if green ->
-  commit all + push, re-enable `.arpg config set Arpg.Test.RecordEvents 1`; if 72 fails fix it. Then task 6 docs (SPEC,
-  CODEMAP rows Workbench/Imbue/supplies, OWNER-CHECKS section) + archive. Then the owner's queue (proposal.md "Later"):
-  triple companion exchange costs, Superunique ability pool + telegraphed ground mechanics, new drop tables.
+- **NOW (2026-11-30 19:02) no active change.** Done today: m11-crafting (Workbench, Imbue, catalysts by choice, supplies),
+  m11b-exchange-costs (essence prices x3), m12-drop-tables (one item per Champion/Superunique kill from the level table, no
+  bad-luck counter) - all green, committed, pushed, archived. Owner: full client restart for Imbue.lua; OWNER-CHECKS V + W.
+  **Next:** m13 Superunique ability pool + telegraphed ground mechanics - DRAFT with 5 owner questions in
+  `openspec/changes/m13-superunique-mechanics/proposal.md` (no code until answered). Open: Unique corpse back in the alert
+  queue (event recording: `.arpg config set Arpg.Test.RecordEvents 1` after each run's reset).
 - **NOW (2026-11-30 07:40, owner playing):** shield fix + filter presets live, pushed. `.arpg test events` 120-line change
   built at the next rebuild (fixes the 68 flake). **Next:** OWNER-CHECKS K-S.
 - **(earlier) NOW (2026-11-29 23:15, owner playing Nordica/Lorida):** no-soulbound live + client patch installed; full run 43/44 + 69
@@ -92,7 +90,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 - **Earlier today:** 13 of 16 changes archived; ALL OK 28 GM files / 87 unit tests at 17:12 (commits 4a60c143, a0ed215e).
 - **Open changes (owner checks only):** `m2b-loot-pet-filter` (owner: companion Reforge/Transmog/Void windows, OWNER-CHECKS 3),
   `m6-blank-bases` (owner check OWNER-CHECKS 1), `m7-living-ah` (owner: auction house).
-- **Blockers:** owner decisions for m8 4.x (OWNER-CHECKS 6); MySQL 3307 open to the network (owner: firewall rule). Owner checks in `docs/OWNER-CHECKS.md`. Client: always `Wow-64-all.exe`.
+- **Blockers:** m13 Superunique mechanics: 5 owner questions in `openspec/changes/m13-superunique-mechanics/proposal.md` (90% of current or max health, interrupt vs move, marker look, bots, start level); m12 interpretation check (OWNER-CHECKS W); owner decisions for m8 4.x (OWNER-CHECKS 6); MySQL 3307 open to the network (owner: firewall rule). Owner checks in `docs/OWNER-CHECKS.md`. Client: always `Wow-64-all.exe`.
 - **Bots:** on for play (500 since 2026-11-26; 300 before) via start-stack and rebuild-and-test (tests 51-54 need them). Bot rules: `openspec/specs/bots` after archiving m7.
 
 ## Roadmap (one change folder each; propose the backlog ones from the spec Doc when their turn comes)
@@ -131,6 +129,9 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-30 19:02 m11b + m12 green (full run: 30 needed q=3 not q=2 + a rerun after the headless hold expired; 10/55 earlier flake/ordering), committed, pushed, archived. m13 draft + questions written.
+- 2026-11-30 18:40 m12-drop-tables written (Core/DropTable + 4 unit tests, DropTableItem for Champions + Superuniques, no bad-luck counter, 5 GM tests updated); waits for the m11b run to finish.
+- 2026-11-30 18:20 m11-crafting done: Workbench + Imbue + no auto catalysts + supplies, full run green (66 regex: 10+ attackers; rerun alone OK), commits 504a7280 + 313071b7 pushed, archived. Started m11b-exchange-costs (x3 essence prices).
 - 2026-11-30 17:57 m11: trainer fix + supplies + Workbench ALL OK 17:49 (45 files). Imbue server + window + GM test 72 written (compiles); full run started 17:55.
 - 2026-11-30 16:57 Owner: companion trainer fixed (list sent with the menu open). Supplies: gen_supply_shop.py (recipe reagents base-game vendors sell for gold: 211 items, 11 professions; hidden vendors 1,000,300+; SQL 2026_11_30_01), companion profession menu "Supplies". Rebuild after the running test run.
 - 2026-11-30 16:46 Companion trainer still silent (Undercity trainer fine, no Lua errors): the companion closed its gossip BEFORE sending the trainer list; now sent with the menu open (closed only on failure). Rebuild started.

@@ -589,58 +589,32 @@ namespace
             Powers pt = killer->GetPowerType();
             killer->ModifyPower(pt, int32(Arpg::Core::OrbAmount(lv.band, uint32(std::max(0, killer->GetMaxPower(pt))))));
             uint32 const baseEntry = Arpg::Monsters::BaseEntry(killed->GetEntry());
-            uint32 const pityKey = s.superuniqueSharedBadLuck ? Arpg::Loot::SharedSuperuniquePityKey : baseEntry;
-            // One player's share: a guaranteed blue + the Unique ladder (10% + 5% per Superunique kill without one; one counter
-            // for all Superuniques, owner 2026-11-27, Arpg.Superunique.SharedBadLuck; 0 = per Superunique). The killer's share
-            // goes into the corpse; with friends (m8) every other real player of the group nearby gets their own share.
+            // One player's share (m12-drop-tables, Arpg.Superunique.DropTable): one item from the level table - green, blue or
+            // this Superunique's own Unique (on a base of its slot) - no bad-luck counter. The killer's share goes into the
+            // corpse; with friends (m8) every other real player of the group nearby gets their own share.
+            uint32 ownUnique = 0;
+            {
+                std::lock_guard<std::mutex> l(g_lock);
+                auto d = g_defs.find(lv.id);
+                ownUnique = d != g_defs.end() ? d->second.uniqueId : 0;
+            }
             auto share = [&](Player* p, bool intoCorpse)
             {
-                uint32 blue = Arpg::Monsters::FloorItem(p, ITEM_QUALITY_RARE);
-                int misses = Arpg::Loot::UniqueMisses(p, pityKey);
-                Arpg::Core::PityLadder ladder;
-                ladder.base = s.superuniqueUniqueChancePct / 100.0f;
-                ladder.step = s.superuniqueUniqueStepPct / 100.0f;
-                bool won = Arpg::Core::RollWithPity(ladder, misses, rand_norm());
-                Arpg::Loot::SetUniqueMisses(p, pityKey, misses);
-                uint32 uniqueBase = 0, uid = 0;
-                if (won)
+                std::string quality;
+                uint32 item = Arpg::Monsters::DropTableItem(p, killed, s.superuniqueDrops, ownUnique, quality);
+                if (item)
                 {
-                    // The Unique sits on a base of its slot added to the loot; picking it up turns it into the Unique.
+                    if (intoCorpse)
                     {
-                        std::lock_guard<std::mutex> l(g_lock);
-                        auto d = g_defs.find(lv.id);
-                        uid = d != g_defs.end() ? d->second.uniqueId : 0;
+                        Arpg::Monsters::AddLootItem(killed->loot, item);
+                        killed->SetFlag(OBJECT_FIELD_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
                     }
-                    if (!uid)
-                        uid = Arpg::Loot::RandomUniqueId();
-                    uint32 inv = 0, armor = 0;
-                    if (uid && Arpg::Loot::UniqueSlot(uid, inv, armor))
-                    {
-                        int lvl = Arpg::Loot::LootLevelFor(p);
-                        uniqueBase = Arpg::Loot::FindBaseItem(inv, armor, ITEM_QUALITY_RARE, lvl);
-                        // Low levels have hardly any blues: a green base of the slot, else a blue a little higher up.
-                        if (!uniqueBase)
-                            uniqueBase = Arpg::Loot::FindBaseItem(inv, armor, ITEM_QUALITY_UNCOMMON, lvl);
-                        for (int up = 1; !uniqueBase && up <= 10; ++up)
-                            uniqueBase = Arpg::Loot::FindBaseItem(inv, armor, ITEM_QUALITY_RARE, lvl + up);
-                    }
+                    else
+                        Arpg::Loot::AddPersonalItem(p, killed, item);
                 }
-                for (uint32 item : { blue, uniqueBase })
-                    if (item)
-                    {
-                        if (intoCorpse)
-                            Arpg::Monsters::AddLootItem(killed->loot, item);
-                        else
-                            Arpg::Loot::AddPersonalItem(p, killed, item);
-                    }
-                if (uniqueBase)
-                    Arpg::Loot::SetPendingUnique(p, killed->GetEntry(), uid);   // matched against the loot's source (tag entry)
-                if (intoCorpse && (blue || uniqueBase))
-                    killed->SetFlag(OBJECT_FIELD_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
                 Rec(p, "superunique " + std::string(intoCorpse ? "killed" : "share") + " id=" + std::to_string(lv.id) + " entry=" +
                     std::to_string(baseEntry) + " tag=" + killed->GetName() + (intoCorpse ? " orb_health=" + std::to_string(heal) : "") +
-                    " floor_blue=" + std::to_string(blue) + " unique " + (won ? "won" : "missed") + " misses=" + std::to_string(misses) +
-                    " unique_base=" + std::to_string(uniqueBase));
+                    " drop=" + quality + " item=" + std::to_string(item));
             };
             share(killer, true);
             for (Player* m : Arpg::Loot::PersonalRecipients(killer, killed))

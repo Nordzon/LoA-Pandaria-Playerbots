@@ -41,14 +41,14 @@
 
 # --- Buy catalysts with essences: too few -> refused; price lowered for the test -> one Lesser Catalyst.
 > .arpg test salvage Arpgtest buy 3
-? not enough essences: need 90
+? not enough essences: need 270
 > .arpg config set Arpg.Catalyst.EssenceCostLesser 2
 ? ok
 > .arpg test salvage Arpgtest buy 1
 ? ok bought catalyst item=700001 for essences=2\b
 > .arpg test count Arpgtest 700001
 ? count=2\b
-> .arpg config set Arpg.Catalyst.EssenceCostLesser 10
+> .arpg config set Arpg.Catalyst.EssenceCostLesser 30
 ? ok
 > .arpg test clearbags Arpgtest
 ? ok

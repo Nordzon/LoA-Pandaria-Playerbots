@@ -28,12 +28,12 @@ namespace
         "Arpg.Dungeon.Enabled", "Arpg.Dungeon.SoloNonTankDamage", "Arpg.Dungeon.SoloTankDamageDealt",
         "Arpg.Dungeon.SoloHealerDamageDealt", "Arpg.Dungeon.RaidTierStep",
         "Arpg.Paragon.Enabled", "Arpg.Paragon.XpBase", "Arpg.Paragon.XpGrowth", "Arpg.Paragon.QuestXpPct",
-        "Arpg.Paragon.WorldTierPct", "Arpg.Paragon.WorldTierCapPct", "Arpg.Paragon.WorldTierMode", "Arpg.Superunique.SharedBadLuck", "Arpg.Party.PersonalLoot", "Arpg.Party.PersonalLootRange", "Arpg.Paragon.StatPctPerPoint", "Arpg.Paragon.RatingPerPoint", "Arpg.Paragon.ArmorPctPerPoint",
+        "Arpg.Paragon.WorldTierPct", "Arpg.Paragon.WorldTierCapPct", "Arpg.Paragon.WorldTierMode", "Arpg.Superunique.DropTable", "Arpg.Party.PersonalLoot", "Arpg.Party.PersonalLootRange", "Arpg.Paragon.StatPctPerPoint", "Arpg.Paragon.RatingPerPoint", "Arpg.Paragon.ArmorPctPerPoint",
         "Arpg.Paragon.MoveSpeedPerPoint", "Arpg.Paragon.MoveSpeedCap", "Arpg.Paragon.FindPerPoint", "Arpg.Paragon.MagicFindCap",
-        "Arpg.Superunique.Enabled", "Arpg.Superunique.PerZone", "Arpg.Superunique.RespawnDelay", "Arpg.Superunique.UniqueChance",
-        "Arpg.Superunique.UniqueBadLuckStep", "Arpg.Superunique.Scale", "Arpg.Champion.EntryOffset", "Arpg.Superunique.EntryOffset",
+        "Arpg.Superunique.Enabled", "Arpg.Superunique.PerZone", "Arpg.Superunique.RespawnDelay", 
+        "Arpg.Champion.DropTable", "Arpg.Superunique.Scale", "Arpg.Champion.EntryOffset", "Arpg.Superunique.EntryOffset",
         "Arpg.Superunique.PatrolRadius", "Arpg.Superunique.Announce",
-        "Arpg.Champion.Enabled", "Arpg.Champion.Chance", "Arpg.Champion.Scale", "Arpg.Champion.VisualAura", "Arpg.Superunique.VisualAura", "Arpg.Loot.BeamAura", "Arpg.Loot.BeamMinQuality", "Arpg.Champion.LootBlueChance",
+        "Arpg.Champion.Enabled", "Arpg.Champion.Chance", "Arpg.Champion.Scale", "Arpg.Champion.VisualAura", "Arpg.Superunique.VisualAura", "Arpg.Loot.BeamAura", "Arpg.Loot.BeamMinQuality", 
         "Arpg.Champion.ChillSpell", "Arpg.Champion.SparkChance", "Arpg.Champion.NukeSpell", "Arpg.Champion.NukeEveryMs",
         "Arpg.Champion.ExplosionRadius", "Arpg.Champion.ExplosionDelayMs",
     };
@@ -80,17 +80,17 @@ namespace Arpg
         s.blankEnabled = file.GetBool("Arpg.Blank.Enabled", true);
         s.blankDropChance = uint32_t(std::max(0, std::min(100, file.GetInt("Arpg.Blank.DropChance", 10))));
         s.blankCrafted = file.GetBool("Arpg.Blank.Crafted", true);
-        s.blankEssenceGreen = uint32_t(std::max(0, file.GetInt("Arpg.Blank.EssenceCost.Green", 5)));
-        s.blankEssenceBlue = uint32_t(std::max(0, file.GetInt("Arpg.Blank.EssenceCost.Blue", 15)));
-        s.blankEssenceEpic = uint32_t(std::max(0, file.GetInt("Arpg.Blank.EssenceCost.Epic", 45)));
+        s.blankEssenceGreen = uint32_t(std::max(0, file.GetInt("Arpg.Blank.EssenceCost.Green", 15)));
+        s.blankEssenceBlue = uint32_t(std::max(0, file.GetInt("Arpg.Blank.EssenceCost.Blue", 45)));
+        s.blankEssenceEpic = uint32_t(std::max(0, file.GetInt("Arpg.Blank.EssenceCost.Epic", 135)));
         s.salvageEssencePerAffix = std::max(0, file.GetInt("Arpg.Salvage.EssencePerAffix", 1));
         s.salvageUniqueBonus = std::max(0, file.GetInt("Arpg.Salvage.UniqueBonus", 5));
         s.salvageAscendedBonus = std::max(0, file.GetInt("Arpg.Salvage.AscendedBonus", 3));
         s.salvageMaxQuality = std::max(0, std::min(5, file.GetInt("Arpg.Salvage.MaxQuality", 3)));
         s.salvageIncludeUniques = file.GetBool("Arpg.Salvage.IncludeUniques", false);
-        s.catalystCostLesser = std::max(1, file.GetInt("Arpg.Catalyst.EssenceCostLesser", 10));
-        s.catalystCostGreater = std::max(1, file.GetInt("Arpg.Catalyst.EssenceCostGreater", 30));
-        s.catalystCostGrand = std::max(1, file.GetInt("Arpg.Catalyst.EssenceCostGrand", 90));
+        s.catalystCostLesser = std::max(1, file.GetInt("Arpg.Catalyst.EssenceCostLesser", 30));
+        s.catalystCostGreater = std::max(1, file.GetInt("Arpg.Catalyst.EssenceCostGreater", 90));
+        s.catalystCostGrand = std::max(1, file.GetInt("Arpg.Catalyst.EssenceCostGrand", 270));
         s.catalystChampionChancePct = std::max(0.0f, file.GetFloat("Arpg.Catalyst.ChampionChance", 25.0f));
         s.catalystSuperuniqueChancePct = std::max(0.0f, file.GetFloat("Arpg.Catalyst.SuperuniqueChance", 100.0f));
         s.catalystAutoUse = file.GetBool("Arpg.Catalyst.AutoUse", false);
@@ -158,9 +158,14 @@ namespace Arpg
         s.superuniqueEnabled = file.GetBool("Arpg.Superunique.Enabled", true);
         s.superuniquePerZone = std::max(0, file.GetInt("Arpg.Superunique.PerZone", 3));
         s.superuniqueRespawnDelaySec = uint32_t(std::max(0, file.GetInt("Arpg.Superunique.RespawnDelay", 300)));
-        s.superuniqueUniqueChancePct = std::max(0.0f, file.GetFloat("Arpg.Superunique.UniqueChance", 10.0f));
-        s.superuniqueUniqueStepPct = std::max(0.0f, file.GetFloat("Arpg.Superunique.UniqueBadLuckStep", 5.0f));
-        s.superuniqueSharedBadLuck = file.GetBool("Arpg.Superunique.SharedBadLuck", true);
+        {
+            std::vector<Arpg::Core::DropPoint> t = Arpg::Core::ParseDropTable(file.GetString("Arpg.Superunique.DropTable", "1:90/9/1, 50:80/15/5, 90:70/20/10"));
+            if (!t.empty())
+                s.superuniqueDrops = t;
+            t = Arpg::Core::ParseDropTable(file.GetString("Arpg.Champion.DropTable", "1:95/5/0, 50:90/9/1, 90:80/15/5"));
+            if (!t.empty())
+                s.championDrops = t;
+        }
         s.superuniqueScale = std::max(0.0f, file.GetFloat("Arpg.Superunique.Scale", 1.4f));
         s.superuniquePatrolRadius = std::max(0.0f, file.GetFloat("Arpg.Superunique.PatrolRadius", 15.0f));
         s.superuniqueAnnounce = file.GetBool("Arpg.Superunique.Announce", true);
@@ -173,7 +178,6 @@ namespace Arpg
         s.superuniqueVisualAura = uint32_t(std::max(0, file.GetInt("Arpg.Superunique.VisualAura", 117230)));
         s.lootBeamAura = uint32_t(std::max(0, file.GetInt("Arpg.Loot.BeamAura", 120720)));
         s.lootBeamMinQuality = uint32_t(std::max(0, std::min(5, file.GetInt("Arpg.Loot.BeamMinQuality", 2))));
-        s.championLootBlueChancePct = std::max(0.0f, file.GetFloat("Arpg.Champion.LootBlueChance", 25.0f));
         s.championChillSpell = uint32_t(std::max(0, file.GetInt("Arpg.Champion.ChillSpell", 6136)));
         s.championSparkChancePct = std::max(0.0f, file.GetFloat("Arpg.Champion.SparkChance", 25.0f));
         s.championNukeSpell = uint32_t(std::max(0, file.GetInt("Arpg.Champion.NukeSpell", 133)));

@@ -5,6 +5,7 @@
 #ifndef ARPG_MONSTERS_CHAMPIONS_H
 #define ARPG_MONSTERS_CHAMPIONS_H
 
+#include "Core/DropTable.h"
 #include "Define.h"
 
 #include <string>
@@ -52,6 +53,11 @@ namespace Arpg::Monsters
     uint32 ArmorSubclassFor(Player* p);
     uint32 FloorItem(Player* p, uint32 quality);
     void AddLootItem(::Loot& loot, uint32 itemId);
+    // m12-drop-tables: the one item a Champion / Superunique kill gives this player, drawn from the level table (green or
+    // blue floor item, or a Unique base: uniqueId, 0 = a random Unique, set pending for the pickup). quality = "green",
+    // "blue", "unique" or "none". 0 = nothing.
+    uint32 DropTableItem(Player* p, Creature* killed, std::vector<Arpg::Core::DropPoint> const& table, uint32 uniqueId,
+        std::string& quality);
 
     // "champion entry=… level=… band=… hp=… minions=… affixes=…" or "not a champion".
     std::string DescribeChampion(Creature* c);

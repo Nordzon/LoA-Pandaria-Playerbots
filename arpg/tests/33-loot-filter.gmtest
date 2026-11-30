@@ -7,8 +7,6 @@
 ? ok
 > .arpg config set Arpg.Test.RecordEvents 1
 ? ok
-> .arpg config set Arpg.Champion.LootBlueChance 100
-? ok
 
 # Default: sell greys.
 > .arpg filter reset Arpgtest
@@ -27,7 +25,9 @@
 > .arpg filter add Arpgtest colour=red -> sell
 ? bad rule
 
-# A Champion's loot floor (a green + a blue): the green is sold for gold (rule 3), the blue is left (rule 1).
+# Champion drops (one item, forced by the drop table): a green is sold for gold (rule 3), a blue is left (rule 1).
+> .arpg config set Arpg.Champion.DropTable 1:100/0/0
+? ok
 > .arpg champion make Arpgtest 49871
 ? ok
 > .arpg test events Arpgtest clear
@@ -36,6 +36,15 @@
 ? ok .* killed champion
 > .arpg test events Arpgtest
 ? filter item=\d+ action=sell gold=[1-9]\d* rule=3
+> .arpg config set Arpg.Champion.DropTable 1:0/100/0
+? ok
+> .arpg champion make Arpgtest 49871
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg champion kill Arpgtest
+? ok .* killed champion
+> .arpg test events Arpgtest
 ? filter item=\d+ action=leave rule=1
 
 > .arpg filter reset Arpgtest
@@ -52,7 +61,7 @@
 ? ok ARPGF\|9\|(?:[^|]*\|){5}off quality>=1 quality<=1 gear=1 -> sell\|
 > .arpg filter reset Arpgtest
 ? filter 1 rules
-> .arpg config set Arpg.Champion.LootBlueChance 25
+> .arpg config set Arpg.Champion.DropTable 1:95/5/0,50:90/9/1,90:80/15/5
 ? ok
 # The upgrade check has no side effects (2026-11-30: it used Player::FindEquipSlot, which unequips the off-hand when asked
 # about a ranged weapon or a staff - a paladin's shield came off whenever a bow dropped): one-hander + shield equipped,

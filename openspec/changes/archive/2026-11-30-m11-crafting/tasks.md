@@ -24,4 +24,4 @@
 - [x] 5.1 Imbue.lua: item list, the item's lines, three actions with costs, add-affix picker (/imbue; companion Enchanting > Imbue)
 
 ## 6. Docs, archive
-- [ ] 6.1 SPEC, CODEMAP, OWNER-CHECKS, PROGRESS
+- [x] 6.1 SPEC, CODEMAP, OWNER-CHECKS, PROGRESS; archived 2026-11-30
