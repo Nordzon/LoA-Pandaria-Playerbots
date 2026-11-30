@@ -7,8 +7,8 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 - **NOW (2026-11-30 19:02) no active change.** Done today: m11-crafting (Workbench, Imbue, catalysts by choice, supplies),
   m11b-exchange-costs (essence prices x3), m12-drop-tables (one item per Champion/Superunique kill from the level table, no
   bad-luck counter) - all green, committed, pushed, archived. Owner: full client restart for Imbue.lua; OWNER-CHECKS V + W.
-  **Next:** m13 Superunique ability pool + telegraphed ground mechanics - DRAFT with 5 owner questions in
-  `openspec/changes/m13-superunique-mechanics/proposal.md` (no code until answered). Open: Unique corpse back in the alert
+  **Next:** m13 Superunique ability pool + telegraphed ground mechanics - DRAFT, owner answers recorded in
+  `openspec/changes/m13-superunique-mechanics/proposal.md`; settle ground markers (A/B/C) before any code. Open: Unique corpse back in the alert
   queue (event recording: `.arpg config set Arpg.Test.RecordEvents 1` after each run's reset).
 - **NOW (2026-11-30 07:40, owner playing):** shield fix + filter presets live, pushed. `.arpg test events` 120-line change
   built at the next rebuild (fixes the 68 flake). **Next:** OWNER-CHECKS K-S.
@@ -90,7 +90,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 - **Earlier today:** 13 of 16 changes archived; ALL OK 28 GM files / 87 unit tests at 17:12 (commits 4a60c143, a0ed215e).
 - **Open changes (owner checks only):** `m2b-loot-pet-filter` (owner: companion Reforge/Transmog/Void windows, OWNER-CHECKS 3),
   `m6-blank-bases` (owner check OWNER-CHECKS 1), `m7-living-ah` (owner: auction house).
-- **Blockers:** m13 Superunique mechanics: 5 owner questions in `openspec/changes/m13-superunique-mechanics/proposal.md` (90% of current or max health, interrupt vs move, marker look, bots, start level); m12 interpretation check (OWNER-CHECKS W); owner decisions for m8 4.x (OWNER-CHECKS 6); MySQL 3307 open to the network (owner: firewall rule). Owner checks in `docs/OWNER-CHECKS.md`. Client: always `Wow-64-all.exe`.
+- **Blockers:** m13 Superunique mechanics: owner answered 1/4/5 (90% of current health, bots full / companion 50%, from level 1); ground markers + how to show 'not interruptible' to settle FIRST (options A/B/C in the m13 proposal), no code before; owner decisions for m8 4.x (OWNER-CHECKS 6); MySQL 3307 open to the network (owner: firewall rule). Owner checks in `docs/OWNER-CHECKS.md`. Client: always `Wow-64-all.exe`.
 - **Bots:** on for play (500 since 2026-11-26; 300 before) via start-stack and rebuild-and-test (tests 51-54 need them). Bot rules: `openspec/specs/bots` after archiving m7.
 
 ## Roadmap (one change folder each; propose the backlog ones from the spec Doc when their turn comes)

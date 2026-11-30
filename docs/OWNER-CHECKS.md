@@ -18,8 +18,8 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 ## W. New 2026-11-30 18:40 - companion prices x3, Champion / Superunique drop tables (after the restart)
 1. **Companion prices:** Buy catalysts 30 / 90 / 270 essences; Blank bases 15 / 45 / 135.
 2. **Drops:** a Champion or Superunique kill gives ONE item: green / blue / Unique by your level (Superunique 90/9/1 at 1,
-   80/15/5 at 50, 70/20/10 at 90; Champion 95/5/0, 90/9/1, 80/15/5; in between it slides). No bad-luck counter. I read your
-   table as "one item per kill" (the numbers add to 100). If you meant extra drops on top of the old green/blue, say so.
+   80/15/5 at 50, 70/20/10 at 90; Champion 95/5/0, 90/9/1, 80/15/5; in between it slides). No bad-luck counter.
+   One item per kill (confirmed by the owner 19:05).
 > Result:
 
 ## V. New 2026-11-30 18:00 - Workbench, Imbue, catalysts by choice (after the restart AND a full client restart: new add-on file)

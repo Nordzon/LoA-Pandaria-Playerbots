@@ -1,4 +1,4 @@
-# m13-superunique-mechanics (DRAFT - needs the owner's answers before code)
+# m13-superunique-mechanics (DRAFT - no code until the ground-marker question is settled)
 
 ## Why
 Owner 2026-11-30 (queued after crafting): Superuniques get a real ability pool plus telegraphed ground mechanics -
@@ -34,3 +34,29 @@ the Superuniques tick.
    simpler "red circle around the area" for every shape?
 4. **Bots / companion:** should party bots and pets take the hit (they will stand in it), or be immune?
 5. **From which level** do the mechanics start (e.g. player level 10+, so the starting zones stay gentle)?
+
+## Owner answers (2026-11-30 19:05)
+1. 90% of **current** health ("one shots in games suck") - never kills from full.
+2. Open: how to tell the player a mechanic is NOT interruptible (see "Telling interrupt from move" below).
+3. Open: asked how the game's own movement mechanics work -> ground markers to be settled before any code.
+4. Bots take the full hit; companions (loot pet) take 50%.
+5. Start as early as possible (level 1).
+
+## Telling interrupt from move (proposal)
+- The client already greys out the cast bar and shows a **shield** on it when a cast can't be interrupted (target frame and
+  nameplate). Move-only mechanics use a non-interruptible cast; interruptible ones a normal one.
+- ArpgUI centre-screen warning in the boss style: "INTERRUPT: <name>!" vs "MOVE: <name>!" with a sound.
+- Marker colour by kind if the visuals allow (e.g. one colour for interruptible, another for move-only).
+
+## How the 5.4.8 game does movement mechanics (for the marker decision)
+- **Circles on the ground:** spells that leave a persistent ground effect (DynamicObject / AreaTrigger with a spell visual:
+  Void Zone, Consecration-style decals, scaled to a radius). This core supports both; MoP area triggers are spheres only.
+- **Cones and lines:** in MoP mostly NOT drawn on the ground. The tell is the boss turning to a target + its cast bar +
+  a raid-boss emote ("X begins to cast Y!") or Deadly Boss Mods; the hit uses the spell's cone / rectangle targeting.
+- Shaped ground decals (cones, rectangles) became common only in later expansions.
+
+## Marker options to settle (spike first: try them in game before any feature code)
+A. Native circle decal (spell visual on a DynamicObject / AreaTrigger) for circles; cones / squares / triangles drawn as
+   outlines of small circle decals. Real ground art, works for every shape.
+B. Search the 5.4.8 client's spell visuals for cone- or line-shaped ground decals and use them where they exist.
+C. Circles only on the ground; cones / squares / triangles shown by facing + cast bar + ArpgUI warning (the MoP way).
