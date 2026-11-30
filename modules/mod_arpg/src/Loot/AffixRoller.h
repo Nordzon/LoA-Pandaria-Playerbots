@@ -109,6 +109,26 @@ namespace Arpg::Loot
     std::string DescribeLastItem(Player* player);
     // Tests: low guid of the last item rolled for this character (0 = none since the server started).
     uint32 LastItemGuid(Player* player);
+
+    // --- Imbue support (change m11-crafting, see openspec/changes/m11-crafting/design.md) ---
+    struct StoredAffix
+    {
+        uint32 position = 0;
+        uint32 affixId = 0;
+        int tier = 0;
+        int32 value = 0;
+        std::string name;
+        std::string unit;        // "B" flat, "pct" hundredths of a percent, "flag"
+        bool prefix = true;
+        uint32 exclusiveGroup = 0;
+    };
+    // The item's saved affix lines in order (empty = none).
+    std::vector<StoredAffix> StoredAffixes(uint32 itemGuid);
+    // Affixes the item's slot / material / stats allow (value fields unset).
+    std::vector<StoredAffix> AllowedAffixes(Item const* item);
+    // Rewrites the item's affixes: a line with fixedValue keeps it, the others roll at the player's loot level. Clears the
+    // old enchant slots first and keeps the item's name affix. Returns the number of lines (0 = failed, why says why).
+    int RewriteAffixes(Player* player, Item* item, std::vector<Core::RolledAffix> const& lines, std::string& why);
 }
 
 #endif

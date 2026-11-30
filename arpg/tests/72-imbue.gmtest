@@ -1,0 +1,100 @@
+# Imbue (change m11-crafting, owner 2026-11-30: "Require enchanting and add it as an addition to normal enchantment, all 3
+# actions"). Needs Arpgtest online. Item: 1489 (blue chest, max 3 lines) rolled with exactly 2 lines (Arpg.Test.ForceAffixCount)
+# at level 10, so every line is T1 and one line is free. Costs: reroll = Enchanting 150 + 5 essences (700010) + a Lesser
+# Catalyst (700001); raise = 300 + a Greater (700002); add = 450 + a Grand (700003).
+> .arpg test setup Arpgtest 10 elwynn-northshire
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg config set Arpg.Test.ForceAffixCount 2
+? ok
+> .arpg test learnall Arpgtest
+? professions=
+> .arpg test give Arpgtest 1489
+? quality=3 affixes=2\b
+> .arpg config set Arpg.Test.ForceAffixCount 0
+? ok
+
+# The window's data: skill, costs, the tier cap at this level, the item with 2 of 3 lines, both lines T1.
+> .arpg test setskill Arpgtest 333 100
+? ok skill=333 value=100
+> .arpg imbue data Arpgtest
+? ARPGI\|head\|100\|0\|0\|0\|0\|150\|300\|450\|5\|1
+? ARPGI\|item\|\d+\|1489\|2\|3
+? ARPGI\|line\|\d+\|0\|\d+\|[^|]+\|1\|\d+\|
+> .arpg imbue options Arpgtest last
+? ok imbue options=[1-9]\d* first=ARPGI\|opt\|
+
+# Reroll: refused below the skill, without the catalyst, without the essences; then it goes (both costs used up).
+> .arpg imbue reroll Arpgtest last 0
+? refused imbue Enchanting 150 needed
+> .arpg test setskill Arpgtest 333 150
+? ok skill=333 value=150
+> .arpg imbue reroll Arpgtest last 0
+? refused imbue A catalyst is needed
+> .arpg test give Arpgtest 700001
+? item=700001
+> .arpg imbue reroll Arpgtest last 0
+? refused imbue Not enough essences
+> .arpg stacks give Arpgtest 700010 5
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg imbue reroll Arpgtest last 0
+? ok imbue Imbued
+> .arpg test events Arpgtest
+? imbue reroll item=\d+ rerolled line=0 affix=\d+ tier=1 catalyst=700001 essences=5
+> .arpg test count Arpgtest 700001
+? count=0\b
+> .arpg test count Arpgtest 700010
+? count=0\b
+# Still 2 lines, still T1, the name affix kept.
+> .arpg loot last Arpgtest
+? affixes=2 .* T1=
+! T[2-5]=
+
+# Raise: capped by the level's tier (T1 at level 10), then T1 -> T2 at level 90.
+> .arpg test setskill Arpgtest 333 300
+? ok skill=333 value=300
+> .arpg test give Arpgtest 700002
+? item=700002
+> .arpg imbue raise Arpgtest last 0
+? refused imbue Already at the highest tier for your level \(T1\)
+> .arpg test setup Arpgtest 90 elwynn-northshire
+? ok .*\(online\)
+> .arpg imbue raise Arpgtest last 0
+? ok imbue Imbued
+> .arpg test events Arpgtest
+? imbue raise item=\d+ raised affix=\d+ tier=2 catalyst=700002 essences=0
+> .arpg test count Arpgtest 700002
+? count=0\b
+
+# Add: refused below 450 and without a Grand Catalyst; then an affix lands on the free line at the level's max tier.
+> .arpg imbue add Arpgtest last first
+? refused imbue Enchanting 450 needed
+> .arpg test setskill Arpgtest 333 450
+? ok skill=333 value=450
+> .arpg imbue add Arpgtest last first
+? refused imbue A catalyst is needed
+> .arpg test give Arpgtest 700003
+? item=700003
+> .arpg imbue add Arpgtest last first
+? ok imbue Imbued
+> .arpg test events Arpgtest
+? imbue add item=\d+ added affix=\d+ tier=[5-9] catalyst=700003 essences=0
+> .arpg loot last Arpgtest
+? affixes=3\b
+# Full now: a second add is refused (nothing is used up).
+> .arpg test give Arpgtest 700003
+? item=700003
+> .arpg imbue add Arpgtest last first
+? refused imbue No free affix line
+> .arpg test count Arpgtest 700003
+? count=1\b
+
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 0
+? ok

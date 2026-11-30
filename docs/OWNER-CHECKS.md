@@ -15,14 +15,27 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## V. New 2026-11-30 18:00 - Workbench, Imbue, catalysts by choice (after the restart AND a full client restart: new add-on file)
+1. **Catalysts:** normal recipes no longer eat a catalyst from your bags (they are spent only in the Workbench and Imbue).
+2. **Workbench:** companion > Professions > Blacksmithing (or Leatherworking, Tailoring, Jewelcrafting, Engineering,
+   Inscription, Enchanting) > Workbench. A window like the base crafting one: pick a slot / type on the left, Green / Blue /
+   Epic on the right, see the reagents (have / need), the catalyst and the gold, press Craft. You get a blank at your
+   10-level bracket with the most affixes for its quality. Epics from level 60. `/workbench 164` opens it by hand.
+3. **Imbue (Enchanting):** companion > Professions > Enchanting > Imbue. Left: affixed items in your bags (not equipped, not
+   Uniques). Click an item, click a line: **Reroll line** (Enchanting 150, 5 essences + Lesser Catalyst), **Raise tier**
+   (300, Greater Catalyst, up to your level's top tier). Pick an affix in the lower list: **Add affix** (450, Grand
+   Catalyst, needs a free line). The other lines keep their values. `/imbue` opens it by hand.
+> Result:
+
 ## U. New 2026-11-30 14:56 - potions v2, account professions, pet loots in combat (after the restart)
 1. **Potions:** Healing / Mana 25%, Rejuvenation 20% (shared 10 s cooldown). **Restorative Potion** = Regeneration: out of
    combat only, 100% health and mana over 15 s, stops if you enter combat, no cooldown. Drops from monsters.
 2. **Account professions:** log in on another character of the account: it gets the professions, skill and recipes of
    the others (chat line "Professions shared from your other characters").
 3. **Pet looting:** the companion loots during fights too.
-4. **Companion > Professions > Trainer:** if no window opens, note the chat message / the profession and tell me
-   (the server now logs "N of M spells fit").
+4. **Companion > Professions > Trainer:** opens (fixed 16:46 - confirmed by the owner).
+5. **Companion > Professions > <profession> > Supplies:** a vendor with the reagents base vendors sell (vials, thread, flux,
+   dyes, spices ...), at the normal price.
 > Result:
 
 ## T. New 2026-11-30 07:40 - shield stays on, loot filter presets

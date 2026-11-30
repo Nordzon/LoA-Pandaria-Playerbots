@@ -4,6 +4,14 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-11-30 17:57) ACTIVE CHANGE: `openspec/changes/m11-crafting/`** (Workbench, no automatic catalysts, Enchanting
+  Imbue, ArpgUI windows). Tasks 1-5 written. 17:49 ALL OK (45 files) = trainer fix + supplies + m11 1-3 (not committed:
+  Imbue edits share files). 17:55 full rebuild-and-test with Imbue (Loot/Imbue, AffixRoller StoredAffixes/AllowedAffixes/
+  RewriteAffixes + RolledAffix.fixedValue, `.imbue`/`.arpg imbue`, companion Enchanting > Imbue, Arpg.Imbue.*,
+  Arpg.Test.ForceAffixCount, GM test 72, ArpgUI Imbue.lua installed in client - needs client restart). **Next:** if green ->
+  commit all + push, re-enable `.arpg config set Arpg.Test.RecordEvents 1`; if 72 fails fix it. Then task 6 docs (SPEC,
+  CODEMAP rows Workbench/Imbue/supplies, OWNER-CHECKS section) + archive. Then the owner's queue (proposal.md "Later"):
+  triple companion exchange costs, Superunique ability pool + telegraphed ground mechanics, new drop tables.
 - **NOW (2026-11-30 07:40, owner playing):** shield fix + filter presets live, pushed. `.arpg test events` 120-line change
   built at the next rebuild (fixes the 68 flake). **Next:** OWNER-CHECKS K-S.
 - **(earlier) NOW (2026-11-29 23:15, owner playing Nordica/Lorida):** no-soulbound live + client patch installed; full run 43/44 + 69
@@ -123,6 +131,9 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-30 17:57 m11: trainer fix + supplies + Workbench ALL OK 17:49 (45 files). Imbue server + window + GM test 72 written (compiles); full run started 17:55.
+- 2026-11-30 16:57 Owner: companion trainer fixed (list sent with the menu open). Supplies: gen_supply_shop.py (recipe reagents base-game vendors sell for gold: 211 items, 11 professions; hidden vendors 1,000,300+; SQL 2026_11_30_01), companion profession menu "Supplies". Rebuild after the running test run.
+- 2026-11-30 16:46 Companion trainer still silent (Undercity trainer fine, no Lua errors): the companion closed its gossip BEFORE sending the trainer list; now sent with the menu open (closed only on failure). Rebuild started.
 - 2026-11-30 15:29 Companion trainer "opens nothing": server sent Nordica all 143 Alchemy spells -> client-side; companion gets the PROFESSION trainer NPC flag 0x40 (real profession trainers have it). Rebuild started; owner to retest.
 - 2026-11-30 15:25 Full run 43/44: 32-potions failed because the rebuild re-applies every SQL file and 2026_11_22_10 still inserted 6-column potion drop rows -> error -> every later SQL file skipped (state survived: all idempotent and applied before). 22_10 no longer touches arpg_potion_drop; all SQL re-applied; 32 passes alone. Lesson: a schema change must keep older SQL files valid.
 - 2026-11-30 14:56 Potions v2 (Health/Mana 25%, Rejuv 20%, one item per kind drops; Regeneration = Restorative Potion 9030, out of combat, 100% over 15 s, no shared cd; SQL 2026_11_30_00), account-wide professions (Character/AccountProfessions, login sync from the account's other characters), pet loots in combat (WaitForCombatEnd 0), companion trainer: diagnostic "N of M spells fit" (cause of "opens nothing" not found yet). Rebuild started.

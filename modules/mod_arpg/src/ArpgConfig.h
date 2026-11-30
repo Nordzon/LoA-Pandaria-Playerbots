@@ -25,6 +25,7 @@ namespace Arpg
         uint32_t scaleTickMs = 1000;     // Arpg.Scale.TickMs
         bool recordEvents = false;       // Arpg.Test.RecordEvents (event recorder for tests)
         bool forceProcs = false;         // Arpg.Test.ForceProcs (every chance-on-hit affix procs; tests only)
+        int forceAffixCount = 0;         // Arpg.Test.ForceAffixCount (>0: every rolled item gets this many lines; tests only)
         Core::LevelCurve epicIlvlCurve;  // Arpg.Loot.EpicIlvlCurve (player level -> epic item level, for B)
         bool lootEnabled = true;         // Arpg.Loot.Enabled
         bool affixBotItems = false;      // Arpg.Loot.AffixBotItems
@@ -116,6 +117,7 @@ namespace Arpg
         int catalystCostGrand = 90;         // Arpg.Catalyst.EssenceCostGrand
         float catalystChampionChancePct = 25.0f;     // Arpg.Catalyst.ChampionChance (% per Champion leader kill)
         float catalystSuperuniqueChancePct = 100.0f; // Arpg.Catalyst.SuperuniqueChance
+        bool catalystAutoUse = false;       // Arpg.Catalyst.AutoUse (m11-crafting: normal recipes no longer use them up)
         float potionDropMult = 1.0f;     // Arpg.Potion.DropMult (x arpg_potion_drop.chance_pct; tests set 100 to force)
         int craftMaxSkill = 600;         // Arpg.Craft.MaxSkill (at or above: crafted items roll +1 affix)
         float craftUniqueChancePct = 2.0f;   // Arpg.Craft.UniqueChance (orange/yellow craft -> Unique of its slot)

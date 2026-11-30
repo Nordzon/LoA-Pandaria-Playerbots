@@ -101,7 +101,9 @@ Arpg.StartQuests.Enabled = 1
 
 # --- Catalysts (SPEC 4.8, change m6-custom-items) ---------------------------------------------
 #    A Champion leader / Superunique drops a catalyst of its tier band (Lesser T1-T2, Greater T3-T4, Grand T5+) with
-#    this % chance. The next craft that rolls affixes uses up the lowest fitting one from the bags: +1 tier, x2 Unique chance.
+#    this % chance. Catalysts are a chosen ingredient (m11-crafting: Workbench blue/epic, Enchanting Imbue). AutoUse 1 = the
+#    old rule: a normal recipe that rolls affixes uses up the lowest fitting one from the bags (+1 tier, x2 Unique chance).
+Arpg.Catalyst.AutoUse = 0
 Arpg.Catalyst.ChampionChance = 25
 Arpg.Catalyst.SuperuniqueChance = 100
 #    Price at the companion ("Buy catalysts"), in Salvaged Essence.
@@ -163,6 +165,29 @@ Arpg.Items.NoBinding = 1
 #    Arpg.Professions.AccountWide  (owner 2026-11-30) 1 = at login a character gets every profession, the best skill and all
 #                                  profession spells (ranks, recipes) of the other characters on its account. 0 = off.
 Arpg.Professions.AccountWide = 1
+
+# --- Workbench (m11-crafting, owner 2026-11-30) ---------------------------------------------------------------
+#    Companion > Professions > <profession> > Workbench: the profession's blank bases at your 10-level bracket. Green costs
+#    BaseMaterials of the bracket's material (bars / leather / bolts / inks / dusts), blue x BlueMult + a catalyst (Lesser up
+#    to 30, Greater up to 60, Grand), epic from EpicFromBracket: x EpicMultAt60 rising to x EpicMultAt90 + a Grand catalyst.
+#    Gold: CopperPerLevel x bracket (blue x3, epic x10). Skill per bracket: 10:1 20:50 30:125 40:175 50:225 60:300 70:350
+#    80:425 90:525.
+Arpg.Workbench.BaseMaterials = 6
+Arpg.Workbench.BlueMult = 3
+Arpg.Workbench.EpicMultAt60 = 8
+Arpg.Workbench.EpicMultAt90 = 15
+Arpg.Workbench.EpicFromBracket = 60
+Arpg.Workbench.CopperPerLevel = 500
+
+# --- Imbue (Enchanting, companion > Professions > Enchanting > Imbue; change m11-crafting) ---------
+#    On an affixed item in the bags (not equipped, not a Unique). The other lines keep their exact values.
+#    Reroll a line (another affix of the same kind, same tier): Enchanting RerollSkill + RerollEssences essences
+#    (700010) + a Lesser Catalyst. Raise a line one tier (up to your level's max): RaiseSkill + a Greater Catalyst.
+#    Add an affix of your choice to a free line, at your level's max tier: AddSkill + a Grand Catalyst.
+Arpg.Imbue.RerollSkill = 150
+Arpg.Imbue.RaiseSkill = 300
+Arpg.Imbue.AddSkill = 450
+Arpg.Imbue.RerollEssences = 5
 
 # --- Salvage (companion dialogue) -------------------------------------------------------------
 #    Takes affixed items from the bags (never equipped gear or the bank) up to MaxQuality (3 = blue); Uniques only with
@@ -337,6 +362,8 @@ Arpg.Test.RecordEvents = 0
 #    Arpg.Test.ForceProcs    1 = every chance-on-hit affix procs (Fire Nova, Chain Lightning, Frost Nova, poison, bleed,
 #                            crushing blow, struck chain); tests switch it on with ".arpg config set". 0 = normal play.
 Arpg.Test.ForceProcs = 0
+#    Arpg.Test.ForceAffixCount  >0 = every rolled item gets exactly this many affix lines (tests only; 0 = off).
+Arpg.Test.ForceAffixCount = 0
 
 # --- Charms (m9-charms, SPEC 4.4) -------------------------------------------------
 #    Arpg.Charms.Enabled        1 = charms grant lines while inside an equipped Charm Pouch (item 720000)

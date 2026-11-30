@@ -14,7 +14,7 @@ namespace
         "Arpg.Scale.Enabled", "Arpg.Scale.LevelOffset", "Arpg.Scale.LevelBelowMin", "Arpg.Scale.LevelBelowMax", "Arpg.Scale.Radius", "Arpg.Scale.HealthMod",
         "Arpg.Scale.DamageMod", "Arpg.Scale.TickMs", "Arpg.Test.RecordEvents", "Arpg.Loot.EpicIlvlCurve",
         "Arpg.Loot.Enabled", "Arpg.Loot.AffixBotItems", "Arpg.Loot.SmartLootPct", "Arpg.Display.Enabled",
-        "Arpg.Display.EnchantBase", "Arpg.Display.EnchantStride", "Arpg.Display.EffectBase", "Arpg.Display.SuffixBase", "Arpg.Display.UniqueBase", "Arpg.Test.ForceProcs", "Arpg.Scale.ZoneCapAbove", "Arpg.Scale.UncappedZones",
+        "Arpg.Display.EnchantBase", "Arpg.Display.EnchantStride", "Arpg.Display.EffectBase", "Arpg.Display.SuffixBase", "Arpg.Display.UniqueBase", "Arpg.Test.ForceProcs", "Arpg.Test.ForceAffixCount", "Arpg.Scale.ZoneCapAbove", "Arpg.Scale.UncappedZones",
         "Arpg.Loot.ZoneCeilingMargin", "Arpg.Loot.SubstituteGap", "Arpg.Loot.SellCopperPerAffixLevel", "Arpg.Loot.GodRollPityEvery",
         "Arpg.Craft.MaxSkill", "Arpg.Craft.UniqueChance", "Arpg.Craft.UniquePityStep", "Arpg.Potion.DropMult",
         "Arpg.Companion.Vendor", "Arpg.Companion.Repair", "Arpg.Companion.Bank", "Arpg.Companion.Mail",
@@ -22,7 +22,7 @@ namespace
         "Arpg.LootPet.Enabled", "Arpg.LootPet.WaitForCombatEnd", "Arpg.LootPet.ReachTimeoutMs",
         "Arpg.AnyWeapon.Enabled", "Arpg.AnyWeapon.Bots", "Arpg.AnyWeapon.DualWield", "Arpg.AnyWeapon.Skills", "Arpg.AnyWeapon.MainHandSpells", "Arpg.StartQuests.Enabled",
         "Arpg.MountShop.Enabled", "Arpg.MountShop.Price", "Arpg.Blank.Enabled", "Arpg.Blank.DropChance", "Arpg.Blank.Crafted", "Arpg.Blank.EssenceCost.Green", "Arpg.Blank.EssenceCost.Blue", "Arpg.Blank.EssenceCost.Epic", "Arpg.Bots.AffixScoring", "Arpg.Bots.PartyGear", "Arpg.Bots.PartyAffixTierOffset", "Arpg.AH.AffixShare", "Arpg.AH.TierOffset", "Arpg.AH.AffixMarkup",
-        "Arpg.Catalyst.ChampionChance", "Arpg.Catalyst.SuperuniqueChance", "Arpg.Catalyst.EssenceCostLesser",
+        "Arpg.Catalyst.ChampionChance", "Arpg.Catalyst.SuperuniqueChance", "Arpg.Catalyst.AutoUse", "Arpg.Catalyst.EssenceCostLesser",
         "Arpg.Catalyst.EssenceCostGreater", "Arpg.Catalyst.EssenceCostGrand", "Arpg.Salvage.EssencePerAffix",
         "Arpg.Salvage.UniqueBonus", "Arpg.Salvage.AscendedBonus", "Arpg.Salvage.MaxQuality", "Arpg.Salvage.IncludeUniques",
         "Arpg.Dungeon.Enabled", "Arpg.Dungeon.SoloNonTankDamage", "Arpg.Dungeon.SoloTankDamageDealt",
@@ -62,6 +62,7 @@ namespace Arpg
         s.scaleTickMs = uint32_t(std::max(200, file.GetInt("Arpg.Scale.TickMs", 1000)));
         s.recordEvents = file.GetBool("Arpg.Test.RecordEvents", false);
         s.forceProcs = file.GetBool("Arpg.Test.ForceProcs", false);
+        s.forceAffixCount = std::clamp(file.GetInt("Arpg.Test.ForceAffixCount", 0), 0, 5);
         s.scaleZoneCapAbove = std::max(0, file.GetInt("Arpg.Scale.ZoneCapAbove", 15));
         s.lootZoneCeilingMargin = std::max(0, file.GetInt("Arpg.Loot.ZoneCeilingMargin", 15));
         s.lootSubstituteGap = std::max(0, file.GetInt("Arpg.Loot.SubstituteGap", 5));
@@ -92,6 +93,7 @@ namespace Arpg
         s.catalystCostGrand = std::max(1, file.GetInt("Arpg.Catalyst.EssenceCostGrand", 90));
         s.catalystChampionChancePct = std::max(0.0f, file.GetFloat("Arpg.Catalyst.ChampionChance", 25.0f));
         s.catalystSuperuniqueChancePct = std::max(0.0f, file.GetFloat("Arpg.Catalyst.SuperuniqueChance", 100.0f));
+        s.catalystAutoUse = file.GetBool("Arpg.Catalyst.AutoUse", false);
         s.potionDropMult = std::max(0.0f, file.GetFloat("Arpg.Potion.DropMult", 1.0f));
         {
             // NPC flags (UnitDefines.h): gossip 0x1, vendor 0x80, repair 0x1000, banker 0x20000, mailbox 0x4000000,

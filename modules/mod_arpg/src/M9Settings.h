@@ -104,6 +104,20 @@ namespace Arpg
         bool noBinding = true;              // Arpg.Items.NoBinding (no soulbound: BoP/BoE/BoU items do not bind)
         bool accountProfessions = true;     // Arpg.Professions.AccountWide (professions shared by an account's characters)
 
+        // Workbench (change m11-crafting, Core/Workbench)
+        int wbBaseMaterials = 6;            // Arpg.Workbench.BaseMaterials (green)
+        int wbBlueMult = 3;                 // Arpg.Workbench.BlueMult
+        int wbEpicMultAt60 = 8;             // Arpg.Workbench.EpicMultAt60
+        int wbEpicMultAt90 = 15;            // Arpg.Workbench.EpicMultAt90
+        int wbEpicFromBracket = 60;         // Arpg.Workbench.EpicFromBracket
+        uint32_t wbCopperPerLevel = 500;    // Arpg.Workbench.CopperPerLevel
+
+        // Enchanting Imbue (change m11-crafting, Loot/Imbue)
+        int imbueRerollSkill = 150;         // Arpg.Imbue.RerollSkill (+ RerollEssences essences + a Lesser Catalyst)
+        int imbueRaiseSkill = 300;          // Arpg.Imbue.RaiseSkill (+ a Greater Catalyst)
+        int imbueAddSkill = 450;            // Arpg.Imbue.AddSkill (+ a Grand Catalyst)
+        int imbueRerollEssences = 5;        // Arpg.Imbue.RerollEssences
+
         void Load(Core::ConfigFile const& f)
         {
             auto pos = [](float v) { return std::max(0.0f, v); };
@@ -191,6 +205,16 @@ namespace Arpg
             questBlankRewards = f.GetBool("Arpg.Quest.BlankRewards", true);
             noBinding = f.GetBool("Arpg.Items.NoBinding", true);
             accountProfessions = f.GetBool("Arpg.Professions.AccountWide", true);
+            wbBaseMaterials = std::clamp(f.GetInt("Arpg.Workbench.BaseMaterials", 6), 1, 200);
+            wbBlueMult = std::clamp(f.GetInt("Arpg.Workbench.BlueMult", 3), 1, 50);
+            wbEpicMultAt60 = std::clamp(f.GetInt("Arpg.Workbench.EpicMultAt60", 8), 1, 100);
+            wbEpicMultAt90 = std::clamp(f.GetInt("Arpg.Workbench.EpicMultAt90", 15), 1, 100);
+            wbEpicFromBracket = std::clamp(f.GetInt("Arpg.Workbench.EpicFromBracket", 60), 10, 90);
+            wbCopperPerLevel = uint32_t(std::max(0, f.GetInt("Arpg.Workbench.CopperPerLevel", 500)));
+            imbueRerollSkill = std::clamp(f.GetInt("Arpg.Imbue.RerollSkill", 150), 0, 600);
+            imbueRaiseSkill = std::clamp(f.GetInt("Arpg.Imbue.RaiseSkill", 300), 0, 600);
+            imbueAddSkill = std::clamp(f.GetInt("Arpg.Imbue.AddSkill", 450), 0, 600);
+            imbueRerollEssences = std::clamp(f.GetInt("Arpg.Imbue.RerollEssences", 5), 0, 999);
             uniqueAlertRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertRange", 100.0f), 0.0f, 500.0f);
             uniqueLeaveRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertLeaveRange", 350.0f), uniqueAlertRange, 2000.0f);
         }
@@ -201,7 +225,7 @@ namespace Arpg
                                   "Arpg.Companion.Trainer", "Arpg.Companion.DualSpecCost", "Arpg.Professions.AllowClientAbandon",
                                   "Arpg.Companion.ProfessionCost", "Arpg.Companion.ProfessionLevel", "Arpg.Champion.Camp",
                                   "Arpg.Companion.ProfessionTrainer", "Arpg.Companion.RecipeShop",
-                                  "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Items.NoBinding", "Arpg.Professions.AccountWide", "Arpg.Superunique.AlertRange", "Arpg.Superunique.AlertLeaveRange",
+                                  "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Items.NoBinding", "Arpg.Professions.AccountWide", "Arpg.Workbench.", "Arpg.Imbue.", "Arpg.Superunique.AlertRange", "Arpg.Superunique.AlertLeaveRange",
                                   "Arpg.Companion.FreeRespec",
                                   "Arpg.Affix.HealProcCooldown", "Arpg.Affix.HealNovaCooldown",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",

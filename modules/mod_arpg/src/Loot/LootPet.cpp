@@ -1,4 +1,5 @@
 #include "Loot/LootPet.h"
+#include "Loot/Workbench.h"
 #include "Dungeons/Rifts.h"
 
 #include "ArpgConfig.h"
@@ -298,8 +299,8 @@ namespace
     // Right-click on the companion: its owner gets a menu of the enabled roles; each opens the game's own window.
     enum CompanionAction : uint32 { ACT_VENDOR = 1, ACT_BANK = 2, ACT_MAIL = 3, ACT_LOOKS = 4, ACT_SALVAGE = 5, ACT_CATALYSTS = 6,
         ACT_BLANKS = 7, ACT_RIFT = 8, ACT_RIFT_CLOSE = 9, ACT_TRAINER = 10, ACT_RESET_SPEC = 11, ACT_RESET_TALENTS = 12, ACT_DUAL_SPEC = 13,
-        ACT_PROVING = 14, ACT_PROF_MENU = 15, ACT_PROF_BASE = 4000, ACT_PROFESSIONS = 16, ACT_PROF_SKILL_BASE = 5000,
-        ACT_PROF_TRAIN_BASE = 6000, ACT_RECIPE_PAGE_BASE = 10000, ACT_RIFT_LEVEL_BASE = 400000, ACT_BLANK_SLOT_BASE = 2000, ACT_BLANK_BUY_BASE = 3000,   // buy: base + slot * 10 + quality
+        ACT_PROVING = 14, ACT_PROF_MENU = 15, ACT_PROF_BASE = 4000, ACT_PROFESSIONS = 16, ACT_IMBUE = 17, ACT_PROF_SKILL_BASE = 5000,
+        ACT_PROF_TRAIN_BASE = 6000, ACT_RECIPE_PAGE_BASE = 10000, ACT_SUPPLY_PAGE_BASE = 20000, ACT_WORKBENCH_BASE = 7000, ACT_RIFT_LEVEL_BASE = 400000, ACT_BLANK_SLOT_BASE = 2000, ACT_BLANK_BUY_BASE = 3000,   // buy: base + slot * 10 + quality
         ACT_BUY_BASE = 50, ACT_MODEL_BASE = 100, ACT_MOUNT_PAGE_BASE = 500000, ACT_MOUNT_BUY_BASE = 1000000 };
     uint32 const MountVendorEntry = 1000002;   // npc_vendor list of the mount shop (never spawned)
 
@@ -414,6 +415,19 @@ namespace
                         AddGossipItemFor(player, GOSSIP_ICON_TRAINER, "Learn Apprentice " + name, GOSSIP_SENDER_MAIN, ACT_PROF_BASE + skill);
                 AddGossipItemFor(player, GOSSIP_ICON_TRAINER, name + " trainer (all ranks and recipes)", GOSSIP_SENDER_MAIN,
                     ACT_PROF_TRAIN_BASE + skill);
+                if (Arpg::Loot::HasWorkbench(skill))   // m11-crafting: this profession's blank bases at your level
+                    AddGossipItemFor(player, GOSSIP_ICON_TRAINER, "Workbench (blank bases at your level)", GOSSIP_SENDER_MAIN,
+                        ACT_WORKBENCH_BASE + skill);
+                if (skill == SKILL_ENCHANTING)   // m11-crafting: reroll / raise / add an affix with catalysts
+                    AddGossipItemFor(player, GOSSIP_ICON_TRAINER, "Imbue (change an item's affixes)", GOSSIP_SENDER_MAIN, ACT_IMBUE);
+                {
+                    // Supplies (owner 2026-11-30: "craft on the fly"): the reagents base-game vendors sell.
+                    auto pages = Arpg::Character::SupplyPages(skill);
+                    for (auto const& pg : pages)
+                        AddGossipItemFor(player, GOSSIP_ICON_VENDOR, "Supplies" + (pages.size() > 1 ?
+                            " (page " + std::to_string(pg.first + 1) + "/" + std::to_string(pages.size()) + ")" : std::string()) +
+                            " - " + std::to_string(pg.second) + " items", GOSSIP_SENDER_MAIN, ACT_SUPPLY_PAGE_BASE + skill * 10 + pg.first);
+                }
                 if (sArpgConfig.Get().m9.recipeShop)
                 {
                     auto pages = Arpg::Character::RecipePages(skill);
@@ -428,9 +442,36 @@ namespace
             }
             if (action > ACT_PROF_TRAIN_BASE && action < ACT_PROF_TRAIN_BASE + 1000)
             {
-                CloseGossipMenuFor(player);
+                // The trainer list goes out while the menu is still open, as a real trainer's (owner 2026-11-30: closing it
+                // first made the client drop the list - no window, no error; an Undercity trainer worked).
                 std::string out;
                 if (!Arpg::Character::OpenProfessionTrainer(player, creature, action - ACT_PROF_TRAIN_BASE, out))
+                {
+                    CloseGossipMenuFor(player);
+                    ChatHandler(player->GetSession()).SendSysMessage(out.c_str());
+                }
+                return true;
+            }
+            if (action == ACT_IMBUE)
+            {
+                CloseGossipMenuFor(player);
+                ChatHandler(player->GetSession()).SendSysMessage("ARPGI|open");
+                Arpg::TestEvents::Record(player->GetGUID().GetCounter(), "imbue open");
+                return true;
+            }
+            if (action > ACT_WORKBENCH_BASE && action < ACT_WORKBENCH_BASE + 1000)
+            {
+                CloseGossipMenuFor(player);
+                ChatHandler(player->GetSession()).PSendSysMessage("ARPGW|open|%u", action - ACT_WORKBENCH_BASE);
+                Arpg::TestEvents::Record(player->GetGUID().GetCounter(), "workbench open skill=" + std::to_string(action - ACT_WORKBENCH_BASE));
+                return true;
+            }
+            if (action >= ACT_SUPPLY_PAGE_BASE && action < ACT_SUPPLY_PAGE_BASE + 10000)
+            {
+                CloseGossipMenuFor(player);
+                uint32 const code = action - ACT_SUPPLY_PAGE_BASE;
+                std::string out;
+                if (!Arpg::Character::OpenSupplyPage(player, creature, code / 10, code % 10, out))
                     ChatHandler(player->GetSession()).SendSysMessage(out.c_str());
                 return true;
             }

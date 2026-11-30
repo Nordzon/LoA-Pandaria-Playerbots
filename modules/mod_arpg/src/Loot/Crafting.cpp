@@ -93,7 +93,9 @@ namespace Arpg::Loot
 
     uint32 UseCatalyst(Player* player, CraftInfo& craft, int itemTier)
     {
-        if (!craft.isCraft || craft.catalyst)
+        // m11-crafting (owner 2026-11-30): catalysts are a chosen ingredient now (Workbench, Imbue); a normal recipe only uses
+        // one up with Arpg.Catalyst.AutoUse.
+        if (!craft.isCraft || craft.catalyst || !sArpgConfig.Get().catalystAutoUse)
             return 0;
         for (int band = std::max(1, Core::CatalystBandForTier(itemTier)); band <= 3; ++band)
         {

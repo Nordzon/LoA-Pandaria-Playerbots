@@ -2,6 +2,8 @@
 #include "Items/Stacks.h"
 #include "Items/Binding.h"
 #include "Character/AccountProfessions.h"
+#include "Loot/Workbench.h"
+#include "Loot/Imbue.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
 #include "Character/Gathering.h"
@@ -381,6 +383,19 @@ public:
             { "for",  &HandleBlankFor,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "buy",  &HandleBlankBuy,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
+        static std::vector<ChatCommand> imbueTable =
+        {
+            { "data",    &HandleImbueData,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "options", &HandleImbueOptions, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "reroll",  &HandleImbueReroll,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "raise",   &HandleImbueRaise,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "add",     &HandleImbueAdd,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+        };
+        static std::vector<ChatCommand> workbenchTable =
+        {
+            { "data",  &HandleWorkbenchData,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "craft", &HandleWorkbenchCraft, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+        };
         static std::vector<ChatCommand> arpgTable =
         {
             { "blank",   blankTable,      rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -394,6 +409,8 @@ public:
             { "dungeon", dungeonTable,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "paragon", paragonTable,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "superunique", superuniqueTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "workbench", workbenchTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "imbue", imbueTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "champion", championTable,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "loot",    lootTable,       rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "pity",    pityTable,       rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -419,6 +436,21 @@ public:
             { "data", &HandleMyProfessionsData, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "abandon", &HandleMyProfessionsAbandon, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
         };
+        // .workbench data <skill> / craft <skill> <option> <quality> - ArpgUI Workbench window (m11-crafting)
+        // .imbue data | options <item> | reroll <item> <line> | raise <item> <line> | add <item> <affix> - ArpgUI Imbue window
+        static std::vector<ChatCommand> playerImbueTable =
+        {
+            { "data",    &HandleMyImbueData,    rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "options", &HandleMyImbueOptions, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "reroll",  &HandleMyImbueReroll,  rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "raise",   &HandleMyImbueRaise,   rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "add",     &HandleMyImbueAdd,     rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+        };
+        static std::vector<ChatCommand> playerWorkbenchTable =
+        {
+            { "data",  &HandleMyWorkbenchData,  rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "craft", &HandleMyWorkbenchCraft, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+        };
         // .alertrange set <alert> <leave> - ArpgUI alert distances for this character (m10-unique-alert)
         static std::vector<ChatCommand> playerAlertRangeTable =
         {
@@ -428,6 +460,8 @@ public:
         {
             { "arpg",    arpgTable,       rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "alertrange", playerAlertRangeTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "workbench", playerWorkbenchTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "imbue", playerImbueTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "paragon", playerParagonTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lootpet", playerLootPetTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lootfilter", playerFilterTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
@@ -476,7 +510,7 @@ public:
         std::string wskills = Arpg::Character::ApplyAnyWeaponSkills();
         std::string squests = Arpg::Character::LoadStartQuests();
         std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " +
-            Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Character::LoadProfessionShop() +
+            Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Loot::LoadWorkbench() + ", " + Arpg::Character::LoadProfessionShop() +
             ", " + Arpg::Character::LoadGatherNodes();
         handler->PSendSysMessage("%s %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s", ok ? "ok" : "error:", msg.c_str(), loot.c_str(), fx.c_str(), zones.c_str(),
             subst.c_str(), uniq.c_str(), champ.c_str(), su.c_str(), pot.c_str(), dun.c_str(), comp.c_str(), mounts.c_str(), blanks.c_str(), wskills.c_str(), squests.c_str(), m9.c_str());
@@ -1150,6 +1184,192 @@ public:
     // .ahinfo data <itemId> <suffixId> <buyout>   "ARPGA|<item>|<suffix>|<buyout>|<lines>" for the first auction of that item,
     // suffix and buyout (copper) in any auction house; nothing when it has no affix lines. The auction list packet only
     // carries enchant slots 0-7 (client format), our affix lines live in slots 8-12, so the tooltip asks for them.
+    // .workbench data <skill>   (player, ArpgUI) the window's hidden ARPGW lines
+    static bool HandleMyWorkbenchData(ChatHandler* handler, char const* args)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1)
+            return true;
+        for (std::string const& line : Arpg::Loot::WorkbenchData(p, uint32(std::atoi(t[0].c_str()))))
+            handler->SendSysMessage(line.c_str());
+        return true;
+    }
+
+    // .workbench craft <skill> <option> <quality>   (player, ArpgUI) then the data again so the window updates
+    static bool HandleMyWorkbenchCraft(ChatHandler* handler, char const* args)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 3)
+            return true;
+        uint32 const skill = uint32(std::atoi(t[0].c_str()));
+        std::string out;
+        bool ok = Arpg::Loot::WorkbenchCraft(p, skill, uint32(std::atoi(t[1].c_str())), uint32(std::atoi(t[2].c_str())), out);
+        handler->PSendSysMessage("ARPGW|result|%u|%s", ok ? 1u : 0u, out.c_str());
+        for (std::string const& line : Arpg::Loot::WorkbenchData(p, skill))
+            handler->SendSysMessage(line.c_str());
+        return true;
+    }
+
+    // --- Imbue (m11-crafting): player commands answer with hidden ARPGI lines (ArpgUI Imbue.lua) ---
+    static void SendLines(ChatHandler* handler, std::vector<std::string> const& lines)
+    {
+        for (std::string const& line : lines)
+            handler->SendSysMessage(line.c_str());
+    }
+
+    static bool HandleMyImbueData(ChatHandler* handler, char const* /*args*/)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        SendLines(handler, Arpg::Loot::ImbueData(p));
+        return true;
+    }
+
+    static bool HandleMyImbueOptions(ChatHandler* handler, char const* args)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() == 1)
+            SendLines(handler, Arpg::Loot::ImbueOptions(p, uint32(std::strtoul(t[0].c_str(), nullptr, 10))));
+        return true;
+    }
+
+    static bool MyImbue(ChatHandler* handler, char const* args, Arpg::Loot::ImbueOp op)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2)
+            return true;
+        std::string out;
+        bool ok = Arpg::Loot::Imbue(p, op, uint32(std::strtoul(t[0].c_str(), nullptr, 10)), uint32(std::strtoul(t[1].c_str(), nullptr, 10)), out);
+        handler->PSendSysMessage("ARPGI|result|%u|%s", ok ? 1u : 0u, out.c_str());
+        SendLines(handler, Arpg::Loot::ImbueData(p));
+        return true;
+    }
+    static bool HandleMyImbueReroll(ChatHandler* handler, char const* args) { return MyImbue(handler, args, Arpg::Loot::ImbueOp::Reroll); }
+    static bool HandleMyImbueRaise(ChatHandler* handler, char const* args) { return MyImbue(handler, args, Arpg::Loot::ImbueOp::Raise); }
+    static bool HandleMyImbueAdd(ChatHandler* handler, char const* args) { return MyImbue(handler, args, Arpg::Loot::ImbueOp::Add); }
+
+    // .arpg imbue data <char> | options <char> <item|last> | reroll|raise <char> <item|last> <line> | add <char> <item|last> <affix>
+    // (tests; "last" = the last item rolled for the character)
+    static Player* ImbueChar(ChatHandler* handler, std::vector<std::string> const& t, size_t n, char const* usage)
+    {
+        if (t.size() != n || !IsNameLike(t[0]))
+        {
+            Fail(handler, usage);
+            return nullptr;
+        }
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+        {
+            Fail(handler, "character not online");
+            return nullptr;
+        }
+        return p;
+    }
+
+    static uint32 ImbueItemArg(Player* p, std::string const& s)
+    {
+        return s == "last" ? Arpg::Loot::LastItemGuid(p) : uint32(std::strtoul(s.c_str(), nullptr, 10));
+    }
+
+    static bool HandleImbueData(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = ImbueChar(handler, t, 1, "usage: .arpg imbue data <char>");
+        if (!p)
+            return false;
+        std::string all;
+        for (std::string const& line : Arpg::Loot::ImbueData(p))
+            all += line + " ";
+        handler->SendSysMessage(all.c_str());
+        return true;
+    }
+
+    static bool HandleImbueOptions(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = ImbueChar(handler, t, 2, "usage: .arpg imbue options <char> <item|last>");
+        if (!p)
+            return false;
+        auto lines = Arpg::Loot::ImbueOptions(p, ImbueItemArg(p, t[1]));
+        handler->PSendSysMessage("ok imbue options=%u first=%s", uint32(lines.size() - 1), lines.size() > 1 ? lines[0].c_str() : "none");
+        return true;
+    }
+
+    static bool GmImbue(ChatHandler* handler, char const* args, Arpg::Loot::ImbueOp op)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = ImbueChar(handler, t, 3, "usage: .arpg imbue reroll|raise <char> <item|last> <line> / add <char> <item|last> <affix>");
+        if (!p)
+            return false;
+        uint32 const item = ImbueItemArg(p, t[1]);
+        uint32 arg = uint32(std::strtoul(t[2].c_str(), nullptr, 10));
+        if (t[2] == "first")   // add: the first affix the item allows ("ARPGI|opt|guid|affixId|...")
+        {
+            std::vector<std::string> opts = Arpg::Loot::ImbueOptions(p, item);
+            arg = 0;
+            if (opts.size() > 1)
+            {
+                std::string const& o = opts[0];   // field 3 = after the third '|'
+                size_t at = 0;
+                for (int i = 0; i < 3 && at != std::string::npos; ++i)
+                    at = o.find('|', at == 0 && i == 0 ? 0 : at + 1);
+                if (at != std::string::npos)
+                    arg = uint32(std::strtoul(o.c_str() + at + 1, nullptr, 10));
+            }
+        }
+        std::string out;
+        bool ok = Arpg::Loot::Imbue(p, op, item, arg, out);
+        handler->PSendSysMessage("%s imbue %s", ok ? "ok" : "refused", out.c_str());
+        return true;
+    }
+    static bool HandleImbueReroll(ChatHandler* handler, char const* args) { return GmImbue(handler, args, Arpg::Loot::ImbueOp::Reroll); }
+    static bool HandleImbueRaise(ChatHandler* handler, char const* args) { return GmImbue(handler, args, Arpg::Loot::ImbueOp::Raise); }
+    static bool HandleImbueAdd(ChatHandler* handler, char const* args) { return GmImbue(handler, args, Arpg::Loot::ImbueOp::Add); }
+
+    // .arpg workbench data <char> <skill> / craft <char> <skill> <option> <quality>   (tests)
+    static bool HandleWorkbenchData(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg workbench data <char> <skill>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        std::string all;
+        for (std::string const& line : Arpg::Loot::WorkbenchData(p, uint32(std::atoi(t[1].c_str()))))
+            all += line + " ";
+        handler->SendSysMessage(all.c_str());
+        return true;
+    }
+
+    static bool HandleWorkbenchCraft(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 4 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg workbench craft <char> <skill> <option> <quality>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        std::string out;
+        bool ok = Arpg::Loot::WorkbenchCraft(p, uint32(std::atoi(t[1].c_str())), uint32(std::atoi(t[2].c_str())),
+            uint32(std::atoi(t[3].c_str())), out);
+        handler->PSendSysMessage("%s workbench %s", ok ? "ok" : "refused", out.c_str());
+        return true;
+    }
+
     // .alertrange set <alert> <leave>   (player, ArpgUI) the character's alert / leave distances; 0 0 = the server defaults.
     // Answers with a hidden "ARPGA|<alert>|<leave>" line.
     static bool HandleMyAlertRange(ChatHandler* handler, char const* args)

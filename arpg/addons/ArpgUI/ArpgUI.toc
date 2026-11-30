@@ -16,3 +16,5 @@ Rift.lua
 Camera.lua
 MapAreas.lua
 UniqueAlert.lua
+Workbench.lua
+Imbue.lua

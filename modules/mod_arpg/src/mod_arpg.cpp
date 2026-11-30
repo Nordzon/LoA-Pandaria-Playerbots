@@ -2,6 +2,7 @@
 #include "Items/Stacks.h"
 #include "Items/Binding.h"
 #include "Character/AccountProfessions.h"
+#include "Loot/Workbench.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
 #include "Character/Gathering.h"
@@ -83,6 +84,7 @@ namespace
             Arpg::Dungeons::LoadRiftData();
             Arpg::Items::ApplyStacks();
             Arpg::Items::ApplyNoBinding();
+            Arpg::Loot::LoadWorkbench();
             Arpg::Character::LoadProfessionShop();
             Arpg::Character::LoadGatherNodes();
         }

@@ -1,0 +1,274 @@
+-- Workbench window (change m11-crafting, owner 2026-11-30: "a nice menu ... similar to crafting in the base game"). The
+-- companion's Professions > <profession> > Workbench sends "ARPGW|open|<skill>"; the window asks ".workbench data <skill>" and
+-- shows the server's hidden lines:
+--   ARPGW|head|skill|name|skillValue|bracket|needSkill|money
+--   ARPGW|opt|idx|label|green|blue|epic          (1 = makeable at your bracket)
+--   ARPGW|cost|quality|material|count|have|catalyst|catalystHave|copper
+--   ARPGW|end            ARPGW|result|ok|text    ARPGW|none|skill
+-- Craft = ".workbench craft <skill> <option> <quality>" (the server answers with a result and fresh data).
+-- /workbench <skill id> opens it by hand (164 Blacksmithing, 165 Leatherworking, 197 Tailoring, 755 Jewelcrafting,
+-- 202 Engineering, 773 Inscription, 333 Enchanting).
+
+local QUALITY = {
+    [2] = { name = "Green", color = "|cff1eff00" },
+    [3] = { name = "Blue",  color = "|cff0070dd" },
+    [4] = { name = "Epic",  color = "|cffa335ee" },
+}
+local ROWS = 16
+
+local state = { skill = 0, name = "", skillValue = 0, bracket = 0, need = 0, money = 0, options = {}, costs = {},
+                selected = nil, quality = 2, scroll = 0, pending = {} }
+
+local function Send(cmd) SendChatMessage(cmd, "SAY") end
+
+local frame = CreateFrame("Frame", "ArpgWorkbenchFrame", UIParent)
+frame:SetSize(560, 460)
+frame:SetPoint("CENTER", -60, 20)
+frame:SetFrameStrata("DIALOG")
+frame:SetBackdrop({
+    bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+    edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+    tile = true, tileSize = 32, edgeSize = 32,
+    insets = { left = 11, right = 12, top = 12, bottom = 11 },
+})
+frame:EnableMouse(true)
+frame:SetMovable(true)
+frame:RegisterForDrag("LeftButton")
+frame:SetScript("OnDragStart", frame.StartMoving)
+frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+frame:Hide()
+tinsert(UISpecialFrames, "ArpgWorkbenchFrame")
+CreateFrame("Button", nil, frame, "UIPanelCloseButton"):SetPoint("TOPRIGHT", -6, -6)
+
+local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+title:SetPoint("TOP", 0, -18)
+local sub = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+sub:SetPoint("TOP", title, "BOTTOM", 0, -4)
+
+-- Left: what this profession makes.
+local listBg = CreateFrame("Frame", nil, frame)
+listBg:SetPoint("TOPLEFT", 20, -56)
+listBg:SetSize(230, ROWS * 22 + 8)
+listBg:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+    tile = true, tileSize = 16, edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+listBg:SetBackdropColor(0, 0, 0, 0.5)
+
+local Refresh
+local rows = {}
+for i = 1, ROWS do
+    local b = CreateFrame("Button", nil, listBg)
+    b:SetSize(212, 20)
+    b:SetPoint("TOPLEFT", 6, -5 - (i - 1) * 22)
+    b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    local t = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    t:SetPoint("LEFT", 4, 0)
+    t:SetJustifyH("LEFT")
+    b.text = t
+    local sel = b:CreateTexture(nil, "BACKGROUND")
+    sel:SetAllPoints()
+    sel:SetTexture(1, 0.82, 0, 0.18)
+    sel:Hide()
+    b.sel = sel
+    b:SetScript("OnClick", function(self)
+        state.selected = self.idx
+        Refresh()
+    end)
+    rows[i] = b
+end
+listBg:EnableMouseWheel(true)
+listBg:SetScript("OnMouseWheel", function(_, delta)
+    state.scroll = math.max(0, math.min(math.max(0, #state.options - ROWS), state.scroll - delta))
+    Refresh()
+end)
+
+-- Right: quality tabs, the recipe card, Craft.
+local card = CreateFrame("Frame", nil, frame)
+card:SetPoint("TOPLEFT", listBg, "TOPRIGHT", 14, 0)
+card:SetPoint("BOTTOMRIGHT", -20, 60)
+
+local tabs = {}
+for q = 2, 4 do
+    local t = CreateFrame("Button", nil, card, "UIPanelButtonTemplate")
+    t:SetSize(84, 22)
+    t:SetPoint("TOPLEFT", (q - 2) * 90, 0)
+    t:SetText(QUALITY[q].name)
+    t:SetScript("OnClick", function() state.quality = q; Refresh() end)
+    tabs[q] = t
+end
+
+local itemName = card:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+itemName:SetPoint("TOPLEFT", 0, -36)
+itemName:SetWidth(280)
+itemName:SetJustifyH("LEFT")
+local desc = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+desc:SetPoint("TOPLEFT", itemName, "BOTTOMLEFT", 0, -4)
+desc:SetWidth(280)
+desc:SetJustifyH("LEFT")
+desc:SetText("A blank base at your level: it rolls the most affixes for its quality.")
+
+local reagentsLabel = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+reagentsLabel:SetPoint("TOPLEFT", desc, "BOTTOMLEFT", 0, -16)
+reagentsLabel:SetText("Reagents:")
+
+local function ReagentLine(y)
+    local f = CreateFrame("Button", nil, card)
+    f:SetSize(280, 40)
+    f:SetPoint("TOPLEFT", reagentsLabel, "BOTTOMLEFT", 0, y)
+    local icon = f:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(36, 36)
+    icon:SetPoint("LEFT")
+    local name = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    name:SetPoint("LEFT", icon, "RIGHT", 8, 6)
+    name:SetJustifyH("LEFT")
+    local count = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    count:SetPoint("LEFT", icon, "RIGHT", 8, -9)
+    f.icon, f.name, f.count = icon, name, count
+    f:SetScript("OnEnter", function(self)
+        if self.item and self.item > 0 then
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetHyperlink("item:" .. self.item)
+            GameTooltip:Show()
+        end
+    end)
+    f:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return f
+end
+local matLine = ReagentLine(-6)
+local catLine = ReagentLine(-50)
+
+local goldText = card:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+goldText:SetPoint("TOPLEFT", reagentsLabel, "BOTTOMLEFT", 0, -100)
+local skillText = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+skillText:SetPoint("TOPLEFT", goldText, "BOTTOMLEFT", 0, -8)
+
+local result = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+result:SetPoint("BOTTOMLEFT", 24, 26)
+result:SetWidth(330)
+result:SetJustifyH("LEFT")
+
+local craft = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+craft:SetSize(120, 24)
+craft:SetPoint("BOTTOMRIGHT", -24, 20)
+craft:SetText("Craft")
+craft:SetScript("OnClick", function()
+    if state.selected then
+        result:SetText("|cffffd100Crafting...|r")
+        Send(string.format(".workbench craft %d %d %d", state.skill, state.selected, state.quality))
+    end
+end)
+
+local function ItemLabel(id)
+    local name = GetItemInfo(id)
+    return name or ("item " .. id)
+end
+
+local function Money(copper)
+    return GetCoinTextureString and GetCoinTextureString(copper) or (math.floor(copper / 10000) .. "g")
+end
+
+Refresh = function()
+    title:SetText((state.name ~= "" and state.name or "Profession") .. " Workbench")
+    sub:SetText(string.format("Your level bracket: %d   -   skill %d (%d needed)", state.bracket, state.skillValue, state.need))
+    -- list
+    for i = 1, ROWS do
+        local o = state.options[i + state.scroll]
+        local b = rows[i]
+        if o then
+            b.idx = o.idx
+            local any = o.q[2] or o.q[3] or o.q[4]
+            b.text:SetText((any and "" or "|cff808080") .. o.label)
+            if state.selected == o.idx then b.sel:Show() else b.sel:Hide() end
+            b:Show()
+        else
+            b:Hide()
+        end
+    end
+    local o
+    for _, x in ipairs(state.options) do if x.idx == state.selected then o = x end end
+    for q = 2, 4 do
+        if o and o.q[q] then tabs[q]:Enable() else tabs[q]:Disable() end
+    end
+    local c = state.costs[state.quality]
+    if not o or not c then
+        itemName:SetText(o and (o.label .. " - not at your level") or "Pick something to make")
+        matLine:Hide(); catLine:Hide(); goldText:SetText(""); skillText:SetText("")
+        craft:Disable()
+        return
+    end
+    itemName:SetText(QUALITY[state.quality].color .. QUALITY[state.quality].name .. " " .. o.label .. "|r")
+    local ok = o.q[state.quality] and c.count > 0
+    -- material
+    matLine.item = c.mat
+    matLine.icon:SetTexture(c.mat > 0 and GetItemIcon(c.mat) or "Interface\\Icons\\INV_Misc_QuestionMark")
+    matLine.name:SetText(ItemLabel(c.mat))
+    local enough = c.have >= c.count
+    matLine.count:SetText(string.format("%s%d / %d|r", enough and "|cff1eff00" or "|cffff2020", c.have, c.count))
+    matLine:Show()
+    ok = ok and enough
+    -- catalyst
+    if c.cat > 0 then
+        catLine.item = c.cat
+        catLine.icon:SetTexture(GetItemIcon(c.cat))
+        catLine.name:SetText(ItemLabel(c.cat))
+        catLine.count:SetText(string.format("%s%d / 1|r", c.catHave >= 1 and "|cff1eff00" or "|cffff2020", c.catHave))
+        catLine:Show()
+        ok = ok and c.catHave >= 1
+    else
+        catLine:Hide()
+    end
+    goldText:SetText("Cost: " .. Money(c.copper))
+    ok = ok and state.money >= c.copper
+    local skillOk = state.skillValue >= state.need
+    skillText:SetText(skillOk and "" or string.format("|cffff2020Requires %s %d|r", state.name, state.need))
+    if ok and skillOk then craft:Enable() else craft:Disable() end
+end
+
+local function Open(skill)
+    state.skill = skill
+    state.options, state.costs, state.selected, state.scroll = {}, {}, nil, 0
+    result:SetText("")
+    frame:Show()
+    Send(".workbench data " .. skill)
+end
+
+ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
+    if string.sub(msg, 1, 6) ~= "ARPGW|" then return false end
+    local p = { strsplit("|", msg) }
+    local kind = p[2]
+    if kind == "open" then
+        Open(tonumber(p[3]) or 0)
+    elseif kind == "head" then
+        state.skill, state.name = tonumber(p[3]) or 0, p[4] or ""
+        state.skillValue, state.bracket, state.need, state.money = tonumber(p[5]) or 0, tonumber(p[6]) or 0, tonumber(p[7]) or 0, tonumber(p[8]) or 0
+        state.pending = { options = {}, costs = {} }
+    elseif kind == "opt" and state.pending.options then
+        table.insert(state.pending.options, { idx = tonumber(p[3]), label = p[4], q = { [2] = p[5] == "1", [3] = p[6] == "1", [4] = p[7] == "1" } })
+    elseif kind == "cost" and state.pending.costs then
+        state.pending.costs[tonumber(p[3])] = { mat = tonumber(p[4]) or 0, count = tonumber(p[5]) or 0, have = tonumber(p[6]) or 0,
+            cat = tonumber(p[7]) or 0, catHave = tonumber(p[8]) or 0, copper = tonumber(p[9]) or 0 }
+    elseif kind == "end" then
+        state.options, state.costs = state.pending.options or {}, state.pending.costs or {}
+        state.pending = {}
+        if not state.selected then
+            for _, o in ipairs(state.options) do
+                if o.q[2] or o.q[3] then state.selected = o.idx break end
+            end
+        end
+        Refresh()
+    elseif kind == "result" then
+        result:SetText((p[3] == "1" and "|cff1eff00" or "|cffff2020") .. (p[4] or "") .. "|r")
+    elseif kind == "none" then
+        title:SetText("No workbench for this profession")
+    end
+    return true
+end)
+
+-- Item names arrive later the first time: redraw.
+frame:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+frame:SetScript("OnEvent", function() if frame:IsShown() then Refresh() end end)
+
+SLASH_ARPGWORKBENCH1 = "/workbench"
+SlashCmdList["ARPGWORKBENCH"] = function(msg)
+    local skill = tonumber(msg)
+    if skill then Open(skill) else DEFAULT_CHAT_FRAME:AddMessage("/workbench <skill id>: 164 Blacksmithing, 165 Leatherworking, 197 Tailoring, 755 Jewelcrafting, 202 Engineering, 773 Inscription, 333 Enchanting") end
+end

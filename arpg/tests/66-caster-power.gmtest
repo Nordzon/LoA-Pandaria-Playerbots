@@ -42,7 +42,7 @@
 > .arpg test struck Arpgtest 4
 ? ok struck
 > .arpg test events Arpgtest
-? fx steady cut=[1-9]\d* attackers=[2-9]
+? fx steady cut=[1-9]\d* attackers=([2-9]|[1-9]\d+)
 ~ 2000
 > .arpg loot effects Arpgtest
 ? aura_steady_pct=70\b

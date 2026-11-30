@@ -545,6 +545,8 @@ namespace Arpg::Loot
         // keeps the crafting wheel's count.
         if (!craft.isCraft && IsBlank(proto->ItemId))
             req.forceCount = Core::BlankAffixCount(int(proto->Quality), req.maxCount);
+        if (sArpgConfig.Get().forceAffixCount > 0)   // tests (e.g. 72-imbue needs a free line)
+            req.forceCount = sArpgConfig.Get().forceAffixCount;
         plan.rolled = Core::RollAffixes(pool, tiers, req, [](uint32_t n) { return n ? urand(0, n - 1) : 0u; });
         if (plan.rolled.empty()) { why = "nothing rolled"; return false; }
         if (bossLoot && plan.rolled.size() >= 5)
@@ -624,7 +626,7 @@ namespace Arpg::Loot
             if (!byId.count(rolled[i].affixId))
                 continue;   // affix removed by a reload since the plan was made
             AffixInfo const& a = byId[rolled[i].affixId];
-            int32 value = RolledValue(a, rolled[i], budget, ranges, ascPct);
+            int32 value = rolled[i].fixedValue != INT32_MIN ? rolled[i].fixedValue : RolledValue(a, rolled[i], budget, ranges, ascPct);
 
             uint32 enchantId = 0;    // Blizzard row that APPLIES the stat (core enchant code); 0 = AffixStats applies it
             uint32 displayId = 0;    // our client patch row that only SHOWS the line (server doesn't know it)
@@ -696,6 +698,84 @@ namespace Arpg::Loot
         else
             why = summary;
         return int(rolled.size());
+    }
+
+    std::vector<StoredAffix> StoredAffixes(uint32 itemGuid)
+    {
+        std::vector<StoredAffix> out;
+        std::map<uint32, AffixInfo> byId;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            for (AffixInfo const& a : g_affixes)
+                byId[a.def.id] = a;
+        }
+        if (QueryResult r = CharacterDatabase.PQuery("SELECT position, affix_id, tier, value FROM item_instance_arpg_affix "
+            "WHERE item_guid = %u ORDER BY position", itemGuid))
+            do
+            {
+                Field* f = r->Fetch();
+                StoredAffix s;
+                s.position = f[0].GetUInt32();
+                s.affixId = f[1].GetUInt32();
+                s.tier = int(f[2].GetUInt32());
+                s.value = f[3].GetInt32();
+                auto it = byId.find(s.affixId);
+                if (it != byId.end())
+                {
+                    s.name = it->second.name;
+                    s.unit = it->second.unit;
+                    s.prefix = it->second.def.kind == Core::AffixKind::Prefix;
+                    s.exclusiveGroup = it->second.def.exclusiveGroup;
+                }
+                out.push_back(s);
+            } while (r->NextRow());
+        return out;
+    }
+
+    std::vector<StoredAffix> AllowedAffixes(Item const* item)
+    {
+        std::vector<StoredAffix> out;
+        ItemTemplate const* proto = item ? item->GetTemplate() : nullptr;
+        uint32 const slot = proto ? SlotGroup(proto) : 0;
+        if (!slot)
+            return out;
+        std::lock_guard<std::mutex> l(g_lock);
+        uint8 const mat = Material(proto);
+        for (AffixInfo const& a : g_affixes)
+            if ((a.def.slotMask & slot) && a.def.weight && (!a.materialMask || !mat || (a.materialMask & mat)) &&
+                ItemCarriesStat(proto, a.itemStat))
+            {
+                StoredAffix s;
+                s.affixId = a.def.id;
+                s.name = a.name;
+                s.unit = a.unit;
+                s.prefix = a.def.kind == Core::AffixKind::Prefix;
+                s.exclusiveGroup = a.def.exclusiveGroup;
+                out.push_back(s);
+            }
+        return out;
+    }
+
+    int RewriteAffixes(Player* player, Item* item, std::vector<Core::RolledAffix> const& lines, std::string& why)
+    {
+        if (!player || !item || lines.empty())
+        {
+            why = "nothing to write";
+            return 0;
+        }
+        Arpg::Settings const& s = sArpgConfig.Get();
+        RollPlan plan;
+        plan.itemId = item->GetEntry();
+        plan.rolled = lines;
+        int32 const rp = item->GetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID);
+        if (rp < 0 && s.displaySuffixBase && uint32(-rp) > s.displaySuffixBase)
+            plan.nameAffixId = uint32(-rp) - s.displaySuffixBase;   // keep the item's name
+        for (uint8 slot = PROP_ENCHANTMENT_SLOT_0; slot <= PROP_ENCHANTMENT_SLOT_4; ++slot)
+            item->ClearEnchantment(EnchantmentSlot(slot));
+        item->ClearEnchantment(PRISMATIC_ENCHANTMENT_SLOT);
+        int const n = ApplyRollAt(player, item, plan, LootLevelFor(player), why);
+        item->SetState(ITEM_CHANGED, player);
+        return n;
     }
 
     int ApplyRoll(Player* player, Item* item, RollPlan const& plan, std::string& why)

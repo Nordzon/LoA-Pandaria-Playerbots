@@ -54,3 +54,28 @@ TEST(potion_regeneration)
     CHECK_EQ(RegenTick(1003, 0, 15), 0u);
     CHECK_EQ(RegenTick(1003, 16, 15), 0u);
 }
+
+// Workbench rules (m11-crafting): brackets, skill gates, the material curve (epic only from 60, steeper to 90), catalysts.
+#include "Workbench.h"
+TEST(workbench_rules)
+{
+    WorkbenchRules r;
+    CHECK_EQ(WorkbenchBracket(1), 10);
+    CHECK_EQ(WorkbenchBracket(25), 20);
+    CHECK_EQ(WorkbenchBracket(90), 90);
+    CHECK_EQ(WorkbenchSkill(10), 1);
+    CHECK_EQ(WorkbenchSkill(90), 525);
+    CHECK_EQ(WorkbenchMaterials(r, 2, 30), 6);
+    CHECK_EQ(WorkbenchMaterials(r, 3, 30), 18);
+    CHECK_EQ(WorkbenchMaterials(r, 4, 50), 0);      // no epics below 60
+    CHECK_EQ(WorkbenchMaterials(r, 4, 60), 48);     // 6 x 8
+    CHECK_EQ(WorkbenchMaterials(r, 4, 70), 6 * 10); // 8 + 7/3 = 10.33 -> 10
+    CHECK_EQ(WorkbenchMaterials(r, 4, 90), 90);     // 6 x 15
+    CHECK_EQ(WorkbenchCatalyst(2, 50), 0);
+    CHECK_EQ(WorkbenchCatalyst(3, 20), 1);
+    CHECK_EQ(WorkbenchCatalyst(3, 50), 2);
+    CHECK_EQ(WorkbenchCatalyst(3, 80), 3);
+    CHECK_EQ(WorkbenchCatalyst(4, 60), 3);
+    CHECK_EQ(WorkbenchCopper(r, 2, 30), 15000u);    // 1g 50s
+    CHECK_EQ(WorkbenchCopper(r, 4, 90), 450000u);   // 45g
+}

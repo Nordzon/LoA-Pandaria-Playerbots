@@ -344,6 +344,16 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   x2 Unique chance). Companion dialogue: Salvage (affixed greens/blues in the bags, confirm; 1 essence per affix, Uniques kept
   unless `Arpg.Salvage.IncludeUniques`) and Buy catalysts (10/30/90 essences). All numbers in `Arpg.Catalyst.*` / `Arpg.Salvage.*`.
 
+- **Workbench, Imbue, catalysts by choice (owner 2026-11-30, change `m11-crafting`):** normal recipes no longer use a
+  catalyst from the bags (`Arpg.Catalyst.AutoUse` 0). **Workbench** (companion > Professions > <profession> > Workbench, ArpgUI
+  window): the profession's blank bases at the character's 10-level bracket; skill gate per bracket (1/50/125/175/225/300/
+  350/425/525); costs = the bracket's material (bars / leather / cloth / inks / dusts) x6 green, x18 + a catalyst blue,
+  x8 (at 60) .. x15 (at 90) x6 + a Grand Catalyst epic (epic from 60), plus gold (`Arpg.Workbench.*`); the blank rolls the
+  most affixes for its quality. **Imbue** (companion > Professions > Enchanting > Imbue, ArpgUI window): on an affixed bag
+  item (not equipped, not a Unique) reroll a line (Enchanting 150, 5 essences + Lesser), raise a line one tier up to the
+  level's cap (300, Greater) or add a chosen affix to a free line at the level's top tier (450, Grand); the other lines keep
+  their values (`Arpg.Imbue.*`). **Supplies:** the companion's profession menu sells the reagents base vendors sell.
+
 - *Mount shop (owner 2026-11-26, change `m2b-mount-shop`):* the companion's dialogue sells the 64 reputation mounts for gold
   (`Arpg.MountShop.Price` 5000, per-row override in `arpg_mount_shop`), no reputation needed. First of the planned gold sinks.
 

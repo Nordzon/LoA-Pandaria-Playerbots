@@ -1,0 +1,70 @@
+# Workbench (change m11-crafting, owner 2026-11-30: "a Blacksmith can gear themselves"). Needs Arpgtest (a Warrior) online.
+# Level 25 = bracket 20: Blacksmithing 50 needed, Bronze Bar (2841); green 6 bars + 1g, blue 18 bars + a Lesser Catalyst
+# (700001) + 3g, no epics below 60. Option 11 = Mail Chest (mail + Strength blanks exist up to 40; no Mail Helm blank at 20).
+> .arpg test setup Arpgtest 25 elwynn-wilds
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg test learnall Arpgtest
+? professions=
+> .arpg test money Arpgtest 100
+? ok
+
+# The window's data: the bracket, the skill it needs, the options (Mail Chest green + blue yes, epic no), the costs.
+> .arpg test setskill Arpgtest 164 10
+? ok skill=164 value=10
+> .arpg workbench data Arpgtest 164
+? ARPGW\|head\|164\|Blacksmithing\|10\|20\|50\|
+? ARPGW\|opt\|11\|Mail Chest\|1\|1\|0
+? ARPGW\|cost\|2\|2841\|6\|0\|0\|0\|10000
+? ARPGW\|cost\|3\|2841\|18\|0\|700001\|0\|30000
+? ARPGW\|cost\|4\|2841\|0\|
+
+# Refused: skill too low, then no bars; epic not at this level.
+> .arpg workbench craft Arpgtest 164 11 2
+? refused workbench Blacksmithing 50 needed
+> .arpg test setskill Arpgtest 164 60
+? ok skill=164 value=60
+> .arpg workbench craft Arpgtest 164 11 2
+? refused workbench Not enough materials
+> .arpg workbench craft Arpgtest 164 11 4
+? refused workbench Not at your level \(epics from level 60\)
+
+# Green: 6 bars and 1g go, a green Mail Chest blank comes (rolled at once: max affixes for a green).
+> .arpg stacks give Arpgtest 2841 30
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg workbench craft Arpgtest 164 11 2
+? ok workbench Crafted
+> .arpg test events Arpgtest
+? workbench crafted skill=164 option=11 quality=2 bracket=20 item=7\d{5} materials=6x2841 catalyst=0 copper=10000
+> .arpg test count Arpgtest 2841
+? count=24\b
+
+# Blue needs the catalyst: refused without, crafted with (18 bars + the catalyst + 3g).
+> .arpg workbench craft Arpgtest 164 11 3
+? refused workbench A catalyst is needed
+> .arpg test give Arpgtest 700001
+? item=700001
+> .arpg workbench craft Arpgtest 164 11 3
+? ok workbench Crafted
+> .arpg test events Arpgtest
+? workbench crafted skill=164 option=11 quality=3 bracket=20 item=7\d{5} materials=18x2841 catalyst=700001 copper=30000
+> .arpg test count Arpgtest 700001
+? count=0\b
+> .arpg test count Arpgtest 2841
+? count=6\b
+
+# Epics from bracket 60 on a steeper curve: level 60 -> 48 Fel Iron Bars (23445) and a Grand Catalyst.
+> .arpg test setup Arpgtest 60 elwynn-wilds
+? ok .*\(online\)
+> .arpg workbench data Arpgtest 164
+? ARPGW\|cost\|4\|23445\|48\|\d+\|700003\|
+
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 0
+? ok
