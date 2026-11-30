@@ -30,6 +30,9 @@ namespace Arpg::Character
     std::vector<std::pair<uint32, uint32>> RecipePages(uint32 skill);
     // Opens a recipe vendor page on the companion.
     bool OpenRecipePage(Player* player, Creature* companion, uint32 skill, uint32 page, std::string& out);
+    // Supplies (owner 2026-11-30, arpg_supply_shop): the recipe reagents base-game vendors sell, per profession page.
+    std::vector<std::pair<uint32, uint32>> SupplyPages(uint32 skill);
+    bool OpenSupplyPage(Player* player, Creature* companion, uint32 skill, uint32 page, std::string& out);
     // Tests: "profshop skill=S trainer_spells=N recipes=R pages=P".
     std::string DescribeProfessionShop(uint32 skill);
     // Tests: the trainer list the hook serves for this player now ("none" or "skill=S spells=N").

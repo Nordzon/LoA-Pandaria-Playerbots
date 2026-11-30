@@ -37,6 +37,7 @@ namespace Arpg::Character
         {
             std::unordered_map<uint32, TrainerSpellData> trainers;                    // skill -> trainer list
             std::map<uint32, std::map<uint32, std::pair<uint32, uint32>>> pages;     // skill -> page -> (vendor, count)
+            std::map<uint32, std::map<uint32, std::pair<uint32, uint32>>> supplies;  // the same for supplies (2026-11-30)
         };
 
         std::mutex g_lock;
@@ -127,12 +128,21 @@ namespace Arpg::Character
                 shop->pages[f[0].GetUInt16()][f[1].GetUInt8()] = { f[2].GetUInt32(), uint32(f[3].GetUInt64()) };
                 recipes += uint32(f[3].GetUInt64());
             } while (r->NextRow());
+        uint32 supplies = 0;
+        if (QueryResult r = WorldDatabase.Query("SELECT skill, page, vendor, COUNT(*) FROM arpg_supply_shop GROUP BY skill, page, vendor"))
+            do
+            {
+                Field* f = r->Fetch();
+                shop->supplies[f[0].GetUInt16()][f[1].GetUInt8()] = { f[2].GetUInt32(), uint32(f[3].GetUInt64()) };
+                supplies += uint32(f[3].GetUInt64());
+            } while (r->NextRow());
         {
             std::lock_guard<std::mutex> l(g_lock);
             g_retired.push_back(g_shop);
             g_shop = shop;
         }
-        return std::to_string(spells) + " profession trainer spells, " + std::to_string(recipes) + " shop recipes";
+        return std::to_string(spells) + " profession trainer spells, " + std::to_string(recipes) + " shop recipes, " +
+            std::to_string(supplies) + " supplies";
     }
 
     void InstallProfessionShop()
@@ -208,6 +218,33 @@ namespace Arpg::Character
         return out;
     }
 
+    std::vector<std::pair<uint32, uint32>> SupplyPages(uint32 skill)
+    {
+        std::vector<std::pair<uint32, uint32>> out;
+        auto shop = Current();
+        auto it = shop->supplies.find(skill);
+        if (it != shop->supplies.end())
+            for (auto const& p : it->second)
+                out.emplace_back(p.first, p.second.second);
+        return out;
+    }
+
+    bool OpenSupplyPage(Player* player, Creature* companion, uint32 skill, uint32 page, std::string& out)
+    {
+        auto shop = Current();
+        auto it = shop->supplies.find(skill);
+        if (it == shop->supplies.end() || !it->second.count(page))
+        {
+            out = "No supplies for " + SkillName(skill) + ".";
+            return false;
+        }
+        uint32 const vendor = it->second.at(page).first;
+        Arpg::TestEvents::Record(player->GetGUID().GetCounter(), "supply shop skill=" + std::to_string(skill) + " page=" +
+            std::to_string(page) + " vendor=" + std::to_string(vendor));
+        player->GetSession()->SendListInventory(companion->GetGUID(), vendor);
+        return true;
+    }
+
     bool OpenRecipePage(Player* player, Creature* companion, uint32 skill, uint32 page, std::string& out)
     {
         auto shop = Current();
@@ -237,7 +274,14 @@ namespace Arpg::Character
             }
         return "profshop skill=" + std::to_string(skill) + " trainer_spells=" +
             std::to_string(t == shop->trainers.end() ? 0 : t->second.spellList.size()) + " recipes=" + std::to_string(recipes) +
-            " pages=" + std::to_string(pages) + " copy_offset=" + std::to_string(RecipeCopyOffset);
+            " pages=" + std::to_string(pages) + " copy_offset=" + std::to_string(RecipeCopyOffset) + " supplies=" + [&]()
+            {
+                uint32 n = 0;
+                if (auto sp = shop->supplies.find(skill); sp != shop->supplies.end())
+                    for (auto const& kv : sp->second)
+                        n += kv.second.second;
+                return std::to_string(n);
+            }();
     }
 
     std::string DescribeServedTrainer(Player* player)
