@@ -15,6 +15,11 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## T. New 2026-11-30 07:40 - shield stays on, loot filter presets
+1. Paladin: fight Champions / Uniques that drop bows or staves - the shield stays equipped.
+2. `/lootfilter`: "Add presets" adds 8 rules switched off (grey); tick one to use it, untick to stop. Reset = "sell greys" only.
+> Result:
+
 ## S. New 2026-11-29 23:00 - no soulbound (after the restart AND the client patch reinstall)
 1. Tooltips no longer say "Binds when picked up / equipped"; no "will bind it to you" prompts when looting or equipping.
 2. Items that were already soulbound are tradeable / mailable / sellable on the AH after your next login.

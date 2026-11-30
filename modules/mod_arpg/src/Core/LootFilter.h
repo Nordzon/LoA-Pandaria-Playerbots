@@ -42,6 +42,7 @@ namespace Arpg::Core
         int vsEquipped = -1;          // 0 = lower item level than equipped, 1 = equal or higher
         std::vector<uint32_t> itemIds;
         FilterAction action = FilterAction::Pickup;
+        bool enabled = true;          // "off ..." in text form: listed, never applied (presets, owner 2026-11-30)
     };
 
     bool RuleMatches(FilterRule const& r, ItemFacts const& f);
@@ -50,7 +51,11 @@ namespace Arpg::Core
     // `matchedRule` = index of the deciding rule (-1 = none / protected).
     FilterAction EvaluateFilter(std::vector<FilterRule> const& rules, ItemFacts const& f, int& matchedRule);
 
-    // Text form for storage and commands, e.g. "quality<=0 usable=0 gear=1 class=4 sub=1 affixes>=3 tier>=5 vs=0 ids=1,2 -> sell".
+    // True if any enabled rule compares with the equipped item (vs=...): only then the upgrade check is needed.
+    bool NeedsEquippedLevel(std::vector<FilterRule> const& rules);
+
+    // Text form for storage and commands, e.g. "quality<=0 usable=0 gear=1 class=4 sub=1 affixes>=3 tier>=5 vs=0 ids=1,2 -> sell";
+    // a disabled rule starts with "off ".
     std::string RuleToText(FilterRule const& r);
     bool RuleFromText(std::string const& text, FilterRule& out);
 }

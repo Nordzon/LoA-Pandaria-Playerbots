@@ -22,6 +22,7 @@ end
 local QUALITY = { [0] = "Grey", [1] = "White", [2] = "Green", [3] = "Blue", [4] = "Purple", [5] = "Orange" }
 local function Pretty(rule)
     local parts = {}
+    rule = string.gsub(rule, "^off%s+", "")   -- switched off: shown greyed by the window, same text
     local cond, action = string.match(rule, "^(.-)%s*%->%s*(%a+)$")
     if not cond then return rule end
     local qmin = tonumber(string.match(cond, "quality>=(%d+)"))
@@ -34,6 +35,7 @@ local function Pretty(rule)
     if string.find(cond, "gear=1") then parts[#parts + 1] = "gear only" end
     if string.find(cond, "gear=0") then parts[#parts + 1] = "not gear (materials, consumables)" end
     local a = string.match(cond, "affixes>=(%d+)"); if a then parts[#parts + 1] = a .. "+ affixes" end
+    local am = string.match(cond, "affixes<=(%d+)"); if am then parts[#parts + 1] = "at most " .. am .. " affix" .. (am == "1" and "" or "es") end
     local t = string.match(cond, "tier>=(%d+)"); if t then parts[#parts + 1] = "a T" .. t .. "+ affix" end
     if string.find(cond, "vs=0") then parts[#parts + 1] = "worse than equipped" end
     if string.find(cond, "vs=1") then parts[#parts + 1] = "upgrade" end
@@ -50,7 +52,7 @@ ArpgLootFilterPretty = function(rule) return Pretty(rule) end
 
 -- ---------------------------------------------------------------- filter window
 local frame = CreateFrame("Frame", "ArpgLootFilterFrame", UIParent)
-frame:SetSize(460, 420)
+frame:SetSize(480, 520)
 frame:SetPoint("CENTER", 40, 0)
 frame:SetFrameStrata("DIALOG")
 frame:SetBackdrop({
@@ -76,15 +78,20 @@ title:SetText("Loot filter")
 
 local hint = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 hint:SetPoint("TOP", title, "BOTTOM", 0, -4)
-hint:SetText("First matching rule wins. Quest items and Uniques are always kept.")
+hint:SetText("First enabled rule that matches wins (tick to enable). Quest items and Uniques are always kept.")
 
-local MAX_ROWS = 10
+local MAX_ROWS = 14
 local rows = {}
 for i = 1, MAX_ROWS do
     local y = -58 - (i - 1) * 24
+    -- On/off (owner 2026-11-30: presets come switched off - "so I can just enable rules as desired").
+    local on = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
+    on:SetSize(22, 22)
+    on:SetPoint("TOPLEFT", 20, y + 4)
+    on:SetScript("OnClick", function() Send(".lootfilter toggle " .. i) end)
     local label = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    label:SetPoint("TOPLEFT", 26, y)
-    label:SetWidth(330)
+    label:SetPoint("TOPLEFT", 46, y)
+    label:SetWidth(320)
     label:SetJustifyH("LEFT")
     local up = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     up:SetSize(22, 20); up:SetPoint("TOPRIGHT", -76, y + 3); up:SetText("^")
@@ -95,7 +102,7 @@ for i = 1, MAX_ROWS do
     local del = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     del:SetSize(22, 20); del:SetPoint("TOPRIGHT", -28, y + 3); del:SetText("x")
     del:SetScript("OnClick", function() Send(".lootfilter remove " .. i) end)
-    rows[i] = { label = label, up = up, down = down, del = del }
+    rows[i] = { on = on, label = label, up = up, down = down, del = del }
 end
 
 local edit = CreateFrame("EditBox", "ArpgLootFilterEdit", frame, "InputBoxTemplate")
@@ -133,22 +140,33 @@ for i, q in ipairs(quick) do
 end
 
 local reset = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-reset:SetSize(110, 22)
-reset:SetPoint("BOTTOM", 0, 18)
+reset:SetSize(130, 22)
+reset:SetPoint("BOTTOM", -70, 18)
 reset:SetText("Reset to default")
 reset:SetScript("OnClick", function() Send(".lootfilter reset") end)
+-- The preset rules that are missing, added switched off at the end.
+local presets = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+presets:SetSize(130, 22)
+presets:SetPoint("BOTTOM", 70, 18)
+presets:SetText("Add presets")
+presets:SetScript("OnClick", function() Send(".lootfilter presets") end)
 
 local function Refresh()
     for i = 1, MAX_ROWS do
         local r = rows[i]
         local rule = rules[i]
         if rule then
-            r.label:SetText(i .. ". " .. Pretty(rule))
+            local off = string.match(rule, "^off%s") ~= nil
+            r.on:SetChecked(not off)
+            r.on:Show()
+            r.label:SetText(off and ("|cff808080" .. i .. ". " .. string.gsub(Pretty(rule), "|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") .. "|r")
+                or (i .. ". " .. Pretty(rule)))
             r.up:Show(); r.down:Show(); r.del:Show()
             if i == 1 then r.up:Disable() else r.up:Enable() end
             if i == #rules then r.down:Disable() else r.down:Enable() end
         else
             r.label:SetText("")
+            r.on:Hide()
             r.up:Hide(); r.down:Hide(); r.del:Hide()
         end
     end

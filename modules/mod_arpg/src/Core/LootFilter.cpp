@@ -35,12 +35,20 @@ namespace Arpg::Core
         if (f.quest || f.unique)
             return FilterAction::Pickup;
         for (size_t i = 0; i < rules.size(); ++i)
-            if (RuleMatches(rules[i], f))
+            if (rules[i].enabled && RuleMatches(rules[i], f))
             {
                 matchedRule = int(i);
                 return rules[i].action;
             }
         return FilterAction::Pickup;
+    }
+
+    bool NeedsEquippedLevel(std::vector<FilterRule> const& rules)
+    {
+        for (FilterRule const& r : rules)
+            if (r.enabled && r.vsEquipped >= 0)
+                return true;
+        return false;
     }
 
     namespace
@@ -51,6 +59,8 @@ namespace Arpg::Core
     std::string RuleToText(FilterRule const& r)
     {
         std::ostringstream o;
+        if (!r.enabled)
+            o << "off ";
         auto put = [&](char const* k, int v) { if (v >= 0) o << k << v << ' '; };
         put("quality>=", r.minQuality);
         put("quality<=", r.maxQuality);
@@ -81,6 +91,11 @@ namespace Arpg::Core
         bool action = false;
         while (in >> tok)
         {
+            if (tok == "off")
+            {
+                r.enabled = false;
+                continue;
+            }
             if (tok == "->")
             {
                 std::string a;

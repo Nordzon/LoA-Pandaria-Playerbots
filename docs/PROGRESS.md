@@ -4,7 +4,9 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
-- **NOW (2026-11-29 23:15, owner playing Nordica/Lorida):** no-soulbound live + client patch installed; full run 43/44 + 69
+- **NOW (2026-11-30 07:40, owner playing):** shield fix + filter presets live, pushed. `.arpg test events` 120-line change
+  built at the next rebuild (fixes the 68 flake). **Next:** OWNER-CHECKS K-S.
+- **(earlier) NOW (2026-11-29 23:15, owner playing Nordica/Lorida):** no-soulbound live + client patch installed; full run 43/44 + 69
   alone OK; pushed. **Next:** OWNER-CHECKS K-S; Unique-corpse-in-queue report pending (event recording on). Note for the
   owner: tests switch Champion camps / squares off server-wide while they run (offer: keep tests off the live world).
 - **(earlier) NOW (2026-11-29 20:45, owner playing Morda):** m10-unique-alert v3 done, ALL OK 44, pushed. **Next:** OWNER-CHECKS K-P;
@@ -121,6 +123,8 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-30 07:40 Loot filter presets (8 rules, "off ..." = listed not applied; checkbox per rule, "Add presets", new characters get them), upgrade check only when an enabled rule uses vs=; full run 42/44 (33: test expected the list format - fixed, passes alone; 68: event output capped at 30 lines, raised to 120 - takes effect at the next build).
+- 2026-11-30 07:12 Paladin shield kept coming off: the loot filter's upgrade check called Player::FindEquipSlot, which unequips the off-hand when asked about ranged weapons / staves; own InventoryType->slot table now (no side effects), `.arpg filter upgradecheck`, GM test 33. Rebuild started.
 - 2026-11-29 23:35 TomTom arrow 1600 yd off for a square Superunique across a zone border (coords on the monster's zone map, arrow on the player's): ARPGU now ends with the zone; ArpgUI MapAreas.lua (generated from WorldMapArea.dbc, 265 zones) picks the map. Needs client restart (new toc file). Rebuild started.
 - 2026-11-29 23:15 Full run 43/44 (69: event log flooded by scaling lines -> event check dropped), 69 alone OK. Owner saw no Champions during the run: smoke pins Camps 0 server-wide.
 - 2026-11-29 23:00 No soulbound: Items/Binding (Arpg.Items.NoBinding: template Bonding 1-3 -> 0 except account-bound, frees bound items at login), client patch Item-sparse.db2 (54935 items). Patch install needs the client closed. Rebuild started.

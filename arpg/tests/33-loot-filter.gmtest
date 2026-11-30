@@ -40,7 +40,33 @@
 
 > .arpg filter reset Arpgtest
 ? filter 1 rules
+
+# Presets (owner 2026-11-30): 8 rules added switched off ("off ..."), a second call adds nothing; toggling turns one on/off.
+> .arpg filter presets Arpgtest
+? ok presets added=8 ARPGF\|9\|(?:[^|]*\|){5}off quality>=1 quality<=1 gear=1 -> sell\|
+> .arpg filter presets Arpgtest
+? ok presets added=0 ARPGF\|9\|
+> .arpg filter toggle Arpgtest 6
+? ok ARPGF\|9\|(?:[^|]*\|){5}quality>=1 quality<=1 gear=1 -> sell\|
+> .arpg filter toggle Arpgtest 6
+? ok ARPGF\|9\|(?:[^|]*\|){5}off quality>=1 quality<=1 gear=1 -> sell\|
+> .arpg filter reset Arpgtest
+? filter 1 rules
 > .arpg config set Arpg.Champion.LootBlueChance 25
 ? ok
+# The upgrade check has no side effects (2026-11-30: it used Player::FindEquipSlot, which unequips the off-hand when asked
+# about a ranged weapon or a staff - a paladin's shield came off whenever a bow dropped): one-hander + shield equipped,
+# a bow checked, the shield is still on.
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test equip Arpgtest 2488
+? ok equipped item=2488
+> .arpg test equip Arpgtest 2129
+? ok equipped item=2129
+> .arpg filter upgradecheck Arpgtest 2504
+? ok upgradecheck item=2504 equipped_ilvl=-?\d+ offhand=2129
+> .arpg test clearbags Arpgtest
+? ok
+
 > .arpg config set Arpg.Test.RecordEvents 0
 ? ok

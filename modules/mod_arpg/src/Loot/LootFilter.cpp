@@ -12,8 +12,10 @@
 #include "ObjectMgr.h"
 #include "Player.h"
 
+#include <algorithm>
 #include <mutex>
 #include <unordered_map>
+#include <vector>
 
 namespace
 {
@@ -21,6 +23,48 @@ namespace
     std::unordered_map<uint32, std::vector<std::string>> g_rules;   // player guid -> rule texts in order
 
     char const* const DefaultRule = "quality<=0 -> sell";
+
+    // Presets (owner 2026-11-30: "make some of these rules be pre-existing and disabled so I can just enable rules"), added
+    // switched off after the default; order matters (first match wins): highlights before sells.
+    char const* const Presets[] =
+    {
+        "off gear=1 vs=1 -> highlight",                 // upgrades
+        "off tier>=5 -> highlight",                     // a T5 affix
+        "off quality>=3 gear=1 -> highlight",           // blue and better gear
+        "off quality<=3 usable=0 gear=1 -> sell",       // gear my class can't use (up to blue)
+        "off quality=1 gear=1 -> sell",                 // white gear
+        "off quality=2 gear=1 affixes<=1 -> sell",      // weak greens
+        "off quality=2 gear=1 vs=0 -> sell",            // greens worse than what I wear
+        "off usable=0 -> leave",                        // anything my class can't use
+    };
+
+    // Canonical text of a rule regardless of on/off ("" = not parseable).
+    std::string Key(std::string const& text)
+    {
+        Arpg::Core::FilterRule r;
+        if (!Arpg::Core::RuleFromText(text, r))
+            return "";
+        r.enabled = true;
+        return Arpg::Core::RuleToText(r);
+    }
+
+    std::vector<std::string> WithPresets(std::vector<std::string> rules)
+    {
+        for (char const* p : Presets)
+        {
+            std::string const k = Key(p);
+            bool have = false;
+            for (std::string const& r : rules)
+                have = have || Key(r) == k;
+            if (!have && rules.size() < 50)
+            {
+                Arpg::Core::FilterRule fr;
+                Arpg::Core::RuleFromText(p, fr);
+                rules.push_back(Arpg::Core::RuleToText(fr));
+            }
+        }
+        return rules;
+    }
 
     std::vector<std::string> Load(uint32 guid)
     {
@@ -43,7 +87,10 @@ namespace
             } while (r->NextRow());
         }
         if (!any)
+        {
             rules.push_back(DefaultRule);
+            rules = WithPresets(rules);   // a new character: the presets, switched off
+        }
         std::lock_guard<std::mutex> l(g_lock);
         g_rules[guid] = rules;
         return rules;
@@ -70,21 +117,69 @@ namespace
         CharacterDatabase.CommitTransaction(trans);
     }
 
-    // Item level of what the character wears in the slot this item would go to (-1 = nothing / not gear).
+    // Equipment slots an item of this InventoryType can go to. Our own table: Player::FindEquipSlot must NOT be used here -
+    // asked about a ranged weapon or a staff it unequips the off-hand as a side effect (owner 2026-11-30: a paladin's
+    // shield came off while Champions / Uniques dropped bows and staves and the filter checked them for upgrades).
+    std::vector<uint8> SlotsFor(ItemTemplate const* p)
+    {
+        switch (p->InventoryType)
+        {
+            case INVTYPE_HEAD:           return { EQUIPMENT_SLOT_HEAD };
+            case INVTYPE_NECK:           return { EQUIPMENT_SLOT_NECK };
+            case INVTYPE_SHOULDERS:      return { EQUIPMENT_SLOT_SHOULDERS };
+            case INVTYPE_BODY:           return { EQUIPMENT_SLOT_BODY };
+            case INVTYPE_CHEST:
+            case INVTYPE_ROBE:           return { EQUIPMENT_SLOT_CHEST };
+            case INVTYPE_WAIST:          return { EQUIPMENT_SLOT_WAIST };
+            case INVTYPE_LEGS:           return { EQUIPMENT_SLOT_LEGS };
+            case INVTYPE_FEET:           return { EQUIPMENT_SLOT_FEET };
+            case INVTYPE_WRISTS:         return { EQUIPMENT_SLOT_WRISTS };
+            case INVTYPE_HANDS:          return { EQUIPMENT_SLOT_HANDS };
+            case INVTYPE_FINGER:         return { EQUIPMENT_SLOT_FINGER1, EQUIPMENT_SLOT_FINGER2 };
+            case INVTYPE_TRINKET:        return { EQUIPMENT_SLOT_TRINKET1, EQUIPMENT_SLOT_TRINKET2 };
+            case INVTYPE_CLOAK:          return { EQUIPMENT_SLOT_BACK };
+            case INVTYPE_WEAPON:         return { EQUIPMENT_SLOT_MAINHAND, EQUIPMENT_SLOT_OFFHAND };
+            case INVTYPE_SHIELD:
+            case INVTYPE_WEAPONOFFHAND:
+            case INVTYPE_HOLDABLE:       return { EQUIPMENT_SLOT_OFFHAND };
+            case INVTYPE_2HWEAPON:
+            case INVTYPE_WEAPONMAINHAND:
+            case INVTYPE_RANGED:
+            case INVTYPE_RANGEDRIGHT:
+            case INVTYPE_THROWN:         return { EQUIPMENT_SLOT_MAINHAND };
+            case INVTYPE_TABARD:         return { EQUIPMENT_SLOT_TABARD };
+            default:                     return {};
+        }
+    }
+
+    // Item level of what the character wears where this item would go (-1 = an empty slot / not gear). Two possible slots
+    // (rings, trinkets, one-handers): an empty one wins, else the weaker of the two - what an upgrade would replace.
     int EquippedItemLevel(Player* p, ItemTemplate const* proto)
     {
         if (!proto || (proto->Class != ITEM_CLASS_ARMOR && proto->Class != ITEM_CLASS_WEAPON))
             return -1;
-        uint8 slot = p->FindEquipSlot(proto, NULL_SLOT, true);   // the slot it would go to (swap allowed)
-        if (slot == NULL_SLOT)
-            return -1;
-        Item* it = p->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
-        return it ? int(it->GetTemplate()->ItemLevel) : -1;
+        int worst = -1;
+        bool any = false;
+        for (uint8 slot : SlotsFor(proto))
+        {
+            Item* it = p->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+            if (!it)
+                return -1;
+            int const lvl = int(it->GetTemplate()->ItemLevel);
+            worst = any ? std::min(worst, lvl) : lvl;
+            any = true;
+        }
+        return any ? worst : -1;
     }
 }
 
 namespace Arpg::Loot
 {
+    int EquippedItemLevelFor(Player* player, uint32 itemId)
+    {
+        return EquippedItemLevel(player, sObjectMgr->GetItemTemplate(itemId));
+    }
+
     std::vector<std::string> FilterRules(Player* player)
     {
         return Load(player->GetGUID().GetCounter());
@@ -140,7 +235,37 @@ namespace Arpg::Loot
 
     void ResetFilter(Player* player)
     {
-        Save(player->GetGUID().GetCounter(), { DefaultRule });
+        Save(player->GetGUID().GetCounter(), { DefaultRule });   // presets: "Add presets" (new characters get them)
+    }
+
+    int AddFilterPresets(Player* player)
+    {
+        auto rules = Load(player->GetGUID().GetCounter());
+        auto withP = WithPresets(rules);
+        int const added = int(withP.size() - rules.size());
+        if (added)
+            Save(player->GetGUID().GetCounter(), withP);
+        return added;
+    }
+
+    bool ToggleFilterRule(Player* player, int position, std::string& error)
+    {
+        auto rules = Load(player->GetGUID().GetCounter());
+        if (position < 1 || position > int(rules.size()))
+        {
+            error = "no rule " + std::to_string(position);
+            return false;
+        }
+        Core::FilterRule r;
+        if (!Core::RuleFromText(rules[position - 1], r))
+        {
+            error = "rule " + std::to_string(position) + " is not valid";
+            return false;
+        }
+        r.enabled = !r.enabled;
+        rules[position - 1] = Core::RuleToText(r);
+        Save(player->GetGUID().GetCounter(), rules);
+        return true;
     }
 
     bool ApplyFilter(Player* player, ::Loot& loot, LootItem& li, int affixCount, int bestTier, bool unique)
@@ -169,7 +294,8 @@ namespace Arpg::Loot
         f.affixCount = affixCount;
         f.bestTier = bestTier;
         f.itemLevel = int(proto->ItemLevel);
-        f.equippedItemLevel = EquippedItemLevel(player, proto);
+        // Only when an enabled rule compares with the equipped item (owner 2026-11-30: "Why do we need the upgrade check?").
+        f.equippedItemLevel = Core::NeedsEquippedLevel(rules) ? EquippedItemLevel(player, proto) : -1;
         f.quest = li.needs_quest || proto->StartQuest || proto->Class == ITEM_CLASS_QUEST;
         f.unique = unique;
         int matched = -1;

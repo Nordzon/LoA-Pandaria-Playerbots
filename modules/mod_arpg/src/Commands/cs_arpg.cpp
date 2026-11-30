@@ -346,6 +346,9 @@ public:
             { "move",   &HandleFilterMove,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "reset",  &HandleFilterReset,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "data",   &HandleFilterData,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "upgradecheck", &HandleFilterUpgradeCheck, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "toggle", &HandleFilterToggle, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "presets", &HandleFilterPresets, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> lootpetTable =
         {
@@ -368,6 +371,8 @@ public:
             { "remove", &HandleMyFilterRemove, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "move",   &HandleMyFilterMove,   rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "reset",  &HandleMyFilterReset,  rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "toggle", &HandleMyFilterToggle, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "presets", &HandleMyFilterPresets, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
         };
         static std::vector<ChatCommand> blankTable =
         {
@@ -2652,6 +2657,52 @@ public:
         return std::string("ARPGL|") + (Arpg::Loot::LootPetOn(p) ? "1" : "0");
     }
 
+    // .arpg filter toggle <char> <n> / .arpg filter presets <char>   (tests) as the player commands
+    static bool HandleFilterToggle(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg filter toggle <char> <n>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        std::string error;
+        if (!Arpg::Loot::ToggleFilterRule(p, std::atoi(t[1].c_str()), error))
+            return Fail(handler, error);
+        handler->PSendSysMessage("ok %s", FilterDataLine(p).c_str());
+        return true;
+    }
+
+    static bool HandleFilterPresets(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg filter presets <char>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        int const added = Arpg::Loot::AddFilterPresets(p);
+        handler->PSendSysMessage("ok presets added=%d %s", added, FilterDataLine(p).c_str());
+        return true;
+    }
+
+    // .arpg filter upgradecheck <char> <itemId>   the loot filter's upgrade check for an item, and what is in the off-hand after
+    // it (2026-11-30: the old check unequipped a paladin's shield when a ranged weapon / staff dropped).
+    static bool HandleFilterUpgradeCheck(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg filter upgradecheck <char> <itemId>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        uint32 itemId = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
+        int const lvl = Arpg::Loot::EquippedItemLevelFor(p, itemId);
+        Item* off = p->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+        handler->PSendSysMessage("ok upgradecheck item=%u equipped_ilvl=%d offhand=%u", itemId, lvl, off ? off->GetEntry() : 0u);
+        return true;
+    }
+
     static bool HandleFilterData(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
@@ -2735,6 +2786,31 @@ public:
         std::string err;
         if (t.size() != 2 || !Arpg::Loot::MoveFilterRule(p, atoi(t[0].c_str()), atoi(t[1].c_str()), err))
             handler->PSendSysMessage("%s", err.empty() ? "usage: .lootfilter move <from> <to>" : err.c_str());
+        handler->SendSysMessage(FilterDataLine(p).c_str());
+        return true;
+    }
+
+    // .lootfilter toggle <n>   rule n on <-> off (ArpgUI checkbox)
+    static bool HandleMyFilterToggle(ChatHandler* handler, char const* args)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        std::vector<std::string> t = Tokens(args);
+        std::string error;
+        if (t.size() != 1 || !Arpg::Loot::ToggleFilterRule(p, std::atoi(t[0].c_str()), error))
+            handler->SendSysMessage(error.empty() ? "usage: .lootfilter toggle <n>" : error.c_str());
+        handler->SendSysMessage(FilterDataLine(p).c_str());
+        return true;
+    }
+
+    // .lootfilter presets   adds the preset rules that are missing, switched off
+    static bool HandleMyFilterPresets(ChatHandler* handler, char const* /*args*/)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        Arpg::Loot::AddFilterPresets(p);
         handler->SendSysMessage(FilterDataLine(p).c_str());
         return true;
     }
@@ -3109,7 +3185,7 @@ public:
             handler->PSendSysMessage("ok events cleared");
             return true;
         }
-        std::vector<std::string> lines = Arpg::TestEvents::Get(key, 30);
+        std::vector<std::string> lines = Arpg::TestEvents::Get(key, 120);
         handler->PSendSysMessage("events=%u recording=%s", uint32(lines.size()), Arpg::TestEvents::Enabled() ? "on" : "off");
         for (std::string const& l : lines)
             handler->PSendSysMessage("%s", l.c_str());

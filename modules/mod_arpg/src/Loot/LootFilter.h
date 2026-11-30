@@ -18,11 +18,16 @@ struct LootItem;
 namespace Arpg::Loot
 {
     std::vector<std::string> FilterRules(Player* player);
+    // Tests: the upgrade check's "item level equipped where this would go" (-1 = empty slot / not gear). Has no side effects
+    // (Player::FindEquipSlot unequipped the off-hand when asked about a ranged weapon / staff - 2026-11-30).
+    int EquippedItemLevelFor(Player* player, uint32 itemId);
     // Errors in `error`; positions are 1-based in the commands.
     bool AddFilterRule(Player* player, std::string const& text, std::string& error);
     bool RemoveFilterRule(Player* player, int position, std::string& error);
     bool MoveFilterRule(Player* player, int from, int to, std::string& error);
-    void ResetFilter(Player* player);
+    void ResetFilter(Player* player);              // the default rule only
+    int AddFilterPresets(Player* player);          // presets not in the list yet, switched off; returns how many
+    bool ToggleFilterRule(Player* player, int position, std::string& error);   // on <-> off
 
     // Runs the filter over one loot item (affix count / best tier from its plan). Returns false if the item was taken out
     // of the loot (sold or left).

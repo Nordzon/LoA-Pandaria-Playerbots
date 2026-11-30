@@ -92,3 +92,23 @@ TEST(filter_gear_only)
     CHECK(EvaluateFilter(mats, copperOre, m) == FilterAction::Highlight);
     CHECK(EvaluateFilter(mats, whiteSword, m) == FilterAction::Pickup);
 }
+
+// Presets switched off (owner 2026-11-30): an "off" rule is listed but never applied; the text form keeps the flag; the
+// upgrade check is only needed while an enabled rule compares with the equipped item.
+TEST(filter_disabled_rules)
+{
+    FilterRule off = Rule("off quality=1 gear=1 -> sell");
+    CHECK(!off.enabled);
+    CHECK(RuleToText(off) == "off quality>=1 quality<=1 gear=1 -> sell");
+    FilterRule back;
+    CHECK(RuleFromText(RuleToText(off), back));
+    CHECK(!back.enabled);
+    ItemFacts white; white.quality = 1; white.gear = true;
+    int m = 0;
+    CHECK(EvaluateFilter({ off }, white, m) == FilterAction::Pickup);   // skipped
+    CHECK_EQ(m, -1);
+    off.enabled = true;
+    CHECK(EvaluateFilter({ off }, white, m) == FilterAction::AutoSell);
+    CHECK(!NeedsEquippedLevel({ Rule("off gear=1 vs=1 -> highlight"), Rule("quality<=0 -> sell") }));
+    CHECK(NeedsEquippedLevel({ Rule("gear=1 vs=1 -> highlight") }));
+}
