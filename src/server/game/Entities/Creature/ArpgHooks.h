@@ -84,6 +84,10 @@ namespace ArpgHooks
     // through anyway (mod_arpg: gather anywhere; Spell::EffectOpenLock then gives no loot but still the skill-up).
     using GatherUnderskilledFn = bool (*)(Unit* caster, uint32 skillId, int32 skillValue, int32 reqSkillValue);
     TC_GAME_API extern GatherUnderskilledFn GatherUnderskilled;
+    // Spell::prepare after the cast time is computed: mod_arpg sets the Superunique ground-mechanic carrier casts to
+    // Arpg.Mechanic.CastMs (the cast bar the player reacts to).
+    using CastTimeFn = void (*)(Unit* caster, uint32 spellId, int32& castTime);
+    TC_GAME_API extern CastTimeFn CastTime;
     // Player::UpdateCraftSkill: the recipe's yellow (min) and grey (max) skill values before the skill-up chance is taken;
     // mod_arpg widens them (owner 2026-11-28: "one recipe to jump several skill levels").
     using CraftSkillRangeFn = void (*)(Player* player, uint32 spellId, uint32& yellow, uint32& grey);

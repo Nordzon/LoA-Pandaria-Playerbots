@@ -1,4 +1,4 @@
-# m13-superunique-mechanics (DRAFT - no code until the ground-marker question is settled)
+# m13-superunique-mechanics (APPROVED 2026-11-30 22:25 - implementing)
 
 ## Why
 Owner 2026-11-30 (queued after crafting): Superuniques get a real ability pool plus telegraphed ground mechanics -
@@ -60,3 +60,41 @@ A. Native circle decal (spell visual on a DynamicObject / AreaTrigger) for circl
    outlines of small circle decals. Real ground art, works for every shape.
 B. Search the 5.4.8 client's spell visuals for cone- or line-shaped ground decals and use them where they exist.
 C. Circles only on the ground; cones / squares / triangles shown by facing + cast bar + ArpgUI warning (the MoP way).
+
+## Marker review with the owner (2026-11-30 21:15-22:10, `.arpg test marker`)
+- **Ground art: Earthquake (61882)** drawn as area triggers. Dynamic objects ignore the radius (fixed art); an area
+  trigger's explicit scale resizes it (tiny upstream patch `AreaTrigger::SetArpgOverrides`, set before it is added).
+  Rejected: Death and Decay (empty middle), Consecration / Flamestrike (no art), Healing Rain (fine, but healing colours).
+- **Shapes from circles:** circle, cone (4 growing circles - "perfect"), square (4), triangle (3), nova (2 rings of small
+  circles), new: checkers (5x5, dark cells hit) and X through the mob (small circles). Hit area = the drawn circles.
+- **Countdown:** 5 s on the ground (stays where cast, doesn't follow the mob) + an ArpgUI DBM-style countdown with optional
+  sounds (our own code, not copied from DBM).
+- **End explosion** on every circle, played by an invisible helper casting a cosmetic explosion (area-trigger and
+  spot-visual bursts showed nothing; Frost Nova works but is fixed and big). Explosion art does NOT scale, so pick by
+  circle size: **60081 "Cosmetic - Explosion" (micro) for small circles, 46419 "Cosmetic - Explosion" for big ones**
+  (owner's best candidate so far). Too big: 46225 Huge Explosion, 85172 Cauldron Explosion.
+- **Never use 76841** ("Cosmetic - Explosion"): crashed the owner's client (2026-11-30 22:12). Also not it: 70494 (shadow).
+- **Targeting (owner 22:09):** mechanics ALWAYS target the player, even while a pet or companion holds aggro - no free
+  kiting; ranged characters must position too or (almost) die.
+- **Placement (owner 22:09):** every shape spawns on top of the player except the cone: it runs from the Superunique to the
+  player (the mob turns/moves and casts) with the end / largest circle on the player (cone length from the distance).
+- **Explosion mix** in `.arpg test marker … mix`: 60081 on circles under 4 yd radius, 46419 on bigger ones.
+- **Nova (owner 22:18):** solid centre circle radius 4 (catches melee) + the two rings at ~8 and ~16 yd (nova size 18,
+  small circles ~1.4 yd); safe bands ~4-6.7 and ~9.5-14.8 yd.
+- **Fair hit zones (owner 22:18):** the damage area of every circle is 5% smaller in radius than the drawn circle - no
+  hidden hits, pure movement gameplay. (Goes into the spec delta as a requirement with a unit test on the edge.)
+
+## Final design (owner 22:25: "Proceed with implementation and testing")
+Every Superunique gets **2 ground mechanics** (one interruptible, one not), **2 targeted skills** from a bigger pool, and
+from player level 60 (trinkets) a **5th: a stun of at most 2 s** (3 s left to leave a following AoE).
+- Ground mechanic = a real 5 s cast on the Superunique (cast bar): interruptible carrier 24995 "Pyroblast" (dummy only,
+  interrupt flags 0xf), non-interruptible carrier 25150 "Molten Rain" (dummy only, no interrupt flags -> shield on the
+  cast bar). Cast time forced to `Arpg.Mechanic.CastMs` (5000) by a hook in `Spell::prepare`.
+- Markers (Earthquake area triggers, scaled) appear at the cast start and stay put. Interrupted -> markers vanish, no hit.
+  Completed (or not interruptible) -> explosion mix on every circle + the hit on everyone inside circles 5% smaller.
+- Hit: 90% of current health, straight damage (no reduction); bots the same; the loot companion 50% of that.
+- Aim: always the real player (not a pet holding aggro).
+- Placement: cone, lane and half-moon run from the Superunique to the player (cone's largest circle on the player);
+  nova (with its radius-4 centre circle), X and spiral ring the Superunique; circle, square, triangle, checkers and meteors
+  land on the player.
+- ArpgUI: DBM-style countdown (5..1), "INTERRUPT <name>!" or "MOVE!" banner, optional sounds; our own code.

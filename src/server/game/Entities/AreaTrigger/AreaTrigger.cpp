@@ -268,6 +268,8 @@ bool AreaTrigger::CreateAreaTrigger(uint32 guidlow, uint32 triggerEntry, Unit* c
     if (Player* modOwner = caster->GetSpellModOwner())
         modOwner->ApplySpellMod(spell->Id, SPELLMOD_DURATION, duration);
 
+    if (m_arpgDurationMs > 0)   // ARPG: ground markers (mod_arpg)
+        duration = m_arpgDurationMs;
     SetEntry(triggerEntry);
     SetDuration(duration);
     SetObjectScale(1);
@@ -291,6 +293,8 @@ bool AreaTrigger::CreateAreaTrigger(uint32 guidlow, uint32 triggerEntry, Unit* c
             break;
     }
 
+    if (m_arpgScale > 0.0f)   // ARPG: ground markers (mod_arpg)
+        scale = m_arpgScale;
     SetFloatValue(AREATRIGGER_FIELD_EXPLICIT_SCALE, scale);
 
     switch (spell->Id)

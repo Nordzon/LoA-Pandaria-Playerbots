@@ -1,0 +1,39 @@
+// Superunique ground mechanics and skill pool (change m13-superunique-mechanics, owner 2026-11-30, reviewed live).
+// Every Superunique has two ground mechanics - one interruptible, one not - picked from arpg_mechanic_shape by its id. A
+// mechanic is a real 5 s cast on the Superunique (carrier spells, cast bar; the non-interruptible one shows the shield)
+// plus Earthquake markers built from circles (Core/GroundShapes) that stay where they were cast. Interrupted -> the
+// markers vanish. Completed (or not interruptible) -> an explosion on every circle and a hit of 90% of current health on
+// everyone inside circles 5% smaller than drawn (the loot companion half). Always aimed at the real player.
+// Skills: two targeted skills from arpg_superunique_skill by id, plus a stun of at most 2 s from player level 60.
+// ArpgUI Mechanics.lua reads the hidden lines "ARPGM|start|interruptible|ms|shape|name" and "ARPGM|end|result|damage".
+#ifndef ARPG_MONSTERS_MECHANICS_H
+#define ARPG_MONSTERS_MECHANICS_H
+
+#include "Define.h"
+
+#include <string>
+#include <vector>
+
+class Creature;
+class Player;
+
+namespace Arpg::Monsters
+{
+    std::string LoadMechanicData();
+    void InstallMechanics();
+
+    // From the Superunique tick, for a Superunique fighting this (real) player: starts a mechanic when one is due.
+    void MechanicTick(Player* player, Creature* superunique, uint32 superuniqueId);
+    // Starts one now (tests / owner): shape name, interruptible or not.
+    bool ForceMechanic(Player* player, Creature* superunique, std::string const& shape, bool interruptible, std::string& out);
+    // Drops the creature's mechanic state (death / despawn); its markers expire on their own.
+    void ForgetMechanics(uint64 creatureGuid);
+    // "interruptible=<shape> solid=<shape>" for a Superunique id.
+    std::string DescribeMechanics(uint32 superuniqueId);
+
+    struct PoolSkill { uint32 spell = 0; uint8 kind = 0; uint32 everyMs = 0; uint32 damagePct = 0; uint8 minLevel = 1; bool stun = false; };
+    // Two targeted skills from the pool (stable per id) plus a stun from Arpg.Mechanic.StunLevel. Empty pool -> empty.
+    std::vector<PoolSkill> SkillsFor(uint32 superuniqueId, int playerLevel);
+}
+
+#endif

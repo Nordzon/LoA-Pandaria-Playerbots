@@ -19,6 +19,7 @@
 #include "Loot/Uniques.h"
 #include "Monsters/Champions.h"
 #include "Monsters/Superuniques.h"
+#include "Monsters/Mechanics.h"
 #include "Loot/Potions.h"
 #include "Paragon/Paragon.h"
 #include "Dungeons/InstanceScaling.h"
@@ -72,6 +73,7 @@ namespace
             Arpg::Loot::LoadUniques();
             Arpg::Monsters::LoadChampionData();
             Arpg::Monsters::LoadSuperuniqueData();
+            Arpg::Monsters::LoadMechanicData();
             Arpg::Loot::LoadPotionData();
             Arpg::Dungeons::LoadInstanceData();
             Arpg::Loot::LoadCompanionModels();
@@ -102,6 +104,7 @@ void AddSC_mod_arpg()
     Arpg::Loot::InstallBossPity();
     Arpg::Monsters::InstallChampions();
     Arpg::Monsters::InstallSuperuniques();
+    Arpg::Monsters::InstallMechanics();   // m13: ground mechanics (cast-time hook, carrier spell script)
     Arpg::Loot::InstallPotions();
     Arpg::Paragon::InstallParagon();
     Arpg::Dungeons::InstallInstanceScaling();

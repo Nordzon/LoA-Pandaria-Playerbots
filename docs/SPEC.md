@@ -208,6 +208,10 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   in the player's party, a pet. The full kit is used on the tank-at-the-time, damage always as a % of *that* target's max
   health. They only act while a real player is near (~100 yd).
   Loot: one item from the Superunique drop table (below; the Unique is its own).
+- **Ground mechanics (planned, change `m13-superunique-mechanics`, owner 2026-11-30):** shapes drawn only with circles of
+  Earthquake art (circle, cone mob->player, square, triangle, nova with a centre circle, checkers, X, more), 5 s countdown,
+  cosmetic explosion at the end; always aimed at the player (not a pet); hit = 90% of current health (bots full, companion
+  50%); **each damage circle is 5% smaller in radius than the drawn one** - what you see is what hits, nothing hidden.
 - **Drop tables (owner 2026-11-30, change `m12-drop-tables`):** each Champion / Superunique kill gives every real player in
   reach ONE item, its quality drawn at the player's level (green / blue / Unique %, linear between the points, fractional):
   Superunique 90/9/1 at 1, 80/15/5 at 50, 70/20/10 at 90; Champion 95/5/0, 90/9/1, 80/15/5. A Unique comes on a base of its

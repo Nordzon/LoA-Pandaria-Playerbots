@@ -272,6 +272,30 @@ Arpg.Superunique.RespawnDelay = 300
 #    DropTable: the one item a kill gives each player, "level:green/blue/unique" in percent, linear between the levels
 #    (fractional rates; outside them the nearest point). Unique = this Superunique's own Unique. No bad-luck counter.
 Arpg.Superunique.DropTable = "1:90/9/1, 50:80/15/5, 90:70/20/10"
+
+# --- Superunique ground mechanics (change m13-superunique-mechanics) ------------------------------
+#    Two per Superunique (one interruptible, one not; shapes in arpg_mechanic_shape), a CastMs cast bar on the Superunique
+#    (carrier spells: CarrierInterruptible "Pyroblast" / CarrierSolid "Molten Rain", both dummy), Earthquake markers
+#    (ArtSpell) that stay put, then an explosion (BoomSmall under BoomSmallBelow yd radius, else BoomBig) and a hit of
+#    HitPct % of current health on everyone inside circles HitZonePct % of the drawn radius (the loot companion
+#    CompanionPct % of that). Always aimed at the real player within Range yd. FirstMs after the fight starts, then every
+#    EveryMs. Skills: two from arpg_superunique_skill per Superunique + a stun (<= StunCapMs) from player level StunLevel.
+Arpg.Mechanic.Enabled = 1
+Arpg.Mechanic.CastMs = 5000
+Arpg.Mechanic.EveryMs = 15000
+Arpg.Mechanic.FirstMs = 6000
+Arpg.Mechanic.HitPct = 90
+Arpg.Mechanic.CompanionPct = 50
+Arpg.Mechanic.HitZonePct = 95
+Arpg.Mechanic.ArtSpell = 61882
+Arpg.Mechanic.BoomSmall = 60081
+Arpg.Mechanic.BoomBig = 46419
+Arpg.Mechanic.BoomSmallBelow = 4
+Arpg.Mechanic.CarrierInterruptible = 24995
+Arpg.Mechanic.CarrierSolid = 25150
+Arpg.Mechanic.StunCapMs = 2000
+Arpg.Mechanic.StunLevel = 60
+Arpg.Mechanic.Range = 40
 Arpg.Superunique.Scale = 1.4
 #    Arpg.Superunique.PatrolRadius  yards it roams around its spawn point (0 = stands still)
 #    Arpg.Superunique.Announce      1 = zone message "<name> stalks <area>!" when one spawns

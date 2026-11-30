@@ -27,6 +27,7 @@
 #include "Loot/Uniques.h"
 #include "Monsters/Champions.h"
 #include "Monsters/Superuniques.h"
+#include "Monsters/Mechanics.h"
 #include "Loot/Potions.h"
 #include "Paragon/Paragon.h"
 #include "Dungeons/InstanceScaling.h"
@@ -87,6 +88,10 @@
 #include <sstream>
 #include <vector>
 #include "AuctionHouseMgr.h"
+#include "DynamicObject.h"
+#include "AreaTrigger.h"
+#include "SpellMgr.h"
+#include "Core/GroundShapes.h"
 
 namespace
 {
@@ -263,6 +268,7 @@ public:
             { "bot",      &HandleTestBot,      rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "party",    &HandleTestParty,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "events",   &HandleTestEvents,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "marker",   &HandleTestMarker,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "pack",     &HandleTestPack,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "give",     &HandleTestGive,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "clearbags", &HandleTestClearBags, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -314,6 +320,8 @@ public:
         static std::vector<ChatCommand> superuniqueTable =
         {
             { "spawn", &HandleSuperuniqueSpawn, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "mechanic",  &HandleSuperuniqueMechanic,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "interrupt", &HandleSuperuniqueInterrupt, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "next",  &HandleSuperuniqueNext,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "info",  &HandleSuperuniqueInfo,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "kill",  &HandleSuperuniqueKill,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -501,7 +509,7 @@ public:
         std::string subst = Arpg::Loot::LoadSubstitutionIndex();
         std::string uniq = Arpg::Loot::LoadUniques();
         std::string champ = Arpg::Monsters::LoadChampionData();
-        std::string su = Arpg::Monsters::LoadSuperuniqueData();
+        std::string su = Arpg::Monsters::LoadSuperuniqueData() + ", " + Arpg::Monsters::LoadMechanicData();
         std::string pot = Arpg::Loot::LoadPotionData();
         std::string dun = Arpg::Dungeons::LoadInstanceData();
         std::string comp = Arpg::Loot::LoadCompanionModels();
@@ -3405,6 +3413,159 @@ public:
     }
 
     // .arpg test events <char> [clear]   (event recorder; needs Arpg.Test.RecordEvents = 1)
+    // .arpg superunique mechanic <char> <shape> <1 interruptible|0 not>: the nearest Superunique (80 yd) starts that ground
+    // mechanic at the character now (m13; tests and owner checks).
+    static bool HandleSuperuniqueMechanic(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 3 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg superunique mechanic <char> <shape> <1|0>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        Creature* c = Arpg::Monsters::NearestSuperunique(p, 80.0f);
+        if (!c)
+            return Fail(handler, "no Superunique within 80 yd");
+        std::string out;
+        if (!Arpg::Monsters::ForceMechanic(p, c, t[1], t[2] == "1", out))
+            return Fail(handler, out);
+        handler->PSendSysMessage("ok %s", out.c_str());
+        return true;
+    }
+
+    // .arpg superunique interrupt <char>: interrupts the nearest Superunique's cast, like a kick (m13 tests).
+    static bool HandleSuperuniqueInterrupt(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg superunique interrupt <char>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        Creature* c = Arpg::Monsters::NearestSuperunique(p, 80.0f);
+        if (!c)
+            return Fail(handler, "no Superunique within 80 yd");
+        bool const casting = c->HasUnitState(UNIT_STATE_CASTING);
+        c->InterruptNonMeleeSpells(true);   // true: also a cast in progress (like a kick)
+        handler->PSendSysMessage("ok interrupted=%u", casting ? 1u : 0u);
+        return true;
+    }
+
+    // .arpg test marker <char> <shape> [spellId] [size] [seconds] [scale] [dyn|at] [atEntry]   (m13 spike, owner review)
+    // dyn = dynamic object (the client draws some ground art at the spell's own size); at = area trigger whose explicit
+    // scale = circle radius * scale / 8 (Earthquake's art is ~8 yd), so each circle can shrink.
+    // Draws circle|cone|square|triangle|nova from circles of a spell's ground visual (an aura-less dynamic object: art only,
+    // no effect). Cone points from the nearest Superunique (80 yd) at the character, nova rings the Superunique, the other
+    // shapes sit on the character. scale multiplies the radius sent to the client (visual calibration).
+    static bool HandleTestMarker(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        char const* usage = "usage: .arpg test marker <char> circle|cone|square|triangle|nova|checkers|x|spiral|lane|halfmoon|meteors [spellId=43265] [size=16] [seconds=8] [scale=1] [dyn|at] [atEntry=0] [boomSpell=0]";
+        if (t.size() < 2 || !IsNameLike(t[0]))
+            return Fail(handler, usage);
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        Arpg::Core::GroundShape shape;
+        if (!Arpg::Core::GroundShapeFromName(t[1], shape))
+            return Fail(handler, usage);
+        uint32 const spellId = t.size() > 2 ? uint32(std::strtoul(t[2].c_str(), nullptr, 10)) : 43265u;
+        float const size = t.size() > 3 ? float(std::atof(t[3].c_str())) : 16.0f;
+        uint32 const secs = t.size() > 4 ? uint32(std::strtoul(t[4].c_str(), nullptr, 10)) : 8u;
+        float const scale = t.size() > 5 ? float(std::atof(t[5].c_str())) : 1.0f;
+        bool const useAt = t.size() > 6 && t[6] == "at";
+        uint32 const atEntry = t.size() > 7 ? uint32(std::strtoul(t[7].c_str(), nullptr, 10)) : 0u;
+        // boom: <spellId> = play its visual on the spot (cosmetic); b<spellId> = an invisible helper scaled to the circle casts
+        // it on itself (friendly to everyone, gone after 3 s).
+        // v<spellId> = the helper (scaled to the circle) only shows the spell's visual on itself (impact art follows its size).
+        // mix = the owner's pick (2026-11-30): 60081 (micro) on circles under 4 yd radius, 46419 on bigger ones, cast by helpers.
+        bool const boomMix = t.size() > 8 && t[8] == "mix";
+        char const boomMode = boomMix ? 'b' : t.size() > 8 && !t[8].empty() && (t[8][0] == 'b' || t[8][0] == 'v') ? t[8][0] : 0;
+        bool const boomBunny = boomMode != 0;
+        uint32 const boomSpell = boomMix ? 46419u : t.size() > 8 ? uint32(std::strtoul(t[8].c_str() + (boomMode ? 1 : 0), nullptr, 10)) : 0u;
+        if (boomSpell && !sSpellMgr->GetSpellInfo(boomSpell))
+            return Fail(handler, "bad boom spell");
+        std::vector<std::pair<Position, float>> booms;   // where each circle ends: its spot + scale
+        SpellInfo const* si = sSpellMgr->GetSpellInfo(spellId);
+        if (!si || size <= 0.0f || size > 100.0f || !secs || secs > 120)
+            return Fail(handler, "bad spell / size (0-100) / seconds (1-120)");
+        Creature* su = Arpg::Monsters::NearestSuperunique(p, 80.0f);
+        WorldObject const* originObj = (su && (shape == Arpg::Core::GroundShape::Cone || shape == Arpg::Core::GroundShape::Nova || shape == Arpg::Core::GroundShape::Cross ||
+            shape == Arpg::Core::GroundShape::Spiral || shape == Arpg::Core::GroundShape::Lane || shape == Arpg::Core::GroundShape::HalfMoon)) ?
+            static_cast<WorldObject const*>(su) : static_cast<WorldObject const*>(p);
+        float const ox = originObj->GetPositionX(), oy = originObj->GetPositionY(), oz = originObj->GetPositionZ();
+        float const angle = su ? su->GetAngle(p) : p->GetOrientation();
+        uint32 n = 0;
+        for (Arpg::Core::GroundCircle const& c : Arpg::Core::ShapeCircles(shape, size))
+        {
+            float const wx = ox + c.x * std::cos(angle) - c.y * std::sin(angle);
+            float const wy = oy + c.x * std::sin(angle) + c.y * std::cos(angle);
+            float wz = p->GetMap()->GetHeight(p->GetPhaseMask(), wx, wy, oz + 5.0f);
+            if (wz < oz - 20.0f)
+                wz = oz;
+            if (useAt)
+            {
+                AreaTrigger* at = new AreaTrigger;
+                at->SetArpgOverrides(c.r * scale / 8.0f, int32(secs * 1000));
+                booms.push_back({ Position(wx, wy, wz), c.r * scale / 8.0f });
+                if (!at->CreateAreaTrigger(p->GetMap()->GenerateLowGuid<HighGuid::AreaTrigger>(), atEntry, p, si, Position(wx, wy, wz)))
+                {
+                    delete at;
+                    continue;
+                }
+                ++n;
+                continue;
+            }
+            DynamicObject* d = new DynamicObject(false);
+            if (!d->CreateDynamicObject(p->GetMap()->GenerateLowGuid<HighGuid::DynamicObject>(), p, si, Position(wx, wy, wz),
+                c.r * scale, DYNAMIC_OBJECT_AREA_SPELL))
+            {
+                delete d;
+                continue;
+            }
+            d->SetDuration(int32(secs * 1000));
+            ++n;
+        }
+        // The end: one short burst of the boom spell's art on every circle, same scale (owner: "so the player knows the AoE
+        // has ended"). Runs on the character's own event queue.
+        if (boomSpell && !booms.empty())
+        {
+            ObjectGuid const who = p->GetGUID();
+            p->Schedule(Milliseconds(secs * 1000), [who, booms, boomSpell, boomBunny, boomMode, boomMix, scale](Unit* u)
+            {
+                Player* pl = u ? u->ToPlayer() : nullptr;
+                SpellInfo const* bs = sSpellMgr->GetSpellInfo(boomSpell);
+                if (!pl || pl->GetGUID() != who || !pl->IsInWorld() || !bs)
+                    return;
+                for (auto const& b : booms)
+                {
+                    if (boomBunny)
+                    {
+                        Position const& q = b.first;
+                        if (Creature* h = pl->SummonCreature(WORLD_TRIGGER, q.GetPositionX(), q.GetPositionY(), q.GetPositionZ(), 0.0f,
+                            TEMPSUMMON_TIMED_DESPAWN, Milliseconds(3000)))
+                        {
+                            h->SetFaction(35);
+                            h->SetObjectScale(std::max(0.1f, b.second));
+                            if (boomMix)
+                                h->CastSpell(h, b.second * 8.0f / std::max(0.01f, scale) < 4.0f ? 60081u : 46419u, TRIGGERED_FULL_MASK);
+                            else if (boomMode == 'v')
+                                h->SendPlaySpellVisual(bs->SpellVisual[0], h->GetGUID(), 0.0f);
+                            else
+                                h->CastSpell(h, boomSpell, TRIGGERED_FULL_MASK);
+                        }
+                    }
+                    else
+                        pl->SendPlaySpellVisual(bs->SpellVisual[0], b.first.GetPositionX(), b.first.GetPositionY(),
+                            b.first.GetPositionZ(), 0.0f);
+                }
+            });
+        }
+        handler->PSendSysMessage("ok marker shape=%s circles=%u spell=%u size=%.0f seconds=%u scale=%.2f mode=%s boom=%u superunique=%s", t[1].c_str(),
+            n, spellId, size, secs, scale, useAt ? "at" : "dyn", boomSpell, su ? su->GetName().c_str() : "none");
+        return true;
+    }
+
     static bool HandleTestEvents(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);

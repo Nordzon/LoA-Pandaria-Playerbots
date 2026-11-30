@@ -118,6 +118,24 @@ namespace Arpg
         int imbueAddSkill = 450;            // Arpg.Imbue.AddSkill (+ a Grand Catalyst)
         int imbueRerollEssences = 5;        // Arpg.Imbue.RerollEssences
 
+        // Superunique ground mechanics (change m13-superunique-mechanics, Monsters/Mechanics)
+        bool mechEnabled = true;            // Arpg.Mechanic.Enabled
+        uint32_t mechCastMs = 5000;         // Arpg.Mechanic.CastMs (cast bar + countdown)
+        uint32_t mechEveryMs = 15000;       // Arpg.Mechanic.EveryMs (between two mechanics of one Superunique)
+        uint32_t mechFirstMs = 6000;        // Arpg.Mechanic.FirstMs (after the fight starts)
+        int mechHitPct = 90;                // Arpg.Mechanic.HitPct (% of current health)
+        int mechCompanionPct = 50;          // Arpg.Mechanic.CompanionPct (% of the hit the loot companion takes)
+        int mechHitZonePct = 95;            // Arpg.Mechanic.HitZonePct (damage circle radius vs the drawn one)
+        uint32_t mechArtSpell = 61882;      // Arpg.Mechanic.ArtSpell (Earthquake ground art)
+        uint32_t mechBoomSmall = 60081;     // Arpg.Mechanic.BoomSmall (explosion on circles below BoomSmallBelow yd)
+        uint32_t mechBoomBig = 46419;       // Arpg.Mechanic.BoomBig
+        float mechBoomSmallBelow = 4.0f;    // Arpg.Mechanic.BoomSmallBelow (radius, yd)
+        uint32_t mechCarrierInterrupt = 24995;  // Arpg.Mechanic.CarrierInterruptible ("Pyroblast", dummy, interruptible)
+        uint32_t mechCarrierSolid = 25150;  // Arpg.Mechanic.CarrierSolid ("Molten Rain", dummy, not interruptible)
+        uint32_t mechStunCapMs = 2000;      // Arpg.Mechanic.StunCapMs
+        int mechStunLevel = 60;             // Arpg.Mechanic.StunLevel (player level for the 5th, stun skill)
+        float mechRange = 40.0f;            // Arpg.Mechanic.Range (the player must be this close)
+
         void Load(Core::ConfigFile const& f)
         {
             auto pos = [](float v) { return std::max(0.0f, v); };
@@ -215,6 +233,22 @@ namespace Arpg
             imbueRaiseSkill = std::clamp(f.GetInt("Arpg.Imbue.RaiseSkill", 300), 0, 600);
             imbueAddSkill = std::clamp(f.GetInt("Arpg.Imbue.AddSkill", 450), 0, 600);
             imbueRerollEssences = std::clamp(f.GetInt("Arpg.Imbue.RerollEssences", 5), 0, 999);
+            mechEnabled = f.GetBool("Arpg.Mechanic.Enabled", true);
+            mechCastMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.CastMs", 5000), 1000, 15000));
+            mechEveryMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.EveryMs", 15000), 3000, 600000));
+            mechFirstMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.FirstMs", 6000), 0, 600000));
+            mechHitPct = std::clamp(f.GetInt("Arpg.Mechanic.HitPct", 90), 0, 100);
+            mechCompanionPct = std::clamp(f.GetInt("Arpg.Mechanic.CompanionPct", 50), 0, 100);
+            mechHitZonePct = std::clamp(f.GetInt("Arpg.Mechanic.HitZonePct", 95), 50, 100);
+            mechArtSpell = uint32_t(std::max(0, f.GetInt("Arpg.Mechanic.ArtSpell", 61882)));
+            mechBoomSmall = uint32_t(std::max(0, f.GetInt("Arpg.Mechanic.BoomSmall", 60081)));
+            mechBoomBig = uint32_t(std::max(0, f.GetInt("Arpg.Mechanic.BoomBig", 46419)));
+            mechBoomSmallBelow = std::max(0.0f, f.GetFloat("Arpg.Mechanic.BoomSmallBelow", 4.0f));
+            mechCarrierInterrupt = uint32_t(std::max(0, f.GetInt("Arpg.Mechanic.CarrierInterruptible", 24995)));
+            mechCarrierSolid = uint32_t(std::max(0, f.GetInt("Arpg.Mechanic.CarrierSolid", 25150)));
+            mechStunCapMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.StunCapMs", 2000), 0, 10000));
+            mechStunLevel = std::clamp(f.GetInt("Arpg.Mechanic.StunLevel", 60), 1, 100);
+            mechRange = std::clamp(f.GetFloat("Arpg.Mechanic.Range", 40.0f), 5.0f, 100.0f);
             uniqueAlertRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertRange", 100.0f), 0.0f, 500.0f);
             uniqueLeaveRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertLeaveRange", 350.0f), uniqueAlertRange, 2000.0f);
         }
@@ -225,7 +259,7 @@ namespace Arpg
                                   "Arpg.Companion.Trainer", "Arpg.Companion.DualSpecCost", "Arpg.Professions.AllowClientAbandon",
                                   "Arpg.Companion.ProfessionCost", "Arpg.Companion.ProfessionLevel", "Arpg.Champion.Camp",
                                   "Arpg.Companion.ProfessionTrainer", "Arpg.Companion.RecipeShop",
-                                  "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Items.NoBinding", "Arpg.Professions.AccountWide", "Arpg.Workbench.", "Arpg.Imbue.", "Arpg.Superunique.AlertRange", "Arpg.Superunique.AlertLeaveRange",
+                                  "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Items.NoBinding", "Arpg.Professions.AccountWide", "Arpg.Workbench.", "Arpg.Imbue.", "Arpg.Mechanic.", "Arpg.Superunique.AlertRange", "Arpg.Superunique.AlertLeaveRange",
                                   "Arpg.Companion.FreeRespec",
                                   "Arpg.Affix.HealProcCooldown", "Arpg.Affix.HealNovaCooldown",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",

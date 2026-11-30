@@ -4,6 +4,11 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-11-30 23:30) no active change.** m13-superunique-mechanics DONE: full run 45/46 + 73 alone OK after fixes
+  (root during the cast - carrier interrupt flags include movement; completion = still casting 0.3 s before the end;
+  square/triangle circles enlarged so the 95% hit zone covers the middle; Mechanics.cpp M() returned a reference into the
+  copy sArpgConfig.Get() returns - dangling). Committed, pushed, archived. Owner: full client restart (Mechanics.lua),
+  OWNER-CHECKS X. **Next:** owner feedback on mechanics in play (timings in Arpg.Mechanic.*); open: Unique corpse in queue.
 - **NOW (2026-11-30 19:02) no active change.** Done today: m11-crafting (Workbench, Imbue, catalysts by choice, supplies),
   m11b-exchange-costs (essence prices x3), m12-drop-tables (one item per Champion/Superunique kill from the level table, no
   bad-luck counter) - all green, committed, pushed, archived. Owner: full client restart for Imbue.lua; OWNER-CHECKS V + W.
@@ -129,6 +134,9 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-11-30 23:30 m13 done: 2 ground mechanics + 2 pool skills (+ stun from 60) per Superunique, ArpgUI countdown; bugs found by test 73 (movement-interrupted carrier, 95% zone hole in square/triangle, dangling settings ref) fixed; committed, archived.
+- 2026-11-30 22:55 m13 implemented (rules, runtime, cast-time hook, skill pool + stuns, ArpgUI countdown, GM test 73); full run next.
+- 2026-11-30 22:30 m13 spike reviewed live with the owner: Earthquake area triggers (scaled), 11 shapes from circles, explosion mix 60081/46419 (76841 crashes the client), nova with centre circle; design approved, implementing.
 - 2026-11-30 19:02 m11b + m12 green (full run: 30 needed q=3 not q=2 + a rerun after the headless hold expired; 10/55 earlier flake/ordering), committed, pushed, archived. m13 draft + questions written.
 - 2026-11-30 18:40 m12-drop-tables written (Core/DropTable + 4 unit tests, DropTableItem for Champions + Superuniques, no bad-luck counter, 5 GM tests updated); waits for the m11b run to finish.
 - 2026-11-30 18:20 m11-crafting done: Workbench + Imbue + no auto catalysts + supplies, full run green (66 regex: 10+ attackers; rerun alone OK), commits 504a7280 + 313071b7 pushed, archived. Started m11b-exchange-costs (x3 essence prices).

@@ -1,4 +1,5 @@
 #include "Monsters/Superuniques.h"
+#include "Monsters/Mechanics.h"
 #include "Monsters/Champions.h"
 
 #include "ArpgConfig.h"
@@ -156,9 +157,14 @@ namespace
         live.square = square;
         live.lastNearS = uint32(GameTime::GetGameTime());
         int count = band.affixMin + int(Rand(uint32(std::max(0, band.affixMax - band.affixMin) + 1)));
-        for (Ability const& a : kit)
-            if (int(live.abilities.size()) < count && a.minLevel <= p->GetLevel())
-                live.abilities.push_back(a);
+        // m13: two targeted skills from the pool (stable per Superunique) + a stun from level 60; the kit only without a pool.
+        std::vector<Arpg::Monsters::PoolSkill> const pool = Arpg::Monsters::SkillsFor(id, int(p->GetLevel()));
+        for (Arpg::Monsters::PoolSkill const& ps2 : pool)
+            live.abilities.push_back({ ps2.spell, ps2.kind, ps2.everyMs, ps2.damagePct, ps2.minLevel });
+        if (pool.empty())
+            for (Ability const& a : kit)
+                if (int(live.abilities.size()) < count && a.minLevel <= p->GetLevel())
+                    live.abilities.push_back(a);
         live.lastUse.assign(live.abilities.size(), 0u);    // 0 = ready: the first ability goes off as the fight starts
         {
             std::lock_guard<std::mutex> l(g_lock);
@@ -168,7 +174,7 @@ namespace
         }
         out = std::string(square ? "square " : "") + "superunique id=" + std::to_string(id) + " entry=" + std::to_string(def.entry) + " level=" + std::to_string(level) +
             " band=" + std::to_string(band.minPlayerLevel) + " hp=" + std::to_string(c->GetMaxHealth()) + " abilities=" +
-            std::to_string(live.abilities.size());
+            std::to_string(live.abilities.size()) + " " + Arpg::Monsters::DescribeMechanics(id);
         Rec(p, "spawn " + out);
         // Zone announce (m3 3.4): everyone in the zone learns a Superunique is about.
         if (sArpgConfig.Get().superuniqueAnnounce)
@@ -480,6 +486,10 @@ namespace
             if (!c || !c->IsAlive() || !target || !target->IsAlive() || !c->IsWithinDistInMap(p, 100.0f) ||
                 !c->IsWithinDistInMap(target, 40.0f) || c->HasUnitState(UNIT_STATE_CASTING))
                 continue;
+            // m13: a ground mechanic when one is due (always aimed at this real player); its cast blocks the skills.
+            Arpg::Monsters::MechanicTick(p, c, lv.id);
+            if (c->HasUnitState(UNIT_STATE_CASTING))
+                continue;
             for (size_t i = 0; i < lv.abilities.size(); ++i)
             {
                 Ability const& a = lv.abilities[i];
@@ -581,6 +591,7 @@ namespace
                 g_lastKilledBy[killer->GetGUID().GetCounter()] = raw;
             }
             Arpg::Scaling::Forget(raw);
+            Arpg::Monsters::ForgetMechanics(raw);
             killed->setActive(false, ActiveFlags::Script);
             Arpg::Settings const& s = sArpgConfig.Get();
             // Health orb (40%).
@@ -625,6 +636,27 @@ namespace
 
 namespace Arpg::Monsters
 {
+    Creature* NearestSuperunique(Player* p, float range)
+    {
+        std::vector<uint64> guids;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            for (auto const& zs : g_zones)
+                for (auto const& kv : zs.second.alive)
+                    guids.push_back(kv.second.guid);
+        }
+        Creature* best = nullptr;
+        float bestDist = range;
+        for (uint64 g : guids)
+            if (Creature* c = ObjectAccessor::GetCreature(*p, ObjectGuid(g)))
+                if (c->IsAlive() && c->GetMap() == p->GetMap() && p->GetDistance(c) < bestDist)
+                {
+                    best = c;
+                    bestDist = p->GetDistance(c);
+                }
+        return best;
+    }
+
     std::string LoadSuperuniqueData()
     {
         std::unordered_map<uint32, Def> defs;

@@ -1,0 +1,29 @@
+// Ground mechanic shapes drawn only with circles (change m13-superunique-mechanics, owner 2026-11-30: "Circles seem pretty
+// flexible"). The hit area is exactly the union of the drawn circles, so what you see is what hits.
+// Local frame: x = forward (from the origin towards the target), y = left, yards.
+#ifndef ARPG_CORE_GROUNDSHAPES_H
+#define ARPG_CORE_GROUNDSHAPES_H
+
+#include <string>
+#include <vector>
+
+namespace Arpg::Core
+{
+    enum class GroundShape { Circle, Cone, Square, Triangle, Nova, Checkers, Cross, Spiral, Lane, HalfMoon, Meteors };
+    struct GroundCircle { float x, y, r; };
+
+    bool GroundShapeFromName(std::string const& name, GroundShape& out);
+    // size: circle / square / triangle / checkers = width, cone = length, nova = outer ring radius, cross = arm length
+    // (tip to tip). Checkers: 5x5 board, the 13 dark cells hit, the light cells are safe. Cross: an X of small circles.
+    // Spiral: 3 curved arms from (0,0) out to size/2. Lane: a band ~6 yd wide from (0,0) along +x for size. HalfMoon: the
+    // half disc of radius size/2 in front (+x). Meteors: 7 circles of ~size/8 scattered within size/2, one on (0,0).
+    // Circle, square, triangle are centred on (0,0); cone starts at (0,0) and points along +x; nova rings around (0,0).
+    std::vector<GroundCircle> ShapeCircles(GroundShape shape, float size);
+    // Spots for fixed-size bursts (each covering burstRadius) that together cover a circle of radius r centred on (0,0):
+    // the centre, then overlapping rings until r is covered. Used for the end explosion of a marker.
+    std::vector<GroundCircle> FillCircle(float r, float burstRadius);
+    // Inside any of the circles (local coordinates).
+    bool InsideCircles(std::vector<GroundCircle> const& circles, float x, float y);
+}
+
+#endif

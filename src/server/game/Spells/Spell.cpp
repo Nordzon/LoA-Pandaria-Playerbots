@@ -67,6 +67,7 @@
 #include "VMapManager2.h"
 
 ArpgHooks::GatherUnderskilledFn ArpgHooks::GatherUnderskilled = nullptr; // ARPG: set by mod_arpg
+ArpgHooks::CastTimeFn ArpgHooks::CastTime = nullptr; // ARPG: set by mod_arpg (Superunique mechanic casts)
 
 extern pEffect SpellEffects[TOTAL_SPELL_EFFECTS];
 
@@ -3544,6 +3545,9 @@ void Spell::prepare(SpellCastTargets const* targets, AuraEffect const* triggered
     }
     else
         m_casttime = m_spellInfo->CalcCastTime(m_caster->GetLevel(), this);
+
+    if (ArpgHooks::CastTime)   // ARPG: mod_arpg mechanic carrier casts
+        ArpgHooks::CastTime(m_caster, m_spellInfo->Id, m_casttime);
 
     if (_triggeredCastFlags & TRIGGERED_CAST_DIRECTLY)
         m_casttime = 0;

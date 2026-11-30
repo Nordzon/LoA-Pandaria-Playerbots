@@ -173,6 +173,10 @@ class AreaTrigger : public WorldObject, public GridObject<AreaTrigger>, public M
         float GetScaleX() const { return m_scaleX; }
         float GetScaleY() const { return m_scaleY; }
         void SetVisualRadius(float radius) { m_scaleX = radius; m_scaleY = radius; }
+        // ARPG: explicit scale / duration used by CreateAreaTrigger when > 0 (set before it, so the client never sees scale 1)
+        void SetArpgOverrides(float scale, int32 durationMs) { m_arpgScale = scale; m_arpgDurationMs = durationMs; }
+        float m_arpgScale = 0.0f;
+        int32 m_arpgDurationMs = 0;
 
         // Some area trigers which are created by SPELL_AURA_AREA_TIRGGER must be attached to the fake transport.
         // Because for some reason their visual provided by area tirgger itself and not by aura, I don't know why.

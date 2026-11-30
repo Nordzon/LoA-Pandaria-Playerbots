@@ -1,0 +1,95 @@
+# Superunique ground mechanics + skill pool (change m13-superunique-mechanics, owner 2026-11-30). Needs Arpgtest online.
+# Rules, not rates: a mechanic is forced on the Superunique next to the character (.arpg superunique mechanic), the result
+# read from the events after the 5 s cast. Hit = 90% of current health; the companion half; interrupted = no hit.
+> .arpg test setup Arpgtest 30 elwynn-wilds
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg config set Arpg.Superunique.SquareSize 0
+? ok
+# A Champion camp next to the test spot would join the fight.
+> .arpg config set Arpg.Champion.Camps 0
+? ok
+> .arpg config set Arpg.Superunique.RespawnDelay 5
+? ok
+> .arpg config set Arpg.Mechanic.FirstMs 600000
+? ok
+~ 2500
+> .arpg superunique next Arpgtest
+? ok
+~ 2500
+
+# Spawn: two pool skills below level 60, and its two ground mechanics (one interruptible, one not).
+> .arpg superunique spawn Arpgtest 1
+? ok Arpgtest superunique id=1 .* abilities=2 interruptible=\w+ solid=\w+
+
+# Not interruptible, on the character: the cast bar runs 5 s (shield), then the hit lands.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest circle 0
+? ok mechanic shape=circle interruptible=0 circles=1 casting=1 carrier=25150
+> .arpg superunique interrupt Arpgtest
+? ok interrupted=1
+~ 5800
+> .arpg test events Arpgtest
+? mechanic hit shape=circle dmg=[1-9]\d*
+? mechanic end shape=circle result=hit
+! result=interrupted
+
+# Interruptible: a kick during the cast -> the markers vanish, no hit.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest square 1
+? ok mechanic shape=square interruptible=1 circles=4 casting=1 carrier=24995
+~ 1500
+> .arpg superunique interrupt Arpgtest
+? ok interrupted=1
+~ 4500
+> .arpg test events Arpgtest
+? mechanic end shape=square result=interrupted
+! mechanic hit
+
+# Interruptible and NOT interrupted: it goes off like the other one.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg superunique mechanic Arpgtest triangle 1
+? ok mechanic shape=triangle interruptible=1
+~ 5800
+> .arpg test events Arpgtest
+? mechanic end shape=triangle result=hit hits=[1-9]\d* completed=1
+
+# Dodged: the character leaves before the end (teleport) -> no hit, "dodged".
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest checkers 0
+? ok mechanic shape=checkers
+> .arpg test setup Arpgtest 30 elwynn-northshire
+? ok .*\(online\)
+~ 5800
+> .arpg test events Arpgtest
+? mechanic end shape=checkers result=dodged
+! mechanic hit
+
+# Level 60+: the fifth skill, a stun of at most 2 s, joins the two pool skills.
+> .arpg test setup Arpgtest 65 elwynn-wilds
+? ok .*\(online\)
+~ 2500
+> .arpg superunique spawn Arpgtest 2
+? ok Arpgtest superunique id=2 .* abilities=3 interruptible=\w+ solid=\w+
+
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg config set Arpg.Mechanic.FirstMs 6000
+? ok
+> .arpg config set Arpg.Superunique.RespawnDelay 300
+? ok
+> .arpg config set Arpg.Test.RecordEvents 0
+? ok

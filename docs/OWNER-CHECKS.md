@@ -15,6 +15,15 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## X. New 2026-11-30 - Superunique ground mechanics (after the restart AND a full client restart: new add-on file)
+1. Fight a Superunique: after ~6 s it casts (cast bar) one of its two ground mechanics, then every ~15 s, alternating:
+   the interruptible one ("INTERRUPT <name>!" + 5..1 countdown) and the one with the shield on the cast bar ("MOVE!").
+2. Earthquake circles show the area; at 0 they explode. Inside: 90% of your current health. Interrupt (kick / stun /
+   silence) the interruptible one and the circles vanish. Your companion takes half.
+3. Skills: two "ordinary" skills per Superunique from a bigger pool; from level 60 a short stun (max 2 s).
+4. `/arpgmech sound off` mutes the countdown; `/arpgmech test` shows the banner.
+> Result:
+
 ## W. New 2026-11-30 18:40 - companion prices x3, Champion / Superunique drop tables (after the restart)
 1. **Companion prices:** Buy catalysts 30 / 90 / 270 essences; Blank bases 15 / 45 / 135.
 2. **Drops:** a Champion or Superunique kill gives ONE item: green / blue / Unique by your level (Superunique 90/9/1 at 1,
