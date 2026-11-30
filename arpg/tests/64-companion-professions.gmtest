@@ -44,3 +44,7 @@
 ? ok lootpet off
 > .arpg config set Arpg.Test.RecordEvents 0
 ? ok
+
+# Account-wide professions (2026-11-30): the login sync runs (Arpgtest is alone on its account: nothing to copy).
+> .arpg test accountprof Arpgtest
+? ok account professions skills=\d+ spells=\d+

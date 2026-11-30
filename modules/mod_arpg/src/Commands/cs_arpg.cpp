@@ -1,6 +1,7 @@
 // .arpg commands. Every command takes an explicit character name (works over SOAP, which has no selected target).
 #include "Items/Stacks.h"
 #include "Items/Binding.h"
+#include "Character/AccountProfessions.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
 #include "Character/Gathering.h"
@@ -240,6 +241,7 @@ public:
             { "unitstate", &HandleTestUnitState, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questreward", &HandleTestQuestReward, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "rarescan", &HandleTestRareScan, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "accountprof", &HandleTestAccountProf, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "spellreq", &HandleTestSpellReq, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questproxy", &HandleTestQuestProxy, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "cantake",  &HandleTestCanTake,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -1366,6 +1368,19 @@ public:
             line += " item=" + std::to_string(itemId) + " canuse=" + std::to_string(uint32(p->CanUseItem(proto)));
         }
         handler->SendSysMessage(line.c_str());
+        return true;
+    }
+
+    // .arpg test accountprof <char>   (2026-11-30) runs the login sync of account-wide professions now
+    static bool HandleTestAccountProf(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test accountprof <char>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        handler->PSendSysMessage("ok %s", Arpg::Character::SyncAccountProfessions(p).c_str());
         return true;
     }
 

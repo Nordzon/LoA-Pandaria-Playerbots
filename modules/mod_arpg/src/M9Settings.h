@@ -102,6 +102,7 @@ namespace Arpg
         // Quest loot (change m10-quest-loot)
         bool questBlankRewards = true;      // Arpg.Quest.BlankRewards (a gear reward becomes its blank at your level)
         bool noBinding = true;              // Arpg.Items.NoBinding (no soulbound: BoP/BoE/BoU items do not bind)
+        bool accountProfessions = true;     // Arpg.Professions.AccountWide (professions shared by an account's characters)
 
         void Load(Core::ConfigFile const& f)
         {
@@ -189,6 +190,7 @@ namespace Arpg
             suSquareLeaveS = uint32_t(std::max(10, f.GetInt("Arpg.Superunique.SquareLeave", 120)));
             questBlankRewards = f.GetBool("Arpg.Quest.BlankRewards", true);
             noBinding = f.GetBool("Arpg.Items.NoBinding", true);
+            accountProfessions = f.GetBool("Arpg.Professions.AccountWide", true);
             uniqueAlertRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertRange", 100.0f), 0.0f, 500.0f);
             uniqueLeaveRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertLeaveRange", 350.0f), uniqueAlertRange, 2000.0f);
         }
@@ -199,7 +201,7 @@ namespace Arpg
                                   "Arpg.Companion.Trainer", "Arpg.Companion.DualSpecCost", "Arpg.Professions.AllowClientAbandon",
                                   "Arpg.Companion.ProfessionCost", "Arpg.Companion.ProfessionLevel", "Arpg.Champion.Camp",
                                   "Arpg.Companion.ProfessionTrainer", "Arpg.Companion.RecipeShop",
-                                  "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Items.NoBinding", "Arpg.Superunique.AlertRange", "Arpg.Superunique.AlertLeaveRange",
+                                  "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Items.NoBinding", "Arpg.Professions.AccountWide", "Arpg.Superunique.AlertRange", "Arpg.Superunique.AlertLeaveRange",
                                   "Arpg.Companion.FreeRespec",
                                   "Arpg.Affix.HealProcCooldown", "Arpg.Affix.HealNovaCooldown",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",

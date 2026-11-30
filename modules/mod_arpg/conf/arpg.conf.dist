@@ -160,6 +160,10 @@ Arpg.Quest.BlankRewards = 1
 #                          Item-sparse.db2 (build-client-patch.py reads this key). 0 = stock binding.
 Arpg.Items.NoBinding = 1
 
+#    Arpg.Professions.AccountWide  (owner 2026-11-30) 1 = at login a character gets every profession, the best skill and all
+#                                  profession spells (ranks, recipes) of the other characters on its account. 0 = off.
+Arpg.Professions.AccountWide = 1
+
 # --- Salvage (companion dialogue) -------------------------------------------------------------
 #    Takes affixed items from the bags (never equipped gear or the bank) up to MaxQuality (3 = blue); Uniques only with
 #    IncludeUniques = 1. Essences per item = affixes x EssencePerAffix (+ UniqueBonus, + AscendedBonus for T6+ affixes).
@@ -174,7 +178,7 @@ Arpg.Salvage.IncludeUniques = 0
 #    player's kills and moves the loot into the bags (loot filter applies). Unreachable after ReachTimeoutMs: it loots
 #    from where it is.
 Arpg.LootPet.Enabled = 1
-Arpg.LootPet.WaitForCombatEnd = 1
+Arpg.LootPet.WaitForCombatEnd = 0
 Arpg.LootPet.ReachTimeoutMs = 3000
 
 #    Companion roles (owner 2026-11-22): right-click the loot companion for the game's own windows. Each role 1/0.

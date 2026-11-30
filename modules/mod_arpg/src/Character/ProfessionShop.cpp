@@ -6,6 +6,7 @@
 #include "ArpgHooks.h"
 #include "Creature.h"
 #include "DatabaseEnv.h"
+#include "Log.h"
 #include "Player.h"
 #include "SharedDefines.h"
 #include "SpellInfo.h"
@@ -172,8 +173,26 @@ namespace Arpg::Character
             return false;
         }
         SelectTrainer(player, skill);
+        // What the core will really send (WorldSession::SendTrainerList drops spells not fitting the class/race): an empty
+        // list opens no window in the client (owner 2026-11-30: "clicking Trainer opens nothing").
+        uint32 fits = 0;
+        for (auto const& kv : it->second.spellList)
+        {
+            bool ok = true;
+            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+                if (kv.second.learnedSpell[i] && !player->IsSpellFitByClassAndRace(kv.second.learnedSpell[i]))
+                    ok = false;
+            fits += ok ? 1 : 0;
+        }
+        TC_LOG_INFO("server.worldserver", "[ARPG] %s opens the %s trainer: %u of %u spells fit", player->GetName().c_str(),
+            SkillName(skill).c_str(), fits, uint32(it->second.spellList.size()));
         Arpg::TestEvents::Record(player->GetGUID().GetCounter(), "profession trainer skill=" + std::to_string(skill) +
-            " spells=" + std::to_string(it->second.spellList.size()));
+            " spells=" + std::to_string(it->second.spellList.size()) + " fit=" + std::to_string(fits));
+        if (!fits)
+        {
+            out = "The " + SkillName(skill) + " trainer has nothing your class/race can learn (please tell Claude).";
+            return false;
+        }
         player->GetSession()->SendTrainerList(companion->GetGUID(), SkillName(skill) + " Trainer");
         return true;
     }

@@ -36,6 +36,22 @@ namespace Arpg::Core
         return best;
     }
 
+    PotionKind PickPotionKind(uint32_t wHeal, uint32_t wMana, uint32_t wRejuv, uint32_t wRegen, uint32_t roll)
+    {
+        if (roll >= wHeal + wMana + wRejuv && wRegen)
+            return PotionKind::Regeneration;
+        return PickPotionKind(wHeal, wMana, wRejuv, roll);
+    }
+
+    uint32_t RegenTick(uint32_t maxValue, int tick, int ticks)
+    {
+        if (ticks <= 0 || tick < 1 || tick > ticks)
+            return 0;
+        uint64_t const upTo = uint64_t(maxValue) * uint64_t(tick) / uint64_t(ticks);
+        uint64_t const before = uint64_t(maxValue) * uint64_t(tick - 1) / uint64_t(ticks);
+        return uint32_t(upTo - before);
+    }
+
     PotionKind PickPotionKind(uint32_t wHeal, uint32_t wMana, uint32_t wRejuv, uint32_t roll)
     {
         if (roll < wHeal)

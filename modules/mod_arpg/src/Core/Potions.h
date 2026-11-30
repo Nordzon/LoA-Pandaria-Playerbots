@@ -7,7 +7,8 @@
 
 namespace Arpg::Core
 {
-    enum class PotionKind : uint8_t { Healing = 0, Mana = 1, Rejuvenation = 2 };
+    // Regeneration (owner 2026-11-30): out of combat only, 100% health and mana over 15 s, not the shared cooldown.
+    enum class PotionKind : uint8_t { Healing = 0, Mana = 1, Rejuvenation = 2, Regeneration = 3 };
 
     // The drinker's resource types (as the core numbers them: mana 0, rage 1, focus 2, energy 3, runic power 6).
     enum class Resource : uint8_t { Mana = 0, Rage = 1, Focus = 2, Energy = 3, RunicPower = 6, Other = 255 };
@@ -26,6 +27,11 @@ namespace Arpg::Core
 
     // Weighted kind pick; roll in [0, wHeal + wMana + wRejuv).
     PotionKind PickPotionKind(uint32_t wHeal, uint32_t wMana, uint32_t wRejuv, uint32_t roll);
+    // With the Regeneration weight; roll in [0, wHeal + wMana + wRejuv + wRegen).
+    PotionKind PickPotionKind(uint32_t wHeal, uint32_t wMana, uint32_t wRejuv, uint32_t wRegen, uint32_t roll);
+
+    // Regeneration: amount restored on tick `tick` (1..ticks) of `ticks`, so the ticks add up to exactly maxValue.
+    uint32_t RegenTick(uint32_t maxValue, int tick, int ticks);
 }
 
 #endif

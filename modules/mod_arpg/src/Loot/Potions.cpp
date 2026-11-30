@@ -26,7 +26,12 @@
 
 namespace
 {
-    struct Drop { int tier; float chancePct; uint32 wHeal, wMana, wRejuv; };
+    struct Drop { int tier; float chancePct; uint32 wHeal, wMana, wRejuv, wRegen; };
+
+    // Regeneration potion in progress: 15 ticks, one a second, cancelled by combat.
+    int const RegenTicks = 15;
+    struct Regen { int tick = 0; uint32 nextAt = 0; };
+    std::unordered_map<uint32, Regen> g_regen;   // player guid -> regeneration
 
     std::mutex g_lock;
     std::vector<Arpg::Core::PotionDef> g_potions;
@@ -90,6 +95,26 @@ namespace
             Spell::SendCastResult(p, si, castCount, SPELL_FAILED_CASTER_DEAD);
             return true;
         }
+        if (def.kind == Arpg::Core::PotionKind::Regeneration)
+        {
+            // Out of combat only, own (no) cooldown: 100% health and mana over 15 s (owner 2026-11-30, less downtime).
+            if (p->IsInCombat())
+            {
+                Spell::SendCastResult(p, si, castCount, SPELL_FAILED_AFFECTING_COMBAT);
+                if (report)
+                    *report = "refused (in combat)";
+                return true;
+            }
+            {
+                std::lock_guard<std::mutex> l(g_lock);
+                g_regen[p->GetGUID().GetCounter()] = Regen{ 0, getMSTime() };   // first tick on the next update
+            }
+            Rec(p, "potion regen start item=" + std::to_string(def.itemId));
+            uint32 one = 1;
+            p->DestroyItemCount(item, one, true);
+            Spell::SendCastResult(p, si, castCount, SPELL_FAILED_DONT_REPORT);
+            return true;
+        }
         if (!p->GetSpellHistory()->IsReady(si, proto->ItemId, false))
         {
             Spell::SendCastResult(p, si, castCount, SPELL_FAILED_NOT_READY);
@@ -115,7 +140,8 @@ namespace
         {
             std::lock_guard<std::mutex> l(g_lock);
             for (auto const& kv : g_bySpell)
-                spells.push_back(kv.first);
+                if (kv.second.kind != Arpg::Core::PotionKind::Regeneration)   // not in the shared cooldown
+                    spells.push_back(kv.first);
         }
         for (uint32 sp : spells)
             p->GetSpellHistory()->SendCooldown(sp, int32(cd));
@@ -140,6 +166,40 @@ namespace
     {
     public:
         ArpgPotionPlayerScript() : PlayerScript("arpg_potions") { }
+
+        // Regeneration ticks: one a second, 1/15 of max health and of the main resource (and mana); combat stops it.
+        void OnUpdate(Player* player, uint32 /*diff*/) override
+        {
+            uint32 const key = player->GetGUID().GetCounter();
+            int tick = 0;
+            {
+                std::lock_guard<std::mutex> l(g_lock);
+                auto it = g_regen.find(key);
+                if (it == g_regen.end())
+                    return;
+                if (!player->IsAlive() || player->IsInCombat())
+                {
+                    g_regen.erase(it);
+                    Rec(player, "potion regen stopped");
+                    return;
+                }
+                if (int32(getMSTime() - it->second.nextAt) < 0)
+                    return;
+                tick = ++it->second.tick;
+                it->second.nextAt = getMSTime() + 1000;
+                if (tick >= RegenTicks)
+                    g_regen.erase(it);
+            }
+            uint32 const heal = Arpg::Core::RegenTick(player->GetMaxHealth(), tick, RegenTicks);
+            player->ModifyHealth(int32(heal));
+            Powers const main = player->GetPowerType();
+            if (main == POWER_MANA || main == POWER_ENERGY || main == POWER_FOCUS)
+                player->ModifyPower(main, int32(Arpg::Core::RegenTick(uint32(std::max(0, player->GetMaxPower(main))), tick, RegenTicks)));
+            if (main != POWER_MANA && player->GetMaxPower(POWER_MANA) > 0)
+                player->ModifyPower(POWER_MANA, int32(Arpg::Core::RegenTick(uint32(player->GetMaxPower(POWER_MANA)), tick, RegenTicks)));
+            if (tick >= RegenTicks)
+                Rec(player, "potion regen done");
+        }
 
         // Drops: one potion at most per kill, tier and chance by the monster's kind.
         void OnCreatureKill(Player* killer, Creature* killed) override
@@ -176,8 +236,8 @@ namespace
             {
                 if (float(rand_chance()) >= d.chancePct * s.potionDropMult)
                     return 0;
-                uint32 total = d.wHeal + d.wMana + d.wRejuv;
-                Arpg::Core::PotionKind kind = Arpg::Core::PickPotionKind(d.wHeal, d.wMana, d.wRejuv, total ? urand(0, total - 1) : 0);
+                uint32 total = d.wHeal + d.wMana + d.wRejuv + d.wRegen;
+                Arpg::Core::PotionKind kind = Arpg::Core::PickPotionKind(d.wHeal, d.wMana, d.wRejuv, d.wRegen, total ? urand(0, total - 1) : 0);
                 uint32 found = Arpg::Core::PotionForTier(potions, kind, d.tier);
                 return found ? found : Arpg::Core::PotionForTier(potions, Arpg::Core::PotionKind::Healing, d.tier);
             };
@@ -213,11 +273,12 @@ namespace Arpg::Loot
                     if (sp.SpellId > 0)
                         bySpell[uint32(sp.SpellId)] = d;
             } while (r->NextRow());
-        if (QueryResult r = WorldDatabase.Query("SELECT source, tier, chance_pct, w_heal, w_mana, w_rejuv FROM arpg_potion_drop"))
+        if (QueryResult r = WorldDatabase.Query("SELECT source, tier, chance_pct, w_heal, w_mana, w_rejuv, w_regen FROM arpg_potion_drop"))
             do
             {
                 Field* f = r->Fetch();
-                drops[f[0].GetUInt8()] = { int(f[1].GetUInt8()), f[2].GetFloat(), f[3].GetUInt16(), f[4].GetUInt16(), f[5].GetUInt16() };
+                drops[f[0].GetUInt8()] = { int(f[1].GetUInt8()), f[2].GetFloat(), f[3].GetUInt16(), f[4].GetUInt16(), f[5].GetUInt16(),
+                    f[6].GetUInt16() };
             } while (r->NextRow());
         std::lock_guard<std::mutex> l(g_lock);
         g_potions = potions;
@@ -269,7 +330,8 @@ namespace Arpg::Loot
         // Expected heal by the rule (healing / rejuvenation potions), so a test can check it exactly.
         Core::PotionDef def{};
         bool known = PotionBySpell(spellId, def);
-        uint32 expect = known && def.kind != Core::PotionKind::Mana ? Core::PotionHeal(p->GetMaxHealth(), def.pct) : 0;
+        uint32 expect = known && def.kind != Core::PotionKind::Mana && def.kind != Core::PotionKind::Regeneration ?
+            Core::PotionHeal(p->GetMaxHealth(), def.pct) : 0;
         uint32 healed = p->GetHealth() - hp0;
         return "drink item=" + std::to_string(itemId) + " ok=1 heal=" + std::to_string(healed) + " expect=" + std::to_string(expect) +
             " match=" + (healed == expect ? "yes" : "no") + " max_health=" +

@@ -15,6 +15,16 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## U. New 2026-11-30 14:56 - potions v2, account professions, pet loots in combat (after the restart)
+1. **Potions:** Healing / Mana 25%, Rejuvenation 20% (shared 10 s cooldown). **Restorative Potion** = Regeneration: out of
+   combat only, 100% health and mana over 15 s, stops if you enter combat, no cooldown. Drops from monsters.
+2. **Account professions:** log in on another character of the account: it gets the professions, skill and recipes of
+   the others (chat line "Professions shared from your other characters").
+3. **Pet looting:** the companion loots during fights too.
+4. **Companion > Professions > Trainer:** if no window opens, note the chat message / the profession and tell me
+   (the server now logs "N of M spells fit").
+> Result:
+
 ## T. New 2026-11-30 07:40 - shield stays on, loot filter presets
 1. Paladin: fight Champions / Uniques that drop bows or staves - the shield stays equipped.
 2. `/lootfilter`: "Add presets" adds 8 rules switched off (grey); tick one to use it, untick to stop. Reset = "sell greys" only.

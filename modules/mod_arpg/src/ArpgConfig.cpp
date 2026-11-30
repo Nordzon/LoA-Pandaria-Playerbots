@@ -128,7 +128,7 @@ namespace Arpg
             }
         }
         s.lootPetEnabled = file.GetBool("Arpg.LootPet.Enabled", true);
-        s.lootPetWaitForCombatEnd = file.GetBool("Arpg.LootPet.WaitForCombatEnd", true);
+        s.lootPetWaitForCombatEnd = file.GetBool("Arpg.LootPet.WaitForCombatEnd", false);   // owner 2026-11-30: loot in combat too
         s.lootPetReachTimeoutMs = uint32_t(std::max(500, file.GetInt("Arpg.LootPet.ReachTimeoutMs", 3000)));
         s.dungeonEnabled = file.GetBool("Arpg.Dungeon.Enabled", true);
         s.dungeonSoloNonTankDamage = std::max(0.0f, file.GetFloat("Arpg.Dungeon.SoloNonTankDamage", 0.75f));

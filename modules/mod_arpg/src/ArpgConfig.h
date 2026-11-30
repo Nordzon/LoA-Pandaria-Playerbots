@@ -68,7 +68,7 @@ namespace Arpg
         bool anyWeaponSkills = true;           // Arpg.AnyWeapon.Skills (class spells take any melee weapon; startup / .arpg reload)
         std::vector<uint32_t> anyWeaponMainHandSpells{ 1329, 60103, 100130 }; // Arpg.AnyWeapon.MainHandSpells (no off hand needed)
         bool lootPetEnabled = true;            // Arpg.LootPet.Enabled (players may turn their companion on)
-        bool lootPetWaitForCombatEnd = true;   // Arpg.LootPet.WaitForCombatEnd
+        bool lootPetWaitForCombatEnd = false;  // Arpg.LootPet.WaitForCombatEnd (owner 2026-11-30: also in combat)
         uint32_t lootPetReachTimeoutMs = 3000; // Arpg.LootPet.ReachTimeoutMs (then loots from where it is)
         bool dungeonEnabled = true;            // Arpg.Dungeon.Enabled (m5 party table / raid tiers / solo roles / level selector)
         float dungeonSoloNonTankDamage = 0.75f;   // Arpg.Dungeon.SoloNonTankDamage (creature damage, alone and not a tank)

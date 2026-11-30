@@ -26,12 +26,8 @@ CREATE TABLE IF NOT EXISTS `arpg_potion_drop` (
   PRIMARY KEY (`source`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='mod_arpg potion drops by monster kind';
 
-REPLACE INTO `arpg_potion_drop` VALUES
-(0, 1,   5, 60, 30, 10),
-(1, 2,  15, 60, 30, 10),
-(2, 3,  50, 55, 30, 15),
-(3, 5, 100, 50, 30, 20),
-(4, 6, 100, 50, 30, 20);
+-- The drop rows live in 2026_11_30_00_arpg_potions_v2.sql now (one more column, w_regen); inserting the old 6-column rows
+-- here broke every later SQL file of a rebuild (owner 2026-11-30).
 
 -- Big stacks (owner: 999), any level, one short shared cooldown (category 4 = potions, 10 s instead of 60 s).
 UPDATE `item_template` SET `stackable` = 999, `RequiredLevel` = 1, `spellcooldown_1` = 0, `spellcategory_1` = 4,

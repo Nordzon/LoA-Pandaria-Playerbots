@@ -39,3 +39,18 @@ TEST(potion_kind_pick_by_weight)
     CHECK(PickPotionKind(60, 30, 10, 60) == PotionKind::Mana);
     CHECK(PickPotionKind(60, 30, 10, 95) == PotionKind::Rejuvenation);
 }
+
+// Potions v2 (owner 2026-11-30): the Regeneration weight, and 15 ticks that add up to exactly the maximum.
+TEST(potion_regeneration)
+{
+    CHECK(PickPotionKind(45, 25, 10, 20, 0) == PotionKind::Healing);
+    CHECK(PickPotionKind(45, 25, 10, 20, 79) == PotionKind::Rejuvenation);
+    CHECK(PickPotionKind(45, 25, 10, 20, 80) == PotionKind::Regeneration);
+    CHECK(PickPotionKind(45, 25, 10, 0, 85) == PotionKind::Rejuvenation);   // no weight: never Regeneration
+    uint32_t sum = 0;
+    for (int t = 1; t <= 15; ++t)
+        sum += RegenTick(1003, t, 15);
+    CHECK_EQ(sum, 1003u);
+    CHECK_EQ(RegenTick(1003, 0, 15), 0u);
+    CHECK_EQ(RegenTick(1003, 16, 15), 0u);
+}
