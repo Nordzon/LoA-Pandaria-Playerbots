@@ -424,12 +424,14 @@ Arpg.Charms.ScanMs = 1000
 #    Arpg.Shrine.Lifetime       seconds an unused shrine stays
 #    Arpg.Shrine.InDungeons     1 = also in 5-man dungeons and rifts (never raids or battlegrounds)
 #    Arpg.Shrine.GroupRange     group members within this many yards get the buff too
+#    Arpg.Shrine.Scale          0 = the size in gameobject_template (800201-800206); > 0 overrides it (try sizes live)
 #    Buffs (spell, amount, duration, weight): SQL arpg_shrine.
 Arpg.Shrine.Enabled = 1
 Arpg.Shrine.KillChance = 1
 Arpg.Shrine.Cooldown = 240
 Arpg.Shrine.Lifetime = 180
 Arpg.Shrine.InDungeons = 1
+Arpg.Shrine.Scale = 0
 Arpg.Shrine.GroupRange = 40
 
 # --- Treasure Goblins (m9-goblins) -------------------------------------------------

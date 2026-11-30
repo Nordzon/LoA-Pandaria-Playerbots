@@ -310,6 +310,10 @@ namespace Arpg::World
             why = "could not spawn";
             return nullptr;
         }
+        // Size (owner 2026-12-01: a big shrine counts as an obstruction and snaps the camera in): the template's
+        // gameobject_template.size, or Arpg.Shrine.Scale when set (for trying sizes live).
+        if (float const sc = sArpgConfig.Get().m9.shrineScale; sc > 0.0f)
+            go->SetObjectScale(sc);
         {
             std::lock_guard<std::mutex> l(g_lock);
             g_lastSpawnS[player->GetGUID().GetCounter()] = uint32(time(nullptr));

@@ -15,6 +15,11 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## Y. New 2026-12-01 00:15 - smaller shrines (live)
+1. Shrines are a quarter of their old size (no camera snap when you walk past). Still too big / too small? Say a number:
+   `.arpg config set Arpg.Shrine.Scale 0.25` tries it live.
+> Result:
+
 ## X. New 2026-11-30 - Superunique ground mechanics (after the restart AND a full client restart: new add-on file)
 1. Fight a Superunique: 4-8 s in it casts (cast bar) one of its two ground mechanics, then every 10-15 s, at random
    the interruptible one ("INTERRUPT <name>!" + countdown) or the one with the shield on the cast bar ("MOVE!"). The cast

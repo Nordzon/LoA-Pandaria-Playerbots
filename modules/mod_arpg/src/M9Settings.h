@@ -25,6 +25,7 @@ namespace Arpg
         float shrineKillChancePct = 1.0f;   // Arpg.Shrine.KillChance
         uint32_t shrineCooldownS = 240;     // Arpg.Shrine.Cooldown
         uint32_t shrineLifetimeS = 180;     // Arpg.Shrine.Lifetime
+        float shrineScale = 0.0f;           // Arpg.Shrine.Scale (0 = the template size; owner 2026-12-01: max half a character)
         bool shrineInDungeons = true;       // Arpg.Shrine.InDungeons
         float shrineGroupRange = 40.0f;     // Arpg.Shrine.GroupRange
 
@@ -164,6 +165,7 @@ namespace Arpg
             shrineLifetimeS = uint32_t(std::max(5, f.GetInt("Arpg.Shrine.Lifetime", 180)));
             shrineInDungeons = f.GetBool("Arpg.Shrine.InDungeons", true);
             shrineGroupRange = std::max(0.0f, f.GetFloat("Arpg.Shrine.GroupRange", 40.0f));
+            shrineScale = std::clamp(f.GetFloat("Arpg.Shrine.Scale", 0.0f), 0.0f, 5.0f);
 
             goblinEnabled = f.GetBool("Arpg.Goblin.Enabled", true);
             goblinKillChancePct = pos(f.GetFloat("Arpg.Goblin.KillChance", 0.4f));

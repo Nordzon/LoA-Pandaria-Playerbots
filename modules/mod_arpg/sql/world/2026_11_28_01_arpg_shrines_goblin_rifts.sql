@@ -30,7 +30,8 @@ INSERT INTO `arpg_shrine` (`id`, `name`, `go_entry`, `spell`, `amount`, `effect1
 DROP TEMPORARY TABLE IF EXISTS `arpg_tmp_go`;
 CREATE TEMPORARY TABLE `arpg_tmp_go` LIKE `gameobject_template`;
 INSERT INTO `arpg_tmp_go` SELECT * FROM `gameobject_template` WHERE `entry` = 211597;
-UPDATE `arpg_tmp_go` SET `name` = 'Shrine', `IconName` = 'Interact', `castBarCaption` = '', `size` = 1.4,
+UPDATE `arpg_tmp_go` SET `name` = 'Shrine', `IconName` = 'Interact', `castBarCaption` = '', `size` = 0.35,   -- owner 2026-12-01: a quarter (was 1.4, snapped the camera in)
+   
   `questItem1` = 0, `questItem2` = 0, `questItem3` = 0, `questItem4` = 0, `questItem5` = 0, `questItem6` = 0,
   `data0` = 0, `data1` = 0, `data2` = 0, `data3` = 3000, `data4` = 0, `data5` = 0, `data6` = 0, `data7` = 0, `data8` = 0,
   `data9` = 0, `data10` = 0, `data11` = 0, `data12` = 0, `data13` = 0, `data14` = 0, `data15` = 0, `data16` = 0,
