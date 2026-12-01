@@ -4,6 +4,8 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-01 11:15) m15-death-knight-level-one DRAFT** - plan in `openspec/changes/m15-death-knight-level-one/`
+  (proposal + spell-level table in design.md), 4 questions to the owner. **No code until he approves.**
 - **NOW (2026-12-01 11:10) no active change.** m11c-workbench-brackets + m10b-gather-next-tier DONE: full run 10:45 all
   pass except 59 (used shrine still seen right after use - timing; 1 s wait added, 59 alone OK), committed, pushed,
   archived. Also fixed: test interrupt targets the Superunique running a mechanic. **Next:** OWNER-CHECKS AB / AA / Z
@@ -141,6 +143,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-01 11:15 m15 DK-from-level-1 plan drafted (start zones, class-step skip, spell levels 1-87, talents, gear) for owner approval.
 - 2026-12-01 11:10 m11c + m10b committed, pushed, archived (59 flake: wait after shrine use).
 - 2026-12-01 10:45 run 10:21: 68 + 71 PASS (m10b + m11c), 73 FAIL (interrupt kicked a neighbouring leftover Superunique); fix: `.arpg superunique interrupt` targets the one running a mechanic (MechanicSuperunique). Rerun started.
 - 2026-12-01 10:20 OWNER-CHECKS tidied (25 confirmed); m10b-gather-next-tier coded (70 rows ore/leather/herb, 1-4 next tier from its level), Borean Leather id fix in skinning catch-up.
