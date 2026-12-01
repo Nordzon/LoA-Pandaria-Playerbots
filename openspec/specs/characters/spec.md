@@ -34,7 +34,7 @@ that the core casts on every new Death Knight; it is checked at login and on eve
 
 ### Requirement: Pandaren Death Knights start the Wandering Isle questline
 A new Pandaren Death Knight SHALL start like the Pandaren Warrior: "Much to Learn" (30045) in its log at first login, the
-Trainee's Sword taken away and won back in "The Lesson of the Iron Bough" (30038), both quests open to Death Knights.
+Trainee's Sword taken away and won back in "The Lesson of the Iron Bough" (30038), both quests open to Death Knights, and the Warrior's weapon-rack phase (592) shown to Death Knights.
 
 #### Scenario: First login
 - WHEN a Pandaren Death Knight is created and logs in

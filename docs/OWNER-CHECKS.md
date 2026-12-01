@@ -17,8 +17,9 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 
 ## AE. New 2026-12-01 - Pandaren Death Knight start (after the restart)
 1. Create a Pandaren Death Knight: on the Wandering Isle "Much to Learn" is in your quest log right away (talk to Master
-   Shang Xi), no weapon in hand; "The Lesson of the Iron Bough" sends you to the weapon rack for a Trainee's Sword, then the
-   normal Pandaren questline. No Frost Presence until 8 (AD).
+   Shang Xi), no weapon in hand; "The Lesson of the Iron Bough" sends you to the weapon racks (the Warrior's racks: phase
+   592 now also for Death Knights, fixed live 15:55 - leave the training area and come back, or relog) for a Trainee's
+   Sword, then the normal Pandaren questline. No Frost Presence until 8 (AD).
 > Result:
 
 ## AD. New 2026-12-01 - fewer chain blues, DK armour type, no early Frost Presence (after the restart)
