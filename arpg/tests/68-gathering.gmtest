@@ -37,3 +37,29 @@
 ? ok catchup node=324 skill=1 loot=1731\b
 > .arpg test catchup 324 300
 ? ok catchup node=324 skill=300 loot=0 \(own\)
+
+# Next tier (m10b, owner 2026-12-01 "drop 1-4 pieces of higher tier materials (1 tier higher)"): from the next tier's
+# level a gather / skin loot also holds 1-4 of it - copper -> tin from 20, light -> medium leather from 20; only one tier up.
+> .arpg test setup Arpgtest 15 elwynn-northshire
+? ok .*\(online\)
+> .arpg test nexttier Arpgtest 2770
+? ok nexttier items=1 2770x2
+> .arpg test setup Arpgtest 25 elwynn-northshire
+? ok .*\(online\)
+> .arpg test nexttier Arpgtest 2770
+? ok nexttier items=2 2770x2 2771x[1-4]
+> .arpg test nexttier Arpgtest 2318
+? ok nexttier items=2 2318x2 2319x[1-4]
+> .arpg test nexttier Arpgtest 2447
+? ok nexttier items=2 2447x2 785x[1-4]
+# Tin -> iron only from 30; a sword gets nothing.
+> .arpg test nexttier Arpgtest 2771
+? ok nexttier items=1 2771x2
+> .arpg test nexttier Arpgtest 2489
+? ok nexttier items=1 2489x2
+> .arpg config set Arpg.Gather.NextTierMax 0
+? ok
+> .arpg test nexttier Arpgtest 2770
+? ok nexttier items=1 2770x2
+> .arpg config set Arpg.Gather.NextTierMax 4
+? ok

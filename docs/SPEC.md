@@ -368,7 +368,11 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   window): the profession's blank bases at the character's 10-level bracket; skill gate per bracket (1/50/125/175/225/300/
   350/425/525); costs = the bracket's material (bars / leather / cloth / inks / dusts) x6 green, x18 + a catalyst blue,
   x8 (at 60) .. x15 (at 90) x6 + a Grand Catalyst epic (epic from 60), plus gold (`Arpg.Workbench.*`); the blank rolls the
-  most affixes for its quality. **Imbue** (companion > Professions > Enchanting > Imbue, ArpgUI window): on an affixed bag
+  most affixes for its quality. **m11c (owner 2026-12-01):** any bracket 10-90 from a selector (skill gate applies; above
+  your level = not wearable yet), skill-ups like a recipe of the bracket's colour (orange/yellow/green/grey from the
+  bracket's need to the next one's), blue 3 catalysts of its band / epic 5 Grand, plus Salvaged Essence per 10 bracket
+  levels (green 0, blue 5 -> 10 at 20 / 45 at 90, epic 15); blanks disenchant (core DisenchantID from client data).
+  **Imbue** (companion > Professions > Enchanting > Imbue, ArpgUI window): on an affixed bag
   item (not equipped, not a Unique) reroll a line (Enchanting 150, 5 essences + Lesser), raise a line one tier up to the
   level's cap (300, Greater) or add a chosen affix to a free line at the level's top tier (450, Grand); the other lines keep
   their values (`Arpg.Imbue.*`). **Supplies:** the companion's profession menu sells the reagents base vendors sell.
@@ -385,6 +389,10 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 - **Gathering nodes (owner 2026-11-28 "respawn VERY fast"):** herbs, ore veins and fishing pools respawn after 30 s (`arpg_node_respawn.seconds`, server start; stock timers in `arpg_node_respawn_stock`). Pools unchanged.
 
 - **Less profession grind (owner 2026-11-28):** herbs / ore / skinning / fishing at any skill (`Arpg.Gather.AnySkill`; below the requirement: catch-up - the loot of the best node your skill allows, leather of your skinning bracket; fishing pools no catch; the skill-up always; hook `ArpgHooks::GatherUnderskilled` + client patch Lock.dbc requirement 0); trade goods in loot x2-4 per stack (`Arpg.Loot.MaterialMultMin/Max`); crafting skill-ups 5 points (`SkillGain.Crafting`), recipes yellow +25 / grey +50 later (`Arpg.Craft.YellowExtend/GreyExtend`, hook `ArpgHooks::CraftSkillRange`).
+- **Next tier from gathering (m10b, owner 2026-12-01):** a gather / skin loot holding a material also gets 1-4
+  (`Arpg.Gather.NextTierMin/Max`) of the NEXT tier's material once the character reaches that tier's level
+  (`arpg_gather_next_tier`: copper -> tin from 20, light -> medium leather from 20, herbs band to band ... ghost iron /
+  exotic leather / green tea leaf); only one tier up, so moving on still pays.
 
 ### 4.9 Character creation (m6)
 - Any race with any class (e.g. Undead Monk): server SQL (playercreateinfo, spells, skills) + client `CharBaseInfo` patch.

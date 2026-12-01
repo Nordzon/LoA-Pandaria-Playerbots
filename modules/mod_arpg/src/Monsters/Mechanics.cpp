@@ -468,6 +468,13 @@ namespace Arpg::Monsters
         return Start(p, c, def, interruptible, out);
     }
 
+    bool MechanicActive(uint64 creatureGuid)
+    {
+        std::lock_guard<std::mutex> l(g_lock);
+        auto it = g_state.find(creatureGuid);
+        return it != g_state.end() && it->second.active;
+    }
+
     void ForgetMechanics(uint64 creatureGuid)
     {
         std::lock_guard<std::mutex> l(g_lock);

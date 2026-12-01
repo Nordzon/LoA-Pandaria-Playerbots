@@ -33,6 +33,8 @@ namespace Arpg::Monsters
     bool IsNativeSuperuniqueRare(Creature* c);
     // The closest living Superunique within range of the player (nullptr = none). m13 marker spike.
     Creature* NearestSuperunique(Player* p, float range);
+    // The nearest one that is running a ground mechanic right now (tests kick that one, not a neighbour), else nearest.
+    Creature* MechanicSuperunique(Player* p, float range);
 
     // Unique alert (m10-unique-alert, owner 2026-11-29: _NPCScan misses them - its creature-cache trick sees each monster once):
     // a hidden system line "ARPGU|<kind>|<name>|<map x>|<map y>|<yards>|<area>" for ArpgUI (UniqueAlert.lua: banner, sound,

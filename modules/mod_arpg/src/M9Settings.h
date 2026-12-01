@@ -75,6 +75,8 @@ namespace Arpg
         bool gatherAnySkill = true;         // Arpg.Gather.AnySkill (herbs / ore / fishing at any skill: below = no loot, skill-up)
         int materialMultMin = 2;            // Arpg.Loot.MaterialMultMin (trade goods in loot x min..max, rolled per stack)
         int materialMultMax = 4;            // Arpg.Loot.MaterialMultMax
+        int nextTierMin = 1;                // Arpg.Gather.NextTierMin (m10b: next tier's material from a gather / skin)
+        int nextTierMax = 4;                // Arpg.Gather.NextTierMax (0 = off)
         uint32_t craftYellowExtend = 25;    // Arpg.Craft.YellowExtend (recipes stay yellow this many skill points longer)
         uint32_t craftGreyExtend = 50;      // Arpg.Craft.GreyExtend (... and turn grey this many later)
         bool freeRespec = true;             // Arpg.Companion.FreeRespec (companion resets spec / talents at no cost, any number of times)
@@ -113,6 +115,11 @@ namespace Arpg
         int wbEpicMultAt90 = 15;            // Arpg.Workbench.EpicMultAt90
         int wbEpicFromBracket = 60;         // Arpg.Workbench.EpicFromBracket
         uint32_t wbCopperPerLevel = 500;    // Arpg.Workbench.CopperPerLevel
+        int wbBlueCatalysts = 3;            // Arpg.Workbench.BlueCatalysts (m11c)
+        int wbEpicCatalysts = 5;            // Arpg.Workbench.EpicCatalysts
+        int wbEssenceGreen = 0;             // Arpg.Workbench.EssenceGreen (Salvaged Essence per 10 levels of the bracket)
+        int wbEssenceBlue = 5;              // Arpg.Workbench.EssenceBlue
+        int wbEssenceEpic = 15;             // Arpg.Workbench.EssenceEpic
 
         // Enchanting Imbue (change m11-crafting, Loot/Imbue)
         int imbueRerollSkill = 150;         // Arpg.Imbue.RerollSkill (+ RerollEssences essences + a Lesser Catalyst)
@@ -208,6 +215,8 @@ namespace Arpg
             gatherAnySkill = f.GetBool("Arpg.Gather.AnySkill", true);
             materialMultMin = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMin", 2), 1, 20);
             materialMultMax = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMax", 4), materialMultMin, 20);
+            nextTierMin = std::clamp(f.GetInt("Arpg.Gather.NextTierMin", 1), 1, 50);
+            nextTierMax = std::clamp(f.GetInt("Arpg.Gather.NextTierMax", 4), 0, 50);
             craftYellowExtend = uint32_t(std::clamp(f.GetInt("Arpg.Craft.YellowExtend", 25), 0, 600));
             craftGreyExtend = uint32_t(std::clamp(f.GetInt("Arpg.Craft.GreyExtend", 50), 0, 600));
             specDropPct = std::clamp(f.GetInt("Arpg.Loot.SpecDropPct", 65), 0, 100);
@@ -239,6 +248,11 @@ namespace Arpg
             wbEpicMultAt90 = std::clamp(f.GetInt("Arpg.Workbench.EpicMultAt90", 15), 1, 100);
             wbEpicFromBracket = std::clamp(f.GetInt("Arpg.Workbench.EpicFromBracket", 60), 10, 90);
             wbCopperPerLevel = uint32_t(std::max(0, f.GetInt("Arpg.Workbench.CopperPerLevel", 500)));
+            wbBlueCatalysts = std::clamp(f.GetInt("Arpg.Workbench.BlueCatalysts", 3), 1, 50);
+            wbEpicCatalysts = std::clamp(f.GetInt("Arpg.Workbench.EpicCatalysts", 5), 1, 50);
+            wbEssenceGreen = std::clamp(f.GetInt("Arpg.Workbench.EssenceGreen", 0), 0, 1000);
+            wbEssenceBlue = std::clamp(f.GetInt("Arpg.Workbench.EssenceBlue", 5), 0, 1000);
+            wbEssenceEpic = std::clamp(f.GetInt("Arpg.Workbench.EssenceEpic", 15), 0, 1000);
             imbueRerollSkill = std::clamp(f.GetInt("Arpg.Imbue.RerollSkill", 150), 0, 600);
             imbueRaiseSkill = std::clamp(f.GetInt("Arpg.Imbue.RaiseSkill", 300), 0, 600);
             imbueAddSkill = std::clamp(f.GetInt("Arpg.Imbue.AddSkill", 450), 0, 600);
@@ -279,7 +293,7 @@ namespace Arpg
                                   "Arpg.Companion.FreeRespec",
                                   "Arpg.Affix.HealProcCooldown", "Arpg.Affix.HealNovaCooldown",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
-                                  "Arpg.Gather.AnySkill", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
+                                  "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend" })
                 if (key.rfind(p, 0) == 0)
                     return true;

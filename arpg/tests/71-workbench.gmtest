@@ -1,6 +1,6 @@
 # Workbench (change m11-crafting, owner 2026-11-30: "a Blacksmith can gear themselves"). Needs Arpgtest (a Warrior) online.
-# Level 25 = bracket 20: Blacksmithing 50 needed, Bronze Bar (2841); green 6 bars + 1g, blue 18 bars + a Lesser Catalyst
-# (700001) + 3g, no epics below 60. Option 11 = Mail Chest (mail + Strength blanks exist up to 40; no Mail Helm blank at 20).
+# Level 25 = bracket 20: Blacksmithing 50 needed, Bronze Bar (2841); green 6 bars + 1g, blue 18 bars + 3 Lesser Catalysts
+# (700001) + 10 Salvaged Essence (700010) + 3g (m11c, owner 2026-12-01), no epics below 60. Option 11 = Mail Chest (mail + Strength blanks exist up to 40; no Mail Helm blank at 20).
 > .arpg test setup Arpgtest 25 elwynn-wilds
 ? ok .*\(online\)
 > .arpg test clearbags Arpgtest
@@ -18,8 +18,8 @@
 > .arpg workbench data Arpgtest 164
 ? ARPGW\|head\|164\|Blacksmithing\|10\|20\|50\|
 ? ARPGW\|opt\|11\|Mail Chest\|1\|1\|0
-? ARPGW\|cost\|2\|2841\|6\|0\|0\|0\|10000
-? ARPGW\|cost\|3\|2841\|18\|0\|700001\|0\|30000
+? ARPGW\|cost\|2\|2841\|6\|0\|0\|0\|10000\|0\|0
+? ARPGW\|cost\|3\|2841\|18\|0\|700001\|0\|30000\|3\|10
 ? ARPGW\|cost\|4\|2841\|0\|
 
 # Refused: skill too low, then no bars; epic not at this level.
@@ -30,7 +30,7 @@
 > .arpg workbench craft Arpgtest 164 11 2
 ? refused workbench Not enough materials
 > .arpg workbench craft Arpgtest 164 11 4
-? refused workbench Not at your level \(epics from level 60\)
+? refused workbench Not in this bracket \(epics from level 60\)
 
 # Green: 6 bars and 1g go, a green Mail Chest blank comes (rolled at once: max affixes for a green).
 > .arpg stacks give Arpgtest 2841 30
@@ -39,24 +39,71 @@
 ? ok
 > .arpg workbench craft Arpgtest 164 11 2
 ? ok workbench Crafted
+# Skill 60 in bracket 20 (needs 50) is orange: a guaranteed skill-up (SkillGain.Crafting points).
 > .arpg test events Arpgtest
-? workbench crafted skill=164 option=11 quality=2 bracket=20 item=7\d{5} materials=6x2841 catalyst=0 copper=10000
+? workbench crafted skill=164 option=11 quality=2 bracket=20 item=7\d{5} materials=6x2841 catalyst=0x0 essence=0 copper=10000 colour=4 skill=60->6[1-9] skillup
 > .arpg test count Arpgtest 2841
 ? count=24\b
 
-# Blue needs the catalyst: refused without, crafted with (18 bars + the catalyst + 3g).
+# Blue needs 3 catalysts and 10 essences: refused without, crafted with (18 bars + 3 catalysts + 10 essences + 3g).
+> .arpg test setskill Arpgtest 164 60
+? ok skill=164 value=60
 > .arpg workbench craft Arpgtest 164 11 3
-? refused workbench A catalyst is needed
-> .arpg test give Arpgtest 700001
-? item=700001
+? refused workbench 3 catalysts are needed
+> .arpg stacks give Arpgtest 700001 3
+? ok
+> .arpg workbench craft Arpgtest 164 11 3
+? refused workbench 10 Salvaged Essence needed
+> .arpg stacks give Arpgtest 700010 10
+? ok
 > .arpg workbench craft Arpgtest 164 11 3
 ? ok workbench Crafted
 > .arpg test events Arpgtest
-? workbench crafted skill=164 option=11 quality=3 bracket=20 item=7\d{5} materials=18x2841 catalyst=700001 copper=30000
+? workbench crafted skill=164 option=11 quality=3 bracket=20 item=7\d{5} materials=18x2841 catalyst=700001x3 essence=10 copper=30000
+> .arpg test count Arpgtest 700010
+? count=0\b
 > .arpg test count Arpgtest 700001
 ? count=0\b
 > .arpg test count Arpgtest 2841
 ? count=6\b
+
+# Bracket selector (m11c, owner: "any bracket"): a lower bracket for skill-ups (Copper Bar, grey once the skill is past it)
+# and a higher one than the character's level (level 25 makes a bracket-60 item: alts, auction house, disenchanting).
+> .arpg test setskill Arpgtest 164 100
+? ok skill=164 value=100
+> .arpg workbench data Arpgtest 164 10
+? ARPGW\|head\|164\|Blacksmithing\|100\|10\|1\|\d+\|20\|1\|
+? ARPGW\|cost\|2\|2840\|6\|
+> .arpg stacks give Arpgtest 2840 6
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg workbench craft Arpgtest 164 11 2 10
+? ok workbench Crafted
+> .arpg test events Arpgtest
+? workbench crafted skill=164 option=11 quality=2 bracket=10 .* colour=1 skill=100->100
+! skillup
+> .arpg workbench data Arpgtest 164 60
+? ARPGW\|head\|164\|Blacksmithing\|100\|60\|300\|\d+\|20\|0\|
+> .arpg workbench craft Arpgtest 164 11 2 60
+? refused workbench Blacksmithing 300 needed
+> .arpg test setskill Arpgtest 164 305
+? ok skill=164 value=305
+> .arpg stacks give Arpgtest 23445 6
+? ok
+> .arpg test money Arpgtest 100
+? ok
+> .arpg workbench craft Arpgtest 164 11 2 60
+? ok workbench Crafted
+> .arpg test events Arpgtest
+? workbench crafted skill=164 option=11 quality=2 bracket=60 item=7\d{5} materials=6x23445 .* colour=4
+
+# Crafted blanks disenchant (the core takes the disenchant table from the client data by quality and item level):
+# the bracket-20 blue and bracket-60 green Strength mail chests.
+> .arpg workbench disenchant 710313
+? ok item=710313 q=3 .* disenchant_id=[1-9]\d* skill=\d+ loot=1
+> .arpg workbench disenchant 710311
+? ok item=710311 q=2 .* disenchant_id=[1-9]\d* skill=\d+ loot=1
 
 # Epics from bracket 60 on a steeper curve: level 60 -> 48 Fel Iron Bars (23445) and a Grand Catalyst.
 > .arpg test setup Arpgtest 60 elwynn-wilds

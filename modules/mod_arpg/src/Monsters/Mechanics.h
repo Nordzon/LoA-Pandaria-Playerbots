@@ -28,6 +28,8 @@ namespace Arpg::Monsters
     bool ForceMechanic(Player* player, Creature* superunique, std::string const& shape, bool interruptible, std::string& out);
     // Drops the creature's mechanic state (death / despawn); its markers expire on their own.
     void ForgetMechanics(uint64 creatureGuid);
+    // A ground mechanic of this creature is being cast right now.
+    bool MechanicActive(uint64 creatureGuid);
     // "interruptible=<shape> solid=<shape>" for a Superunique id.
     std::string DescribeMechanics(uint32 superuniqueId);
 

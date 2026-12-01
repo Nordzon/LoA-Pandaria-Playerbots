@@ -4,6 +4,10 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-01 11:10) no active change.** m11c-workbench-brackets + m10b-gather-next-tier DONE: full run 10:45 all
+  pass except 59 (used shrine still seen right after use - timing; 1 s wait added, 59 alone OK), committed, pushed,
+  archived. Also fixed: test interrupt targets the Superunique running a mechanic. **Next:** OWNER-CHECKS AB / AA / Z
+  (full client restart for Workbench.lua).
 - **NOW (2026-12-01 08:55) no active change.** m14-quest-chain-rewards DONE: ALL OK (full run incl. 74, 134 unit tests),
   committed, pushed, archived. Fixed on the way: forced mechanic refused mid pool-skill cast (test 73). **Next:** owner
   OWNER-CHECKS Z (quest chains) + Y (shrines). Owner confirmed both m14 interpretations (other 81+ chain ends blue; "80+" = 81+).
@@ -137,6 +141,10 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-01 11:10 m11c + m10b committed, pushed, archived (59 flake: wait after shrine use).
+- 2026-12-01 10:45 run 10:21: 68 + 71 PASS (m10b + m11c), 73 FAIL (interrupt kicked a neighbouring leftover Superunique); fix: `.arpg superunique interrupt` targets the one running a mechanic (MechanicSuperunique). Rerun started.
+- 2026-12-01 10:20 OWNER-CHECKS tidied (25 confirmed); m10b-gather-next-tier coded (70 rows ore/leather/herb, 1-4 next tier from its level), Borean Leather id fix in skinning catch-up.
+- 2026-12-01 09:55 m11c-workbench-brackets coded (any bracket, recipe-colour skill-ups, blue 3 / epic 5 catalysts, essence 0/5/15 per 10 levels); waiting for the owner to allow a restart.
 - 2026-12-01 owner confirmed m14 interpretations (81+ zones: only the main chain epic; "80+" zone = range starts at 81).
 - 2026-12-01 08:53 ALL OK (m14 + 73 fix), committed, pushed, m14 archived.
 - 2026-12-01 08:34 full run: 74 PASS, 73 FAIL (forced mechanic refused while the Superunique was mid pool-skill cast - a leftover square Superunique started the fight); fix: ForceMechanic interrupts the current cast first; rerun started.

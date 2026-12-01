@@ -184,6 +184,14 @@ Arpg.Workbench.EpicMultAt60 = 8
 Arpg.Workbench.EpicMultAt90 = 15
 Arpg.Workbench.EpicFromBracket = 60
 Arpg.Workbench.CopperPerLevel = 500
+#    m11c (owner 2026-12-01): catalysts per craft (blue: its band, epic: Grand) and Salvaged Essence per 10 levels of the
+#    bracket (blue 5 -> 10 at bracket 20, 45 at 90; epic 15 -> 90 at 60, 135 at 90). The window picks any bracket 10-90
+#    (skill gate applies); a craft gives skill-ups like a recipe of the bracket's colour (orange/yellow/green/grey).
+Arpg.Workbench.BlueCatalysts = 3
+Arpg.Workbench.EpicCatalysts = 5
+Arpg.Workbench.EssenceGreen = 0
+Arpg.Workbench.EssenceBlue = 5
+Arpg.Workbench.EssenceEpic = 15
 
 # --- Imbue (Enchanting, companion > Professions > Enchanting > Imbue; change m11-crafting) ---------
 #    On an affixed item in the bags (not equipped, not a Unique). The other lines keep their exact values.
@@ -546,6 +554,11 @@ Arpg.Loot.ClassDropPct = 25
 #    Arpg.Gather.AnySkill        - 1 = herbs, ore and fishing at any skill; below the requirement: no materials, still a skill-up.
 #                                  (The client patch zeroes the client's own requirement so it lets you try.)
 #    Arpg.Loot.MaterialMultMin/Max - trade goods in loot (corpses, nodes, skinning, chests) x a random min..max per stack.
+#    Arpg.Gather.NextTierMin/Max (m10b, owner 2026-12-01) a gather / skin loot also gives Min..Max of the NEXT tier's
+#    material (one tier up, arpg_gather_next_tier: copper -> tin, light -> medium leather, ...) from that tier's level.
+#    NextTierMax 0 = off.
+Arpg.Gather.NextTierMin = 1
+Arpg.Gather.NextTierMax = 4
 Arpg.Gather.AnySkill = 1
 Arpg.Loot.MaterialMultMin = 2
 Arpg.Loot.MaterialMultMax = 4

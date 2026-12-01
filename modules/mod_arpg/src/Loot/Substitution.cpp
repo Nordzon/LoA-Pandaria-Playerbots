@@ -199,6 +199,7 @@ namespace
             return;   // bots' loot stays vanilla
         Arpg::Character::DowngradeGatherLoot(loot, owner); // above-skill nodes / skins: materials of your level
         Arpg::Character::MultiplyMaterials(loot, owner);   // 2-4x trade goods (Character/Gathering)
+        Arpg::Character::AddNextTier(loot, owner);         // + 1-4 of the next tier's material (m10b)
         for (LootItem& li : loot->items)
         {
             if (li.type != 0 || li.needs_quest)

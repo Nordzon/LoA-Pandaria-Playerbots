@@ -38,7 +38,10 @@ namespace Arpg::Character
         };
 
         // Leather by skinning bracket (Core::LeatherBracket): Light, Medium, Heavy, Thick, Rugged, Knothide, Borean, Savage, Exotic.
-        uint32 const Leather[] = { 2318, 2319, 4234, 4304, 8170, 21887, 33470, 52976, 72120 };
+        // 33568 Borean Leather (was 33470 = Frostweave Cloth until 2026-12-01)
+        uint32 const Leather[] = { 2318, 2319, 4234, 4304, 8170, 21887, 33568, 52976, 72120 };
+        struct NextTier { uint32 item; int minLevel; };
+        std::unordered_map<uint32, NextTier> g_nextTier;   // arpg_gather_next_tier (m10b)
 
         std::mutex g_lock;
         std::unordered_map<uint32, uint32> g_lastNotice;     // player guid -> getMSTime of the last notice
@@ -107,6 +110,17 @@ namespace Arpg::Character
 
     std::string LoadGatherNodes()
     {
+        {
+            std::unordered_map<uint32, NextTier> next;
+            if (QueryResult r = WorldDatabase.Query("SELECT item_id, next_item_id, min_level FROM arpg_gather_next_tier"))
+                do
+                {
+                    Field* f = r->Fetch();
+                    next[f[0].GetUInt32()] = { f[1].GetUInt32(), int(f[2].GetUInt8()) };
+                } while (r->NextRow());
+            std::lock_guard<std::mutex> l(g_lock);
+            g_nextTier = std::move(next);
+        }
         std::unordered_map<uint32, uint32> spawns;
         if (QueryResult r = WorldDatabase.Query("SELECT id, COUNT(*) FROM gameobject GROUP BY id"))
             do
@@ -282,6 +296,42 @@ namespace Arpg::Character
         if (changed)
             Arpg::TestEvents::Record(owner->GetGUID().GetCounter(), "skin catch_up level=" + std::to_string(c->GetLevel()) +
                 " have=" + std::to_string(have) + " leather=" + std::to_string(leather));
+    }
+
+    void AddNextTier(::Loot* loot, Player* owner)
+    {
+        M9Settings const& s = sArpgConfig.Get().m9;
+        if (!loot || !owner || s.nextTierMax <= 0 || !Arpg::Scaling::IsRealPlayer(owner))
+            return;
+        // One bonus per material kind in the loot (a node with two ore stacks still gives one handful).
+        std::vector<std::pair<uint32, uint32>> add;   // next item, count
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            for (LootItem const& li : loot->items)
+            {
+                if (li.type != 0 || li.needs_quest)
+                    continue;
+                auto it = g_nextTier.find(li.itemid);
+                if (it == g_nextTier.end())
+                    continue;
+                bool seen = false;
+                for (auto const& a : add)
+                    seen = seen || a.first == it->second.item;
+                if (seen)
+                    continue;
+                int const n = Arpg::Core::NextTierCount(int(owner->GetLevel()), it->second.minLevel, s.nextTierMin, s.nextTierMax, urand(0, 1000));
+                if (n > 0)
+                    add.push_back({ it->second.item, uint32(n) });
+            }
+        }
+        for (auto const& a : add)
+        {
+            if (loot->items.size() >= MAX_LOOT_ITEMS)
+                break;
+            loot->AddItem(LootStoreItem(a.first, 0, 100.0f, 0, 0, int32(a.second), a.second), a.second);
+            Arpg::TestEvents::Record(owner->GetGUID().GetCounter(), "next tier item=" + std::to_string(a.first) + " count=" +
+                std::to_string(a.second));
+        }
     }
 
     void MultiplyMaterials(::Loot* loot, Player* owner)

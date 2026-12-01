@@ -15,6 +15,12 @@ namespace Arpg::Core
         int epicMultAt90 = 15;        // Arpg.Workbench.EpicMultAt90
         int epicFromBracket = 60;     // Arpg.Workbench.EpicFromBracket
         uint32_t copperPerLevel = 500;   // Arpg.Workbench.CopperPerLevel (green: bracket x this; blue x3, epic x10)
+        // m11c (owner 2026-12-01 "3 catalysts per band for blues, 5 for Epics. Add suggested essence cost as well"):
+        int blueCatalysts = 3;        // Arpg.Workbench.BlueCatalysts
+        int epicCatalysts = 5;        // Arpg.Workbench.EpicCatalysts
+        int essenceGreen = 0;         // Arpg.Workbench.EssenceGreen  (Salvaged Essence per 10 levels of the bracket)
+        int essenceBlue = 5;          // Arpg.Workbench.EssenceBlue   (bracket 20: 10, bracket 90: 45)
+        int essenceEpic = 15;         // Arpg.Workbench.EssenceEpic   (bracket 60: 90, bracket 90: 135)
     };
 
     // The character's 10-level bracket: 10 for levels 1-19, 20 for 20-29 ... 90 for 90.
@@ -25,8 +31,19 @@ namespace Arpg::Core
     int WorkbenchMaterials(WorkbenchRules const& r, int quality, int bracket);
     // Catalyst band a quality needs (0 none, 1 Lesser, 2 Greater, 3 Grand).
     int WorkbenchCatalyst(int quality, int bracket);
+    // How many catalysts of that band (blue BlueCatalysts, epic EpicCatalysts, green 0).
+    int WorkbenchCatalystCount(WorkbenchRules const& r, int quality);
+    // Salvaged Essence: the quality's per-10-levels amount x bracket / 10.
+    int WorkbenchEssence(WorkbenchRules const& r, int quality, int bracket);
     // Gold cost in copper.
     uint32_t WorkbenchCopper(WorkbenchRules const& r, int quality, int bracket);
+    // Any bracket 10..90 (owner: "any bracket"); 0 or out of range = the character's own.
+    int WorkbenchPickBracket(int requested, int level);
+
+    // Skill-up colour of a craft at `bracket` for `skill`, like a recipe's (m11c): measured from the bracket's need up to
+    // the next bracket's need (span): orange below need + span/3, yellow below need + 2 span/3, green below the next
+    // bracket's need + span/3 (overlaps the next bracket, so no gap), grey above. 4 orange, 3 yellow, 2 green, 1 grey.
+    int WorkbenchSkillColour(int skill, int bracket);
 }
 
 #endif

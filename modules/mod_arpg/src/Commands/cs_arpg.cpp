@@ -243,6 +243,7 @@ public:
             { "heal",     &HandleTestHeal,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "gather",   &HandleTestGather,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "materials", &HandleTestMaterials, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "nexttier", &HandleTestNextTier, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "craftrange", &HandleTestCraftRange, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "catchup",  &HandleTestCatchUp,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "weapons",  &HandleTestWeapons,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -409,6 +410,7 @@ public:
         {
             { "data",  &HandleWorkbenchData,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "craft", &HandleWorkbenchCraft, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "disenchant", &HandleWorkbenchDisenchant, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> arpgTable =
         {
@@ -1199,34 +1201,36 @@ public:
     // .ahinfo data <itemId> <suffixId> <buyout>   "ARPGA|<item>|<suffix>|<buyout>|<lines>" for the first auction of that item,
     // suffix and buyout (copper) in any auction house; nothing when it has no affix lines. The auction list packet only
     // carries enchant slots 0-7 (client format), our affix lines live in slots 8-12, so the tooltip asks for them.
-    // .workbench data <skill>   (player, ArpgUI) the window's hidden ARPGW lines
+    // .workbench data <skill> [bracket]   (player, ArpgUI) the window's hidden ARPGW lines (bracket 0/none = own)
     static bool HandleMyWorkbenchData(ChatHandler* handler, char const* args)
     {
         Player* p = Me(handler);
         if (!p)
             return false;
         std::vector<std::string> t = Tokens(args);
-        if (t.size() != 1)
+        if (t.size() != 1 && t.size() != 2)
             return true;
-        for (std::string const& line : Arpg::Loot::WorkbenchData(p, uint32(std::atoi(t[0].c_str()))))
+        int const bracket = t.size() == 2 ? std::atoi(t[1].c_str()) : 0;
+        for (std::string const& line : Arpg::Loot::WorkbenchData(p, uint32(std::atoi(t[0].c_str())), bracket))
             handler->SendSysMessage(line.c_str());
         return true;
     }
 
-    // .workbench craft <skill> <option> <quality>   (player, ArpgUI) then the data again so the window updates
+    // .workbench craft <skill> <option> <quality> [bracket]   (player, ArpgUI) then the data again so the window updates
     static bool HandleMyWorkbenchCraft(ChatHandler* handler, char const* args)
     {
         Player* p = Me(handler);
         if (!p)
             return false;
         std::vector<std::string> t = Tokens(args);
-        if (t.size() != 3)
+        if (t.size() != 3 && t.size() != 4)
             return true;
         uint32 const skill = uint32(std::atoi(t[0].c_str()));
+        int const bracket = t.size() == 4 ? std::atoi(t[3].c_str()) : 0;
         std::string out;
-        bool ok = Arpg::Loot::WorkbenchCraft(p, skill, uint32(std::atoi(t[1].c_str())), uint32(std::atoi(t[2].c_str())), out);
+        bool ok = Arpg::Loot::WorkbenchCraft(p, skill, uint32(std::atoi(t[1].c_str())), uint32(std::atoi(t[2].c_str())), bracket, out);
         handler->PSendSysMessage("ARPGW|result|%u|%s", ok ? 1u : 0u, out.c_str());
-        for (std::string const& line : Arpg::Loot::WorkbenchData(p, skill))
+        for (std::string const& line : Arpg::Loot::WorkbenchData(p, skill, bracket))
             handler->SendSysMessage(line.c_str());
         return true;
     }
@@ -1354,17 +1358,17 @@ public:
     static bool HandleImbueRaise(ChatHandler* handler, char const* args) { return GmImbue(handler, args, Arpg::Loot::ImbueOp::Raise); }
     static bool HandleImbueAdd(ChatHandler* handler, char const* args) { return GmImbue(handler, args, Arpg::Loot::ImbueOp::Add); }
 
-    // .arpg workbench data <char> <skill> / craft <char> <skill> <option> <quality>   (tests)
+    // .arpg workbench data <char> <skill> [bracket] / craft <char> <skill> <option> <quality> [bracket]   (tests)
     static bool HandleWorkbenchData(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
-        if (t.size() != 2 || !IsNameLike(t[0]))
-            return Fail(handler, "usage: .arpg workbench data <char> <skill>");
+        if ((t.size() != 2 && t.size() != 3) || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg workbench data <char> <skill> [bracket]");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
         std::string all;
-        for (std::string const& line : Arpg::Loot::WorkbenchData(p, uint32(std::atoi(t[1].c_str()))))
+        for (std::string const& line : Arpg::Loot::WorkbenchData(p, uint32(std::atoi(t[1].c_str())), t.size() == 3 ? std::atoi(t[2].c_str()) : 0))
             all += line + " ";
         handler->SendSysMessage(all.c_str());
         return true;
@@ -1373,15 +1377,28 @@ public:
     static bool HandleWorkbenchCraft(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
-        if (t.size() != 4 || !IsNameLike(t[0]))
-            return Fail(handler, "usage: .arpg workbench craft <char> <skill> <option> <quality>");
+        if ((t.size() != 4 && t.size() != 5) || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg workbench craft <char> <skill> <option> <quality> [bracket]");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
         std::string out;
         bool ok = Arpg::Loot::WorkbenchCraft(p, uint32(std::atoi(t[1].c_str())), uint32(std::atoi(t[2].c_str())),
-            uint32(std::atoi(t[3].c_str())), out);
+            uint32(std::atoi(t[3].c_str())), t.size() == 5 ? std::atoi(t[4].c_str()) : 0, out);
         handler->PSendSysMessage("%s workbench %s", ok ? "ok" : "refused", out.c_str());
+        return true;
+    }
+
+    // .arpg workbench disenchant <itemId>   can the item be disenchanted (the core fills DisenchantID from the client data
+    // by quality / item level at startup) and with which skill (m11c: crafted blanks feed higher-level crafting)
+    static bool HandleWorkbenchDisenchant(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        ItemTemplate const* it = t.size() == 1 ? sObjectMgr->GetItemTemplate(uint32(std::atoi(t[0].c_str()))) : nullptr;
+        if (!it)
+            return Fail(handler, "usage: .arpg workbench disenchant <itemId>");
+        handler->PSendSysMessage("ok item=%u q=%u ilvl=%u disenchant_id=%u skill=%d loot=%u", it->ItemId, it->Quality, it->ItemLevel,
+            it->DisenchantID, int32(it->RequiredDisenchantSkill), LootTemplates_Disenchant.HaveLootFor(it->DisenchantID) ? 1u : 0u);
         return true;
     }
 
@@ -1959,6 +1976,29 @@ public:
         loot.items.push_back(li);
         Arpg::Character::MultiplyMaterials(&loot, p);
         handler->PSendSysMessage("ok materials item=%u count=%u", loot.items[0].itemid, loot.items[0].count);
+        return true;
+    }
+
+    // .arpg test nexttier <char> <itemId>   a gather loot of one stack of itemId through the next-tier bonus (m10b);
+    // prints every item of the loot afterwards
+    static bool HandleTestNextTier(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test nexttier <char> <itemId>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        ::Loot loot;
+        LootItem li;
+        li.itemid = uint32(std::stoul(t[1]));
+        li.count = 2;
+        loot.items.push_back(li);
+        Arpg::Character::AddNextTier(&loot, p);
+        std::string all;
+        for (LootItem const& x : loot.items)
+            all += " " + std::to_string(x.itemid) + "x" + std::to_string(x.count);
+        handler->PSendSysMessage("ok nexttier items=%u%s", uint32(loot.items.size()), all.c_str());
         return true;
     }
 
@@ -3482,7 +3522,9 @@ public:
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
-        Creature* c = Arpg::Monsters::NearestSuperunique(p, 80.0f);
+        // The one running a mechanic: with a second Superunique on the spot the nearest one can change between the
+        // mechanic and the kick (test 73, 2026-12-01).
+        Creature* c = Arpg::Monsters::MechanicSuperunique(p, 80.0f);
         if (!c)
             return Fail(handler, "no Superunique within 80 yd");
         bool const casting = c->HasUnitState(UNIT_STATE_CASTING);

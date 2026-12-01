@@ -43,6 +43,41 @@ namespace Arpg::Core
         return quality == 4 ? 3 : 0;
     }
 
+    int WorkbenchCatalystCount(WorkbenchRules const& r, int quality)
+    {
+        return quality == 3 ? std::max(1, r.blueCatalysts) : quality == 4 ? std::max(1, r.epicCatalysts) : 0;
+    }
+
+    int WorkbenchEssence(WorkbenchRules const& r, int quality, int bracket)
+    {
+        int const per = quality == 4 ? r.essenceEpic : quality == 3 ? r.essenceBlue : quality == 2 ? r.essenceGreen : 0;
+        return std::max(0, per) * std::clamp(bracket, 10, 90) / 10;
+    }
+
+    int WorkbenchPickBracket(int requested, int level)
+    {
+        if (requested >= 10 && requested <= 90)
+            return requested / 10 * 10;
+        return WorkbenchBracket(level);
+    }
+
+    int WorkbenchSkillColour(int skill, int bracket)
+    {
+        int const b = std::clamp(bracket / 10 * 10, 10, 90);
+        int const need = WorkbenchSkill(b);
+        int const next = b < 90 ? WorkbenchSkill(b + 10) : need + 75;   // 90: up to 600
+        int const span = std::max(3, next - need);
+        if (skill < need)
+            return 0;                       // can't craft it yet
+        if (skill < need + span / 3)
+            return 4;
+        if (skill < need + 2 * span / 3)
+            return 3;
+        if (skill < (b < 90 ? next + span / 3 : next))   // 90: the skill cap (600) ends it
+            return 2;
+        return 1;
+    }
+
     uint32_t WorkbenchCopper(WorkbenchRules const& r, int quality, int bracket)
     {
         uint32_t const mult = quality == 4 ? 10u : quality == 3 ? 3u : 1u;

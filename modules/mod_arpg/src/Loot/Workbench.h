@@ -18,9 +18,12 @@ namespace Arpg::Loot
     // The window's data: "ARPGW|head|skill|name|skillValue|bracket|needSkill|money", then one
     // "ARPGW|opt|idx|label|q2|q3|q4" per option (1 = craftable kind exists at this bracket), then per quality 2-4
     // "ARPGW|cost|quality|materialItem|count|have|catalystItem|catalystHave|copper" ("ARPGW|end" closes).
-    std::vector<std::string> WorkbenchData(Player* player, uint32 skill);
-    // Crafts option `idx` of `skill` at `quality`; out = what happened (the reason on failure).
-    bool WorkbenchCraft(Player* player, uint32 skill, uint32 idx, uint32 quality, std::string& out);
+    // m11c: bracket = any 10..90 (0 = the character's own); head and cost lines carry extra fields at the end (ownBracket,
+    // skill colour, essences held / catalyst count, essence cost).
+    std::vector<std::string> WorkbenchData(Player* player, uint32 skill, int bracket = 0);
+    // Crafts option `idx` of `skill` at `quality` in `bracket` (0 = own); a skill-up like a recipe of the bracket's colour.
+    // out = what happened (the reason on failure).
+    bool WorkbenchCraft(Player* player, uint32 skill, uint32 idx, uint32 quality, int bracket, std::string& out);
     bool HasWorkbench(uint32 skill);
 }
 

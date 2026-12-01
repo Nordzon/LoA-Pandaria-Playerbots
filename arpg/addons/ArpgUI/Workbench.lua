@@ -1,11 +1,13 @@
 -- Workbench window (change m11-crafting, owner 2026-11-30: "a nice menu ... similar to crafting in the base game"). The
 -- companion's Professions > <profession> > Workbench sends "ARPGW|open|<skill>"; the window asks ".workbench data <skill>" and
 -- shows the server's hidden lines:
---   ARPGW|head|skill|name|skillValue|bracket|needSkill|money
---   ARPGW|opt|idx|label|green|blue|epic          (1 = makeable at your bracket)
---   ARPGW|cost|quality|material|count|have|catalyst|catalystHave|copper
+--   ARPGW|head|skill|name|skillValue|bracket|needSkill|money|ownBracket|skillColour|essenceHave
+--   ARPGW|opt|idx|label|green|blue|epic          (1 = makeable in the shown bracket)
+--   ARPGW|cost|quality|material|count|have|catalyst|catalystHave|copper|catalystCount|essence
+-- m11c (owner 2026-12-01): any bracket 10-90 (< > buttons), skill-ups like a recipe of the bracket's colour, catalysts x3
+-- (blue) / x5 (epic) and Salvaged Essence per bracket.
 --   ARPGW|end            ARPGW|result|ok|text    ARPGW|none|skill
--- Craft = ".workbench craft <skill> <option> <quality>" (the server answers with a result and fresh data).
+-- Craft = ".workbench craft <skill> <option> <quality> <bracket>" (the server answers with a result and fresh data).
 -- /workbench <skill id> opens it by hand (164 Blacksmithing, 165 Leatherworking, 197 Tailoring, 755 Jewelcrafting,
 -- 202 Engineering, 773 Inscription, 333 Enchanting).
 
@@ -15,9 +17,17 @@ local QUALITY = {
     [4] = { name = "Epic",  color = "|cffa335ee" },
 }
 local ROWS = 16
+local ESSENCE = 700010
+local COLOUR = {
+    [4] = "|cffff8040orange - a sure skill-up|r",
+    [3] = "|cffffff00yellow - skill-up likely|r",
+    [2] = "|cff40c040green - skill-up sometimes|r",
+    [1] = "|cff808080grey - no skill-up|r",
+    [0] = "|cffff2020skill too low|r",
+}
 
 local state = { skill = 0, name = "", skillValue = 0, bracket = 0, need = 0, money = 0, options = {}, costs = {},
-                selected = nil, quality = 2, scroll = 0, pending = {} }
+                selected = nil, quality = 2, scroll = 0, pending = {}, ownBracket = 0, colour = 0, essence = 0, want = 0 }
 
 local function Send(cmd) SendChatMessage(cmd, "SAY") end
 
@@ -44,6 +54,25 @@ local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 title:SetPoint("TOP", 0, -18)
 local sub = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 sub:SetPoint("TOP", title, "BOTTOM", 0, -4)
+
+-- Bracket selector (top left): < Level 20 >
+local function AskBracket(b)
+    state.want = math.max(10, math.min(90, b))
+    Send(string.format(".workbench data %d %d", state.skill, state.want))
+end
+local prevB = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+prevB:SetSize(24, 20)
+prevB:SetPoint("TOPLEFT", 22, -20)
+prevB:SetText("<")
+prevB:SetScript("OnClick", function() AskBracket(state.bracket - 10) end)
+local bracketText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+bracketText:SetPoint("LEFT", prevB, "RIGHT", 6, 0)
+bracketText:SetWidth(66)
+local nextB = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+nextB:SetSize(24, 20)
+nextB:SetPoint("LEFT", bracketText, "RIGHT", 6, 0)
+nextB:SetText(">")
+nextB:SetScript("OnClick", function() AskBracket(state.bracket + 10) end)
 
 -- Left: what this profession makes.
 local listBg = CreateFrame("Frame", nil, frame)
@@ -104,7 +133,7 @@ local desc = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 desc:SetPoint("TOPLEFT", itemName, "BOTTOMLEFT", 0, -4)
 desc:SetWidth(280)
 desc:SetJustifyH("LEFT")
-desc:SetText("A blank base at your level: it rolls the most affixes for its quality.")
+desc:SetText("A blank base of the chosen level bracket: it rolls the most affixes for its quality.")
 
 local reagentsLabel = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 reagentsLabel:SetPoint("TOPLEFT", desc, "BOTTOMLEFT", 0, -16)
@@ -135,9 +164,10 @@ local function ReagentLine(y)
 end
 local matLine = ReagentLine(-6)
 local catLine = ReagentLine(-50)
+local essLine = ReagentLine(-94)
 
 local goldText = card:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-goldText:SetPoint("TOPLEFT", reagentsLabel, "BOTTOMLEFT", 0, -100)
+goldText:SetPoint("TOPLEFT", reagentsLabel, "BOTTOMLEFT", 0, -144)
 local skillText = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 skillText:SetPoint("TOPLEFT", goldText, "BOTTOMLEFT", 0, -8)
 
@@ -153,7 +183,7 @@ craft:SetText("Craft")
 craft:SetScript("OnClick", function()
     if state.selected then
         result:SetText("|cffffd100Crafting...|r")
-        Send(string.format(".workbench craft %d %d %d", state.skill, state.selected, state.quality))
+        Send(string.format(".workbench craft %d %d %d %d", state.skill, state.selected, state.quality, state.bracket))
     end
 end)
 
@@ -168,7 +198,11 @@ end
 
 Refresh = function()
     title:SetText((state.name ~= "" and state.name or "Profession") .. " Workbench")
-    sub:SetText(string.format("Your level bracket: %d   -   skill %d (%d needed)", state.bracket, state.skillValue, state.need))
+    bracketText:SetText("Level " .. state.bracket)
+    if state.bracket <= 10 then prevB:Disable() else prevB:Enable() end
+    if state.bracket >= 90 then nextB:Disable() else nextB:Enable() end
+    sub:SetText(string.format("Bracket %d%s   -   skill %d (%d needed)   -   %s", state.bracket,
+        state.bracket == state.ownBracket and " (yours)" or "", state.skillValue, state.need, COLOUR[state.colour] or ""))
     -- list
     for i = 1, ROWS do
         local o = state.options[i + state.scroll]
@@ -190,8 +224,8 @@ Refresh = function()
     end
     local c = state.costs[state.quality]
     if not o or not c then
-        itemName:SetText(o and (o.label .. " - not at your level") or "Pick something to make")
-        matLine:Hide(); catLine:Hide(); goldText:SetText(""); skillText:SetText("")
+        itemName:SetText(o and (o.label .. " - not in this bracket") or "Pick something to make")
+        matLine:Hide(); catLine:Hide(); essLine:Hide(); goldText:SetText(""); skillText:SetText("")
         craft:Disable()
         return
     end
@@ -210,11 +244,23 @@ Refresh = function()
         catLine.item = c.cat
         catLine.icon:SetTexture(GetItemIcon(c.cat))
         catLine.name:SetText(ItemLabel(c.cat))
-        catLine.count:SetText(string.format("%s%d / 1|r", c.catHave >= 1 and "|cff1eff00" or "|cffff2020", c.catHave))
+        local need = math.max(1, c.catCount)
+        catLine.count:SetText(string.format("%s%d / %d|r", c.catHave >= need and "|cff1eff00" or "|cffff2020", c.catHave, need))
         catLine:Show()
-        ok = ok and c.catHave >= 1
+        ok = ok and c.catHave >= need
     else
         catLine:Hide()
+    end
+    -- essences
+    if c.essence > 0 then
+        essLine.item = ESSENCE
+        essLine.icon:SetTexture(GetItemIcon(ESSENCE) or "Interface\\Icons\\INV_Enchant_EssenceCosmicGreater")
+        essLine.name:SetText(ItemLabel(ESSENCE))
+        essLine.count:SetText(string.format("%s%d / %d|r", state.essence >= c.essence and "|cff1eff00" or "|cffff2020", state.essence, c.essence))
+        essLine:Show()
+        ok = ok and state.essence >= c.essence
+    else
+        essLine:Hide()
     end
     goldText:SetText("Cost: " .. Money(c.copper))
     ok = ok and state.money >= c.copper
@@ -228,7 +274,7 @@ local function Open(skill)
     state.options, state.costs, state.selected, state.scroll = {}, {}, nil, 0
     result:SetText("")
     frame:Show()
-    Send(".workbench data " .. skill)
+    Send(".workbench data " .. skill)   -- opens on the character's own bracket
 end
 
 ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
@@ -240,12 +286,14 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
     elseif kind == "head" then
         state.skill, state.name = tonumber(p[3]) or 0, p[4] or ""
         state.skillValue, state.bracket, state.need, state.money = tonumber(p[5]) or 0, tonumber(p[6]) or 0, tonumber(p[7]) or 0, tonumber(p[8]) or 0
+        state.ownBracket, state.colour, state.essence = tonumber(p[9]) or state.bracket, tonumber(p[10]) or 0, tonumber(p[11]) or 0
         state.pending = { options = {}, costs = {} }
     elseif kind == "opt" and state.pending.options then
         table.insert(state.pending.options, { idx = tonumber(p[3]), label = p[4], q = { [2] = p[5] == "1", [3] = p[6] == "1", [4] = p[7] == "1" } })
     elseif kind == "cost" and state.pending.costs then
         state.pending.costs[tonumber(p[3])] = { mat = tonumber(p[4]) or 0, count = tonumber(p[5]) or 0, have = tonumber(p[6]) or 0,
-            cat = tonumber(p[7]) or 0, catHave = tonumber(p[8]) or 0, copper = tonumber(p[9]) or 0 }
+            cat = tonumber(p[7]) or 0, catHave = tonumber(p[8]) or 0, copper = tonumber(p[9]) or 0,
+            catCount = tonumber(p[10]) or 1, essence = tonumber(p[11]) or 0 }
     elseif kind == "end" then
         state.options, state.costs = state.pending.options or {}, state.pending.costs or {}
         state.pending = {}

@@ -27,6 +27,10 @@ namespace Arpg::Core
     // Leather for a skinning skill (index into the bracket list: 0 Light, 1 Medium, 2 Heavy, 3 Thick, 4 Rugged, 5 Knothide,
     // 6 Borean, 7 Savage, 8 Exotic).
     int LeatherBracket(int32_t skill);
+
+    // Next-tier bonus (m10b-gather-next-tier, owner 2026-12-01): how many of the next tier's material a gather / skin loot
+    // gets - 0 below the tier's level, else countMin + roll % (countMax - countMin + 1).
+    int NextTierCount(int playerLevel, int minLevel, int countMin, int countMax, uint32_t roll);
 }
 
 #endif

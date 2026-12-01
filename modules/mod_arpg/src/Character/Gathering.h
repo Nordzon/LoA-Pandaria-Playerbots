@@ -28,6 +28,9 @@ namespace Arpg::Character
     std::string DescribeCraftRange(uint32 yellow, uint32 grey);
     // Called from the loot-filled hook (Loot/Substitution) before the loot is planned.
     void MultiplyMaterials(::Loot* loot, Player* owner);
+    // m10b (owner 2026-12-01): a gather / skin loot holding a material of arpg_gather_next_tier also gets 1-4 of the next
+    // tier's material once the character reaches that tier's level (one tier up only). After MultiplyMaterials.
+    void AddNextTier(::Loot* loot, Player* owner);
 }
 
 #endif

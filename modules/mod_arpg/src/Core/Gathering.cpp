@@ -52,6 +52,15 @@ namespace Arpg::Core
         return best;
     }
 
+    int NextTierCount(int playerLevel, int minLevel, int countMin, int countMax, uint32_t roll)
+    {
+        if (playerLevel < minLevel || countMax <= 0)
+            return 0;
+        int const lo = countMin < 1 ? 1 : countMin;
+        int const hi = countMax < lo ? lo : countMax;
+        return lo + int(roll % uint32_t(hi - lo + 1));
+    }
+
     int LeatherBracket(int32_t skill)
     {
         static int32_t const from[] = { 0, 100, 150, 200, 250, 300, 375, 425, 500 };

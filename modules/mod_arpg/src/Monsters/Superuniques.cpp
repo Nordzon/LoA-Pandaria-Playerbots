@@ -657,6 +657,27 @@ namespace Arpg::Monsters
         return best;
     }
 
+    Creature* MechanicSuperunique(Player* p, float range)
+    {
+        std::vector<uint64> guids;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            for (auto const& zs : g_zones)
+                for (auto const& kv : zs.second.alive)
+                    guids.push_back(kv.second.guid);
+        }
+        Creature* best = nullptr;
+        float bestDist = range;
+        for (uint64 g : guids)
+            if (Creature* c = ObjectAccessor::GetCreature(*p, ObjectGuid(g)))
+                if (c->IsAlive() && c->GetMap() == p->GetMap() && p->GetDistance(c) < bestDist && Arpg::Monsters::MechanicActive(g))
+                {
+                    best = c;
+                    bestDist = p->GetDistance(c);
+                }
+        return best ? best : NearestSuperunique(p, range);
+    }
+
     std::string LoadSuperuniqueData()
     {
         std::unordered_map<uint32, Def> defs;

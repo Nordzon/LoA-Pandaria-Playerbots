@@ -17,6 +17,8 @@
 ? shrines nearby=[1-9]\d* nearest=800202
 > .arpg shrine use Arpgtest
 ? ok Arpgtest used id=2 name=Shrine of Combat targets=1\b
+# The used shrine is removed on the next map update (2026-12-01: one full run still saw it right away).
+~ 1000
 > .arpg shrine info Arpgtest
 ? buff id=2 amount=15 left=1[01]\ds
 ! nearest=800202
