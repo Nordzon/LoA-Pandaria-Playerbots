@@ -302,7 +302,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 
 ### 4.7 Loot pet and loot filter (m2b)
 - Pet: non-combat follower (existing model), `.arpg lootpet on|off`, persists, re-summons after zoning/death. Queues the player's
-  kills; out of combat (`Arpg.LootPet.WaitForCombatEnd`) walks to each corpse, digs, transfers loot (gold at once, quest items always,
+  kills, plus (every 2 s) any corpse within `Arpg.LootPet.ScanRadius` (40 yd) the player may loot - demon/party kills (m2d); out of combat (`Arpg.LootPet.WaitForCombatEnd`) walks to each corpse, digs, transfers loot (gold at once, quest items always,
   overflow mailed). Unreachable after `Arpg.LootPet.ReachTimeout` (3 s) → loot from where it is. Only items with loot rights;
   group-roll items stay in the roll. Builds on MoP's native area looting.
 - Filter (server-side, applies to pet and manual looting): ordered rules per character (`character_arpg_lootfilter`) matching

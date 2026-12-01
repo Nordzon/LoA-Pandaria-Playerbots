@@ -3700,14 +3700,16 @@ public:
     }
 
     // .arpg test pack <char> <entry> <n> [kill]   spawns n creatures around the character (max 40); "kill" kills them
-    // credited to the character, so the real loot code runs for that character.
+    // credited to the character, so the real loot code runs for that character. "kill loot other": the creature dies by
+    // itself with the character as loot owner, as when a Warlock's demon or a party member lands the killing blow.
     static bool HandleTestPack(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
-        bool const withLoot = t.size() == 5 && t[3] == "kill" && t[4] == "loot";
-        if (t.size() < 3 || t.size() > 5 || !IsNameLike(t[0]) || (t.size() == 4 && t[3] != "kill" && t[3] != "aggro") ||
-            (t.size() == 5 && !withLoot))
-            return Fail(handler, "usage: .arpg test pack <char> <entry> <n> [kill [loot]|aggro]");
+        bool const withLoot = t.size() >= 5 && t[3] == "kill" && t[4] == "loot";
+        bool const otherKiller = t.size() == 6 && withLoot && t[5] == "other";
+        if (t.size() < 3 || t.size() > 6 || !IsNameLike(t[0]) || (t.size() == 4 && t[3] != "kill" && t[3] != "aggro") ||
+            (t.size() >= 5 && !withLoot) || (t.size() == 6 && !otherKiller))
+            return Fail(handler, "usage: .arpg test pack <char> <entry> <n> [kill [loot [other]]|aggro]");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
@@ -3737,7 +3739,10 @@ public:
                 c->SetLootRecipient(p);
                 if (withLoot)   // "kill loot": counts as the player's damage, so the core fills the corpse's loot
                     c->LowerPlayerDamageReq(c->GetMaxHealth());
-                p->Kill(c);
+                if (otherKiller)
+                    c->Kill(c);   // not the player's killing blow: no OnCreatureKill for them
+                else
+                    p->Kill(c);
                 ++killed;
             }
         }

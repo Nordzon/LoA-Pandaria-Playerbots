@@ -1,0 +1,4 @@
+- [x] Corpse scan (ScanCorpses, Arpg.LootPet.ScanRadius in conf + ArpgConfig), dedupe with the kill hook, done list
+- [x] Re-summon keeps the current corpse first in the queue
+- [x] `.arpg test pack ... kill loot other`; GM test 34 checks scan-queued corpses get looted
+- [x] Docs: SPEC 4.7, CODEMAP, OWNER-CHECKS AH, PROGRESS

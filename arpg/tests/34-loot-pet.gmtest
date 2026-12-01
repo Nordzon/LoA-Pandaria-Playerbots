@@ -31,6 +31,19 @@
 > .arpg lootpet info Arpgtest
 ? dist=[0-4]\b
 
+# Kills that are not the player's killing blow (a Warlock's demon, a party member; owner 2026-12-01: corpses skipped):
+# the corpse scan queues every corpse the player may loot.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 6 2 kill loot other
+? killed=2
+~ 12000
+> .arpg test events Arpgtest
+? lootpet queued corpse=6 \(scan\)
+? lootpet looted corpse=6 items=\d+ gold=[1-9]\d*
+> .arpg lootpet info Arpgtest
+? queue=0 looted=5\b
+
 # Companion roles (Arpg.Companion.*): gossip + vendor + repair + bank + mailbox + reforge + transmog + void + trainer + profession trainer = 0x3C0210D1.
 > .arpg lootpet info Arpgtest
 ? npcflags=0x3C0210D1\b

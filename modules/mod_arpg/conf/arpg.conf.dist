@@ -219,6 +219,9 @@ Arpg.Salvage.IncludeUniques = 0
 Arpg.LootPet.Enabled = 1
 Arpg.LootPet.WaitForCombatEnd = 0
 Arpg.LootPet.ReachTimeoutMs = 3000
+#    ScanRadius: every 2 s, corpses within this many yards that the player may loot are queued too (kills by a pet or
+#    party member; owner 2026-12-01). 0 = only the player's own killing blows.
+Arpg.LootPet.ScanRadius = 40
 
 #    Companion roles (owner 2026-11-22): right-click the loot companion for the game's own windows. Each role 1/0.
 #    Vendor (sell; reagents later), Repair, Bank, Mail (mailbox), Reforge, Transmog, VoidStorage. InCombat = 1 lets the

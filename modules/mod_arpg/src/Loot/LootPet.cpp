@@ -32,8 +32,13 @@
 #include "Loot/Salvage.h"
 #include "Loot/MountShop.h"
 #include "WorldSession.h"
+#include "CellImpl.h"
+#include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
 
+#include <algorithm>
 #include <cstdio>
+#include <list>
 #include <deque>
 #include <mutex>
 #include <unordered_map>
@@ -53,7 +58,15 @@ namespace
         uint32 lastTick = 0;
         uint32 looted = 0;              // corpses emptied (since login)
         uint32 returnStart = 0;         // walking back to its spot beside the player after looting (0 = not)
+        uint32 lastScan = 0;            // last corpse scan (ScanCorpses)
+        std::deque<uint64> done;        // corpses already visited (quest items stay for the player: never queued again)
     };
+
+    bool Queued(PetState const& st, uint64 guid)
+    {
+        return st.target == guid || std::find(st.queue.begin(), st.queue.end(), guid) != st.queue.end() ||
+            std::find(st.done.begin(), st.done.end(), guid) != st.done.end();
+    }
 
     std::mutex g_lock;
     std::unordered_map<uint32, PetState> g_state;   // player guid -> state
@@ -187,6 +200,52 @@ namespace
             " items=" + std::to_string(items) + " gold=" + std::to_string(gold));
     }
 
+    // Owner 2026-12-01: corpses were skipped when the killing blow was not the player's (a Warlock's demon, a party member):
+    // the core reports only the player's own kills. Every 2 s the corpses near the player that they may loot are queued too,
+    // so the queue does not depend on who killed what or on the pet's movement.
+    void ScanCorpses(Player* p, Arpg::Settings const& s, uint32 now)
+    {
+        if (s.lootPetScanRadius <= 0.0f)
+            return;
+        uint32 key = p->GetGUID().GetCounter();
+        bool first = false;   // first scan after login / switching it on: what lies around already is only noted as done
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            PetState& st = State(key);
+            if (st.lastScan && getMSTimeDiff(st.lastScan, now) < 2000)
+                return;
+            first = !st.lastScan;
+            st.lastScan = now;
+        }
+        std::list<Unit*> units;
+        Trinity::AnyDeadUnitCheck check;
+        Trinity::UnitListSearcher<Trinity::AnyDeadUnitCheck> searcher(p, units, check);
+        Cell::VisitAllObjects(p, searcher, s.lootPetScanRadius);
+        units.sort([p](Unit* a, Unit* b) { return p->GetExactDist2dSq(a) < p->GetExactDist2dSq(b); });
+        std::lock_guard<std::mutex> l(g_lock);
+        PetState& st = State(key);
+        for (Unit* u : units)
+        {
+            Creature* c = u->ToCreature();
+            if (!c || c->IsPet() || !p->IsWithinDistInMap(c, s.lootPetScanRadius) || !p->IsAllowedToLoot(c))
+                continue;
+            uint64 guid = c->GetGUID().GetRawValue();
+            if (Queued(st, guid))
+                continue;
+            if (first)
+            {
+                st.done.push_back(guid);
+                if (st.done.size() > 200)
+                    st.done.pop_front();
+                continue;
+            }
+            if (st.queue.size() >= 50)
+                continue;
+            st.queue.push_back(guid);
+            Arpg::TestEvents::Record(key, "lootpet queued corpse=" + std::to_string(c->GetEntry()) + " (scan)");
+        }
+    }
+
     void Tick(Player* p)
     {
         Arpg::Settings const& s = sArpgConfig.Get();
@@ -232,6 +291,8 @@ namespace
             std::lock_guard<std::mutex> l(g_lock);
             PetState& st = State(key);
             st.pet = pet ? pet->GetGUID().GetRawValue() : 0;
+            if (st.target)   // the corpse it was on its way to stays first in line
+                st.queue.push_front(st.target);
             st.target = 0;
             if (!pet)
                 return;
@@ -252,6 +313,7 @@ namespace
             State(key).returnStart = 0;
             returnStart = 0;
         }
+        ScanCorpses(p, s, now);
         if (s.lootPetWaitForCombatEnd && p->IsInCombat())
         {
             Arpg::TestEvents::Record(key, "lootpet waits (combat)");
@@ -299,6 +361,9 @@ namespace
             {
                 std::lock_guard<std::mutex> l(g_lock);
                 PetState& st = State(key);
+                st.done.push_back(st.target);
+                if (st.done.size() > 200)
+                    st.done.pop_front();
                 st.target = 0;
                 more = !st.queue.empty();
             }
@@ -688,7 +753,7 @@ namespace
                 return;
             std::lock_guard<std::mutex> l(g_lock);
             PetState& st = State(killer->GetGUID().GetCounter());
-            if (st.on && st.queue.size() < 50)
+            if (st.on && st.queue.size() < 50 && !Queued(st, killed->GetGUID().GetRawValue()))
             {
                 st.queue.push_back(killed->GetGUID().GetRawValue());
                 Arpg::TestEvents::Record(killer->GetGUID().GetCounter(), "lootpet queued corpse=" + std::to_string(killed->GetEntry()) +
@@ -766,6 +831,8 @@ namespace Arpg::Loot
         uint32 key = player->GetGUID().GetCounter();
         {
             std::lock_guard<std::mutex> l(g_lock);
+            if (on && !State(key).on)
+                State(key).lastScan = 0;   // corpses already lying around are not its business
             State(key).on = on;
             State(key).lastTick = 0;   // act on the next update
         }

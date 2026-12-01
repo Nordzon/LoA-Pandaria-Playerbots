@@ -4,6 +4,10 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-01 17:45) m2d-lootpet-scan: rebuild-and-test running (-Force, owner agreed).** Companion skipped demon kills
+  (OnCreatureKill = player's killing blow only): now a 2 s scan queues every corpse the player may loot (+ done list, re-summon
+  keeps the corpse). **Next:** check the run; ALL OK -> commit + push; then OWNER-CHECKS AH. Upstream sync (20 commits, clean
+  test merge) still waits for the owner's go.
 - **NOW (2026-12-01 17:05) no active change.** m10c-gather-no-holiday DONE: GatherMate2 data drops holiday spawns
   (3,367, mostly Noblegarden eggs) and deletes earlier-imported ones; addon reinstalled, owner just `/reload`s.
   Committed, pushed, archived. **Next:** OWNER-CHECKS AG/AF/AE/AD/AC/AB/AA/Z.
@@ -160,6 +164,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-01 17:45 m2d-lootpet-scan: corpse scan (pet/party kills), re-summon keeps target; rebuild-and-test started.
 - 2026-12-01 17:05 m10c-gather-no-holiday: GatherMate2 data skips game-event spawns (Noblegarden eggs) and removes old imports.
 - 2026-12-01 16:50 m2c loot companion walks back beside the player after looting; full run + 34 alone OK (owner restart agreed).
 - 2026-12-01 15:55 m15b follow-up: Wandering Isle weapon racks are class phases (592 Warrior); condition now Warrior|DK, applied live + .reload conditions (owner Turak).

@@ -15,6 +15,11 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## AH. New 2026-12-01 - loot companion picks up your demon's kills (after the 17:4x restart)
+1. On the Warlock, let the demon land the killing blow on several mobs (and a few of your own).
+2. The companion should visit every corpse, nearest first, once each; quest items stay for you to click.
+3. Report: any corpse still skipped (roughly how: far away, mid-pull, after zoning?).
+
 ## AG. New 2026-12-01 - no holiday eggs in GatherMate2 (addon only, no server restart)
 1. In game type `/reload` (or log in again). Chat should say "ArpgGatherData: imported 44813 nodes ...".
 2. Kharanos minimap: the pink "Brightly Colored Egg" pile is gone; ore and herb nodes are still there.
