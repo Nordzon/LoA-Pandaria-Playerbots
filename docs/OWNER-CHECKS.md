@@ -22,6 +22,8 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
    levels in openspec/changes/archive/...m15.../design.md). Talent window: tiers at 15/30/45.
 3. Undead start: after "Scourge on our Perimeter" you get "Novice Elreth" straight away (no class scroll / trainer step).
 4. Plate from 40 (mail before).
+5. Damage at level 1 like other classes: Death Coil ~20-40, Icy Touch ~10-20, Plague Strike low double digits (spells scale
+   with your level and attack power; at 90 Death Coil's base is ~1,130). Anything far above other level-1 classes: say which.
 > Result:
 
 ## AB. New 2026-12-01 - next-tier materials from gathering (after the restart)
