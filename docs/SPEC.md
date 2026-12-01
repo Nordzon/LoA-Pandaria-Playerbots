@@ -419,7 +419,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   class trainer complete on accept. `Arpg.StartQuests.Enabled` (1). Not covered: Death Knight start, level 10+ class quests.
 - **Death Knights from level 1 (m15, owner 2026-12-01):** level 1 (`StartHeroicPlayerLevel` 1, no level-55 character
   needed, up to 10 per realm); start: Horde races Deathknell (the Undead chain), Alliance races Coldridge Valley (Dun
-  Morogh), Pandaren the Wandering Isle. Class-only steps: Deathknell's Warrior steps count as done once "Scourge on our
+  Morogh), Pandaren the Wandering Isle (the Warrior's start: "Much to Learn", Trainee's Sword won back in "The Lesson of the Iron Bough"; m15b). Class-only steps: Deathknell's Warrior steps count as done once "Scourge on our
   Perimeter" is turned in and "Novice Elreth" goes into the log (`arpg_dk_quest_skip`); Coldridge (side branch) and the
   Wandering Isle (class-free versions) need nothing. Spells: `arpg_dk_spell_level` (gen_dk_spell_levels.py; kit over 1-8,
   specialization at 10, the rest 12-78 in order, 80+ unchanged; client SpellLevels.dbc in the patch). Talents 15/30/45/

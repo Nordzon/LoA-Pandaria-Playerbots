@@ -4,6 +4,9 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-01 15:35) no active change.** m15b-dk-pandaren-start DONE: Pandaren DKs get the Warrior's Wandering Isle
+  start (30045 via create-cast, sword removed, 30038 open to DKs; create spells re-cast after the outfit swap). Full run
+  ALL OK 15:28, test-dk ALL OK (no crash this time), committed, pushed, archived. **Next:** OWNER-CHECKS AE/AD/AC/AB/AA/Z.
 - **NOW (2026-12-01 15:10) no active change.** m14b-chain-and-dk-fixes DONE: chain blues need 5+ own quests (1,211 -> 399
   ends), DK blanks mail before 40 (daggers came from the plate fallback), early DK spells/auras (Frost Presence create-cast)
   removed at login / level change. Full run ALL OK 14:58, test-dk ALL OK (2nd run), committed, pushed, archived.
@@ -151,6 +154,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-01 15:35 m15b Pandaren DK Wandering Isle start (Warrior quests 30045/30038); ALL OK + test-dk OK.
 - 2026-12-01 15:10 m14b: chain blues 5+ own quests (399 ends), DK blanks mail <40, early Frost Presence removed; ALL OK + test-dk OK; one core crash in test-dk (not reproduced).
 - 2026-12-01 13:10 m15 DK from level 1 done (ALL OK + test-dk ALL OK), client patch installed, committed, pushed; TESTING.md 2b: extra scripts only when their paths change.
 - 2026-12-01 12:10 m15 DK level 1 coded (owner approved plan); build next.

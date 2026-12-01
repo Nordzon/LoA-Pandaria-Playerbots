@@ -66,6 +66,12 @@ foreach ($c in $cases) {
   $acherus = Q "SELECT COUNT(*) FROM characters.character_inventory ci JOIN characters.characters c ON c.guid = ci.guid JOIN characters.item_instance ii ON ii.guid = ci.item JOIN world.item_template it ON it.entry = ii.itemEntry WHERE c.name = '$Name' AND it.RequiredLevel >= 50"
   Write-Host "gear $($c.key): equipped=$equipped acherus_items=$acherus"
   if ([int]$equipped -lt 1 -or [int]$acherus -ne 0) { Write-Host "FAIL $($c.key): gear"; $failed++ }
+  if ($c.key -eq 'pandaren') {   # m15b: the Warrior's Wandering Isle start - "Much to Learn" in the log, the sword taken away
+    $quest = Q "SELECT COUNT(*) FROM characters.character_queststatus q JOIN characters.characters c ON c.guid = q.guid WHERE c.name = '$Name' AND q.quest = 30045"
+    $sword = Q "SELECT COUNT(*) FROM characters.character_inventory ci JOIN characters.characters c ON c.guid = ci.guid JOIN characters.item_instance ii ON ii.guid = ci.item WHERE c.name = '$Name' AND ii.itemEntry = 73210"
+    Write-Host "start pandaren: much_to_learn=$quest trainee_sword=$sword"
+    if ([int]$quest -ne 1 -or [int]$sword -ne 0) { Write-Host "FAIL pandaren: start quest"; $failed++ }
+  }
   & $gm ".character erase $Name" | Out-Null
   Start-Sleep 2
 }

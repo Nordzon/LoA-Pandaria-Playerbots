@@ -103,6 +103,15 @@ namespace Arpg::Character
                 given += p->StoreNewItemInBestSlots(proto->ItemId, count) ? 1 : 0;
             }
             Rec(p, "dk outfit acherus_removed=" + std::to_string(removed) + " warrior_items=" + std::to_string(given));
+            // The core cast the create spells (playercreateinfo_cast_spell) before this swap; cast them again so the ones
+            // that act on the outfit see it (Pandaren: "Remove weapon" takes the Trainee's Sword the first quest gives back,
+            // m15b). Spells that do not apply twice do nothing (a quest already in the log, an aura already on).
+            if (PlayerInfo const* info = sObjectMgr->GetPlayerInfo(p->GetRace(), p->GetClass()))
+                for (uint32 spell : info->castSpells)
+                {
+                    p->CastSpell(p, spell, true);
+                    Rec(p, "dk recast create spell=" + std::to_string(spell));
+                }
         }
 
         void LearnQuestTaught(Player* p)

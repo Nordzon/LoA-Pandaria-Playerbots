@@ -15,6 +15,12 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## AE. New 2026-12-01 - Pandaren Death Knight start (after the restart)
+1. Create a Pandaren Death Knight: on the Wandering Isle "Much to Learn" is in your quest log right away (talk to Master
+   Shang Xi), no weapon in hand; "The Lesson of the Iron Bough" sends you to the weapon rack for a Trainee's Sword, then the
+   normal Pandaren questline. No Frost Presence until 8 (AD).
+> Result:
+
 ## AD. New 2026-12-01 - fewer chain blues, DK armour type, no early Frost Presence (after the restart)
 1. Chain blues only at the end of chains of 5+ quests, and a quest counts for one chain only: Coldridge Valley now pays
    out once, on "Pack Your Bags" (was three times). All zones: 399 chain ends instead of 1,211.
