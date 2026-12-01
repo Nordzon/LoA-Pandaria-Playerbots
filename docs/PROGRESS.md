@@ -4,10 +4,11 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
-- **NOW (2026-12-01 17:45) m2d-lootpet-scan: rebuild-and-test running (-Force, owner agreed).** Companion skipped demon kills
-  (OnCreatureKill = player's killing blow only): now a 2 s scan queues every corpse the player may loot (+ done list, re-summon
-  keeps the corpse). **Next:** check the run; ALL OK -> commit + push; then OWNER-CHECKS AH. Upstream sync (20 commits, clean
-  test merge) still waits for the owner's go.
+- **NOW (2026-12-02 00:10) no active change.** Upstream sync (20 commits, tag pre-sync-20261201-223913) + m2d-lootpet-scan
+  + XP rates back to 1.0 (owner: vanilla-like) - one full run ALL OK 00:09 (first build OOM'd after killing a build; retry fine;
+  10-world-scaling failed once, probe creature absent, passed on rerun). Chain rewards + gather data regenerated: unchanged.
+  Committed, pushed. **Next:** OWNER-CHECKS AH/AG/AF...; monk auto-attack loss: owner runs `gm.ps1 ".arpg test unitstate <monk>"`
+  while stuck. Open idea: kill XP from the mob's original level (owner to decide after trying 1.0).
 - **NOW (2026-12-01 17:05) no active change.** m10c-gather-no-holiday DONE: GatherMate2 data drops holiday spawns
   (3,367, mostly Noblegarden eggs) and deletes earlier-imported ones; addon reinstalled, owner just `/reload`s.
   Committed, pushed, archived. **Next:** OWNER-CHECKS AG/AF/AE/AD/AC/AB/AA/Z.
@@ -164,6 +165,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-02 00:10 Upstream sync: merged 20 commits from upstream/playerbot (tag pre-sync-20261201-223913); m2d-lootpet-scan; Rate.XP.* 1.0; ALL OK, pushed.
 - 2026-12-01 17:45 m2d-lootpet-scan: corpse scan (pet/party kills), re-summon keeps target; rebuild-and-test started.
 - 2026-12-01 17:05 m10c-gather-no-holiday: GatherMate2 data skips game-event spawns (Noblegarden eggs) and removes old imports.
 - 2026-12-01 16:50 m2c loot companion walks back beside the player after looting; full run + 34 alone OK (owner restart agreed).

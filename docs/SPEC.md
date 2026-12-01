@@ -24,7 +24,7 @@ Owner is a working dad: sessions are ~2 hours; zone clearing should feel fast an
   OpenSSL 3.0–3.1.1 full (not 3.2+), Boost ≥ 1.78 static (we use 1.87.0 = upstream Windows CI; README asks ≥ 1.85; code builds with BOOST_ASIO_NO_DEPRECATED).
 - No server-side Lua engine (no Eluna). Server logic = C++; tuning = SQL + config; UI = client Lua addon; visuals/data = client MPQ patch.
 - Bots: **on for play from m0 (300 random bots; owner decision 2026-11-22), off when testing ARPG features** (`write-confs.ps1 -Bots off`). Bot rules, 1000 bots and the LFG hook stay in milestone 7.
-- **Condensed experience** (owner 2026-11-22; reasoning in `docs/BALANCE.md`), set by `write-confs.ps1`: XP **1.5×** (kill/quest/explore), gathering XP 1.5× (3× until 2026-11-28, owner: half), **+15% movement** for all players incl. mounts (`Rate.MoveSpeed` 1.15), drops greens/blues 2×, epics 1.5×, gold 1.5×, skill-ups give 2 points, skill-up chance yellow 100% / green 50%, all 11 professions.
+- **Condensed experience** (owner 2026-11-22; reasoning in `docs/BALANCE.md`), set by `write-confs.ps1`: XP **1×** (kill/quest/explore/gathering; owner 2026-12-01 "vanilla-like, no boost"; was 1.5×, gathering 3× until 2026-11-28), **+15% movement** for all players incl. mounts (`Rate.MoveSpeed` 1.15), drops greens/blues 2×, epics 1.5×, gold 1.5×, skill-ups give 2 points, skill-up chance yellow 100% / green 50%, all 11 professions.
 
 ## 3. Architecture — where each change lives
 | Layer | Where | What | How changes apply |

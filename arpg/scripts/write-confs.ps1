@@ -19,7 +19,7 @@ param(
   [string]$LogsDir = 'D:/WoWMoPProject/ServerData/logs',
   [ValidateSet('on', 'off')][string]$Bots = 'off',   # off for ARPG feature testing; on for play (needs mmaps)
   [int]$BotCount = 500,                              # SPEC 4.10 / owner 2026-11-26: 500 (was 300)
-  [double]$XpRate = 1.5,                             # SPEC 2: slightly faster levelling (kill/quest/explore/gather)
+  [double]$XpRate = 1.0,                             # SPEC 2: owner 2026-12-01 vanilla-like XP, no boost (was 1.5)
   [int]$MaxProfessions = 11,                         # SPEC 4.8 (m1b): all 11 primary professions on one character
   # "Condensed experience" (SPEC 2, owner 2026-11-22; analysis in docs/BALANCE.md)
   [double]$MoveSpeed = 1.15,                         # players' base speed incl. mounts (not creatures)
@@ -28,7 +28,7 @@ param(
   [double]$DropMoney = 1.5,                          # Rate.Drop.Money
   [int]$SkillGain = 2,                               # SkillGain.Gathering: points per skill-up
   [int]$CraftSkillGain = 5,                          # SkillGain.Crafting (owner 2026-11-28: one recipe jumps several levels)
-  [double]$GatherXpRate = 1.5,                       # Rate.XP.Gather (owner 2026-11-28: half of the former 3.0)
+  [double]$GatherXpRate = 1.0,                       # Rate.XP.Gather (owner 2026-12-01: no boost; was 1.5, before 3.0)
   [double]$AggroRate = 0.6,                          # Rate.Creature.Aggro (owner 2026-11-29: zones too swarmy, -40%)
   [int]$AssistRadius = 6,                            # CreatureFamilyAssistanceRadius (stock 10, -40%)
   [int]$FleeAssistRadius = 18,                       # CreatureFamilyFleeAssistanceRadius (stock 30, -40%)
