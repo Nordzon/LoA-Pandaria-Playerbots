@@ -102,6 +102,7 @@ namespace Arpg
 
         // Quest loot (change m10-quest-loot)
         bool questBlankRewards = true;      // Arpg.Quest.BlankRewards (a gear reward becomes its blank at your level)
+        bool questChainRewards = true;      // Arpg.Quest.ChainRewards (m14: a 3+ chain end gives a scaled blue/epic blank)
         bool noBinding = true;              // Arpg.Items.NoBinding (no soulbound: BoP/BoE/BoU items do not bind)
         bool accountProfessions = true;     // Arpg.Professions.AccountWide (professions shared by an account's characters)
 
@@ -229,6 +230,7 @@ namespace Arpg
             suSquareRespawnS = uint32_t(std::max(0, f.GetInt("Arpg.Superunique.SquareRespawn", 600)));
             suSquareLeaveS = uint32_t(std::max(10, f.GetInt("Arpg.Superunique.SquareLeave", 120)));
             questBlankRewards = f.GetBool("Arpg.Quest.BlankRewards", true);
+            questChainRewards = f.GetBool("Arpg.Quest.ChainRewards", true);
             noBinding = f.GetBool("Arpg.Items.NoBinding", true);
             accountProfessions = f.GetBool("Arpg.Professions.AccountWide", true);
             wbBaseMaterials = std::clamp(f.GetInt("Arpg.Workbench.BaseMaterials", 6), 1, 200);

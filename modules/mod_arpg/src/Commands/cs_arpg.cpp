@@ -48,6 +48,7 @@
 #include "Loot/AuctionRolls.h"
 #include "Loot/LootBeam.h"
 #include "Loot/Blanks.h"
+#include "Loot/QuestChainRewards.h"
 #include "Commands/M9Commands.h"
 #include "Charms/Charms.h"
 #include "World/Shrines.h"
@@ -391,6 +392,11 @@ public:
             { "for",  &HandleBlankFor,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "buy",  &HandleBlankBuy,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
+        static std::vector<ChatCommand> questChainTable =
+        {
+            { "info",   &HandleQuestChainInfo,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "reward", &HandleQuestChainReward, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+        };
         static std::vector<ChatCommand> imbueTable =
         {
             { "data",    &HandleImbueData,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -407,6 +413,7 @@ public:
         static std::vector<ChatCommand> arpgTable =
         {
             { "blank",   blankTable,      rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "questchain", questChainTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "charm",   Arpg::Commands::CharmTable(),  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "shrine",  Arpg::Commands::ShrineTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "stacks",  Arpg::Commands::StackTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -514,7 +521,7 @@ public:
         std::string dun = Arpg::Dungeons::LoadInstanceData();
         std::string comp = Arpg::Loot::LoadCompanionModels();
         std::string mounts = Arpg::Loot::LoadMountShop();
-        std::string blanks = Arpg::Loot::LoadBlanks();
+        std::string blanks = Arpg::Loot::LoadBlanks() + ", " + Arpg::Loot::LoadQuestChainRewards();
         std::string wskills = Arpg::Character::ApplyAnyWeaponSkills();
         std::string squests = Arpg::Character::LoadStartQuests();
         std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " +
@@ -1457,6 +1464,39 @@ public:
     }
 
     // .arpg blank for <char> <itemId>   the blank that character would get for this item (its loot level and spec)
+    // .arpg questchain info <questId>   is it a chain end (m14), its zone, quality, chain length
+    static bool HandleQuestChainInfo(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1)
+            return Fail(handler, "usage: .arpg questchain info <questId>");
+        handler->PSendSysMessage("ok %s", Arpg::Loot::DescribeQuestChain(uint32(atoi(t[0].c_str()))).c_str());
+        return true;
+    }
+
+    // .arpg questchain reward <char> <questId>   completes and hands in the quest for real (Player::RewardQuest, like
+    // .quest reward; any earlier completion is forgotten first, so tests can repeat it) -> the OnQuestRewarded path.
+    static bool HandleQuestChainReward(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg questchain reward <char> <questId>");
+        if (!p || t.size() != 2)
+            return p ? Fail(handler, "usage: .arpg questchain reward <char> <questId>") : false;
+        uint32 id = uint32(atoi(t[1].c_str()));
+        Quest const* quest = sObjectMgr->GetQuestTemplate(id);
+        if (!quest)
+            return Fail(handler, "no such quest");
+        p->RemoveActiveQuest(id, false);
+        p->RemoveRewardedQuest(id);
+        p->AddQuest(quest, nullptr);
+        p->CompleteQuest(id);
+        if (p->GetQuestStatus(id) != QUEST_STATUS_COMPLETE)
+            return Fail(handler, "could not complete the quest");
+        p->RewardQuest(quest, 0, p);
+        handler->PSendSysMessage("ok rewarded quest=%u status=%u", id, uint32(p->GetQuestStatus(id)));
+        return true;
+    }
+
     static bool HandleBlankFor(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);

@@ -1,0 +1,65 @@
+# Quest chain rewards (change m14-quest-chain-rewards, owner 2026-12-01). Needs Arpgtest online.
+# The last quest of a 3+ chain in a zone gives a blank on top of its rewards: blue at the player's level capped at the quest
+# zone's max level; epic for the longest chain per faction of zones starting above 80. Dailies / class quests: nothing.
+# .arpg questchain reward completes and hands in the quest for real (Player::RewardQuest -> OnQuestRewarded).
+> .arpg test setup Arpgtest 30 elwynn-wilds
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg config set Arpg.Quest.ChainRewards 1
+? ok
+
+# The table: an Elwynn chain end (zone 12, levels 3-10) and the Timeless Isle capstone (epic).
+> .arpg questchain info 26396
+? ok quest=26396 zone=12 zone_max=10 quality=3 chain=\d+
+> .arpg questchain info 33379
+? ok quest=33379 zone=6757 zone_max=90 quality=4
+> .arpg questchain info 30190
+? ok quest=30190 not a chain end
+
+# Blue, capped at Elwynn's level 10 for a level-30 character.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg questchain reward Arpgtest 26396
+? ok rewarded quest=26396
+> .arpg test events Arpgtest
+? quest chain reward quest=26396 zone=12 quality=3 level=10 item=71\d+
+
+# A daily (Vale of Eternal Blossoms) and a Warrior class quest: no chain reward.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg questchain reward Arpgtest 30190
+? ok rewarded quest=30190
+> .arpg questchain reward Arpgtest 28757
+? ok rewarded quest=28757
+> .arpg test events Arpgtest
+! quest chain reward
+
+# Switched off: nothing.
+> .arpg config set Arpg.Quest.ChainRewards 0
+? ok
+> .arpg questchain reward Arpgtest 26396
+? ok rewarded quest=26396
+> .arpg test events Arpgtest
+! quest chain reward
+> .arpg config set Arpg.Quest.ChainRewards 1
+? ok
+
+# Epic at level 90 from the Timeless Isle capstone.
+> .arpg test setup Arpgtest 90 elwynn-wilds
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg questchain reward Arpgtest 33379
+? ok rewarded quest=33379
+> .arpg test events Arpgtest
+? quest chain reward quest=33379 zone=6757 quality=4 level=90 item=71\d+
+
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 0
+? ok

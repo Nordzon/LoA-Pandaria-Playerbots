@@ -461,6 +461,10 @@ namespace Arpg::Monsters
             out = "unknown or disabled shape " + shape;
             return false;
         }
+        // Forced (tests / owner): the mechanic wins over a pool skill the Superunique is casting right now - the carrier
+        // would be refused (casting=0, 2026-12-01: test 73 forced one mid-Smite). The natural path waits instead.
+        if (c && c->HasUnitState(UNIT_STATE_CASTING))
+            c->InterruptNonMeleeSpells(true);
         return Start(p, c, def, interruptible, out);
     }
 

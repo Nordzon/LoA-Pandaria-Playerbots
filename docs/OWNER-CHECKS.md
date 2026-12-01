@@ -15,6 +15,14 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7: "all 
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## Z. New 2026-12-01 - quest chain rewards (after the restart)
+1. Finish the last quest of a quest chain (3+ quests) in any zone: besides its normal reward a **blue** item lands in your
+   bags ("Chain complete! Your reward: [...]"), at your level but no higher than the zone's top level. The quest text says
+   "Chain reward: a Blue item at your level." at the bottom. (Quest text the client already cached may need a new session.)
+2. In Cataclysm / Pandaria zones the zone's main story chain (one per faction) ends with an **epic** instead.
+3. Check one: `.arpg questchain info <questId>` tells whether a quest is a chain end and what it gives.
+> Result:
+
 ## Y. New 2026-12-01 00:15 - smaller shrines (live)
 1. Shrines are a quarter of their old size (no camera snap when you walk past). Still too big / too small? Say a number:
    `.arpg config set Arpg.Shrine.Scale 0.25` tries it live.

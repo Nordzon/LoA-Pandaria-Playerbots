@@ -34,6 +34,7 @@
 #include "Loot/AuctionRolls.h"
 #include "Loot/LootBeam.h"
 #include "Loot/Blanks.h"
+#include "Loot/QuestChainRewards.h"
 #include "Charms/Charms.h"
 #include "World/Shrines.h"
 #include "Monsters/TreasureGoblin.h"
@@ -79,6 +80,7 @@ namespace
             Arpg::Loot::LoadCompanionModels();
             Arpg::Loot::LoadMountShop();
             Arpg::Loot::LoadBlanks();
+            Arpg::Loot::LoadQuestChainRewards();
             Arpg::Character::ApplyAnyWeaponSkills();
             Arpg::Character::LoadStartQuests();
             Arpg::Charms::LoadCharmData();
@@ -110,6 +112,7 @@ void AddSC_mod_arpg()
     Arpg::Dungeons::InstallInstanceScaling();
     Arpg::Loot::InstallLootPet();
     Arpg::Loot::InstallBlanks();
+    Arpg::Loot::InstallQuestChainRewards();   // m14: 3+ quest chain ends give a scaled blue/epic blank
     Arpg::Character::InstallAnyWeapon();
     Arpg::Character::InstallStartQuests();
     Arpg::Loot::InstallAffixDisplayRepair();
