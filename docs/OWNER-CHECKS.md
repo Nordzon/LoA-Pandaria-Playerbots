@@ -15,6 +15,11 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## AG. New 2026-12-01 - no holiday eggs in GatherMate2 (addon only, no server restart)
+1. In game type `/reload` (or log in again). Chat should say "ArpgGatherData: imported 44813 nodes ...".
+2. Kharanos minimap: the pink "Brightly Colored Egg" pile is gone; ore and herb nodes are still there.
+3. Report: eggs gone yes/no, any other node type missing.
+
 ## AF. New 2026-12-01 - loot companion steps off the corpse (live since 16:28)
 1. Kill a few mobs with quest drops: after the companion loots the last corpse it walks back next to you (about 2 yards,
    behind-left), so the quest loot on the corpse is clickable. `.arpg lootpet info <name>` shows dist=.

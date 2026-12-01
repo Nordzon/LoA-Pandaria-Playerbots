@@ -1,6 +1,6 @@
 -- ArpgGatherData (owner 2026-11-28): our server's own node spawns -> GatherMate2. At login, once per data version, every node
 -- in Data.lua is injected with GatherMate2's own InjectNode (types whose database you locked in GatherMate2 are skipped;
--- nodes you already have stay). Data.lua is generated from the world DB (modules/mod_arpg/sql/tools/gen_gather_data.py).
+-- nodes you already have stay; holiday-only spawns listed in Data.lua `remove` are deleted). Data.lua is generated from the world DB (modules/mod_arpg/sql/tools/gen_gather_data.py).
 --   /arpggather          show counts and whether this version was imported
 --   /arpggather import   import again (e.g. after clearing GatherMate2's database)
 local frame = CreateFrame("Frame")
@@ -23,6 +23,15 @@ local function Import()
     local counts, total = {}, 0
     for _, nodeType in ipairs(TYPES) do
         local n = 0
+        -- holiday-only spawns (Noblegarden eggs etc.) imported by older data versions: delete them first
+        local gone = data.remove and data.remove[nodeType]
+        if gone and not locks[nodeType] then
+            for zone, list in pairs(gone) do
+                for i = 1, #list do
+                    gm:DeleteNode(zone, list[i], nodeType)
+                end
+            end
+        end
         if data[nodeType] and not locks[nodeType] then
             for zone, list in pairs(data[nodeType]) do
                 for i = 1, #list, 2 do

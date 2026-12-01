@@ -1,0 +1,4 @@
+- [x] Generator: drop event-linked spawns, emit `remove` list (permanent spots of the same type never removed)
+- [x] Addon: DeleteNode for `remove` before InjectNode
+- [x] Regenerate Data.lua (44,813 nodes, 3,367 holiday spawns removed), install addons
+- [x] Manual check: OWNER-CHECKS AG

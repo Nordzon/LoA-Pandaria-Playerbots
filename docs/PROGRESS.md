@@ -4,6 +4,9 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-01 17:05) no active change.** m10c-gather-no-holiday DONE: GatherMate2 data drops holiday spawns
+  (3,367, mostly Noblegarden eggs) and deletes earlier-imported ones; addon reinstalled, owner just `/reload`s.
+  Committed, pushed, archived. **Next:** OWNER-CHECKS AG/AF/AE/AD/AC/AB/AA/Z.
 - **NOW (2026-12-01 16:50) no active change.** m2c-lootpet-return DONE: the loot companion walks back beside the player after
   its last corpse (it sat on corpses, blocking quest loot). Full run all pass except 34 (anchor `$` in the new check; fixed,
   34 alone ALL OK). Committed, pushed, archived. **Next:** OWNER-CHECKS AF/AE/AD/AC/AB/AA/Z.
@@ -157,6 +160,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-01 17:05 m10c-gather-no-holiday: GatherMate2 data skips game-event spawns (Noblegarden eggs) and removes old imports.
 - 2026-12-01 16:50 m2c loot companion walks back beside the player after looting; full run + 34 alone OK (owner restart agreed).
 - 2026-12-01 15:55 m15b follow-up: Wandering Isle weapon racks are class phases (592 Warrior); condition now Warrior|DK, applied live + .reload conditions (owner Turak).
 - 2026-12-01 15:35 m15b Pandaren DK Wandering Isle start (Warrior quests 30045/30038); ALL OK + test-dk OK.
