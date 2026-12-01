@@ -1742,6 +1742,7 @@ class TC_GAME_API Player : public Unit, public GridObject<Player>
     QuestGiverStatus GetQuestDialogStatus(Object const* questgiver);
     void RemoveActiveQuest(uint32 quest_id, bool update = true, bool removeFromQuestLog = false);
     void RemoveRewardedQuest(uint32 quest_id, bool update = true);
+    void ArpgMarkQuestRewarded(uint32 quest_id); // ARPG: done without rewards (m15: Death Knights skip class-only steps)
     void SendQuestUpdate(uint32 questId);
     void SendConditionalQuestPOIUpdate();
     void DestroyQuestItems(uint32 questId);

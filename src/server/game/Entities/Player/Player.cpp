@@ -17557,6 +17557,28 @@ void Player::RemoveActiveQuest(uint32 quest_id, bool update /*= true*/, bool /*r
         SendQuestUpdate(quest_id);
 }
 
+// ARPG: marks a quest rewarded without its rewards, XP or scripts (mod_arpg m15: a Death Knight skips the class-only steps of
+// the starting chains, so the next quest of the chain opens up as for any class).
+void Player::ArpgMarkQuestRewarded(uint32 quest_id)
+{
+    if (!sObjectMgr->GetQuestTemplate(quest_id) || m_RewardedQuests.count(quest_id))
+        return;
+    if (GetQuestStatus(quest_id) != QUEST_STATUS_NONE)
+        RemoveActiveQuest(quest_id, true, true);
+    m_RewardedQuests.insert(quest_id);
+    m_RewardedQuestsSave[quest_id] = true;
+    if (uint32 questBit = GetQuestUniqueBitFlag(quest_id))
+    {
+        _completedQuestBits.set(questBit - 1);
+        WorldPacket data(SMSG_SET_QUEST_COMPLETED_BIT, 4);
+        data << uint32(questBit);
+        SendDirectMessage(&data);
+    }
+    PhaseUpdateData phaseUpdateData;
+    phaseUpdateData.AddQuestUpdate(quest_id);
+    phaseMgr.NotifyConditionChanged(phaseUpdateData);
+}
+
 void Player::RemoveRewardedQuest(uint32 quest_id, bool update /*= true*/)
 {
     RewardedQuestSet::iterator rewItr = m_RewardedQuests.find(quest_id);

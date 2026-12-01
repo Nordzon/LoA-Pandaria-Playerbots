@@ -75,6 +75,7 @@ namespace Arpg
         bool gatherAnySkill = true;         // Arpg.Gather.AnySkill (herbs / ore / fishing at any skill: below = no loot, skill-up)
         int materialMultMin = 2;            // Arpg.Loot.MaterialMultMin (trade goods in loot x min..max, rolled per stack)
         int materialMultMax = 4;            // Arpg.Loot.MaterialMultMax
+        bool dkLevelOne = true;             // Arpg.DeathKnight.LevelOne (m15: DK spell levels, plate at 40, quest skip, outfit)
         int nextTierMin = 1;                // Arpg.Gather.NextTierMin (m10b: next tier's material from a gather / skin)
         int nextTierMax = 4;                // Arpg.Gather.NextTierMax (0 = off)
         uint32_t craftYellowExtend = 25;    // Arpg.Craft.YellowExtend (recipes stay yellow this many skill points longer)
@@ -215,6 +216,7 @@ namespace Arpg
             gatherAnySkill = f.GetBool("Arpg.Gather.AnySkill", true);
             materialMultMin = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMin", 2), 1, 20);
             materialMultMax = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMax", 4), materialMultMin, 20);
+            dkLevelOne = f.GetBool("Arpg.DeathKnight.LevelOne", true);
             nextTierMin = std::clamp(f.GetInt("Arpg.Gather.NextTierMin", 1), 1, 50);
             nextTierMax = std::clamp(f.GetInt("Arpg.Gather.NextTierMax", 4), 0, 50);
             craftYellowExtend = uint32_t(std::clamp(f.GetInt("Arpg.Craft.YellowExtend", 25), 0, 600));
@@ -293,7 +295,7 @@ namespace Arpg
                                   "Arpg.Companion.FreeRespec",
                                   "Arpg.Affix.HealProcCooldown", "Arpg.Affix.HealNovaCooldown",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
-                                  "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
+                                  "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend" })
                 if (key.rfind(p, 0) == 0)
                     return true;

@@ -557,6 +557,10 @@ Arpg.Loot.ClassDropPct = 25
 #    Arpg.Gather.NextTierMin/Max (m10b, owner 2026-12-01) a gather / skin loot also gives Min..Max of the NEXT tier's
 #    material (one tier up, arpg_gather_next_tier: copper -> tin, light -> medium leather, ...) from that tier's level.
 #    NextTierMax 0 = off.
+#    Arpg.DeathKnight.LevelOne (m15, owner 2026-12-01) 1 = Death Knight spells at the levels of arpg_dk_spell_level
+#    (gen_dk_spell_levels.py), Plate Mail from 40, Deathknell class-only steps skipped (arpg_dk_quest_skip), the race's Warrior
+#    outfit at creation. Level 1 start itself: StartHeroicPlayerLevel 1 (write-confs) + playercreateinfo (SQL).
+Arpg.DeathKnight.LevelOne = 1
 Arpg.Gather.NextTierMin = 1
 Arpg.Gather.NextTierMax = 4
 Arpg.Gather.AnySkill = 1

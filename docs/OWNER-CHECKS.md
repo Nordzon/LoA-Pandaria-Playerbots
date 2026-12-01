@@ -15,6 +15,15 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## AC. New 2026-12-01 - Death Knights from level 1 (after the restart, the client patch reinstall AND a full client restart)
+1. Create a Death Knight: no level-55 character needed. Horde race -> Deathknell, Alliance race -> Coldridge Valley,
+   Pandaren -> Wandering Isle; level 1, the race's Warrior starter gear (also in the creation preview).
+2. Spellbook: Plague Strike + Death Coil at 1, Icy Touch 3, Death Grip 5 ... specialization at 10, Death Gate 20 (all
+   levels in openspec/changes/archive/...m15.../design.md). Talent window: tiers at 15/30/45.
+3. Undead start: after "Scourge on our Perimeter" you get "Novice Elreth" straight away (no class scroll / trainer step).
+4. Plate from 40 (mail before).
+> Result:
+
 ## AB. New 2026-12-01 - next-tier materials from gathering (after the restart)
 1. At level 25 in Hillsbrad: a copper vein also gives 1-4 Tin Ore; skinning a light-leather beast also gives 1-4 Medium
    Leather; Peacebloom / Silverleaf / Earthroot also give Mageroyal (from 15). Only one tier up (tin, not iron).

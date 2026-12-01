@@ -1,4 +1,4 @@
-# m15-death-knight-level-one (DRAFT - waiting for the owner's approval)
+# m15-death-knight-level-one
 
 ## Why
 Owner 2026-12-01: "I want Death knights to be similar to other classes where you start from level 1. We can have them start
@@ -40,3 +40,14 @@ match with available talent points. Show me the plan so I can approve/amend befo
 2. Is the spell table OK (design.md)? E.g. Bone Shield stays at 78, Death Strike moves to 12, Mind Freeze to 18.
 3. Plate from 40 like Warriors, or plate from level 1?
 4. Existing DK characters (bots, if any of yours): unchanged except they may learn spells that moved below their level.
+
+## Owner answers (2026-12-01)
+1. Pandaren DKs start on the Wandering Isle. 2. Spell table as suggested. 3. Mail until 40, plate from 40. 4. No DKs exist.
+
+## Findings while planning the quests
+- Coldridge Valley: the class steps (3106 ... / 24531 ...) are a side branch; nothing after them needs them -> nothing to do.
+- Wandering Isle: "Much to Learn" / "The Lesson of the Iron Staff" have class-free versions (29404 / 29405) -> nothing to do.
+- Deathknell: "Novice Elreth" (28651, given by the class trainers) needs one class quest -> for a DK the Warrior's two
+  steps (3095 Simple Scroll, 24969 Charging into Battle) are marked done without rewards once "Scourge on our Perimeter"
+  (26801) is turned in, and 28651 goes straight into the quest log (`arpg_dk_quest_skip`).
+- Plate: the DK's SkillRaceClassInfo row for Plate Mail (906) has ReqLevel 0 (Warrior/Paladin 40) -> set to 40 at startup.

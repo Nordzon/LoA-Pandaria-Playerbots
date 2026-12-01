@@ -19,3 +19,4 @@ UniqueAlert.lua
 Workbench.lua
 Imbue.lua
 Mechanics.lua
+DeathKnight.lua

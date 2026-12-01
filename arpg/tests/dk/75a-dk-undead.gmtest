@@ -1,0 +1,38 @@
+# Death Knight from level 1, Horde start (change m15-death-knight-level-one). Run by arpg\scripts\test-dk.ps1, which creates
+# an Undead Death Knight "Arpgdk" on the test account and holds it online (not part of the full run: Arpgtest is held there).
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+# Level 1 at Deathknell (Tirisfal), no plate, the level-1 kit only (nothing learned before its new level).
+> .arpg dk info Arpgdk
+? ok class=6 level=1 map=0 zone=(85|5692|6454) plate=0 
+? plague_strike=1 death_grip=0 death_gate=0
+? kit_early=0 
+? skipped=none
+
+# Turning in "Scourge on our Perimeter" (26801) skips the Warrior's class steps and gives "Novice Elreth" (28651).
+> .arpg test events Arpgdk clear
+? ok
+> .arpg questchain reward Arpgdk 26801
+? ok rewarded quest=26801
+> .arpg test events Arpgdk
+? dk skip quest=3095
+? dk skip quest=24969
+? dk add quest=28651
+> .arpg dk info Arpgdk
+? skipped=3095,24969
+
+# Spells come with levels: Death Grip at 5, Death Gate at 20, plate at 40.
+> .character level Arpgdk 12
+~ 1500
+> .arpg dk info Arpgdk
+? ok class=6 level=12 .* plate=0 
+? death_grip=1 death_gate=0
+? kit_early=0 
+> .character level Arpgdk 40
+~ 1500
+> .arpg dk info Arpgdk
+? ok class=6 level=40 .* plate=1 
+? death_gate=1
+? kit_early=0 
+> .arpg config set Arpg.Test.RecordEvents 0
+? ok

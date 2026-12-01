@@ -30,6 +30,15 @@ for things that happen on a timer, such as the scaling tick).
 SOAP has no selected target, so our debug commands always take a player name or GUID. The test
 character `Arpgtest` is created and moved by `.arpg test setup`, so tests don't depend on where you logged off. A second real test character, `Arpgtesttwo` (account ARPGTEST2, password in `headless.local.json` account2/password2), is held online too for the multiplayer tests (55-friends, m8).
 
+## 2b. Extra test scripts: run only when their area changed (owner 2026-12-01)
+`rebuild-and-test.ps1` (unit + every GM file) runs before every commit. The scripts below are NOT part of it (they need their
+own characters online); run one only when the change touched a path in its row (`git diff --name-only` before committing):
+
+| Script | Run when the change touches |
+| --- | --- |
+| `arpg\scripts	est-dk.ps1` (Death Knight per start: level 1, zone, gear, spells, quest skip, plate) | `Character/DeathKnight.*`, `sql/world/*dk*`, `gen_dk_spell_levels.py`, `arpg/tests/dk/`, `Player.{h,cpp}` quest/skill code, `playercreateinfo` SQL, write-confs `Heroic*` keys |
+| `arpg\scripts	est-char-create.ps1` (new race x class pair created with gear) | `gen_any_race_class.py`, `playercreateinfo` SQL, CharBaseInfo / CharStartOutfit in `build-client-patch.py` |
+
 ## 3. Bot scenarios
 LoA-Pandaria-Playerbots ships `.botscenario` GM commands to place, group, queue and probe bots in
 repeatable setups (`modules/mod_playerbots/src/Scenario/`). We use them for party-size scaling and the

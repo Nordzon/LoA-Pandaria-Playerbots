@@ -545,6 +545,59 @@ def build_mpq(files, mpq_path):
         s.SFileCloseArchive(h)
 
 
+def build_dk_spell_levels(path_out):
+    """SpellLevels.dbc with the Death Knight levels of arpg_dk_spell_level (m15-death-knight-level-one): the spellbook shows
+    when each spell comes. Fields: ID, SpellID, Difficulty, BaseLevel, MaxLevel, SpellLevel. Same rows mod_arpg puts into
+    the server's SpellInfo."""
+    if not conf_int('Arpg.DeathKnight.LevelOne', 1):
+        return 0
+    levels = {int(r[0]): int(r[1]) for r in db_rows('SELECT spell_id, level FROM arpg_dk_spell_level')}
+    d, n, f, sz = read_dbc('SpellLevels.dbc')
+    out = bytearray(d)
+    changed = 0
+    for i in range(n):
+        off = 20 + i * sz
+        row = list(struct.unpack_from('<%dI' % f, out, off))
+        if row[1] in levels:
+            row[5] = levels[row[1]]
+            row[3] = min(row[3], row[5])
+            struct.pack_into('<%dI' % f, out, off, *row)
+            changed += 1
+    open(path_out, 'wb').write(out)
+    return changed
+
+
+def build_dk_outfits(path_out):
+    """CharStartOutfit.dbc: Death Knight rows show the race's Warrior outfit at character creation (the server gives the
+    same items, m15); a race without a DK row (Pandaren) gets one. 304-byte records: ID, race/class/sex/outfit bytes,
+    ItemID[24], DisplayItemID[24], InventoryType[24], PetDisplayID, PetFamilyID."""
+    if not conf_int('Arpg.DeathKnight.LevelOne', 1):
+        return 0
+    d = open(os.path.join(SERVER_DBC_DIR, 'CharStartOutfit.dbc'), 'rb').read()
+    magic, n, f, sz, ssz = struct.unpack('<4s4I', d[:20])
+    assert magic == b'WDBC' and sz == 304, 'unexpected CharStartOutfit layout'
+    recs = [bytearray(d[20 + i * sz:20 + (i + 1) * sz]) for i in range(n)]
+    strings = d[20 + n * sz:]
+    key = lambda r: (r[4], r[5], r[6])   # race, class, sex
+    warrior = {(r[4], r[6]): r for r in recs if r[5] == 1}
+    dk = {(r[4], r[6]): r for r in recs if r[5] == 6}
+    next_id = max(struct.unpack_from('<I', r, 0)[0] for r in recs) + 1
+    changed = 0
+    for (race, sex), w in sorted(warrior.items()):
+        r = dk.get((race, sex))
+        if r is None:
+            r = bytearray(w)
+            struct.pack_into('<I', r, 0, next_id)
+            next_id += 1
+            r[5] = 6
+            recs.append(r)
+        r[8:296] = w[8:296]
+        changed += 1
+    head = struct.pack('<4s4I', b'WDBC', len(recs), f, sz, ssz)
+    open(path_out, 'wb').write(head + b''.join(bytes(r) for r in recs) + strings)
+    return changed
+
+
 def main():
     if '--remove' in sys.argv:
         if os.path.exists(TARGET):
@@ -577,6 +630,14 @@ def main():
     locks = build_gather_locks(lock_dbc)
     if locks:
         files[b'DBFilesClient\\Lock.dbc'] = lock_dbc
+    dk_levels = os.path.join(OUT_DIR, 'SpellLevels.client.dbc')
+    dk_spells = build_dk_spell_levels(dk_levels)
+    if dk_spells:
+        files[b'DBFilesClient\\SpellLevels.dbc'] = dk_levels
+    dk_outfit = os.path.join(OUT_DIR, 'CharStartOutfit.client.dbc')
+    dk_outfits = build_dk_outfits(dk_outfit)
+    if dk_outfits:
+        files[b'DBFilesClient\\CharStartOutfit.dbc'] = dk_outfit
     levelup = build_levelup_mute(files)
     unbound = build_no_binding(files)
     spells = 0
@@ -599,6 +660,7 @@ def main():
     print(f'  + no soulbound: {unbound} items do not bind (Item-sparse.db2)' if unbound else '  + binding: stock')
     print(f'  + level-up glow hidden, {levelup} level-up sounds muted' if levelup else '  + level-up effect: stock')
     print(f'  + Lock: {locks} herb / ore / fishing skill requirements lifted (gather anywhere)')
+    print(f'  + Death Knights: {dk_spells} spell levels, {dk_outfits} start outfits (m15)')
     print(f'  + weapon skills: widened={wskills[0]} mainhand={wskills[1]} (server prints the same on startup)' if wskills
           else '  + weapon skills: off (Arpg.AnyWeapon.Skills 0)')
     if '--install' in sys.argv:

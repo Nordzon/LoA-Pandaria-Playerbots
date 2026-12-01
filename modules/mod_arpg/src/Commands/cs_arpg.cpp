@@ -49,6 +49,7 @@
 #include "Loot/LootBeam.h"
 #include "Loot/Blanks.h"
 #include "Loot/QuestChainRewards.h"
+#include "Character/DeathKnight.h"
 #include "Commands/M9Commands.h"
 #include "Charms/Charms.h"
 #include "World/Shrines.h"
@@ -393,6 +394,11 @@ public:
             { "for",  &HandleBlankFor,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "buy",  &HandleBlankBuy,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
+        static std::vector<ChatCommand> dkTable =
+        {
+            { "info", &HandleDkInfo, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "skip", &HandleDkSkip, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+        };
         static std::vector<ChatCommand> questChainTable =
         {
             { "info",   &HandleQuestChainInfo,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -416,6 +422,7 @@ public:
         {
             { "blank",   blankTable,      rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questchain", questChainTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "dk",      dkTable,         rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "charm",   Arpg::Commands::CharmTable(),  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "shrine",  Arpg::Commands::ShrineTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "stacks",  Arpg::Commands::StackTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -523,7 +530,7 @@ public:
         std::string dun = Arpg::Dungeons::LoadInstanceData();
         std::string comp = Arpg::Loot::LoadCompanionModels();
         std::string mounts = Arpg::Loot::LoadMountShop();
-        std::string blanks = Arpg::Loot::LoadBlanks() + ", " + Arpg::Loot::LoadQuestChainRewards();
+        std::string blanks = Arpg::Loot::LoadBlanks() + ", " + Arpg::Loot::LoadQuestChainRewards() + ", " + Arpg::Character::LoadDeathKnight();
         std::string wskills = Arpg::Character::ApplyAnyWeaponSkills();
         std::string squests = Arpg::Character::LoadStartQuests();
         std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " +
@@ -1481,6 +1488,28 @@ public:
     }
 
     // .arpg blank for <char> <itemId>   the blank that character would get for this item (its loot level and spec)
+    // .arpg dk info <char>   m15 Death Knight state (level, zone, plate, kit spells known / due / too early, skipped quests)
+    static bool HandleDkInfo(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg dk info <char>");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok %s", Arpg::Character::DescribeDeathKnight(p).c_str());
+        return true;
+    }
+
+    // .arpg dk skip <char>   runs the class-step skip now (it also runs at login and on every quest reward)
+    static bool HandleDkSkip(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg dk skip <char>");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok dk skip changes=%d", Arpg::Character::RunDeathKnightQuestSkip(p));
+        return true;
+    }
+
     // .arpg questchain info <questId>   is it a chain end (m14), its zone, quality, chain length
     static bool HandleQuestChainInfo(ChatHandler* handler, char const* args)
     {

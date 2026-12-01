@@ -417,6 +417,14 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   quests (Shadowglen: sigil -> class trainer -> "Priestess of the Moon"; Northshire splits every step by class). A new pair
   borrows the Warrior's class quests of its starting zone (`arpg_quest_proxy`, `sql/tools/gen_start_quests.py`); steps at a
   class trainer complete on accept. `Arpg.StartQuests.Enabled` (1). Not covered: Death Knight start, level 10+ class quests.
+- **Death Knights from level 1 (m15, owner 2026-12-01):** level 1 (`StartHeroicPlayerLevel` 1, no level-55 character
+  needed, up to 10 per realm); start: Horde races Deathknell (the Undead chain), Alliance races Coldridge Valley (Dun
+  Morogh), Pandaren the Wandering Isle. Class-only steps: Deathknell's Warrior steps count as done once "Scourge on our
+  Perimeter" is turned in and "Novice Elreth" goes into the log (`arpg_dk_quest_skip`); Coldridge (side branch) and the
+  Wandering Isle (class-free versions) need nothing. Spells: `arpg_dk_spell_level` (gen_dk_spell_levels.py; kit over 1-8,
+  specialization at 10, the rest 12-78 in order, 80+ unchanged; client SpellLevels.dbc in the patch). Talents 15/30/45/
+  60/75/90 (ArpgUI DeathKnight.lua fixes the client window). Mail until 40, plate from 40. The race's Warrior outfit
+  (server at creation + client preview). `Arpg.DeathKnight.LevelOne` (1). Check: `arpg\scripts	est-dk.ps1`.
 
 ### 4.10 Bots (m7, last)
 - *Implemented 2026-11-26:* 500 random bots (write-confs default). Dungeon Finder any level = upstream's switches, set by
