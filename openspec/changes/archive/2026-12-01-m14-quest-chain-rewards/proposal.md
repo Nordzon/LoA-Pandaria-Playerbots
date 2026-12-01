@@ -28,7 +28,7 @@ professions quests and the like stay as-is."
 - Numbers: `Arpg.Quest.ChainRewards` (1); per-quest quality in the SQL table (owner may edit any row).
 - `.arpg questchain info <quest>`, `.arpg questchain reward <char> <quest>` (runs the real reward path), GM test, unit tests.
 
-## Interpretation (stated to the owner, easy to change in SQL)
+## Interpretation (owner confirmed 2026-12-01: "both interpretations are fine, keep them")
 - Zones above 80: their other chain ends still give a Blue; only the longest chain per faction gives the Purple.
 - "80+" zone = the zone range starts above 80 (81+); Icecrown / Storm Peaks (80) stay Blue, matching "min level 80 or lower
   gives Blue".

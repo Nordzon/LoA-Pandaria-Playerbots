@@ -6,7 +6,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 ## Now
 - **NOW (2026-12-01 08:55) no active change.** m14-quest-chain-rewards DONE: ALL OK (full run incl. 74, 134 unit tests),
   committed, pushed, archived. Fixed on the way: forced mechanic refused mid pool-skill cast (test 73). **Next:** owner
-  OWNER-CHECKS Z (quest chains) + Y (shrines); open: answer on the two interpretations (other 81+ chain ends blue; "80+" = 81+).
+  OWNER-CHECKS Z (quest chains) + Y (shrines). Owner confirmed both m14 interpretations (other 81+ chain ends blue; "80+" = 81+).
 - **NOW (2026-11-30 23:30) no active change.** m13-superunique-mechanics DONE: full run 45/46 + 73 alone OK after fixes
   (root during the cast - carrier interrupt flags include movement; completion = still casting 0.3 s before the end;
   square/triangle circles enlarged so the 95% hit zone covers the middle; Mechanics.cpp M() returned a reference into the
@@ -137,6 +137,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-01 owner confirmed m14 interpretations (81+ zones: only the main chain epic; "80+" zone = range starts at 81).
 - 2026-12-01 08:53 ALL OK (m14 + 73 fix), committed, pushed, m14 archived.
 - 2026-12-01 08:34 full run: 74 PASS, 73 FAIL (forced mechanic refused while the Superunique was mid pool-skill cast - a leftover square Superunique started the fight); fix: ForceMechanic interrupts the current cast first; rerun started.
 - 2026-12-01 08:15 m14-quest-chain-rewards built (generator: same-zone chains of 3+, 1,211 ends / 25 epic capstones; reward blank at min(level, zone max)); full run started.
