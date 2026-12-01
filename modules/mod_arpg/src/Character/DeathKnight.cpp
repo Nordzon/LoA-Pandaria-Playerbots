@@ -120,6 +120,25 @@ namespace Arpg::Character
                 }
         }
 
+        // A Death Knight spell known before its level (the core casts Frost Presence on every new DK from
+        // playercreateinfo_cast_spell, which also teaches it): unlearn it and drop its aura until the level comes.
+        void RemoveEarlySpells(Player* p)
+        {
+            std::map<uint32, uint32> levels;
+            {
+                std::lock_guard<std::mutex> l(g_lock);
+                levels = g_spellLevel;
+            }
+            for (auto const& [spell, level] : levels)
+                if (level > p->GetLevel() && (p->HasSpell(spell) || p->HasAura(spell)))
+                {
+                    p->RemoveAurasDueToSpell(spell);
+                    if (p->HasSpell(spell))
+                        p->RemoveSpell(spell, false, false);
+                    Rec(p, "dk unlearn early spell=" + std::to_string(spell) + " level=" + std::to_string(level));
+                }
+        }
+
         class DeathKnightPlayerScript : public PlayerScript
         {
         public:
@@ -131,6 +150,7 @@ namespace Arpg::Character
                     return;
                 if (player->GetLevel() < 55)
                     ReplaceAcherusOutfit(player);
+                RemoveEarlySpells(player);
                 LearnQuestTaught(player);
                 RunDeathKnightQuestSkip(player);
             }
@@ -138,7 +158,10 @@ namespace Arpg::Character
             void OnLevelChanged(Player* player, uint8 /*oldLevel*/) override
             {
                 if (Enabled() && player->GetClass() == CLASS_DEATH_KNIGHT)
+                {
+                    RemoveEarlySpells(player);
                     LearnQuestTaught(player);
+                }
             }
 
             void OnQuestRewarded(Player* player, Quest const* /*quest*/) override
@@ -277,6 +300,7 @@ namespace Arpg::Character
             std::to_string(player->GetMapId()) + " zone=" + std::to_string(player->GetZoneId()) + " plate=" +
             (player->HasSkill(PlateMailSkill) ? "1" : "0") + " kit_known=" + std::to_string(known) + " kit_due=" +
             std::to_string(due) + " kit_early=" + std::to_string(early) + " plague_strike=" + (player->HasSpell(45462) ? "1" : "0") +
+            " presence_aura=" + (player->HasAura(48266) ? "frost" : player->HasAura(48263) ? "blood" : player->HasAura(48265) ? "unholy" : "none") +
             " death_grip=" + (player->HasSpell(49576) ? "1" : "0") + " death_gate=" + (player->HasSpell(50977) ? "1" : "0") +
             " skipped=" + (skipped.empty() ? "none" : skipped);
     }

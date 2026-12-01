@@ -4,6 +4,12 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-01 15:10) no active change.** m14b-chain-and-dk-fixes DONE: chain blues need 5+ own quests (1,211 -> 399
+  ends), DK blanks mail before 40 (daggers came from the plate fallback), early DK spells/auras (Frost Presence create-cast)
+  removed at login / level change. Full run ALL OK 14:58, test-dk ALL OK (2nd run), committed, pushed, archived.
+  **Open:** worldserver crash 14:59:43 during the first test-dk run (core: Map::RemoveFromMap<Creature> -> shared-vision
+  player dangling, Wandering Isle, seconds after the headless hold was killed and Arpgdk erased); not reproduced on rerun.
+  Watch for it; if it repeats, test-dk should log out cleanly before `.character erase`. **Next:** OWNER-CHECKS AD/AC/AB/AA/Z.
 - **NOW (2026-12-01 13:10) no active change.** m15-death-knight-level-one DONE: full run ALL OK + test-dk.ps1 ALL OK
   (3 starts), client patch installed, committed, pushed, archived. Fixed during tests: outfit swap moved to first login (the
   core saves before its create hook), quest-taught spells (Death Gate, Runeforging, runes) taught by level. **Next:**
@@ -145,6 +151,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-01 15:10 m14b: chain blues 5+ own quests (399 ends), DK blanks mail <40, early Frost Presence removed; ALL OK + test-dk OK; one core crash in test-dk (not reproduced).
 - 2026-12-01 13:10 m15 DK from level 1 done (ALL OK + test-dk ALL OK), client patch installed, committed, pushed; TESTING.md 2b: extra scripts only when their paths change.
 - 2026-12-01 12:10 m15 DK level 1 coded (owner approved plan); build next.
 - 2026-12-01 11:15 m15 DK-from-level-1 plan drafted (start zones, class-step skip, spell levels 1-87, talents, gear) for owner approval.

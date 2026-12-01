@@ -29,8 +29,7 @@ namespace Arpg::Core
     {
         switch (classId)
         {
-            case 1: case 2: return level >= 40 ? 4 : 3;
-            case 6: return 4;
+            case 1: case 2: case 6: return level >= 40 ? 4 : 3;   // DK: mail before 40 (m15, plate at 40)
             case 3: case 7: return level >= 40 ? 3 : 2;
             case 4: case 10: case 11: return 2;
             default: return 1;

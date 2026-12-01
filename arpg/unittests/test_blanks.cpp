@@ -27,6 +27,7 @@ TEST(blank_armor_type_by_class_and_level)
     CHECK_EQ(ArmorSubclassForClass(1, 39), 3);            // warrior: mail before 40
     CHECK_EQ(ArmorSubclassForClass(1, 40), 4);
     CHECK_EQ(ArmorSubclassForClass(6, 55), 4);            // death knight
+    CHECK_EQ(ArmorSubclassForClass(6, 6), 3);             // death knight from level 1: mail before 40 (m15)
     CHECK_EQ(ArmorSubclassForClass(3, 20), 2);            // hunter: leather before 40
     CHECK_EQ(ArmorSubclassForClass(7, 90), 3);
     CHECK_EQ(ArmorSubclassForClass(10, 20), 2);           // monk

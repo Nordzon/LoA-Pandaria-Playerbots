@@ -5,7 +5,7 @@
 # Level 1 at Deathknell (Tirisfal), no plate, the level-1 kit only (nothing learned before its new level).
 > .arpg dk info Arpgdk
 ? ok class=6 level=1 map=0 zone=(85|5692|6454) plate=0 
-? plague_strike=1 death_grip=0 death_gate=0
+? plague_strike=1 presence_aura=none death_grip=0 death_gate=0
 ? kit_early=0 
 ? skipped=none
 

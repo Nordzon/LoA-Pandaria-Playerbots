@@ -15,6 +15,15 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## AD. New 2026-12-01 - fewer chain blues, DK armour type, no early Frost Presence (after the restart)
+1. Chain blues only at the end of chains of 5+ quests, and a quest counts for one chain only: Coldridge Valley now pays
+   out once, on "Pack Your Bags" (was three times). All zones: 399 chain ends instead of 1,211.
+2. A Death Knight under 40 gets mail chain/blank rewards (plate from 40), so rewards spread over the gear slots instead of
+   falling back to the dagger you hold.
+3. Moyrok: log in -> Frost Presence (aura and spell) is gone until level 8, Blood Presence at 10, Unholy at 40.
+   `.arpg dk info Moyrok` shows presence_aura=none.
+> Result:
+
 ## AC. New 2026-12-01 - Death Knights from level 1 (after the restart, the client patch reinstall AND a full client restart)
 1. Create a Death Knight: no level-55 character needed. Horde race -> Deathknell, Alliance race -> Coldridge Valley,
    Pandaren -> Wandering Isle; level 1, the race's Warrior starter gear (also in the creation preview).
@@ -41,7 +50,7 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 > Result:
 
 ## Z. New 2026-12-01 - quest chain rewards (after the restart)
-1. Finish the last quest of a quest chain (3+ quests) in any zone: besides its normal reward a **blue** item lands in your
+1. Finish the last quest of a quest chain (5+ quests, see AD) in any zone: besides its normal reward a **blue** item lands in your
    bags ("Chain complete! Your reward: [...]"), at your level but no higher than the zone's top level. The quest text says
    "Chain reward: a Blue item at your level." at the bottom. (Quest text the client already cached may need a new session.)
 2. In Cataclysm / Pandaria zones the zone's main story chain (one per faction) ends with an **epic** instead.

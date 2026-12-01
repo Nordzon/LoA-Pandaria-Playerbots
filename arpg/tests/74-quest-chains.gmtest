@@ -1,5 +1,5 @@
 # Quest chain rewards (change m14-quest-chain-rewards, owner 2026-12-01). Needs Arpgtest online.
-# The last quest of a 3+ chain in a zone gives a blank on top of its rewards: blue at the player's level capped at the quest
+# The last quest of a 5+ chain in a zone (each quest counted for one chain end only) gives a blank on top of its rewards: blue at the player's level capped at the quest
 # zone's max level; epic for the longest chain per faction of zones starting above 80. Dailies / class quests: nothing.
 # .arpg questchain reward completes and hands in the quest for real (Player::RewardQuest -> OnQuestRewarded).
 > .arpg test setup Arpgtest 30 elwynn-wilds
@@ -12,20 +12,28 @@
 ? ok
 
 # The table: an Elwynn chain end (zone 12, levels 3-10) and the Timeless Isle capstone (epic).
-> .arpg questchain info 26396
-? ok quest=26396 zone=12 zone_max=10 quality=3 chain=\d+
+> .arpg questchain info 114
+? ok quest=114 zone=12 zone_max=10 quality=3 chain=\d+
 > .arpg questchain info 33379
 ? ok quest=33379 zone=6757 zone_max=90 quality=4
 > .arpg questchain info 30190
 ? ok quest=30190 not a chain end
+# Coldridge Valley (owner 2026-12-01: blue daggers every few quests): branches off the valley's one long line no longer pay
+# out; only its last quest does.
+> .arpg questchain info 182
+? ok quest=182 not a chain end
+> .arpg questchain info 3361
+? ok quest=3361 not a chain end
+> .arpg questchain info 24492
+? ok quest=24492 zone=132 .* quality=3 chain=11
 
 # Blue, capped at Elwynn's level 10 for a level-30 character.
 > .arpg test events Arpgtest clear
 ? ok
-> .arpg questchain reward Arpgtest 26396
-? ok rewarded quest=26396
+> .arpg questchain reward Arpgtest 114
+? ok rewarded quest=114
 > .arpg test events Arpgtest
-? quest chain reward quest=26396 zone=12 quality=3 level=10 item=71\d+
+? quest chain reward quest=114 zone=12 quality=3 level=10 item=71\d+
 
 # A daily (Vale of Eternal Blossoms) and a Warrior class quest: no chain reward.
 > .arpg test events Arpgtest clear
@@ -40,8 +48,8 @@
 # Switched off: nothing.
 > .arpg config set Arpg.Quest.ChainRewards 0
 ? ok
-> .arpg questchain reward Arpgtest 26396
-? ok rewarded quest=26396
+> .arpg questchain reward Arpgtest 114
+? ok rewarded quest=114
 > .arpg test events Arpgtest
 ! quest chain reward
 > .arpg config set Arpg.Quest.ChainRewards 1

@@ -1,5 +1,5 @@
 # Death Knight from level 1, Pandaren start: the Wandering Isle (map 860). Run by arpg\scripts\test-dk.ps1.
 > .arpg dk info Arpgdk
 ? ok class=6 level=1 map=860 .* plate=0 
-? plague_strike=1 death_grip=0
+? plague_strike=1 presence_aura=none death_grip=0
 ? kit_early=0 
