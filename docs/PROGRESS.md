@@ -4,6 +4,9 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-01 16:50) no active change.** m2c-lootpet-return DONE: the loot companion walks back beside the player after
+  its last corpse (it sat on corpses, blocking quest loot). Full run all pass except 34 (anchor `$` in the new check; fixed,
+  34 alone ALL OK). Committed, pushed, archived. **Next:** OWNER-CHECKS AF/AE/AD/AC/AB/AA/Z.
 - **NOW (2026-12-01 15:35) no active change.** m15b-dk-pandaren-start DONE: Pandaren DKs get the Warrior's Wandering Isle
   start (30045 via create-cast, sword removed, 30038 open to DKs; create spells re-cast after the outfit swap). Full run
   ALL OK 15:28, test-dk ALL OK (no crash this time), committed, pushed, archived. **Next:** OWNER-CHECKS AE/AD/AC/AB/AA/Z.
@@ -154,6 +157,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-01 16:50 m2c loot companion walks back beside the player after looting; full run + 34 alone OK (owner restart agreed).
 - 2026-12-01 15:55 m15b follow-up: Wandering Isle weapon racks are class phases (592 Warrior); condition now Warrior|DK, applied live + .reload conditions (owner Turak).
 - 2026-12-01 15:35 m15b Pandaren DK Wandering Isle start (Warrior quests 30045/30038); ALL OK + test-dk OK.
 - 2026-12-01 15:10 m14b: chain blues 5+ own quests (399 ends), DK blanks mail <40, early Frost Presence removed; ALL OK + test-dk OK; one core crash in test-dk (not reproduced).

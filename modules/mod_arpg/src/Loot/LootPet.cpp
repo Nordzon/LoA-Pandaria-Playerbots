@@ -52,6 +52,7 @@ namespace
         uint32 moveStart = 0;
         uint32 lastTick = 0;
         uint32 looted = 0;              // corpses emptied (since login)
+        uint32 returnStart = 0;         // walking back to its spot beside the player after looting (0 = not)
     };
 
     std::mutex g_lock;
@@ -192,7 +193,7 @@ namespace
         uint32 key = p->GetGUID().GetCounter();
         uint32 now = getMSTime();
         uint64 petGuid = 0, target = 0;
-        uint32 moveStart = 0;
+        uint32 moveStart = 0, returnStart = 0;
         bool on = false;
         {
             std::lock_guard<std::mutex> l(g_lock);
@@ -204,6 +205,7 @@ namespace
             petGuid = st.pet;
             target = st.target;
             moveStart = st.moveStart;
+            returnStart = st.returnStart;
         }
         if (!on)
         {
@@ -240,6 +242,15 @@ namespace
             uint32 want = (p->IsInCombat() && !s.companionInCombat) ? 0u : s.companionNpcFlags;
             if (pet->GetUInt32Value(UNIT_FIELD_NPC_FLAGS) != want)
                 pet->SetUInt32Value(UNIT_FIELD_NPC_FLAGS, want);
+        }
+        // Back beside the player (owner 2026-12-01: it sat on corpses and blocked clicking the quest loot left there for
+        // the player): a follow does not move a pet that is already in range, so it walks to its follow spot first.
+        if (returnStart && !target && (pet->IsWithinDist2d(p, 3.0f) || getMSTimeDiff(returnStart, now) > s.lootPetReachTimeoutMs))
+        {
+            pet->GetMotionMaster()->MoveFollow(p, 2.0f, float(M_PI) * 0.75f);
+            std::lock_guard<std::mutex> l(g_lock);
+            State(key).returnStart = 0;
+            returnStart = 0;
         }
         if (s.lootPetWaitForCombatEnd && p->IsInCombat())
         {
@@ -292,7 +303,13 @@ namespace
                 more = !st.queue.empty();
             }
             if (!more)
-                pet->GetMotionMaster()->MoveFollow(p, 2.0f, float(M_PI) * 0.75f);
+            {
+                Position spot = p->GetNearPosition(2.0f, float(M_PI) * 0.75f);
+                pet->GetMotionMaster()->MovePoint(2, spot);
+                std::lock_guard<std::mutex> l(g_lock);
+                State(key).returnStart = now;
+                Arpg::TestEvents::Record(key, "lootpet returns dist=" + std::to_string(int(pet->GetDistance(p))));
+            }
         }
     }
 
@@ -783,10 +800,14 @@ namespace Arpg::Loot
             f = c->GetUInt32Value(UNIT_FIELD_NPC_FLAGS);
         std::snprintf(flags, sizeof(flags), "0x%X", f);
         uint32 display = 0;
+        int dist = -1;   // pet to player, yards
         if (Creature* c = st.pet ? ObjectAccessor::GetCreature(*player, ObjectGuid(st.pet)) : nullptr)
+        {
             display = c->GetDisplayId();
+            dist = int(c->GetDistance(player) + 0.5f);
+        }
         return std::string("lootpet ") + (st.on ? "on" : "off") + " display=" + std::to_string(display) + " model=" +
             std::to_string(ChosenModel(player->GetGUID().GetCounter())) + " pet=" + std::to_string(uint32(ObjectGuid(st.pet).GetCounter())) +
-            " queue=" + std::to_string(st.queue.size() + (st.target ? 1 : 0)) + " looted=" + std::to_string(st.looted) + " npcflags=" + flags;
+            " queue=" + std::to_string(st.queue.size() + (st.target ? 1 : 0)) + " looted=" + std::to_string(st.looted) + " npcflags=" + flags + " dist=" + std::to_string(dist);
     }
 }

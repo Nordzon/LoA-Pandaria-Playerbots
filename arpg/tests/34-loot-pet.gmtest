@@ -25,6 +25,11 @@
 ? lootpet on .*pet=[1-9]\d* queue=0 looted=3
 > .arpg test events Arpgtest
 ? lootpet looted corpse=6 items=\d+ gold=[1-9]\d*
+# After the last corpse it walks back beside the player (owner 2026-12-01: it sat on corpses, blocking the quest loot).
+? lootpet returns dist=
+~ 3000
+> .arpg lootpet info Arpgtest
+? dist=[0-4]\b
 
 # Companion roles (Arpg.Companion.*): gossip + vendor + repair + bank + mailbox + reforge + transmog + void + trainer + profession trainer = 0x3C0210D1.
 > .arpg lootpet info Arpgtest
