@@ -105,6 +105,7 @@ What's where, and what we've touched. All paths below were checked against this 
 Every edit outside `modules/mod_arpg/`. Keep this list short; each entry is a merge-conflict risk.
 | File | Why | Marker | Change |
 | --- | --- | --- | --- |
+| `src/server/game/Entities/Player/PlayerTaxi.cpp` InitTaxiNodesForLevel + `ArpgHooks.h` | `ArpgHooks::ClassTaxiNodes`: skip the class rule giving DKs every old-continent flight path (level-1 DKs) | `ARPG:` | m15c |
 | `src/server/game/Entities/Player/CinematicMgr.{h,cpp}` + `Player.cpp` Update (8th touch) | cutscene camera stuck as viewpoint: Begin over an active one ends it first, End clears the camera pointer, `IsCinematicOverdue()` (length + 10 s) ends it in `Player::Update` | `ARPG:` | c1 |
 | `src/server/game/Entities/Player/Player.{h,cpp}` (7th touch) | `Player::ArpgMarkQuestRewarded(questId)`: a quest counts as rewarded without rewards (Death Knights skip Deathknell's class-only steps) | `ARPG:` | m15 |
 | `src/server/game/Spells/Spell.cpp` + `ArpgHooks.h` | `ArpgHooks::CastTime` definition + one call in `Spell::prepare` after the cast time is computed (mechanic carrier casts = `Arpg.Mechanic.CastMs`) | `ARPG:` | m13 |
