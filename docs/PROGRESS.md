@@ -4,6 +4,7 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-02 09:30) active change m10-quest-arrow** (client add-on only): ArpgUI QuestArrow.lua written + installed. **Next:** owner restarts the client and runs OWNER-CHECKS AK; then archive. Camera over-the-shoulder idea dropped (owner: no exe reverse-engineering).
 - **NOW (2026-12-02 08:58) no active change.** c1-cinematic-and-riders live + pushed (cutscene camera fix, floating gnome riders, ground-only Superunique spots). **Next:** owner checks AJ (cutscenes/auto-attack, Stonetalon), AI (Saurboz), AH (loot pet); crash minidumps once owner runs enable-crashdumps.ps1 as admin.
 - **NOW (2026-12-02 00:10) no active change.** Upstream sync (20 commits, tag pre-sync-20261201-223913) + m2d-lootpet-scan
   + XP rates back to 1.0 (owner: vanilla-like) - one full run ALL OK 00:09 (first build OOM'd after killing a build; retry fine;
@@ -166,6 +167,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-02 09:30 m10-quest-arrow: yellow arrow to the focused quest (separate from TomTom), minimap star, hide-in-combat, saved position; installed, awaiting OWNER-CHECKS AK.
 - 2026-12-02 08:58 c1-cinematic-and-riders: full run ALL OK 08:57, committed, pushed, archived. Next: OWNER-CHECKS AJ/AI/AH.
 - 2026-12-02 08:20 c1-cinematic-and-riders (code done, needs restart): Morda "out of range" next to Gnome Wing Commanders = 17 loose 42015 riders in mid-air (SQL deletes 42017 statics); square Superuniques only on ground spots (copied a floating rider); core: cinematic camera could stay as viewpoint (Begin over active, no timeout, stale pointer) - patched; unitstate shows on_cinematic/viewpoint, fix ends cinematic.
 - 2026-12-02 07:30 worldserver crash 07:26 (Crashes/...[2-12_7-26-11]): playerbot NewRpgDoQuestAction::DoIncompleteQuest / LegacyPoiIndex after my live `.reload quest_template` - never reload quests with bots on. Backup 20261202-072844-manual, Morda 25945 status 3->1 (offline), restarted 07:30.

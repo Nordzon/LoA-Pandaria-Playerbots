@@ -15,6 +15,14 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## AK. New 2026-12-02 - yellow quest arrow (ArpgUI; restart the game client once, /reload is not enough for a new file)
+1. Click a quest's number in the objectives tracker (right side): a yellow arrow appears with the quest name and yards, and a
+   yellow star on the minimap. TomTom's arrow (Uniques) is not affected.
+2. Click another quest: the arrow switches. Finish all objectives: it reads "Turn in: ..." and points to the hand-in.
+3. Drag the arrow aside, relog: it stays there. `/arpgquest` opens the options: switch the minimap star off, turn on
+   "hide in combat" and fight something (arrow hides, comes back after).
+4. Report: anything pointing the wrong way, quests that say "has no map marker", other-zone targets that don't work.
+
 ## AJ. New 2026-12-02 - cutscenes, floating gnomes, Superunique spots (after the next restart)
 1. Stonetalon "Seek and Destroy": no Gnome Wing Commanders standing "out of range" on the ground any more (the bombers keep
    their own pilots, up in the air).

@@ -1,8 +1,10 @@
 ## Interface: 50400
 ## Title: ArpgUI
-## Notes: Pandaria ARPG: Paragon window, loot companion button, loot filter panel, professions panel, Unique alerts. Talks to mod_arpg through .paragon commands.
+## Notes: Pandaria ARPG: Paragon window, loot companion button, loot filter panel, professions panel, Unique alerts, quest arrow. Talks to mod_arpg through .paragon commands.
 ## Version: 0.1
 ## SavedVariablesPerCharacter: ArpgUIDB
+## SavedVariables: ArpgUIAccountDB
+## OptionalDeps: TomTom
 Paragon.lua
 Loot.lua
 LootFilterBuilder.lua
@@ -16,6 +18,7 @@ Rift.lua
 Camera.lua
 MapAreas.lua
 UniqueAlert.lua
+QuestArrow.lua
 Workbench.lua
 Imbue.lua
 Mechanics.lua

@@ -1,0 +1,5 @@
+- [x] ArpgUI/QuestArrow.lua: target from the focused quest (POI marker, other-zone fallback), yellow arrow, minimap pin
+- [x] Options panel + `/arpgquest`, account-wide saved position/options, toc (SavedVariables, OptionalDeps TomTom)
+- [x] Install to the client (install-addons.ps1)
+- [ ] Manual check: OWNER-CHECKS AK (arrow, switching, minimap pin, combat hide, position kept after relog)
+- [ ] Merge spec delta, archive, CODEMAP/PROGRESS
