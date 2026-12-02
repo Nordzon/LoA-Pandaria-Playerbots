@@ -4,7 +4,7 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
-- **NOW (2026-12-02 13:42)** launcher 25839 teleport live (full run 47/48, 10-world-scaling flaky - Blackrock Spy dead at probe time - passed on rerun); Moyrok 25839 reset. q2-tcpp-import: tcpp_ref.py compares quests with the Cataclysm Preservation Project DB - for 25839/25945 TCPP has nothing (ours is ahead). **Next:** OWNER-CHECKS AL (launcher), AK (quest arrow); per reported broken ride: compare with tcpp_ref, then fix our own script.
+- **NOW (2026-12-02 13:42)** launcher 25839 teleport live (full run 47/48, 10-world-scaling flaky - Blackrock Spy dead at probe time - passed on rerun); Moyrok 25839 reset. q2-tcpp-import: tcpp_ref.py compares quests with the Cataclysm Preservation Project DB - for 25839/25945 TCPP has nothing (ours is ahead). **Next:** OWNER-CHECKS AL (launcher); per reported broken ride: compare with tcpp_ref, then fix our own script.
 - **NOW (2026-12-02 09:30) active change m10-quest-arrow** (client add-on only): ArpgUI QuestArrow.lua written + installed. **Next:** owner restarts the client and runs OWNER-CHECKS AK; then archive. Camera over-the-shoulder idea dropped (owner: no exe reverse-engineering).
 - **NOW (2026-12-02 08:58) no active change.** c1-cinematic-and-riders live + pushed (cutscene camera fix, floating gnome riders, ground-only Superunique spots). **Next:** owner checks AJ (cutscenes/auto-attack, Stonetalon), AI (Saurboz), AH (loot pet); crash minidumps once owner runs enable-crashdumps.ps1 as admin.
 - **NOW (2026-12-02 00:10) no active change.** Upstream sync (20 commits, tag pre-sync-20261201-223913) + m2d-lootpet-scan
@@ -168,6 +168,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-02 13:50 m10-quest-arrow confirmed by owner ("simply great"): spec merged into quests, archived.
 - 2026-12-02 13:42 q2-tcpp-import step 1: tcpp_ref.py (TCPP TDB 434.22011 -> SQLite, quest compare); 25839/25945: TCPP has no scripts, TC master none in C++/recent SQL. Full run ALL OK after 10-world-scaling rerun; committed, pushed.
 - 2026-12-02 10:05 Ultrasafe Personnel Launcher (25839): per-spawn SAI gives credit on click, nothing launches; added to gen_quest_rides (action 15 + guid scripts); sweep: no other click/gossip event credit with a far hand-in.
 - 2026-12-02 09:30 m10-quest-arrow: yellow arrow to the focused quest (separate from TomTom), minimap star, hide-in-combat, saved position; installed, awaiting OWNER-CHECKS AK.

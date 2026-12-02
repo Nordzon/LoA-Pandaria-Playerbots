@@ -4,7 +4,7 @@ Work top-down; write the result under each section (`> Result: ...`; "ok" or "no
 the client as **`Wow-64-all.exe`** (stock `Wow-64.exe` ignores our patch: plain blues, no new race-class pairs). Commands go in
 the chat box exactly as written.
 
-**Confirmed and removed:** charms + Charm Pouch (B1, "working really well"), companion + dialogue, salvage/catalysts, Champion/Unique tags and drops, Paragon, professions panel,
+**Confirmed and removed:** 2026-12-02: yellow quest arrow (AK, "simply great"). charms + Charm Pouch (B1, "working really well"), companion + dialogue, salvage/catalysts, Champion/Unique tags and drops, Paragon, professions panel,
 any weapon, character creation, catalysts, potion effects, mount purchase, client patch retest (0b), loot beam + Champion
 glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026-12-01 confirmed and removed: smaller shrines (Y "perfect size"), ground mechanics (X "loving it"), prices x3 + drop tables (W "may tune later"), potions v2 / account professions (U), shield + filter presets (T), no soulbound (S), low-level gear (R), "of Speed" (Q), ArpgUI alerts (P), quest loot (N), friendly Superuniques / goblins (M), Superunique squares (L), no level-up glow (K), loot filter rules (I), auction lines + respec (G), companion professions (F), gathering map (E), Champion camps (D), 999 stacks / trainer (C), shrines / goblins / rifts (B), any-weapon abilities (A), add-on files (1), Superuniques everywhere (2), companion windows (3), multi-player rules (6).
 
@@ -20,13 +20,6 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
    click the launcher: you are put next to Slamp Wobblecog at Frostmane Retreat and can hand it in.
 2. Report any other ride / launch / cannon quest that leaves you sitting still: quest name is enough.
 
-## AK. New 2026-12-02 - yellow quest arrow (ArpgUI; restart the game client once, /reload is not enough for a new file)
-1. Click a quest's number in the objectives tracker (right side): a yellow arrow appears with the quest name and yards, and a
-   yellow star on the minimap. TomTom's arrow (Uniques) is not affected.
-2. Click another quest: the arrow switches. Finish all objectives: it reads "Turn in: ..." and points to the hand-in.
-3. Drag the arrow aside, relog: it stays there. `/arpgquest` opens the options: switch the minimap star off, turn on
-   "hide in combat" and fight something (arrow hides, comes back after).
-4. Report: anything pointing the wrong way, quests that say "has no map marker", other-zone targets that don't work.
 
 ## AJ. New 2026-12-02 - cutscenes, floating gnomes, Superunique spots (after the next restart)
 1. Stonetalon "Seek and Destroy": no Gnome Wing Commanders standing "out of range" on the ground any more (the bombers keep
