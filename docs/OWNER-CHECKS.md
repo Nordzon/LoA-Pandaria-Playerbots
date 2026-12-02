@@ -16,6 +16,13 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## AM. New 2026-12-02 - Superunique queue box options (client add-on: restart the client or `/reload`)
+1. `/arpgalert` opens "ArpgUI Alerts". New column on the right, "Queue box".
+2. Untick "Lock the position": the box's title line shows even with an empty queue. Drag that line somewhere, tick the lock again.
+3. Size slider (50-200%): text and box grow together. Lines slider (1-20): how many monsters show at once.
+4. "Newest at the top": the latest find goes to the top row (unticked = next to the title line, as before).
+5. `/reload`: everything should stay as you set it. `/arpgalert reset` puts the box back at the bottom right.
+
 ## AJ. New 2026-12-02 - cutscenes, floating gnomes, Superunique spots (after the next restart)
 1. Stonetalon "Seek and Destroy": no Gnome Wing Commanders standing "out of range" on the ground any more (the bombers keep
    their own pilots, up in the air).

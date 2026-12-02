@@ -5,7 +5,8 @@
 --   ARPGU|<kind>|<name>|<map x>|<map y>|<yards>|<area>|<creature id>     kind = superunique / goblin / rare / champion
 -- Per kind (options panel "ArpgUI Alerts", /arpgalert): "Queue" = a row in the queue at the bottom right, "Alert" = raid-warning
 -- banner + sound + chat line + TomTom arrow. Defaults: all on, Champions queue only.
--- Queue: rolling, newest on top, up to MAX_ROWS. Click a row to target the monster; its small x removes it and ignores that
+-- Queue: rolling, up to "Lines" rows (1-20). Owner 2026-12-02, in the options panel: newest at the top or at the bottom, Size
+-- (scales text and box together), Lines, and "Unlock to move" (drag the title line; position kept per character). Click a row to target the monster; its small x removes it and ignores that
 -- monster until you log out (by creature id; its respawn too). The server follows each announced monster: dead / gone /
 -- farther than the leave distance -> "ARPGX|<kind>|<id>" and the row goes; coming back within the alert distance announces
 -- it again. Both distances are in the options (sent with ".alertrange set <alert> <leave>", answer "ARPGA|alert|leave").
@@ -14,8 +15,9 @@
 -- /arpgalert           options panel
 -- /arpgalert clear     empty the queue
 -- /arpgalert forget    stop ignoring the monsters you dismissed
+-- /arpgalert reset     put the queue box back at the bottom right
 
-local MAX_ROWS = 10
+local ROW_CAP = 20   -- most rows the "Lines" option allows
 local KINDS = { "superunique", "goblin", "rare", "champion" }
 local KIND = {
     superunique = { color = "|cffff8000", label = "Unique",   queue = true, alert = true },
@@ -23,7 +25,8 @@ local KIND = {
     rare        = { color = "|cff4fc3f7", label = "Rare",     queue = true, alert = true },
     champion    = { color = "|cff40c040", label = "Champion", queue = true, alert = false },
 }
-local GLOBAL_DEFAULTS = { sound = true, tomtom = true, alertRange = 100, leaveRange = 350 }
+local GLOBAL_DEFAULTS = { sound = true, tomtom = true, alertRange = 100, leaveRange = 350,
+    newestOnTop = false, scale = 1.0, maxRows = 10, lock = true }   -- newestOnTop false = newest next to the title line
 local ignored = {}   -- dismissed with the x: until logout
 
 local function DB()
@@ -46,10 +49,37 @@ local function SetOpt(key, v) Opt(key) DB()[key] = v end
 local panel = CreateFrame("Frame", "ArpgUniqueQueue", UIParent)
 panel:SetSize(280, 16)
 panel:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -40, 260)
+panel:SetMovable(true)
+panel:SetClampedToScreen(true)
 local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 title:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", 2, 0)
-title:SetText("Nearby (click: target, x: dismiss)")
 panel:Hide()
+
+-- Position: kept in UIParent units (offset x scale), so changing Size does not move the box.
+local function SavePos()
+    local point, _, relPoint, x, y = panel:GetPoint(1)
+    local sc = panel:GetScale()
+    DB().pos = { point, relPoint, x * sc, y * sc }
+end
+local function RestorePos()
+    local p, sc = DB().pos, panel:GetScale()
+    panel:ClearAllPoints()
+    if p then panel:SetPoint(p[1], UIParent, p[2], p[3] / sc, p[4] / sc)
+    else panel:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -40 / sc, 260 / sc) end
+end
+-- Drag handle: the title line (the rows are click-to-target buttons). Only out of combat: the rows are secure frames.
+local handle = CreateFrame("Frame", nil, panel)
+handle:SetAllPoints(panel)
+handle:EnableMouse(true)
+handle:RegisterForDrag("LeftButton")
+handle:SetScript("OnDragStart", function()
+    if not Opt("lock") and not InCombatLockdown() then panel:StartMoving() end
+end)
+handle:SetScript("OnDragStop", function()
+    panel:StopMovingOrSizing()
+    panel:SetUserPlaced(false)   -- we keep the position ourselves
+    SavePos()
+end)
 
 local entries, pending = {}, false   -- newest first: { kind, name, x, y, area, id }
 local Layout
@@ -75,7 +105,7 @@ local function Dismiss(e)
 end
 
 local rows = {}
-for i = 1, MAX_ROWS do
+for i = 1, ROW_CAP do
     local b = CreateFrame("Button", "ArpgUniqueQueueRow" .. i, panel, "SecureActionButtonTemplate,UIPanelButtonTemplate")
     b:SetSize(258, 20)
     b:SetPoint("BOTTOMLEFT", panel, "TOPLEFT", 0, (i - 1) * 22)
@@ -113,11 +143,19 @@ Layout = function()
         return
     end
     pending = false
+    panel:SetScale(Opt("scale"))
+    RestorePos()
+    handle:EnableMouse(not Opt("lock"))
+    title:SetText(Opt("lock") and "Nearby (click: target, x: dismiss)" or "Nearby - drag this line to move (lock it in /arpgalert)")
     for i = #entries, 1, -1 do
         if entries[i].dismissed then table.remove(entries, i) end
     end
-    for i = 1, MAX_ROWS do
-        local e, b = entries[i], rows[i]
+    while #entries > Opt("maxRows") do table.remove(entries) end
+    -- entries[1] is the newest; rows count upward from the title line (row 1 is the lowest).
+    local n = #entries
+    for i = 1, ROW_CAP do
+        local e, b = nil, rows[i]
+        if i <= n then e = entries[Opt("newestOnTop") and (n - i + 1) or i] end
         if e then
             local k = KIND[e.kind] or KIND.rare
             b:SetAttribute("macrotext", "/targetexact " .. e.name)
@@ -131,7 +169,7 @@ Layout = function()
             b.close:Hide()
         end
     end
-    if entries[1] then panel:Show() else panel:Hide() end
+    if entries[1] or not Opt("lock") then panel:Show() else panel:Hide() end
 end
 
 local events = CreateFrame("Frame")
@@ -204,7 +242,7 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
             if entries[i].id == id then table.remove(entries, i) end
         end
         table.insert(entries, 1, { kind = kind, name = name, x = x, y = y, area = area, id = id })
-        while #entries > MAX_ROWS do table.remove(entries) end
+        while #entries > Opt("maxRows") do table.remove(entries) end
         Layout()
     end
     return true   -- hide the data line itself
@@ -222,11 +260,14 @@ sub:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 0, -6)
 sub:SetText("Queue: a row at the bottom right (click to target).  Alert: banner, sound, chat line and TomTom arrow.")
 
 local checks = {}
-local function Check(key, label, x, y)
+local function Check(key, label, x, y, onChange)
     local c = CreateFrame("CheckButton", "ArpgUniqueAlertOpt_" .. key, options, "InterfaceOptionsCheckButtonTemplate")
     c:SetPoint("TOPLEFT", options, "TOPLEFT", x, y)
     _G[c:GetName() .. "Text"]:SetText(label)
-    c:SetScript("OnClick", function(self) SetOpt(key, self:GetChecked() and true or false) end)
+    c:SetScript("OnClick", function(self)
+        SetOpt(key, self:GetChecked() and true or false)
+        if onChange then onChange() end
+    end)
     checks[key] = c
 end
 local colQueue, colAlert = 200, 290
@@ -247,30 +288,52 @@ end
 Check("sound", "Play the raid-warning sound with an alert", 20, -84 - #KINDS * 28 - 16)
 Check("tomtom", "Set a TomTom arrow with an alert (needs TomTom)", 20, -84 - #KINDS * 28 - 44)
 
-local function Slider(key, label, minV, maxV, step, y)
+-- fmt turns the stored value into the label text; onChange runs after the value is stored.
+local function Slider(key, label, minV, maxV, step, x, y, width, fmt, onChange)
     local sl = CreateFrame("Slider", "ArpgUniqueAlertOpt_" .. key, options, "OptionsSliderTemplate")
-    sl:SetWidth(260)
-    sl:SetPoint("TOPLEFT", options, "TOPLEFT", 24, y)
+    sl:SetWidth(width)
+    sl:SetPoint("TOPLEFT", options, "TOPLEFT", x, y)
     sl:SetMinMaxValues(minV, maxV)
     sl:SetValueStep(step)
-    _G[sl:GetName() .. "Low"]:SetText(minV)
-    _G[sl:GetName() .. "High"]:SetText(maxV)
-    local function Label(v) _G[sl:GetName() .. "Text"]:SetText(string.format("%s: %d yd", label, v)) end
+    _G[sl:GetName() .. "Low"]:SetText(fmt(minV))
+    _G[sl:GetName() .. "High"]:SetText(fmt(maxV))
+    local function Label(v) _G[sl:GetName() .. "Text"]:SetText(label .. ": " .. fmt(v)) end
     sl:SetScript("OnValueChanged", function(self, v)
         v = math.floor(v / step + 0.5) * step
         Label(v)
-        if Opt(key) ~= v then
+        if math.abs(Opt(key) - v) > step / 100 then
             SetOpt(key, v)
-            if Opt("leaveRange") < Opt("alertRange") + 10 then SetOpt("leaveRange", Opt("alertRange") + 10) end
-            SendRanges()
+            onChange()
         end
     end)
     sl.Refresh = function() sl:SetValue(Opt(key)) Label(Opt(key)) end
     return sl
 end
+local function Yards(v) return string.format("%d yd", v) end
+local function RangesChanged()
+    if Opt("leaveRange") < Opt("alertRange") + 10 then SetOpt("leaveRange", Opt("alertRange") + 10) end
+    SendRanges()
+end
 local sliderY = -84 - #KINDS * 28 - 96
-local alertSlider = Slider("alertRange", "Alert when a monster comes within", 20, 500, 10, sliderY)
-local leaveSlider = Slider("leaveRange", "Drop it from the queue beyond", 50, 2000, 25, sliderY - 50)
+local alertSlider = Slider("alertRange", "Alert when a monster comes within", 20, 500, 10, 24, sliderY, 260, Yards, RangesChanged)
+local leaveSlider = Slider("leaveRange", "Drop it from the queue beyond", 50, 2000, 25, 24, sliderY - 50, 260, Yards, RangesChanged)
+
+-- Queue box look (owner 2026-12-02), right-hand column.
+local colBox = 370
+local hb = options:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+hb:SetPoint("TOPLEFT", options, "TOPLEFT", colBox, -64)
+hb:SetText("Queue box")
+Check("newestOnTop", "Newest at the top", colBox - 4, -84, Layout)
+Check("lock", "Lock the position", colBox - 4, -112, Layout)
+local unlockHint = options:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+unlockHint:SetPoint("TOPLEFT", options, "TOPLEFT", colBox + 26, -140)
+unlockHint:SetWidth(200)
+unlockHint:SetJustifyH("LEFT")
+unlockHint:SetText("Unlocked: drag the title line of the box.")
+local sizeSlider = Slider("scale", "Size", 0.5, 2.0, 0.05, colBox + 4, -184, 200,
+    function(v) return string.format("%d%%", v * 100 + 0.5) end, Layout)
+local linesSlider = Slider("maxRows", "Lines", 1, ROW_CAP, 1, colBox + 4, -234, 200,
+    function(v) return string.format("%d", v) end, Layout)
 
 local function Btn(label, x, y, fn)
     local b = CreateFrame("Button", nil, options, "UIPanelButtonTemplate")
@@ -282,11 +345,14 @@ end
 local btnY = sliderY - 100
 Btn("Clear the queue", 20, btnY, function() wipe(entries) Layout() end)
 Btn("Forget dismissed monsters", 200, btnY, function() wipe(ignored) end)
+Btn("Reset the box position", colBox, -276, function() DB().pos = nil Layout() end)
 
 options:SetScript("OnShow", function()
     for key, c in pairs(checks) do c:SetChecked(Opt(key)) end
     alertSlider.Refresh()
     leaveSlider.Refresh()
+    sizeSlider.Refresh()
+    linesSlider.Refresh()
 end)
 
 -- The server keeps the distances per character until logout: send them when entering the world.
@@ -295,6 +361,7 @@ login:RegisterEvent("PLAYER_ENTERING_WORLD")
 login:SetScript("OnEvent", function(self)
     self:UnregisterEvent("PLAYER_ENTERING_WORLD")
     SendRanges()
+    Layout()   -- size, position and lock from the saved options
 end)
 InterfaceOptions_AddCategory(options)
 
@@ -308,6 +375,10 @@ SlashCmdList["ARPGALERT"] = function(msg)
     elseif msg == "forget" then
         wipe(ignored)
         DEFAULT_CHAT_FRAME:AddMessage("ArpgUI alerts: dismissed monsters are tracked again")
+    elseif msg == "reset" then
+        DB().pos = nil
+        Layout()
+        DEFAULT_CHAT_FRAME:AddMessage("ArpgUI alerts: queue box back at the bottom right")
     else
         -- Opening a category the first time needs two calls in this client version.
         InterfaceOptionsFrame_OpenToCategory(options)
