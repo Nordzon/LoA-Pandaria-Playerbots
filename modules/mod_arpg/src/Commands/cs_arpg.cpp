@@ -60,6 +60,7 @@
 #include <map>
 
 #include "CellImpl.h"
+#include "CinematicMgr.h"
 #include "GameObject.h"
 #include "LootMgr.h"
 #include "Map.h"
@@ -1793,7 +1794,8 @@ public:
             " form=" + std::to_string(uint32(p->GetShapeshiftForm())) +
             " mover=" + (p->m_mover == p ? std::string("self") : p->m_mover ? p->m_mover->GetName() : std::string("none")) +
             " charmed=" + std::to_string(p->IsCharmed() ? 1 : 0) +
-            " cinematic=" + std::to_string(uint32(p->getCinematic())) +
+            " on_cinematic=" + std::to_string(p->GetCinematicMgr()->IsOnCinematic() ? 1 : 0) +
+            " viewpoint=" + (p->GetViewpoint() ? p->GetViewpoint()->GetName() + "(" + std::to_string(p->GetViewpoint()->GetEntry()) + ")" : std::string("self")) +
             " vehicle=" + std::to_string(p->GetVehicle() ? 1 : 0) +
             " override_aa=" + std::to_string(p->GetAutoAttackSpell(BASE_ATTACK));
         // Current spells: a stale one keeps UNIT_STATE_CASTING set, and Player::Update swings only without it.
@@ -1811,8 +1813,10 @@ public:
             p->ClearUnitState(UNIT_STATE_CASTING | UNIT_STATE_CHARGING);
             p->resetAttackTimer(BASE_ATTACK);
             p->resetAttackTimer(OFF_ATTACK);
+            // A cinematic the server still thinks runs (owner 2026-12-02: cutscene trouble) keeps its camera as viewpoint.
+            p->GetCinematicMgr()->EndCinematic();
             TC_LOG_INFO("server.worldserver", "[ARPG] unitstate fix %s: %s", p->GetName().c_str(), line.c_str());
-            handler->SendSysMessage("ok fixed: spells interrupted, casting/charging state cleared, swing timers reset");
+            handler->SendSysMessage("ok fixed: spells interrupted, casting/charging state cleared, swing timers reset, cinematic ended");
         }
         return true;
     }

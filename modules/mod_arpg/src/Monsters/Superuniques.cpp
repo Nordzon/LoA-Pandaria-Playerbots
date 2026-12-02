@@ -37,6 +37,7 @@
 #include "Core/ChampionCamps.h"
 #include "Chat.h"
 #include "DBCStores.h"
+#include <cmath>
 #include <unordered_set>
 
 #include <algorithm>
@@ -272,6 +273,12 @@ namespace
             if (!p->IsValidAttackTarget(c) || p->GetReactionTo(c) >= REP_FRIENDLY || p->GetDistance(c) < 40.0f)
                 continue;
             if (Arpg::Core::CampKey(c->GetMapId(), c->GetPositionX(), c->GetPositionY(), size) != square)
+                continue;
+            // Owner 2026-12-02: a Superunique took the spot of a loose vehicle rider spawned in mid-air (Gnome Wing Commander
+            // without its bomber): the client drew it on the ground, the server kept it in the air -> "out of range".
+            // Only monsters standing on the ground give a spot.
+            float ground = c->GetMap()->GetHeight(c->GetPhaseMask(), c->GetPositionX(), c->GetPositionY(), c->GetPositionZ() + 2.0f);
+            if (ground == INVALID_HEIGHT || std::fabs(c->GetPositionZ() - ground) > 4.0f || c->IsFlying())
                 continue;
             spots.push_back(c);
         }

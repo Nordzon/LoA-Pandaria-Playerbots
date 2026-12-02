@@ -21,7 +21,9 @@
 # Diagnostic (owner 2026-11-29: auto-attack lost after cutscenes / weapon swaps): read-only state dump.
 > .arpg test unitstate Arpgtest
 ? ok unitstate Arpgtest flags=0x[0-9A-F]+ .* use_mh=1 can_mh=1 .* mover=self
+# Cinematic state (owner 2026-12-02): not in a cutscene, the server sees from the character itself.
+? on_cinematic=0 viewpoint=self
 
 # Recovery (2026-11-29): fix clears a stale casting state and resets swing timers.
 > .arpg test unitstate Arpgtest fix
-? ok fixed
+? ok fixed: .* cinematic ended

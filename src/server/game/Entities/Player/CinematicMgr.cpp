@@ -93,6 +93,7 @@ void CinematicMgr::EndCinematic()
                 player->SetViewpoint(m_CinematicObject, false);
 
         m_CinematicObject->AddObjectToRemoveList();
+        m_CinematicObject = nullptr;   // ARPG: was left pointing at the removed camera
     }
 }
 

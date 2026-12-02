@@ -1196,6 +1196,8 @@ void Player::Update(uint32 p_time)
         _cinematicMgr->m_lastCinematicCheck = GameTime::GetGameTimeMS();
         _cinematicMgr->UpdateCinematicLocation(p_time);
     }
+    if (_cinematicMgr->IsCinematicOverdue())   // ARPG: end a cinematic the client never reported finished
+        _cinematicMgr->EndCinematic();
 
     // If this is set during update SetSpellModTakingSpell call is missing somewhere in the code
     // Having this would prevent more aura charges to be dropped, so let's crash

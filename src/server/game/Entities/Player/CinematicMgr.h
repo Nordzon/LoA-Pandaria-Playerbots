@@ -39,12 +39,16 @@ public:
     bool IsOnCinematic() const { return (m_cinematicCamera != nullptr); }
     void BeginCinematic(CinematicSequencesEntry const* cinematic)
     {
+        if (m_activeCinematic)   // ARPG: a cinematic started over another one left the first camera as the player's viewpoint
+            EndCinematic();
         m_activeCinematic = cinematic;
         m_activeCinematicCameraIndex = -1;
     }
     void NextCinematicCamera();
     void EndCinematic();
     void UpdateCinematicLocation(uint32 diff);
+    // ARPG: no CMSG_COMPLETE_CINEMATIC (client crashed, skipped, never played it) kept the camera as viewpoint until relog
+    bool IsCinematicOverdue() const { return m_activeCinematic && m_cinematicCamera && m_cinematicLength && m_cinematicDiff > m_cinematicLength + 10000; }
 
 private:
     // Remote location information

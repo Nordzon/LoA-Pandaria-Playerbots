@@ -15,6 +15,14 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## AJ. New 2026-12-02 - cutscenes, floating gnomes, Superunique spots (after the next restart)
+1. Stonetalon "Seek and Destroy": no Gnome Wing Commanders standing "out of range" on the ground any more (the bombers keep
+   their own pilots, up in the air).
+2. Superuniques spawn on the ground, never at a spot you can't reach.
+3. Cutscenes: after any cutscene (skip one too), attack something at once. If auto-attack/range is broken again, run
+   `arpg\scripts\gm.ps1 ".arpg test unitstate <name>"` - `on_cinematic=1` or `viewpoint=` not `self` is the stuck camera;
+   `... unitstate <name> fix` now ends it without a relog.
+
 ## AI. New 2026-12-02 - Stonetalon wagon quest hand-in (live now, no restart)
 1. On Morda, go to Saurboz at the Fold. The "?" over him should be yellow (if grey: `/reload` or walk away and back).
 2. Hand in "We're Here to Do One Thing, Maybe Two..." - the next quest (25999) should be offered.

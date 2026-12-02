@@ -1,0 +1,5 @@
+- [x] SQL: remove the static 42017 riders
+- [x] Square Superunique spots: ground only (GetHeight within 4 yd, not flying)
+- [x] Core: Begin ends an active cinematic, End clears the camera pointer, overdue (length + 10 s) cinematics end
+- [x] unitstate: on_cinematic, viewpoint; fix ends the cinematic; test 16
+- [x] Full run ALL OK (08:57), commit, push; OWNER-CHECKS AJ
