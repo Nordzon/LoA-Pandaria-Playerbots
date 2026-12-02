@@ -1,6 +1,7 @@
 #include "Character/DeathKnight.h"
 
 #include "ArpgConfig.h"
+#include "ArpgHooks.h"
 #include "Test/TestEvents.h"
 
 #include "DatabaseEnv.h"
@@ -40,6 +41,23 @@ namespace Arpg::Character
         std::set<uint32> g_acherusItems;                 // every Death Knight start-outfit item (CharStartOutfit class 6)
 
         bool Enabled() { return sArpgConfig.Get().m9.dkLevelOne; }
+
+        // m15c (owner 2026-12-03 "my worgen has ALL flight paths"): the core gives Death Knights every old-continent flight
+        // path at each create / login / level-up (made for level-55 DKs). Level-1 DKs discover them like everyone else;
+        // nodes already saved on a character stay.
+        uint32 KnownTaxiNodes(Player* p)
+        {
+            uint32 n = 0;
+            for (uint32 i = 0; i < sTaxiNodesStore.GetNumRows(); ++i)
+                if (sTaxiNodesStore.LookupEntry(i) && p->m_taxi.IsTaximaskNodeKnown(i))
+                    ++n;
+            return n;
+        }
+
+        bool ClassTaxiNodes(uint32 chrClass)
+        {
+            return !(chrClass == CLASS_DEATH_KNIGHT && Enabled());
+        }
 
         template <class F> void ForEachVariant(uint32 id, F&& f)
         {
@@ -243,6 +261,7 @@ namespace Arpg::Character
 
     void InstallDeathKnight()
     {
+        ArpgHooks::ClassTaxiNodes = &ClassTaxiNodes;
         new DeathKnightPlayerScript();
     }
 
@@ -311,6 +330,6 @@ namespace Arpg::Character
             std::to_string(due) + " kit_early=" + std::to_string(early) + " plague_strike=" + (player->HasSpell(45462) ? "1" : "0") +
             " presence_aura=" + (player->HasAura(48266) ? "frost" : player->HasAura(48263) ? "blood" : player->HasAura(48265) ? "unholy" : "none") +
             " death_grip=" + (player->HasSpell(49576) ? "1" : "0") + " death_gate=" + (player->HasSpell(50977) ? "1" : "0") +
-            " skipped=" + (skipped.empty() ? "none" : skipped);
+            " skipped=" + (skipped.empty() ? "none" : skipped) + " taxi_nodes=" + std::to_string(KnownTaxiNodes(player));
     }
 }

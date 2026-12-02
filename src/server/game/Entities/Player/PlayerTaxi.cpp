@@ -19,6 +19,7 @@
 #include "DBCStores.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "ArpgHooks.h" // ARPG
 #include <sstream>
 
 
@@ -27,10 +28,12 @@ PlayerTaxi::PlayerTaxi()
     memset(m_taximask, 0, sizeof(m_taximask));
 }
 
+ArpgHooks::ClassTaxiNodesFn ArpgHooks::ClassTaxiNodes = nullptr; // ARPG: set by mod_arpg
+
 void PlayerTaxi::InitTaxiNodesForLevel(uint32 race, uint32 chrClass, uint8 level)
 {
     // class specific initial known nodes
-    switch (chrClass)
+    switch ((ArpgHooks::ClassTaxiNodes && !ArpgHooks::ClassTaxiNodes(chrClass)) ? 0u : chrClass)   // ARPG: m15c
     {
         case CLASS_DEATH_KNIGHT:
         {

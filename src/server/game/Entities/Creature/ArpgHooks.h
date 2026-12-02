@@ -96,6 +96,11 @@ namespace ArpgHooks
     // everything); mod_arpg's movement speed affixes (owner 2026-11-29: "make of Speed work at all times and stack").
     using SpeedMultiplierFn = float (*)(Unit* unit);
     TC_GAME_API extern SpeedMultiplierFn SpeedMultiplier;
+
+    // PlayerTaxi::InitTaxiNodesForLevel (every create, login and level-up): the class rule that gives Death Knights every
+    // old-continent flight path (made for level-55 DKs). Return false to skip it (mod_arpg: DKs start at level 1, m15c).
+    using ClassTaxiNodesFn = bool (*)(uint32 chrClass);
+    TC_GAME_API extern ClassTaxiNodesFn ClassTaxiNodes;
 }
 
 #endif
