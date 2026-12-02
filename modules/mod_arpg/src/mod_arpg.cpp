@@ -25,6 +25,7 @@
 #include "Dungeons/InstanceScaling.h"
 #include "Loot/LootPet.h"
 #include "Character/AnyWeapon.h"
+#include "Character/SwingLog.h"
 #include "Character/AnyWeaponSkills.h"
 #include "Character/StartQuests.h"
 #include "Loot/AffixDisplayRepair.h"
@@ -117,6 +118,7 @@ void AddSC_mod_arpg()
     Arpg::Loot::InstallQuestChainRewards();
     Arpg::Character::InstallDeathKnight();        // m15: Death Knights from level 1   // m14: 3+ quest chain ends give a scaled blue/epic blank
     Arpg::Character::InstallAnyWeapon();
+    Arpg::Character::InstallSwingLog();         // c2-swing-log: attack / equip packets to the server log
     Arpg::Character::InstallStartQuests();
     Arpg::Loot::InstallAffixDisplayRepair();
     Arpg::Loot::InstallCatalystDrops();

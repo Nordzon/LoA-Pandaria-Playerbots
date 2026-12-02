@@ -4,6 +4,7 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-02 19:56) active change c2-swing-log.** Moyrok (DK 9) cannot start auto-attack on any mob (right-click, /startattack: no error; client says UnitCanAttack=1, IsUsableSpell(6603)=1); Death Grip restores it for that mob only. Server snapshot clean. Rebuild + restart (-Force, owner agreed) started 19:56 to get `[ARPG] swing` lines. **Next:** owner /startattack a boar, read the `[ARPG] swing ... recv CMSG_ATTACKSWING` line in Server.log -> the failing check -> fix.
 - **NOW (2026-12-02 19:20)** m10-unique-alert reopened for the owner's queue box options (UniqueAlert.lua, installed in the client; no server change). **Next:** owner runs OWNER-CHECKS AM, then merge the delta into openspec/specs/monsters and archive m10-unique-alert. Still open: AJ, O.
 - **NOW (2026-12-02 13:42)** launcher 25839 teleport live (full run 47/48, 10-world-scaling flaky - Blackrock Spy dead at probe time - passed on rerun); Moyrok 25839 reset. q2-tcpp-import: tcpp_ref.py compares quests with the Cataclysm Preservation Project DB - for 25839/25945 TCPP has nothing (ours is ahead). **Next:** OWNER-CHECKS AJ (owner tests on his Pandaren), O (older rides); per reported broken ride: compare with tcpp_ref, then fix our own script.
 - **NOW (2026-12-02 09:30) active change m10-quest-arrow** (client add-on only): ArpgUI QuestArrow.lua written + installed. **Next:** owner restarts the client and runs OWNER-CHECKS AK; then archive. Camera over-the-shoulder idea dropped (owner: no exe reverse-engineering).
@@ -169,6 +170,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-02 19:56 c2-swing-log: lost auto-attack on Moyrok (no error, Death Grip fixes per mob); swing logger written, rebuild + restart started (owner OK).
 - 2026-12-02 19:20 m10-unique-alert task 8: queue box options (newest top/bottom, Size, Lines 1-20, drag to move); add-on only, installed; OWNER-CHECKS AM.
 - 2026-12-02 13:55 owner: launcher teleport works (AL done). AJ (cutscenes/auto-attack) later on his Pandaren.
 - 2026-12-02 13:50 m10-quest-arrow confirmed by owner ("simply great"): spec merged into quests, archived.

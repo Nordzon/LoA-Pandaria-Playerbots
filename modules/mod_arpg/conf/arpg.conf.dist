@@ -408,6 +408,11 @@ Arpg.Display.UniqueBase = 200000
 #                            (tests switch it on with ".arpg config set"); 0 = off (normal play)
 Arpg.Test.RecordEvents = 0
 
+#    Arpg.Test.SwingLog      1 = for real players, the server log gets a "[ARPG] swing" line for each attack / stop-attack /
+#                            equip / swap / sell packet and the server's attack answers for 3 s after it (owner 2026-12-02:
+#                            auto-attack lost after swapping items). Few lines per fight. 0 = off.
+Arpg.Test.SwingLog = 1
+
 #    Arpg.Test.ForceProcs    1 = every chance-on-hit affix procs (Fire Nova, Chain Lightning, Frost Nova, poison, bleed,
 #                            crushing blow, struck chain); tests switch it on with ".arpg config set". 0 = normal play.
 Arpg.Test.ForceProcs = 0
