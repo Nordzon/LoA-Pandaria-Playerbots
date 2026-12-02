@@ -6,8 +6,9 @@
   - Checks that the OpenSSL 3.0 / libmysql DLLs sit next to the exes (System32 holds OpenSSL 3.5.2 from
     another app, and Windows loads System32 before PATH) and copies them if missing.
   - Stops a running worldserver cleanly over SOAP (".server shutdown 1"), force-stops it after -StopTimeout.
-  - Starts authserver if it isn't running, then worldserver, each in its own minimized console.
-  - Waits up to -StartTimeout seconds for SOAP. Exit code 0 = server up and SOAP OK.
+  - Starts worldserver, waits up to -StartTimeout seconds for SOAP, lets it settle -SettleSeconds, and only THEN starts
+    authserver (owner 2026-12-02: a client that logs in while the world is still loading loses item data; with the login
+    server down it cannot connect early). Each in its own minimized console. Exit code 0 = both up and SOAP OK.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File arpg\scripts\restart-world.ps1
@@ -18,7 +19,8 @@ param(
   [string]$BinDir,
   [switch]$Stop,
   [int]$StartTimeout = 900,
-  [int]$StopTimeout = 90
+  [int]$StopTimeout = 90,
+  [int]$SettleSeconds = 60
 )
 $ErrorActionPreference = 'Stop'
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -76,10 +78,10 @@ function Disable-QuickEdit([int]$ProcessId) {
 }
 
 Stop-World
-if (-not (Get-Process authserver -ErrorAction SilentlyContinue)) {
-  Write-Step 'Starting authserver'
-  $auth = Start-Process -FilePath (Join-Path $BinDir 'authserver.exe') -WorkingDirectory $BinDir -WindowStyle Minimized -PassThru
-  Disable-QuickEdit $auth.Id
+# Login server down while the world loads: nobody can connect before it is ready (started again at the end).
+if (Get-Process authserver -ErrorAction SilentlyContinue) {
+  Write-Step 'Stopping authserver until the world is ready'
+  Get-Process authserver -ErrorAction SilentlyContinue | Stop-Process -Force -Confirm:$false
 }
 Write-Step 'Starting worldserver'
 $proc = Start-Process -FilePath (Join-Path $BinDir 'worldserver.exe') -WorkingDirectory $BinDir -WindowStyle Minimized -PassThru
@@ -88,7 +90,14 @@ Disable-QuickEdit $proc.Id
 $deadline = (Get-Date).AddSeconds($StartTimeout)
 while ((Get-Date) -lt $deadline) {
   if ($proc.HasExited) { Write-Step "worldserver exited during startup (code $($proc.ExitCode)); see Server.log in LogsDir"; exit 2 }
-  if (Test-Soap) { Write-Step "worldserver up, SOAP OK (pid $($proc.Id))"; exit 0 }
+  if (Test-Soap) {
+    Write-Step "worldserver up, SOAP OK (pid $($proc.Id)); settling $SettleSeconds s before the login server starts"
+    Start-Sleep $SettleSeconds
+    Write-Step 'Starting authserver: logins open'
+    $auth = Start-Process -FilePath (Join-Path $BinDir 'authserver.exe') -WorkingDirectory $BinDir -WindowStyle Minimized -PassThru
+    Disable-QuickEdit $auth.Id
+    exit 0
+  }
   Start-Sleep 5
 }
 Write-Step "SOAP did not answer within $StartTimeout s"; exit 3
