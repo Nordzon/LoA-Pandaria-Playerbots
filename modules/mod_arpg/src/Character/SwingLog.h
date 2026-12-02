@@ -5,9 +5,16 @@
 #ifndef ARPG_CHARACTER_SWINGLOG_H
 #define ARPG_CHARACTER_SWINGLOG_H
 
+#include <string>
+
+class Player;
+
 namespace Arpg::Character
 {
     void InstallSwingLog();
+    // Writes the player's last packets (both directions) to <LogsDir>/flight/<name>-<time>.txt. automatic: at most once per
+    // 10 min per player. Returns a one-line result for the GM command / log.
+    std::string FlightDump(Player* player, std::string const& reason, bool automatic);
 }
 
 #endif

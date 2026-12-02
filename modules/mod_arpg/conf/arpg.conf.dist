@@ -408,10 +408,16 @@ Arpg.Display.UniqueBase = 200000
 #                            (tests switch it on with ".arpg config set"); 0 = off (normal play)
 Arpg.Test.RecordEvents = 0
 
+#    Arpg.Combat.AbilityStartsAttack  1 = when a real player uses a melee ability on an enemy and is not swinging yet, the
+#                            server starts the auto-attack (as retail; owner 2026-12-02: a DK's client stopped sending
+#                            the attack request until a relog). Bots are not affected. 0 = the client decides alone.
+Arpg.Combat.AbilityStartsAttack = 1
+
 #    Arpg.Test.SwingLog      1 = for real players, the server log gets a "[ARPG] swing" line for each attack / stop-attack /
 #                            equip / swap / sell packet and the server's attack answers for 3 s after it (owner 2026-12-02:
-#                            auto-attack lost after swapping items). Few lines per fight. 0 = off.
-Arpg.Test.SwingLog = 1
+#                            auto-attack lost after swapping items). Few lines per fight. 0 = off: the packet hooks are not
+#                            even registered (read at startup); when started with 1, ".arpg config set" switches it live.
+Arpg.Test.SwingLog = 0
 
 #    Arpg.Test.ForceProcs    1 = every chance-on-hit affix procs (Fire Nova, Chain Lightning, Frost Nova, poison, bleed,
 #                            crushing blow, struck chain); tests switch it on with ".arpg config set". 0 = normal play.

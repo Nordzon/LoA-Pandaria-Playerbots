@@ -40,6 +40,7 @@
 #include "QuestDef.h"
 #include "TemporarySummon.h"
 #include "Character/AnyWeapon.h"
+#include "Character/SwingLog.h"
 #include "Character/AnyWeaponSkills.h"
 #include "Character/StartQuests.h"
 #include "Loot/Salvage.h"
@@ -250,6 +251,7 @@ public:
             { "catchup",  &HandleTestCatchUp,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "weapons",  &HandleTestWeapons,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "unitstate", &HandleTestUnitState, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "flightdump", &HandleTestFlightDump, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questreward", &HandleTestQuestReward, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "rarescan", &HandleTestRareScan, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "accountprof", &HandleTestAccountProf, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -1749,6 +1751,19 @@ public:
         ItemTemplate const* np = now ? now->GetTemplate() : nullptr;
         handler->PSendSysMessage("ok questreward from=%u to=%u quality=%u req=%u level=%u", itemId, np ? np->ItemId : 0u,
             np ? np->Quality : 0u, np ? np->RequiredLevel : 0u, uint32(p->GetLevel()));
+        return true;
+    }
+
+    // .arpg test flightdump <char>   (c2-swing-log) writes the character's last packets to <LogsDir>/flight/ (logger on at startup)
+    static bool HandleTestFlightDump(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test flightdump <char>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        handler->SendSysMessage(Arpg::Character::FlightDump(p, "manual", false).c_str());
         return true;
     }
 

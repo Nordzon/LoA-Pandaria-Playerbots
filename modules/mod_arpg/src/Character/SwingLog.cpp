@@ -1,6 +1,7 @@
 #include "Character/SwingLog.h"
 
 #include "ArpgConfig.h"
+#include "Core/ConfigFile.h"
 #include "Scaling/WorldScaling.h"
 
 #include "Creature.h"
@@ -15,6 +16,12 @@
 #include "WorldPacket.h"
 #include "WorldSession.h"
 
+#include <atomic>
+#include <chrono>
+#include <cstdio>
+#include <ctime>
+#include <filesystem>
+#include <vector>
 #include <mutex>
 #include <unordered_map>
 
@@ -28,6 +35,54 @@ namespace Arpg::Character
         // from any map thread: guarded.
         std::mutex Lock;
         std::unordered_map<uint64, uint32> Window;
+
+        // Arpg.Test.SwingLog, re-read at most once a second (sArpgConfig.Get() copies every setting: not per packet).
+        std::atomic<bool> On{ false };
+        std::atomic<uint32> NextCheck{ 0 };
+        bool Enabled()
+        {
+            uint32 now = getMSTime();
+            if (int32(now - NextCheck.load()) >= 0)
+            {
+                NextCheck = now + 1000;
+                On = sArpgConfig.Get().swingLog;
+            }
+            return On;
+        }
+
+        // Flight recorder (owner 2026-12-02: "I find the bug after a while when questing"): the last RingSize packets of each
+        // real client session, both directions, kept in memory and written to <LogsDir>/flight/ on demand or on the first
+        // server-started attack (AbilityAttack: the client did not start the swing itself). ~24 bytes an entry.
+        size_t const RingSize = 200000;
+        struct FlightEntry { int64 ms; uint32 size; uint16 opcode; uint8 out; };
+        struct FlightRing { std::vector<FlightEntry> buf; size_t next = 0; bool full = false; std::string name; };
+        std::unordered_map<uint64, FlightRing> Rings;   // guarded by Lock
+        std::unordered_map<uint64, time_t> LastAutoDump;
+
+        int64 WallMs()
+        {
+            return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+        }
+
+        void Fly(WorldSession* session, uint32 opcode, size_t size, bool out)
+        {
+            Player* p = session ? session->GetPlayer() : nullptr;
+            if (!p)
+                return;
+            std::lock_guard<std::mutex> g(Lock);
+            FlightRing& r = Rings[p->GetGUID().GetCounter()];
+            if (r.buf.empty())
+            {
+                r.buf.resize(RingSize);
+                r.name = p->GetName();
+            }
+            r.buf[r.next] = { WallMs(), uint32(size), uint16(opcode), uint8(out ? 1 : 0) };
+            if (++r.next == RingSize)
+            {
+                r.next = 0;
+                r.full = true;
+            }
+        }
 
         bool Watched(uint32 opcode)
         {
@@ -89,7 +144,9 @@ namespace Arpg::Character
 
             void OnPacketReceive(WorldSession* session, WorldPacket& packet) override
             {
-                if (!sArpgConfig.Get().swingLog || !Watched(packet.GetOpcode()))
+                if (Enabled())
+                    Fly(session, packet.GetOpcode(), packet.size(), false);
+                if (!Watched(packet.GetOpcode()) || !Enabled())
                     return;
                 Player* p = session ? session->GetPlayer() : nullptr;
                 if (!p || !p->IsInWorld() || !Arpg::Scaling::IsRealPlayer(p))
@@ -117,7 +174,9 @@ namespace Arpg::Character
 
             void OnPacketSend(WorldSession* session, WorldPacket& packet) override
             {
-                if (!sArpgConfig.Get().swingLog || !Answer(packet.GetOpcode()))
+                if (Enabled())
+                    Fly(session, packet.GetOpcode(), packet.size(), true);
+                if (!Answer(packet.GetOpcode()) || !Enabled())
                     return;
                 Player* p = session ? session->GetPlayer() : nullptr;
                 if (!p)
@@ -135,8 +194,70 @@ namespace Arpg::Character
         };
     }
 
+    std::string FlightDump(Player* player, std::string const& reason, bool automatic)
+    {
+        if (!player)
+            return "no player";
+        uint64 key = player->GetGUID().GetCounter();
+        std::vector<FlightEntry> copy;
+        {
+            std::lock_guard<std::mutex> g(Lock);
+            auto it = Rings.find(key);
+            if (it == Rings.end() || it->second.buf.empty())
+                return "nothing recorded (logger off at startup, or no packets yet)";
+            if (automatic)
+            {
+                time_t now = time(nullptr);
+                auto last = LastAutoDump.find(key);
+                if (last != LastAutoDump.end() && now - last->second < 600)
+                    return "auto dump skipped (one per 10 min)";
+                LastAutoDump[key] = now;
+            }
+            FlightRing const& r = it->second;
+            size_t const n = r.full ? RingSize : r.next;
+            copy.reserve(n);
+            size_t const start = r.full ? r.next : 0;   // oldest entry
+            for (size_t i = 0; i < n; ++i)
+                copy.push_back(r.buf[(start + i) % RingSize]);
+        }
+        std::filesystem::path dir = std::filesystem::path(sLog->GetLogsDir()) / "flight";
+        std::error_code ec;
+        std::filesystem::create_directories(dir, ec);
+        time_t t = time(nullptr);
+        tm lt;
+        localtime_s(&lt, &t);
+        char stamp[32];
+        strftime(stamp, sizeof(stamp), "%Y%m%d-%H%M%S", &lt);
+        std::filesystem::path file = dir / (player->GetName() + "-" + stamp + ".txt");
+        FILE* f = fopen(file.string().c_str(), "w");
+        if (!f)
+            return "cannot write " + file.string();
+        fprintf(f, "# flight recorder %s reason=%s packets=%u (newest last)\n", player->GetName().c_str(), reason.c_str(), uint32(copy.size()));
+        for (FlightEntry const& e : copy)
+        {
+            time_t sec = time_t(e.ms / 1000);
+            tm et;
+            localtime_s(&et, &sec);
+            char hms[16];
+            strftime(hms, sizeof(hms), "%H:%M:%S", &et);
+            std::string name = e.out ? GetOpcodeNameForLogging(OpcodeServer(e.opcode)) : GetOpcodeNameForLogging(OpcodeClient(e.opcode));
+            fprintf(f, "%s.%03d %s %s %u\n", hms, int(e.ms % 1000), e.out ? "S>C" : "C>S", name.c_str(), e.size);
+        }
+        fclose(f);
+        TC_LOG_INFO("server.worldserver", "[ARPG] swing %s flight dump (%s): %s, %u packets", player->GetName().c_str(), reason.c_str(),
+            file.string().c_str(), uint32(copy.size()));
+        return "ok flight dump " + file.string() + " packets=" + std::to_string(copy.size());
+    }
+
     void InstallSwingLog()
     {
+        // Registered only when arpg.conf has Arpg.Test.SwingLog = 1 at startup (owner 2026-12-02: custom items turned into
+        // question marks after the build that added this; off = the packet hooks don't exist at all). When registered,
+        // ".arpg config set Arpg.Test.SwingLog 0|1" switches the logging live.
+        Arpg::Core::ConfigFile file;
+        std::string error;
+        if (!file.LoadFile(sArpgConfig.Path(), error) || !file.GetBool("Arpg.Test.SwingLog", false))
+            return;
         new SwingLogServerScript();
     }
 }
