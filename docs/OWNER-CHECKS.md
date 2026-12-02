@@ -15,6 +15,11 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
+## AL. New 2026-12-02 - Ultrasafe Personnel Launcher (after the next server restart)
+1. On Moyrok (quest reset to "not done" during the restart), take "The Ultrasafe Personnel Launcher" again if needed and
+   click the launcher: you are put next to Slamp Wobblecog at Frostmane Retreat and can hand it in.
+2. Report any other ride / launch / cannon quest that leaves you sitting still: quest name is enough.
+
 ## AK. New 2026-12-02 - yellow quest arrow (ArpgUI; restart the game client once, /reload is not enough for a new file)
 1. Click a quest's number in the objectives tracker (right side): a yellow arrow appears with the quest name and yards, and a
    yellow star on the minimap. TomTom's arrow (Uniques) is not affected.

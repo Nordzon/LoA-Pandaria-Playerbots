@@ -1,0 +1,3 @@
+- [x] tcpp_ref.py build + quest compare
+- [x] Compare 25839, 25945 (TCPP has nothing for both)
+- [ ] Decide: TC master full TDB check / importer, or fix our own scripts per reported quest
