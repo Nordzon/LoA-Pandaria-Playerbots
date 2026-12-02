@@ -16,6 +16,10 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## AN. New 2026-12-02 - loot companion and respawned mobs (after the next rebuild)
+1. Farm one small spot long enough that the mobs respawn and you kill the same ones again.
+2. Every corpse should be looted by the companion (before: corpses of respawned mobs were skipped).
+
 ## AM. New 2026-12-02 - Superunique queue box options (client add-on: restart the client or `/reload`)
 1. `/arpgalert` opens "ArpgUI Alerts". New column on the right, "Queue box".
 2. Untick "Lock the position": the box's title line shows even with an empty queue. Drag that line somewhere, tick the lock again.
