@@ -1,0 +1,2 @@
+- [x] SQL: 25945 SpecialFlags & ~2 (applied live, `.reload quest_template`)
+- [ ] Manual check: OWNER-CHECKS AI (Morda hands it in to Saurboz)
