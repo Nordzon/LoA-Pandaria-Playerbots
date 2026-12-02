@@ -137,6 +137,57 @@ namespace Arpg::Character
                 " attacking=" + (p->GetVictim() ? p->GetVictim()->GetName() : std::string("none"));
         }
 
+        std::string PhaseText(WorldObject const* o)
+        {
+            char b[24];
+            snprintf(b, sizeof(b), "mask=0x%X", o->GetPhaseMask());
+            std::string r = b;
+            r += " ids=";
+            bool first = true;
+            for (uint32 id : o->GetPhases())
+            {
+                r += (first ? "" : ",") + std::to_string(id);
+                first = false;
+            }
+            if (first)
+                r += "-";
+            return r;
+        }
+
+        // Owner 2026-12-02 23:30: after a quest step (SMSG_SET_PHASE_SHIFT) every attack request got SMSG_ATTACK_SWING_ERROR
+        // until a relog. Log why: the error code, distance / facing to the victim, and both sides' phases; and each phase
+        // update the client gets (raw bytes + the player's phases after it).
+        void LogSwingError(Player* p, WorldPacket const& packet)
+        {
+            static char const* const names[] = { "NOT_IN_RANGE", "BAD_FACING", "DEAD_TARGET", "CANNOT_ATTACK" };
+            uint32 err = packet.size() ? (packet.contents()[0] >> 6) : 99;
+            Unit* v = p->GetVictim();
+            std::string vs = "victim=none";
+            if (v)
+            {
+                char b[200];
+                snprintf(b, sizeof(b), "victim=%s(%u) dist=%.1f melee_range=%d in_arc=%d same_phase=%d phased=%d",
+                    v->GetName().c_str(), v->GetEntry(), p->GetDistance(v), p->IsWithinMeleeRange(v) ? 1 : 0,
+                    p->HasInArc(2 * float(M_PI) / 3, v) ? 1 : 0, p->InSamePhase(v) ? 1 : 0, p->IsPhased(v) ? 1 : 0);
+                vs = std::string(b) + " victim_phase " + PhaseText(v);
+            }
+            TC_LOG_INFO("server.worldserver", "[ARPG] swing %s swing_error=%s %s player_phase %s", p->GetName().c_str(),
+                err < 4 ? names[err] : "?", vs.c_str(), PhaseText(p).c_str());
+        }
+
+        void LogPhaseShift(Player* p, WorldPacket const& packet)
+        {
+            std::string hex;
+            char b[4];
+            for (size_t i = 0; i < packet.size() && i < 64; ++i)
+            {
+                snprintf(b, sizeof(b), "%02X", packet.contents()[i]);
+                hex += b;
+            }
+            TC_LOG_INFO("server.worldserver", "[ARPG] swing %s phase_shift bytes=%s player_phase %s area=%u zone=%u",
+                p->GetName().c_str(), hex.c_str(), PhaseText(p).c_str(), p->GetAreaId(), p->GetZoneId());
+        }
+
         class SwingLogServerScript : public ServerScript
         {
         public:
@@ -175,7 +226,19 @@ namespace Arpg::Character
             void OnPacketSend(WorldSession* session, WorldPacket& packet) override
             {
                 if (Enabled())
+                {
                     Fly(session, packet.GetOpcode(), packet.size(), true);
+                    uint32 const op = packet.GetOpcode();
+                    if (op == SMSG_ATTACK_SWING_ERROR || op == SMSG_SET_PHASE_SHIFT)
+                        if (Player* p = session ? session->GetPlayer() : nullptr)
+                            if (p->IsInWorld())
+                            {
+                                if (op == SMSG_ATTACK_SWING_ERROR)
+                                    LogSwingError(p, packet);
+                                else
+                                    LogPhaseShift(p, packet);
+                            }
+                }
                 if (!Answer(packet.GetOpcode()) || !Enabled())
                     return;
                 Player* p = session ? session->GetPlayer() : nullptr;

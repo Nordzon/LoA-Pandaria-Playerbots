@@ -252,6 +252,7 @@ public:
             { "weapons",  &HandleTestWeapons,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "unitstate", &HandleTestUnitState, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "flightdump", &HandleTestFlightDump, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "swingreset", &HandleTestSwingReset, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questreward", &HandleTestQuestReward, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "rarescan", &HandleTestRareScan, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "accountprof", &HandleTestAccountProf, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -1751,6 +1752,33 @@ public:
         ItemTemplate const* np = now ? now->GetTemplate() : nullptr;
         handler->PSendSysMessage("ok questreward from=%u to=%u quality=%u req=%u level=%u", itemId, np ? np->ItemId : 0u,
             np ? np->Quality : 0u, np ? np->RequiredLevel : 0u, uint32(p->GetLevel()));
+        return true;
+    }
+
+    // .arpg test swingreset <char> dead|cancel|stop|bad   (c2-swing-log) sends one candidate "reset" packet to a client that
+    // stopped sending attack requests (owner 2026-12-03: breaks when the target dies while the last swing answer was
+    // NOT_IN_RANGE): dead = SMSG_ATTACK_SWING_ERROR DEAD_TARGET, cancel = SMSG_CANCEL_COMBAT, stop = SMSG_ATTACKSTOP (no
+    // victim), bad = SMSG_ATTACK_SWING_ERROR BAD_FACING. The owner tries /startattack after each.
+    static bool HandleTestSwingReset(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test swingreset <char> dead|cancel|stop|bad");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        if (t[1] == "dead")
+            p->SendAttackSwingResult(ATTACKSWING_DEAD_TARGET);
+        else if (t[1] == "cancel")
+            p->SendAttackSwingCancelAttack();
+        else if (t[1] == "stop")
+            p->SendMeleeAttackStop(nullptr);
+        else if (t[1] == "bad")
+            p->SendAttackSwingResult(ATTACKSWING_BAD_FACING);
+        else
+            return Fail(handler, "kind must be dead, cancel, stop or bad");
+        TC_LOG_INFO("server.worldserver", "[ARPG] swing %s swingreset %s sent", p->GetName().c_str(), t[1].c_str());
+        handler->PSendSysMessage("ok swingreset %s %s sent", p->GetName().c_str(), t[1].c_str());
         return true;
     }
 

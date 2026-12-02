@@ -10,5 +10,8 @@
       server-side for real players
 - [x] 6 Flight recorder: last 200k packets per real client in memory, dump on the first server-started swing (1 per
       10 min) or `.arpg test flightdump <char>` -> <LogsDir>/flight/. Full run ALL OK 23:01
+- [x] 6b Trigger waits 600 ms (the client sends CMSG_ATTACKSWING just after the cast), own strikes in melee range only;
+      logs every SMSG_ATTACK_SWING_ERROR (code, distance, facing, phases) and SMSG_SET_PHASE_SHIFT; `.arpg test swingreset
+      <char> dead|cancel|stop|bad`. Phase-169 theory tested and dropped. Full run ALL OK 01:05
 - [ ] 7 Owner plays; next break -> read the flight dump around the trigger (quest pickup / turn-in / level-up:
       SMSG_SET_PROFICIENCY?) -> root-cause fix, then archive
