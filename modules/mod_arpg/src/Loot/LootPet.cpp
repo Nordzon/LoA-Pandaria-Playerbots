@@ -753,6 +753,14 @@ namespace
                 return;
             std::lock_guard<std::mutex> l(g_lock);
             PetState& st = State(killer->GetGUID().GetCounter());
+            // A kill is always a fresh corpse, but a creature keeps its GUID across respawns: one looted before its respawn
+            // was still in "done" and the new corpse was skipped silently (owner 2026-12-02: "my pet is skipping some corpses").
+            uint64 const fresh = killed->GetGUID().GetRawValue();
+            if (std::find(st.done.begin(), st.done.end(), fresh) != st.done.end())
+            {
+                st.done.erase(std::remove(st.done.begin(), st.done.end(), fresh), st.done.end());
+                Arpg::TestEvents::Record(killer->GetGUID().GetCounter(), "lootpet respawned corpse=" + std::to_string(killed->GetEntry()));
+            }
             if (st.on && st.queue.size() < 50 && !Queued(st, killed->GetGUID().GetRawValue()))
             {
                 st.queue.push_back(killed->GetGUID().GetRawValue());
