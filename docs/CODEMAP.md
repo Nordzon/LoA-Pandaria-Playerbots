@@ -64,6 +64,7 @@ What's where, and what we've touched. All paths below were checked against this 
 | `modules/mod_arpg/src/Loot/PersonalLoot.{h,cpp}` | m8 personal loot: `PersonalRecipients`, `AddPersonalItem` (used by Champions, Superuniques, BossPity, Potions, catalysts), last kill script delivers; GroupScript -> round robin with 2+ real players |
 | `arpg/signup/signup.py` | m8 sign-up page (stdlib HTTP, port 8090; settings `signup.local.json`); `start-signup.ps1`, `test-signup.ps1` |
 | `arpg/scripts/backup-db.ps1` | auth + characters dump to ServerData/backups (keep 30); called by rebuild-and-test (which also refuses to restart with real players online) |
+| `arpg/scripts/enable-crashdumps.ps1` | admin, once: Windows minidumps of Wow-64-all.exe crashes to ServerData/crashdumps (`-Remove` undoes) |
 | `arpg/scripts/set-realm-address.ps1`, `network.local.ps1(.example)`, `make-client-kit.ps1` | m8 friends: realm address, bind address (read by write-confs), mates' client kit zip; guide `docs/FRIENDS.md` |
 | `arpg/client-patch/`, `arpg/addons/ArpgUI/` | Client patch sources (`build-client-patch.py` = the real patch: affix display rows → `Data\enUS\wow-update-enUS-20000.MPQ`; `build-probe-patch.py` + `TEST-SCENARIOS.md` = spike tools/test sheet; StormLib built from source in `arpg/tools/bin/StormLib`), client addon |
 | `openspec/` | `specs/<capability>/spec.md` = current behaviour (merged from archived changes); `changes/` = open work; `changes/archive/` = done (11 archived 2026-11-27) |
