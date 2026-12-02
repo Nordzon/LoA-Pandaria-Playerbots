@@ -165,6 +165,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-02 07:30 worldserver crash 07:26 (Crashes/...[2-12_7-26-11]): playerbot NewRpgDoQuestAction::DoIncompleteQuest / LegacyPoiIndex after my live `.reload quest_template` - never reload quests with bots on. Backup 20261202-072844-manual, Morda 25945 status 3->1 (offline), restarted 07:30.
 - 2026-12-02 07:25 q1-quest-travel-fixes: 25945 (Krom'gar Wagon ride quest) no longer an event quest - Morda could not hand it in after reaching the Fold on foot. SQL applied live + quest reload; OWNER-CHECKS AI.
 - 2026-12-02 07:05 Owner client crash (Morda, monk) 07:00:14: Windows event 1000, Wow-64-all.exe, ntdll heap corruption 0xc0000374, no WoW crash txt. Server fine. Last server events: Superunique Pridewing Patriarch killed, loot beam on corpse, lootpet looted 5 items, unique alert removed. Owner: it happened walking up to the Stonetalon quest NPCs (Kilag Gorefang, area 4927; Morda = Horde Pandaren monk 28), "feels like a Monk thing". No phasing in Stonetalon, no monk-specific code of ours. `arpg/scripts/enable-crashdumps.ps1` (admin, once) -> minidumps in ServerData\crashdumps.
 - 2026-12-02 00:10 Upstream sync: merged 20 commits from upstream/playerbot (tag pre-sync-20261201-223913); m2d-lootpet-scan; Rate.XP.* 1.0; ALL OK, pushed.
