@@ -79,7 +79,9 @@ namespace Arpg
         uint32_t stationIdleS = 300;        // Arpg.Stations.IdleSeconds (a station goes after this long without a craft that needs it)
         float stationDistance = 4.0f;       // Arpg.Stations.Distance (yards in front of the player)
         bool stationTools = true;           // Arpg.Stations.Tools (companion hands out missing profession tools)
-        bool hotfixFreshOnLogin = true;     // Arpg.Hotfix.FreshOnLogin (m11f: client re-checks custom item records every login)
+        bool hotfixFreshOnLogin = false;    // Arpg.Hotfix.FreshOnLogin (m11f: login list dated at login; restarts the slow client fetch)
+        bool hotfixPushOnLogin = true;      // Arpg.Hotfix.PushOnLogin (m11f: our item records sent to the client at login, unasked)
+        uint32_t hotfixPushFromEntry = 700000; // Arpg.Hotfix.PushFromEntry (items with this id or higher)
         int materialMultMin = 2;            // Arpg.Loot.MaterialMultMin (trade goods in loot x min..max, rolled per stack)
         int materialMultMax = 4;            // Arpg.Loot.MaterialMultMax
         bool dkLevelOne = true;             // Arpg.DeathKnight.LevelOne (m15: DK spell levels, plate at 40, quest skip, outfit)
@@ -226,7 +228,9 @@ namespace Arpg
             stationIdleS = uint32_t(std::max(10, f.GetInt("Arpg.Stations.IdleSeconds", 300)));
             stationDistance = std::min(10.0f, std::max(1.5f, f.GetFloat("Arpg.Stations.Distance", 4.0f)));
             stationTools = f.GetBool("Arpg.Stations.Tools", true);
-            hotfixFreshOnLogin = f.GetBool("Arpg.Hotfix.FreshOnLogin", true);
+            hotfixFreshOnLogin = f.GetBool("Arpg.Hotfix.FreshOnLogin", false);
+            hotfixPushOnLogin = f.GetBool("Arpg.Hotfix.PushOnLogin", true);
+            hotfixPushFromEntry = uint32_t(std::max(1, f.GetInt("Arpg.Hotfix.PushFromEntry", 700000)));
             materialMultMin = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMin", 2), 1, 20);
             materialMultMax = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMax", 4), materialMultMin, 20);
             dkLevelOne = f.GetBool("Arpg.DeathKnight.LevelOne", true);
