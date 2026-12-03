@@ -3,6 +3,7 @@
 #include "Items/Binding.h"
 #include "Character/AccountProfessions.h"
 #include "Loot/Workbench.h"
+#include "Loot/Stations.h"
 #include "Loot/Imbue.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
@@ -429,6 +430,7 @@ public:
             { "dk",      dkTable,         rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "charm",   Arpg::Commands::CharmTable(),  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "shrine",  Arpg::Commands::ShrineTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "station", Arpg::Commands::StationTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "stacks",  Arpg::Commands::StackTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "goblin",  Arpg::Commands::GoblinTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "rift",    Arpg::Commands::RiftTable(),   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -538,7 +540,7 @@ public:
         std::string wskills = Arpg::Character::ApplyAnyWeaponSkills();
         std::string squests = Arpg::Character::LoadStartQuests();
         std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " +
-            Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Loot::LoadWorkbench() + ", " + Arpg::Character::LoadProfessionShop() +
+            Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Loot::LoadWorkbench() + ", " + Arpg::Loot::LoadStations() + ", " + Arpg::Character::LoadProfessionShop() +
             ", " + Arpg::Character::LoadGatherNodes();
         handler->PSendSysMessage("%s %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s", ok ? "ok" : "error:", msg.c_str(), loot.c_str(), fx.c_str(), zones.c_str(),
             subst.c_str(), uniq.c_str(), champ.c_str(), su.c_str(), pot.c_str(), dun.c_str(), comp.c_str(), mounts.c_str(), blanks.c_str(), wskills.c_str(), squests.c_str(), m9.c_str());

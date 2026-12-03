@@ -105,6 +105,12 @@ namespace ArpgHooks
     // old-continent flight path (made for level-55 DKs). Return false to skip it (mod_arpg: DKs start at level 1, m15c).
     using ClassTaxiNodesFn = bool (*)(uint32 chrClass);
     TC_GAME_API extern ClassTaxiNodesFn ClassTaxiNodes;
+
+    // HandlePlayerLogin, SMSG_HOTFIX_INFO: the date sent for a hotfix_data row (stored = its hotfixDate). The 5.4.8 client asks
+    // for a record only when this date is newer than its own cache; mod_arpg sends the login time so a client cache that lost
+    // our custom item records ("?" icons) heals itself at the next login (m11f-hotfix-fresh, owner 2026-12-03).
+    using HotfixTimestampFn = uint32 (*)(uint32 stored);
+    TC_GAME_API extern HotfixTimestampFn HotfixTimestamp;
 }
 
 #endif

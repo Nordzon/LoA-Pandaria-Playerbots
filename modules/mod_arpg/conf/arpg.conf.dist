@@ -584,6 +584,20 @@ Arpg.Gather.NextTierMax = 4
 Arpg.Gather.AnySkill = 1
 #    Arpg.Gather.NoFail (m10d, owner 2026-12-03) - 1 = skinning never fails with "try again" (the core rolls a failure on orange corpses)
 Arpg.Gather.NoFail = 1
+
+#    Arpg.Stations.Enable (m11e-workstations, owner 2026-12-03) - 1 = the companion's Professions page sets up crafting stations
+#        (forge, anvil, cooking fire, alchemy lab, moonwell, ... - table arpg_station) next to you
+#    Arpg.Stations.IdleSeconds - a station packs up after this many seconds without a craft that needs it (min 10)
+#    Arpg.Stations.Distance - yards in front of you (1.5-10)
+#    Arpg.Stations.Tools - 1 = the companion hands out missing profession tools (table arpg_profession_tool)
+Arpg.Stations.Enable = 1
+Arpg.Stations.IdleSeconds = 300
+Arpg.Stations.Distance = 4
+Arpg.Stations.Tools = 1
+
+#    Arpg.Hotfix.FreshOnLogin (m11f, owner 2026-12-03) - 1 = the login hotfix list carries the login time, so the client re-checks
+#        our custom item records every login (fixes "?" icons from a damaged client cache; a few minutes of background fetch)
+Arpg.Hotfix.FreshOnLogin = 1
 Arpg.Loot.MaterialMultMin = 2
 Arpg.Loot.MaterialMultMax = 4
 #    Arpg.Craft.YellowExtend / GreyExtend - recipes stay yellow / turn grey this many skill points later (crafting skill-ups

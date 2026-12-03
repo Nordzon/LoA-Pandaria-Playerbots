@@ -23,6 +23,7 @@
 #include "CharacterCache.h"
 #include "Chat.h"
 #include "Common.h"
+#include "ArpgHooks.h" // ARPG
 #include "CharacterHandler.h"
 #include "DatabaseEnv.h"
 #include "GitRevision.h"
@@ -55,7 +56,10 @@
 
 #ifdef ELUNA
 #include "HookMgr.h"
+
 #endif
+
+ArpgHooks::HotfixTimestampFn ArpgHooks::HotfixTimestamp = nullptr; // ARPG: set by mod_arpg (m11f)
 
 bool LoginQueryHolder::Initialize()
 {
@@ -1045,7 +1049,7 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder const& holder)
 
     for (uint32 i = 0; i < hotfix.size(); ++i)
     {
-        data << uint32(hotfix[i].Timestamp);
+        data << uint32(ArpgHooks::HotfixTimestamp ? ArpgHooks::HotfixTimestamp(hotfix[i].Timestamp) : hotfix[i].Timestamp); // ARPG: m11f
         data << uint32(hotfix[i].Entry);
         data << uint32(hotfix[i].TableHash);
     }

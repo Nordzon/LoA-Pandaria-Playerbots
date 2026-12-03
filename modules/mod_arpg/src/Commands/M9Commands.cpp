@@ -9,6 +9,7 @@
 #include "Loot/GiveItem.h"
 #include "Monsters/TreasureGoblin.h"
 #include "World/Shrines.h"
+#include "Loot/Stations.h"
 
 #include "Bag.h"
 #include "Creature.h"
@@ -171,6 +172,75 @@ namespace
         if (!Arpg::Charms::MoveCharm(p, g, t[2] == "in", why))
             return Fail(handler, why);
         handler->PSendSysMessage("ok moved %s | %s", why.c_str(), Arpg::Charms::Describe(p).c_str());
+        return true;
+    }
+
+    // ---- workstations (m11e-workstations) ----
+    // .arpg station spawn <char> [id]   id 0 / none = every station the character's professions use
+    bool HandleStationSpawn(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg station spawn <char> [id]");
+        if (!p)
+            return false;
+        std::string out;
+        if (!Arpg::Loot::SpawnStation(p, t.size() > 1 ? Num(t[1]) : 0, out))
+            return Fail(handler, out);
+        handler->PSendSysMessage("ok %s %s", p->GetName().c_str(), out.c_str());
+        return true;
+    }
+
+    // .arpg station info <char>   the character's stations: distance, seconds left
+    bool HandleStationInfo(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg station info <char>");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("%s", Arpg::Loot::DescribeStations(p).c_str());
+        return true;
+    }
+
+    // .arpg station clear <char>
+    bool HandleStationClear(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg station clear <char>");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok %s cleared=%d", p->GetName().c_str(), Arpg::Loot::ClearStations(p));
+        return true;
+    }
+
+    // .arpg station focus <char> <spellId>   would the spell find its spell focus around the character (core search)
+    bool HandleStationFocus(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg station focus <char> <spellId>");
+        if (!p || t.size() < 2)
+            return p ? Fail(handler, "usage: .arpg station focus <char> <spellId>") : false;
+        handler->PSendSysMessage("%s", Arpg::Loot::CheckSpellFocus(p, Num(t[1])).c_str());
+        return true;
+    }
+
+    // .arpg station tools <char> [give]   missing profession tools (give: hand them out, same as the companion)
+    bool HandleStationTools(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg station tools <char> [give]");
+        if (!p)
+            return false;
+        if (t.size() > 1 && t[1] == "give")
+        {
+            std::string out;
+            Arpg::Loot::GiveTools(p, out);
+            handler->PSendSysMessage("ok %s %s", p->GetName().c_str(), out.c_str());
+            return true;
+        }
+        std::string ids;
+        for (uint32 i : Arpg::Loot::MissingTools(p))
+            ids += (ids.empty() ? "" : ",") + std::to_string(i);
+        handler->PSendSysMessage("missing=%s", ids.empty() ? "none" : ids.c_str());
         return true;
     }
 
@@ -553,6 +623,19 @@ namespace Arpg::Commands
             { "use",   &HandleShrineUse,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "info",  &HandleShrineInfo,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "clear", &HandleShrineClear, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+        };
+        return t;
+    }
+
+    std::vector<ChatCommand> const& StationTable()
+    {
+        static std::vector<ChatCommand> t =
+        {
+            { "spawn", &HandleStationSpawn, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "info",  &HandleStationInfo,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "clear", &HandleStationClear, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "focus", &HandleStationFocus, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "tools", &HandleStationTools, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         return t;
     }

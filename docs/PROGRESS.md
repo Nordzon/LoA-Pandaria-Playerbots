@@ -4,6 +4,7 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-03 21:17) no build pending.** Live + committed: m11e-workstations (companion stations: forge/anvil/fire/lab/moonwell..., idle despawn, profession tools), m11f-hotfix-fresh (login hotfix list dated at login: client cache heals "?" items). **Next:** OWNER-CHECKS AU (Paladin "?" items), AT, AS; archive changes after checks.
 - **NOW (2026-12-03 20:10) q3-vehicle-quests live + committed** (full run ALL OK 20:09, 48 GM files). **Active: m11e-workstations** (companion stations + tools) written, NOT built: needs owner's go for rebuild + restart. **Next:** rebuild-and-test -Force -> ALL OK -> commit; OWNER-CHECKS AS, AT.
 - **NOW (2026-12-03 19:39) q3-vehicle-quests second sweep done (DB only, applied, NOT live until a world restart).** + `2026_12_03_03_arpg_vehicle_quests_2.sql` (TCPP click port, 24939, 26708, ride credits) and regenerated `2026_11_29_01_arpg_quest_rides.sql` (26074/26077 flights, 25120/25652 teleports). Not fixed: Be Raptor, TH Horde-intro zeppelins. **Next:** owner's go -> backup + restart -> commit; OWNER-CHECKS AS.
 - **NOW (2026-12-03 18:50) active change q3-vehicle-quests (DB only, applied to the world DB, NOT live until a world restart).** Fixed 26082 To Battlescar! (Demolisher on accept / Grebo gossip), 26649 Drive-By Piracy (Oarsman boat), 26697 Final Voyage of the Brashtide (Kebok wind rider, handbomb credit, fleet mask 3) - `2026_12_03_02_arpg_vehicle_quests.sql`; survey method in the proposal + playbook section 7. **Next:** owner's go -> backup + restart-world (or full run) -> commit; OWNER-CHECKS AS.
@@ -183,6 +184,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-03 21:17 m11e-workstations + m11f-hotfix-fresh: full run ALL OK 21:16 (49 GM files, first build failed on a misplaced KnownKey edit, fixed); committed, pushed.
 - 2026-12-03 20:10 q3-vehicle-quests: world restart + full run ALL OK 20:09; committed, pushed. m11e-workstations code written (not built).
 - 2026-12-03 19:39 q3-vehicle-quests sweep 2: enterable-seat-without-click detector over all spawns; TCPP click port (19 entries), 24939 shore battery, 26708 siege tank, 4 ride quests via gen_quest_rides.py; applied, needs restart.
 - 2026-12-03 18:50 q3-vehicle-quests: survey of unreferenced vehicle summon/ride spells; DB fixes for 26082, 26649, 26697 (applied, needs world restart); playbook section 7, field index fix (trigger = [23]).

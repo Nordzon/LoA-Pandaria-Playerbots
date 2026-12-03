@@ -16,6 +16,10 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## AU. New 2026-12-03 - no more "?" items (after the next rebuild)
+1. Log in on the Paladin and wait ~2 minutes in the world: custom items get their names/icons back (the client re-downloads our records in the background).
+2. Log out normally, log in again (and on another character): items fine straight away. Tell me if login feels slower.
+
 ## AT. New 2026-12-03 - forges, anvils and fires on the fly (after the next rebuild)
 1. Out in the wild, companion > Professions > **Workstations** > Forge: a forge appears a few yards in front of you; smelt copper there.
 2. **Set up all of mine**: every station your professions use stands in a fan (Anvil, Cooking Fire, Alchemy Lab...). Craft a

@@ -1,0 +1,76 @@
+# Workstations and profession tools on the fly (change m11e-workstations, owner 2026-12-03: "freely craft on the fly, no
+# towns"). Needs Arpgtest online. The companion sets up spell focus objects (arpg_station) next to the player; recipes find
+# them with the core's own search; a station goes after Arpg.Stations.IdleSeconds unused. Tools: arpg_profession_tool.
+
+> .arpg test setup Arpgtest 30 elwynn-wilds
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg station clear Arpgtest
+? ok Arpgtest cleared=
+> .arpg test learnall Arpgtest
+? professions=
+
+# --- Out in the wild no forge / anvil / fire is near: Smelt Copper (forge), Copper Chain Belt (anvil), Charred Wolf Meat
+# (cooking fire) would fail with "requires a ...".
+> .arpg station focus Arpgtest 2657
+? focus=3 found=0
+> .arpg station focus Arpgtest 2661
+? focus=1 found=0
+
+# --- One station: the forge (id 1), a few yards away; smelting finds it.
+> .arpg station spawn Arpgtest 1
+? ok Arpgtest placed=1 Forge
+> .arpg station info Arpgtest
+? stations=1 \| 1:Forge entry=1685 dist=[2-5]\.\d left=(29\d|300)s
+> .arpg station focus Arpgtest 2657
+? focus=3 found=1 entry=1685
+
+# --- All of the character's stations (learnall: every profession) in a fan: anvil, cooking fire, moonwell found too.
+> .arpg station spawn Arpgtest
+? ok Arpgtest placed=10 Forge, Anvil, Cooking Fire, Alchemy Lab, Moonwell
+> .arpg station info Arpgtest
+? stations=10\b
+> .arpg station focus Arpgtest 2661
+? focus=1 found=1 entry=51702
+> .arpg station focus Arpgtest 2538
+? focus=4 found=1 entry=1953
+> .arpg station focus Arpgtest 18560
+? focus=883 found=1 entry=19260
+# Setting up again moves them instead of adding more.
+> .arpg station spawn Arpgtest
+? placed=10
+> .arpg station info Arpgtest
+? stations=10\b
+
+# --- Idle: with a 10 s idle time a fresh station is gone after 12 s.
+> .arpg station clear Arpgtest
+? ok Arpgtest cleared=10
+> .arpg config set Arpg.Stations.IdleSeconds 10
+? ok
+> .arpg station spawn Arpgtest 1
+? placed=1
+~ 12000
+> .arpg station info Arpgtest
+? stations=0
+> .arpg station focus Arpgtest 2657
+? found=0
+> .arpg config set Arpg.Stations.IdleSeconds 300
+? ok
+
+# --- Tools: every profession learned, bags empty -> all tools missing; give -> none missing; give again -> nothing.
+> .arpg station tools Arpgtest
+? missing=.*5956.*20815.*
+> .arpg station tools Arpgtest give
+? ok Arpgtest tools given=9\b
+> .arpg test count Arpgtest 20815
+? count=1\b
+> .arpg station tools Arpgtest
+? missing=none
+> .arpg station tools Arpgtest give
+? tools given=0\b
+
+> .arpg test clearbags Arpgtest
+? ok

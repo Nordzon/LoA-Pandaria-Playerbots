@@ -74,6 +74,12 @@ namespace Arpg
         int classDropPct = 25;              // Arpg.Loot.ClassDropPct (... to another spec's main stat of your class; rest as dropped)
         bool gatherAnySkill = true;         // Arpg.Gather.AnySkill (herbs / ore / fishing at any skill: below = no loot, skill-up)
         bool gatherNoFail = true;           // Arpg.Gather.NoFail (m10d: skinning never fails with "try again")
+        // Workstations on the fly (m11e-workstations)
+        bool stationsEnabled = true;        // Arpg.Stations.Enable (companion sets up forges / anvils / fires next to you)
+        uint32_t stationIdleS = 300;        // Arpg.Stations.IdleSeconds (a station goes after this long without a craft that needs it)
+        float stationDistance = 4.0f;       // Arpg.Stations.Distance (yards in front of the player)
+        bool stationTools = true;           // Arpg.Stations.Tools (companion hands out missing profession tools)
+        bool hotfixFreshOnLogin = true;     // Arpg.Hotfix.FreshOnLogin (m11f: client re-checks custom item records every login)
         int materialMultMin = 2;            // Arpg.Loot.MaterialMultMin (trade goods in loot x min..max, rolled per stack)
         int materialMultMax = 4;            // Arpg.Loot.MaterialMultMax
         bool dkLevelOne = true;             // Arpg.DeathKnight.LevelOne (m15: DK spell levels, plate at 40, quest skip, outfit)
@@ -216,6 +222,11 @@ namespace Arpg
             freeRespec = f.GetBool("Arpg.Companion.FreeRespec", true);
             gatherAnySkill = f.GetBool("Arpg.Gather.AnySkill", true);
             gatherNoFail = f.GetBool("Arpg.Gather.NoFail", true);
+            stationsEnabled = f.GetBool("Arpg.Stations.Enable", true);
+            stationIdleS = uint32_t(std::max(10, f.GetInt("Arpg.Stations.IdleSeconds", 300)));
+            stationDistance = std::min(10.0f, std::max(1.5f, f.GetFloat("Arpg.Stations.Distance", 4.0f)));
+            stationTools = f.GetBool("Arpg.Stations.Tools", true);
+            hotfixFreshOnLogin = f.GetBool("Arpg.Hotfix.FreshOnLogin", true);
             materialMultMin = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMin", 2), 1, 20);
             materialMultMax = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMax", 4), materialMultMin, 20);
             dkLevelOne = f.GetBool("Arpg.DeathKnight.LevelOne", true);
@@ -294,7 +305,7 @@ namespace Arpg
                                   "Arpg.Companion.ProfessionCost", "Arpg.Companion.ProfessionLevel", "Arpg.Champion.Camp",
                                   "Arpg.Companion.ProfessionTrainer", "Arpg.Companion.RecipeShop",
                                   "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Items.NoBinding", "Arpg.Professions.AccountWide", "Arpg.Workbench.", "Arpg.Imbue.", "Arpg.Mechanic.", "Arpg.Superunique.AlertRange", "Arpg.Superunique.AlertLeaveRange",
-                                  "Arpg.Companion.FreeRespec",
+                                  "Arpg.Companion.FreeRespec", "Arpg.Stations.", "Arpg.Hotfix.",
                                   "Arpg.Affix.HealProcCooldown", "Arpg.Affix.HealNovaCooldown",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
                                   "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",

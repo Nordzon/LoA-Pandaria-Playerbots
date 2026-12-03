@@ -3,6 +3,8 @@
 #include "Items/Binding.h"
 #include "Character/AccountProfessions.h"
 #include "Loot/Workbench.h"
+#include "Loot/Stations.h"
+#include "Items/HotfixFresh.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
 #include "Character/Gathering.h"
@@ -93,6 +95,7 @@ namespace
             Arpg::Items::ApplyStacks();
             Arpg::Items::ApplyNoBinding();
             Arpg::Loot::LoadWorkbench();
+            Arpg::Loot::LoadStations();
             Arpg::Character::LoadProfessionShop();
             Arpg::Character::LoadGatherNodes();
         }
@@ -134,6 +137,8 @@ void AddSC_mod_arpg()
     Arpg::Character::InstallGathering();          // gather at any skill (failed = skill-up only), 2-4x materials
     Arpg::Charms::InstallCharms();        // m9: charm drops are kill extras (before the planner)
     Arpg::World::InstallShrines();
+    Arpg::Loot::InstallStations();
+    Arpg::Items::InstallHotfixFresh();
     Arpg::Monsters::InstallTreasureGoblins();
     Arpg::Dungeons::InstallRifts();
     Arpg::Loot::InstallLootPlanner();   // plans corpse loot after the others added items and pity

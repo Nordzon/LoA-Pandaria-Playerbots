@@ -1,5 +1,6 @@
 #include "Loot/LootPet.h"
 #include "Loot/Workbench.h"
+#include "Loot/Stations.h"
 #include "Dungeons/Rifts.h"
 
 #include "ArpgConfig.h"
@@ -381,7 +382,7 @@ namespace
     // Right-click on the companion: its owner gets a menu of the enabled roles; each opens the game's own window.
     enum CompanionAction : uint32 { ACT_VENDOR = 1, ACT_BANK = 2, ACT_MAIL = 3, ACT_LOOKS = 4, ACT_SALVAGE = 5, ACT_CATALYSTS = 6,
         ACT_BLANKS = 7, ACT_RIFT = 8, ACT_RIFT_CLOSE = 9, ACT_TRAINER = 10, ACT_RESET_SPEC = 11, ACT_RESET_TALENTS = 12, ACT_DUAL_SPEC = 13,
-        ACT_PROVING = 14, ACT_PROF_MENU = 15, ACT_PROF_BASE = 4000, ACT_PROFESSIONS = 16, ACT_IMBUE = 17, ACT_PROF_SKILL_BASE = 5000,
+        ACT_PROVING = 14, ACT_PROF_MENU = 15, ACT_PROF_BASE = 4000, ACT_PROFESSIONS = 16, ACT_IMBUE = 17, ACT_STATIONS = 18, ACT_TOOLS = 19, ACT_STATION_BASE = 8000, ACT_PROF_SKILL_BASE = 5000,
         ACT_PROF_TRAIN_BASE = 6000, ACT_RECIPE_PAGE_BASE = 10000, ACT_SUPPLY_PAGE_BASE = 20000, ACT_WORKBENCH_BASE = 7000, ACT_RIFT_LEVEL_BASE = 400000, ACT_BLANK_SLOT_BASE = 2000, ACT_BLANK_BUY_BASE = 3000,   // buy: base + slot * 10 + quality
         ACT_BUY_BASE = 50, ACT_MODEL_BASE = 100, ACT_MOUNT_PAGE_BASE = 500000, ACT_MOUNT_BUY_BASE = 1000000 };
     uint32 const MountVendorEntry = 1000002;   // npc_vendor list of the mount shop (never spawned)
@@ -479,11 +480,49 @@ namespace
             // Professions (m10-companion-professions): profession -> its trainer window + recipe pages for gold.
             if (action == ACT_PROFESSIONS)
             {
+                // m11e-workstations (owner 2026-12-03: "freely craft on the fly, no towns"): forge, anvil, fire... and tools.
+                if (sArpgConfig.Get().m9.stationsEnabled && !Arpg::Loot::StationsFor(player).empty())
+                    AddGossipItemFor(player, GOSSIP_ICON_INTERACT_1, "Workstations (forge, anvil, cooking fire...)", GOSSIP_SENDER_MAIN, ACT_STATIONS);
+                if (sArpgConfig.Get().m9.stationTools)
+                {
+                    size_t const missing = Arpg::Loot::MissingTools(player).size();
+                    if (missing)
+                        AddGossipItemFor(player, GOSSIP_ICON_VENDOR, "Profession tools (" + std::to_string(missing) + " missing)",
+                            GOSSIP_SENDER_MAIN, ACT_TOOLS);
+                }
                 for (uint32 skill : Arpg::Character::ShopSkills(player))
                     AddGossipItemFor(player, GOSSIP_ICON_TRAINER, Arpg::Character::SkillName(skill) + (player->HasSkill(skill) ?
                         " (" + std::to_string(player->GetPureSkillValue(skill)) + "/" + std::to_string(player->GetPureMaxSkillValue(skill)) + ")" :
                         std::string(" (not learned)")), GOSSIP_SENDER_MAIN, ACT_PROF_SKILL_BASE + skill);
                 SendGossipMenuFor(player, DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
+                return true;
+            }
+            if (action == ACT_STATIONS)
+            {
+                auto const stations = Arpg::Loot::StationsFor(player);
+                if (stations.size() > 1)
+                    AddGossipItemFor(player, GOSSIP_ICON_INTERACT_1, "Set up all of mine", GOSSIP_SENDER_MAIN, ACT_STATION_BASE);
+                for (auto const& st : stations)
+                    AddGossipItemFor(player, GOSSIP_ICON_INTERACT_1, st.second, GOSSIP_SENDER_MAIN, ACT_STATION_BASE + st.first);
+                AddGossipItemFor(player, GOSSIP_ICON_CHAT, "Back", GOSSIP_SENDER_MAIN, ACT_PROFESSIONS);
+                SendGossipMenuFor(player, DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
+                return true;
+            }
+            if (action >= ACT_STATION_BASE && action < ACT_STATION_BASE + 1000)
+            {
+                CloseGossipMenuFor(player);
+                std::string out;
+                bool const ok = Arpg::Loot::SpawnStation(player, action - ACT_STATION_BASE, out);
+                ChatHandler(player->GetSession()).PSendSysMessage(ok ? "|cffffd200Set up: %s. It packs up after %u min without use.|r" : "%s",
+                    ok ? out.substr(out.find(' ') + 1).c_str() : out.c_str(), sArpgConfig.Get().m9.stationIdleS / 60);
+                return true;
+            }
+            if (action == ACT_TOOLS)
+            {
+                CloseGossipMenuFor(player);
+                std::string out;
+                int const n = Arpg::Loot::GiveTools(player, out);
+                ChatHandler(player->GetSession()).PSendSysMessage("|cffffd200%d profession tool(s) handed over.|r", n);
                 return true;
             }
             if (action > ACT_PROF_SKILL_BASE && action < ACT_PROF_SKILL_BASE + 1000)
