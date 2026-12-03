@@ -39,6 +39,11 @@ QUESTS = {
     27503: 'Up to the Citadel - escort the Kor\'kron squad',
     # owner 2026-12-02 (Worgen DK): clicking seats you in the launcher and gives the credit, nothing ever launches it
     25839: 'The Ultrasafe Personnel Launcher - launched to Frostmane Retreat',
+    # q3-vehicle-quests (owner 2026-12-03): rides nobody handed out; the credit gossip is in 2026_12_03_03_arpg_vehicle_quests_2.sql
+    26074: 'Beginning of the End - hot air balloon to the Sludgewerks',
+    26077: 'Final Delivery - hot air balloon to Cliffwalker Post',
+    25120: "Marley's Final Flight - a spin in Marley's flying machine",
+    25652: "Commandeer That Balloon! - ride the Krom'gar balloon to Windshear Hold",
 }
 
 

@@ -16,6 +16,28 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## AT. New 2026-12-03 - forges, anvils and fires on the fly (after the next rebuild)
+1. Out in the wild, companion > Professions > **Workstations** > Forge: a forge appears a few yards in front of you; smelt copper there.
+2. **Set up all of mine**: every station your professions use stands in a fan (Anvil, Cooking Fire, Alchemy Lab...). Craft a
+   Blacksmithing / Cooking recipe at them.
+3. Walk away / stop crafting: about 5 minutes after your last craft at it, a station packs up (crafting keeps it there).
+4. Companion > Professions > **Profession tools (N missing)**: hands you the hammer / kit / rod / inking set etc. you lack.
+   Tell me if a station looks wrong (model) or sits inside you - the distance is `Arpg.Stations.Distance`.
+
+## AS. New 2026-12-03 - vehicle quests that never gave you the vehicle (after the next world restart)
+1. **26082 To Battlescar!** (Stonetalon, General Grebo): accept it -> you sit in a Krom'gar Demolisher and drive it (1 = Hurl Boulder, aim on the
+   ground; 2 = Ram). Glaive Throwers and Alliance soldiers count. Step out -> it vanishes; Grebo's "I need a Krom'gar Demolisher" gives another.
+2. **26649 Drive-By Piracy** (Cape of Stranglethorn, after Ol' Blasty): the Bloodsail Oarsman outside the Crimson Veil -> "I need a boat with a
+   cannon" -> you steer the boat; "Fire!" on the Venture Co. Oil Workers on the shore counts.
+3. **26697 The Final Voyage of the Brashtide**: Kebok (Booty Bay flight master) -> "I need a wind rider and a sack of handbombs" -> you fly the
+   wind rider (space = up); the Brashtide boats are out at sea north-west of Booty Bay; each crewman or boat a handbomb hits dies and counts.
+   Tell me if the wind rider can't climb or the bombs hit nothing.
+
+4. **26074 Beginning of the End** (Overlord Krom'gar): "Send me to the Sludgewerks in the balloon" -> counts, then a flight to the Sludgewerks.
+   **26077 Final Delivery** (Jibbly Rakit): same, flight to Cliffwalker Post.
+5. Alliance / high level (only if you play there): 24939 Shore Battery (Southern Barrens) and 26708 Siege Tank (Redridge) can be mounted and
+   shoot; TCPP click data ported for Northrend / Hyjal / Deepholm / Twilight Highlands mounts and turrets (list in openspec q3 proposal).
+
 ## AR. New 2026-12-03 - Workbench brackets give their own level (after the next rebuild)
 1. Leatherworking Workbench, Level 10 bracket: craft a green Leather Helm -> item level 15 (was 35). Level 20 -> item level 25.
 2. Blacksmithing on Level 10: plate options say "not in this bracket" (plate is worn from 40).

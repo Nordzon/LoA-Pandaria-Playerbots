@@ -4,6 +4,9 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-03 20:10) q3-vehicle-quests live + committed** (full run ALL OK 20:09, 48 GM files). **Active: m11e-workstations** (companion stations + tools) written, NOT built: needs owner's go for rebuild + restart. **Next:** rebuild-and-test -Force -> ALL OK -> commit; OWNER-CHECKS AS, AT.
+- **NOW (2026-12-03 19:39) q3-vehicle-quests second sweep done (DB only, applied, NOT live until a world restart).** + `2026_12_03_03_arpg_vehicle_quests_2.sql` (TCPP click port, 24939, 26708, ride credits) and regenerated `2026_11_29_01_arpg_quest_rides.sql` (26074/26077 flights, 25120/25652 teleports). Not fixed: Be Raptor, TH Horde-intro zeppelins. **Next:** owner's go -> backup + restart -> commit; OWNER-CHECKS AS.
+- **NOW (2026-12-03 18:50) active change q3-vehicle-quests (DB only, applied to the world DB, NOT live until a world restart).** Fixed 26082 To Battlescar! (Demolisher on accept / Grebo gossip), 26649 Drive-By Piracy (Oarsman boat), 26697 Final Voyage of the Brashtide (Kebok wind rider, handbomb credit, fleet mask 3) - `2026_12_03_02_arpg_vehicle_quests.sql`; survey method in the proposal + playbook section 7. **Next:** owner's go -> backup + restart-world (or full run) -> commit; OWNER-CHECKS AS.
 - **NOW (2026-12-03 14:13) no build pending.** m11d-workbench-bracket-levels live + committed (256 level-scaled blanks, Workbench never gives a higher bracket). **Next:** OWNER-CHECKS AR/AQ/AP/AO/AN/AM; archive changes after checks.
 - **NOW (2026-12-03 13:15) no build pending.** Live + committed: m10d skinning no-fail, c2 task 8 damaging spells start the swing (Arpg.Combat.SpellStartsAttack). Krom'gar 26058 done. **Next:** OWNER-CHECKS AQ/AP/AO/AN/AM; next lost-auto-attack break -> swingreset plan (00:45 entry).
 - **NOW (2026-12-03 11:55) m10d-skin-no-fail live** (full run ALL OK 11:54, committed). c2-swing-log task 8 (damaging spells start the swing, Arpg.Combat.SpellStartsAttack) written, NOT built - waiting for owner OK to rebuild. Older note: m10d (was: code written, NOT built): hook GatherCanFail skips the core's orange skinning "try again" roll for real players (Arpg.Gather.NoFail = 1). **Next:** owner OK to restart -> `rebuild-and-test.ps1 -Force` -> ALL OK -> commit; OWNER-CHECKS AP. Krom'gar 26058 done (playbook docs/QUEST-FIX-PLAYBOOK.md).
@@ -180,6 +183,9 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-03 20:10 q3-vehicle-quests: world restart + full run ALL OK 20:09; committed, pushed. m11e-workstations code written (not built).
+- 2026-12-03 19:39 q3-vehicle-quests sweep 2: enterable-seat-without-click detector over all spawns; TCPP click port (19 entries), 24939 shore battery, 26708 siege tank, 4 ride quests via gen_quest_rides.py; applied, needs restart.
+- 2026-12-03 18:50 q3-vehicle-quests: survey of unreferenced vehicle summon/ride spells; DB fixes for 26082, 26649, 26697 (applied, needs world restart); playbook section 7, field index fix (trigger = [23]).
 - 2026-12-03 14:13 m11d-workbench-bracket-levels: gen_blank_bases.py adds level-scaled blanks below each slot/type's lowest real bracket (bracket item level, stats scaled; plate 40+), Workbench refuses higher-bracket blanks; full run ALL OK 14:12; committed, pushed.
 - 2026-12-03 13:15 c2-swing-log: damaging spells (direct/periodic, not triggered) start the swing from any range, never damage-breakable CC or a CC'd target; no log/dump for spells. Full run ALL OK 13:13; committed, pushed.
 - 2026-12-03 11:55 m10d-skin-no-fail: hook GatherCanFail, skinning never fails for real players (Arpg.Gather.NoFail); full run ALL OK 11:54 (48 GM files); committed, pushed.
