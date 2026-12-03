@@ -16,6 +16,12 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## AO. New 2026-12-03 - zone levels on the world map (client add-on: **restart the client**, /reload is not enough for new add-on files)
+1. Open the map (M) and go up to Eastern Kingdoms. Every zone shows a coloured range at its centre (Elwynn 3-10, Westfall 10-18). Capitals show none.
+2. Hover Westfall: the label reads "Westfall (10-18, up to 33)" ("up to" = the highest level its monsters scale to).
+3. Open the Westfall map itself: "Level 10-18, up to 33" along the bottom.
+4. `/arpgmap labels` hides the continent labels, again shows them. Clicking zones on the map still works.
+
 ## AN. New 2026-12-02 - loot companion and respawned mobs (after the next rebuild)
 1. Farm one small spot long enough that the mobs respawn and you kill the same ones again.
 2. Every corpse should be looted by the companion (before: corpses of respawned mobs were skipped).

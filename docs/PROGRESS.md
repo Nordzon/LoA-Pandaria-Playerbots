@@ -4,6 +4,7 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-03 07:50) active change m16-map-zone-levels** (client add-on only, installed): world map shows our zone ranges (hover, continent labels, zone line). **Next:** owner restarts the client and runs OWNER-CHECKS AO, then merge the world-scaling delta and archive. c2-swing-log still waiting for the next auto-attack break (swingreset plan in the 00:45 entry).
 - **NOW (2026-12-03 00:45) c2-swing-log: lead found.** Breaks 23:17 and 00:06 both = swing refusals (SMSG_ATTACK_SWING_ERROR NOT_IN_RANGE / BAD_FACING) then the target dies to spells with no white hit landed in between -> client never sends CMSG_ATTACKSWING again (00:06: fleeing Dark Iron Spy 6123, "Flee For Assist" at 15%). Dumps: flight/Moyrok-20261203-000700.txt (manual, after break), -000810.txt (auto, workaround fired). Workaround fires correctly now (600 ms wait). **Next:** owner repro (Icy Touch at range + /startattack while far, kill with spells) -> if confirmed: on victim death after an unresolved swing error, send the client SMSG_CANCEL_COMBAT (or similar reset). Uncommitted: AbilityAttack 600 ms + swing_error/phase logging (smoke test only) -> full run then commit.
 - **NOW (2026-12-02 23:50) c2-swing-log, waiting for the bug.** Live (smoke test only, NOT yet committed): AbilityAttack waits 600 ms after a melee strike (client sends CMSG_ATTACKSWING just after the cast), only own strikes in melee range; logger also logs every SMSG_ATTACK_SWING_ERROR (code, dist, facing, phases) and SMSG_SET_PHASE_SHIFT (bytes). Ruled out tonight: phase 169 (client lacks it all session and attacks work; fix written and reverted), hotfix cache, add-ons. Break at 23:17: last CMSG_ATTACKSWING 23:17:03 then none (dump Moyrok-20261202-231918.txt). **Next:** owner reports the next break -> `.arpg test flightdump Moyrok` (auto dump on a real server-started swing), read the swing_error/phase lines before it; full run then commit the two uncommitted files.
 - **NOW (2026-12-02 23:02) active changes c2-swing-log, m2e-lootpet-respawn.** Live (full run ALL OK 23:01, committed): melee abilities start the swing server-side (workaround), companion loots respawned mobs, attack logger + flight recorder on (live arpg.conf Arpg.Test.SwingLog = 1). Root cause of lost auto-attack still open: client stops sending CMSG_ATTACKSWING (server clean), Death Grip unlocks per mob. **Next:** owner plays; first server-started swing auto-dumps <LogsDir>/flight/Moyrok-*.txt -> read packets before the trigger (watch SMSG_SET_PROFICIENCY after level-ups). OWNER-CHECKS AN (companion), AM (queue box).
@@ -152,6 +153,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | – | multiplayer with friends (client updater, Tailscale, group rules) | idea |
 | – | loot pet gathers herbs/ore | idea |
 | – | m15c-dk-flight-paths: level-1 DKs get every old-continent flight path at creation (core PlayerTaxi rule for level-55 DKs); strip to the normal faction nodes at first login; ask owner whether Moyrok keeps his | **active 2026-12-03** (owner: "build the flight paths thing") |
+| – | m16-map-zone-levels: our zone level ranges on the world map (ArpgUI) | **active 2026-12-03**, owner check AO |
 
 ## Upstream sync
 - Branch tracked: `playerbot` (beta: `playerbot-beta`, cherry-pick only) · Last sync: 2026-11-26 (26 commits, tag `pre-sync-20261126-1516`) · Cadence: every 2–4 weeks, or when a fix we need lands
@@ -175,6 +177,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-03 07:50 m16-map-zone-levels: ArpgUI shows our zone ranges on the world map (hover "Westfall (10-18, up to 33)", continent labels, zone line); add-on only, installed; owner check AO.
 - 2026-12-03 01:08 m15c-dk-flight-paths (hook ClassTaxiNodes: level-1 DKs no longer get every old-continent flight path; Moyrok reset to Alliance defaults) + c2-swing-log trigger/logging/swingreset; full run ALL OK, test-dk ALL OK; committed, pushed.
 - 2026-12-02 23:02 c2-swing-log: ability-starts-attack workaround + flight recorder; m2e-lootpet-respawn (kill forgets the GUID in "done"); full run ALL OK; committed, pushed.
 - 2026-12-02 21:50 "?" custom items: client hotfix cache lost records + old hotfix dates -> never refetched; fixed by re-stamping hotfix_data (restamp SQL, runs last). Wrong theories ruled out: logger, hotfix list size. restart-world: login server starts last.

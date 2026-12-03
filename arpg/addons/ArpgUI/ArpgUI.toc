@@ -17,6 +17,8 @@ AuctionTooltip.lua
 Rift.lua
 Camera.lua
 MapAreas.lua
+ZoneLevelData.lua
+ZoneLevels.lua
 UniqueAlert.lua
 QuestArrow.lua
 Workbench.lua
