@@ -7,7 +7,7 @@
 - [ ] 4 Core/Vows (pure rules) + unit tests
 - [ ] 5 Vow manager: load, set / clear / cooldown / restore at login, effect lines + auras, buff display, `.arpg vow ...`
 - [ ] 6 Companion "Vows" page
-- [ ] 7 Mechanics: Battle Caster, Reaver, Volley, Gunslinger, Bloodbound (Glass Cannon / Juggernaut are lines only)
+- [ ] 7 Mechanics: Battle Caster, Reaver, Volley, Gunslinger, Bloodbound (30%), Tumbler (Dodge Roll), Warden (Shackle + longer CC); Glass Cannon / Juggernaut are lines only
 - [ ] 8 Client patch: Gunslinger weapon rule; owner reinstalls
 - [ ] 9 GM test 77-vows (each Vow: boon and price measured)
 - [ ] 10 Rebuild + full run, commit; OWNER-CHECKS

@@ -47,4 +47,16 @@ potions and regeneration.
 
 #### Scenario: Leeching
 - WHEN a Bloodbound character deals 1000 damage
-- THEN they are healed for 100, and a 1000 heal from a priest restores 500
+- THEN they are healed for 300, and a 1000 heal from a priest restores 500
+
+### Requirement: Tumbler and Warden
+Tumbler SHALL give any class a Dodge Roll (short roll, then a brief speed boost); Warden SHALL give any class a stun skill and
+make the crowd control the character applies last longer. Both skills SHALL be removed when the Vow is given up.
+
+#### Scenario: Warrior rolls
+- WHEN a Warrior with Tumbler uses Dodge Roll
+- THEN they roll a short distance forward and run 40% faster for 3 seconds; the skill is on a 15-second cooldown
+
+#### Scenario: Mage with Warden
+- WHEN a Mage with Warden casts Frost Nova
+- THEN the root lasts 50% longer, and Shackle stuns a single target for 3 seconds

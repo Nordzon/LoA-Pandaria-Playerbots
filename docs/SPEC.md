@@ -470,7 +470,8 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 Selectable play-style powers with a price, sworn at the companion: one boon (a mechanic or a big bonus) and one malus each.
 Any class may take any Vow; one active, a second slot later; switching free out of combat with a 5-minute cooldown; from
 level 20. First build: Battle Caster (swing while casting, -20% spell power/healing), Glass Cannon, Juggernaut, Reaver
-(weapon splash), Volley (ranged chain), Gunslinger (ranged-weapon abilities with a melee weapon), Bloodbound (life leech).
+(weapon splash), Volley (ranged chain), Gunslinger (ranged-weapon abilities with a melee weapon), Bloodbound (30% life leech), Tumbler (Dodge Roll + speed),
+Warden (stun skill + longer CC). Monster rebalance afterwards (m18-balance).
 Catalogue and numbers: `openspec/changes/m17-vows/proposal.md`; tuning later through monster numbers.
 
 ## 5. Client patch pipeline (m2 spike, m6 full)

@@ -7,7 +7,10 @@ power. And make it some kind of selectable power. Ideally we can think of other 
 there's extra flavour to be had (at a cost)." Follow-up: "make this more spicy and allow ANY class to pick ANY VOW. Please
 invent some others that will do things with game mechanics, I like the splash and ranged ones. Perhaps one can allow spells
 requiring ranged weapons to be used with melee weapons. Combined with Reaver that will make for a very interesting hunter.
-Some lifeleech option as well please. We will do tuning through mob numbers later."
+Some lifeleech option as well please. We will do tuning through mob numbers later." Then: "add something to help
+compensate class weaknesses. A mobility option/skill at a price (you can Dodge - similar to panda roll, but shorter + you get
+movement speed buff after, shortly), Bloodbound should maybe be 30%, looking at the others... Then some form of CC + upside
+for classes that lack it (or stack even more). We will have to rebalance the game a bit so it's not too steamroll later."
 
 Today in this core: no white hit lands during a cast or channel, and finishing most cast-time spells (Smite, Holy Fire)
 resets the swing timer to full (`Spell::HandleAfterCast`, `IsAutoActionResetSpell`). A Smite-spamming priest with a 2.6 s
@@ -30,7 +33,8 @@ mace therefore almost never swings.
   (as shrines do: damage taken, max health, healing received). The mechanics are new code, each behind a small hook.
 
 ## Catalogue
-First build (owner): **Battle Caster, Glass Cannon, Juggernaut, Reaver, Volley, Gunslinger, Bloodbound**. Later: the rest.
+First build (owner): **Battle Caster, Glass Cannon, Juggernaut, Reaver, Volley, Gunslinger, Bloodbound, Tumbler, Warden**. Later: the rest.
+Tumbler and Warden fill a class's gap (mobility, crowd control) - and stack on classes that already have it.
 
 | Vow | Boon | Price | Mechanic work |
 | --- | --- | --- | --- |
@@ -40,7 +44,9 @@ First build (owner): **Battle Caster, Glass Cannon, Juggernaut, Reaver, Volley, 
 | **Reaver** | weapon hits (melee and shots) splash 35% of their damage to enemies within 5 yd of the target | -15% damage to the main target | splash on weapon damage (ModifyMeleeDamage hook + area deal) |
 | **Volley** | ranged weapon hits and shot abilities chain to a second enemy within 10 yd for 40% | -15% damage, -10% move speed | chain on ranged hit |
 | **Gunslinger** | abilities that need a ranged weapon (all Hunter shots, Shoot, Throw) work with a melee weapon: they use its damage and reach 20 yd | Auto Shot is gone; -15% attack speed | client patch: SpellEquippedItems of those spells accept melee weapons; server CheckCast hook (only with the Vow), weapon damage from the main hand |
-| **Bloodbound** | 10% of all damage you deal heals you | healing from others, potions and regeneration -50% | leech line + healing-received aura |
+| **Bloodbound** | 30% of all damage you deal heals you (owner: 30%) | healing from others, potions and regeneration -50% | leech line + healing-received aura |
+| **Tumbler** | new skill **Dodge Roll**: a short roll forward (about half the Monk's Roll), then +40% move speed for 3 s; 15 s cooldown, usable by any class, also rooted-free on use | -10% max health | teach a skill while sworn: the Monk's Roll with a shorter duration server-side + a speed aura after; removed when the Vow goes |
+| **Warden** | new skill **Shackle**: stun the target 3 s (30 s cooldown, 20 yd); and every stun, root, snare and fear you cast lasts 50% longer | -15% damage done | teach a stun spell while sworn; duration hook on auras the player applies (mechanic stun/root/snare/fear) |
 | Arcing | single-target damaging spells jump to a second enemy for 40% | -15% spell damage | chain on spell hit |
 | Pyre | critical hits explode for 30% of the hit to enemies within 8 yd | -10% critical strike chance | area deal on crit |
 | Executioner | +50% damage to targets below 30% health | -15% damage to targets above it | damage hook |
@@ -53,10 +59,15 @@ First build (owner): **Battle Caster, Glass Cannon, Juggernaut, Reaver, Volley, 
 Hunter combo the owner pictured: **Gunslinger** (shots off a two-hander, 20 yd) with **Reaver** (every shot and swing
 splashes) needs the second slot - until then it is one or the other.
 
+## Balance (owner: "rebalance the game a bit so it's not too steamroll later")
+Vows plus affixes plus Paragon stack up. Tuning comes after the first build, through monster numbers (health / damage per
+level, Champion and Superunique multipliers, Rift growth), not by weakening Vows first. Track it as its own change
+(m18-balance) once Vows are in play.
+
 ## Scope of the first build
 - `arpg_vow` (id, name, text, boon/price effect lines and amounts, mechanic id), `character_arpg_vow` (guid, slot, vow,
   switched_at); `Arpg.Vow.*` (Enable, MinLevel 20, SwitchCooldown 300, SecondSlotLevel 0 = off).
 - Companion "Vows" page; `.arpg vow set|clear|info <char>`; buff display.
-- The seven first-build Vows. Gunslinger needs the client patch (SpellEquippedItems.dbc) - owner reinstalls the patch.
+- The nine first-build Vows. Gunslinger needs the client patch (SpellEquippedItems.dbc) - owner reinstalls the patch.
 - Pure rules (splash share, chain share, cooldown, slot unlock) in `Core/Vows` with unit tests; one GM test per Vow that
   measures boon and price.
