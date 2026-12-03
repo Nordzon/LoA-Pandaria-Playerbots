@@ -4,6 +4,8 @@ Owner 2026-12-02: "keep a log of these stitch fixes so we can think of a solutio
 These quests are broken in the database we inherited. The fixes below make them completable, but they are **not** the real
 event: no ride, no flight, no cutscene. Add a row whenever a new stopgap goes in. Remove the row when a real script replaces it.
 
+Real fixes (vehicles, phasing, kill credit) and how to do them: `QUEST-FIX-PLAYBOOK.md`.
+
 Before fixing a new one, compare it with another core: `py -I modules/mod_arpg/sql/tools/tcpp_ref.py quest <id>`
 (the Cataclysm Preservation Project; see q2-tcpp-import).
 
