@@ -27,3 +27,21 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 -- which this core applies as phase MASK 2 to the gun, and the seated player takes the vehicle's mask. So the wave needs
 -- mask 2 as well as phase 170.
 UPDATE `creature` SET `phaseMask` = 2, `phaseId` = 170, `phaseGroup` = 0 WHERE `id` IN (42015, 42016) AND `map` = 1;
+
+-- Owner 2026-12-03 10:20: waves visible + guns fire, but (a) two guns per spot (41894 facing random ways, 41895 facing the
+-- attack) - keep the 4 front-facing 41895; (b) rockets kill nothing: the gun has UNIT_FLAG_IMMUNE_TO_NPC (512), so its
+-- Rocket Blast may not hit NPCs (Unit::_IsValidAttackTarget) - keep only IMMUNE_TO_PC (256); (c) no Wing Commander credit:
+-- 42017 rides each Bomber as an accessory and never dies itself - a Bomber kill now also credits 42017 to its tapper (the
+-- Bomber's own KillCredit1 42016 already counts as a Flying Machine); (d) 15 + 25 kills need a faster supply: 30 s respawn.
+DELETE FROM `creature_addon` WHERE `guid` IN (SELECT `guid` FROM (SELECT `guid` FROM `creature` WHERE `id` = 41894 AND `map` = 1) t);
+DELETE FROM `creature` WHERE `id` = 41894 AND `map` = 1;
+UPDATE `creature_template` SET `unit_flags` = 256 WHERE `entry` = 41895;
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = 42015 AND `ScriptName` = '';
+DELETE FROM `smart_scripts` WHERE `entryorguid` = 42015 AND `source_type` = 0;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`,
+    `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`,
+    `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`,
+    `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+(42015, 0, 0, 0, 6, 0, 100, 0, 0, 0, 0, 0, 33, 42017, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+ 'mod_arpg: Gnomish Bomber - on death - Wing Commander kill credit to the tapper (26058)');
+UPDATE `creature` SET `spawntimesecs` = 30 WHERE `id` IN (42015, 42016) AND `map` = 1;
