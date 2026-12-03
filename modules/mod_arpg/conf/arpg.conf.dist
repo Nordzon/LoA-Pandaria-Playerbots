@@ -412,6 +412,10 @@ Arpg.Test.RecordEvents = 0
 #                            server starts the auto-attack (as retail; owner 2026-12-02: a DK's client stopped sending
 #                            the attack request until a relog). Bots are not affected. 0 = the client decides alone.
 Arpg.Combat.AbilityStartsAttack = 1
+#    Arpg.Combat.SpellStartsAttack  1 = the same for any spell with a damage component (direct or over time), from any range
+#                            (the swing starts once in reach). Never for crowd control that damage breaks (Sap, Polymorph,
+#                            Sleep, Fear, ...) nor on a target held by one (owner 2026-12-03). 0 = melee abilities only.
+Arpg.Combat.SpellStartsAttack = 1
 
 #    Arpg.Test.SwingLog      1 = for real players, the server log gets a "[ARPG] swing" line for each attack / stop-attack /
 #                            equip / swap / sell packet and the server's attack answers for 3 s after it (owner 2026-12-02:

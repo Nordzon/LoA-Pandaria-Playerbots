@@ -26,6 +26,7 @@ namespace Arpg
         uint32_t scaleTickMs = 1000;     // Arpg.Scale.TickMs
         bool recordEvents = false;       // Arpg.Test.RecordEvents (event recorder for tests)
         bool abilityStartsAttack = true; // Arpg.Combat.AbilityStartsAttack (melee ability starts auto-attack server-side)
+        bool spellStartsAttack = true;   // Arpg.Combat.SpellStartsAttack (damaging spell too; never damage-breakable CC)
         bool swingLog = false;           // Arpg.Test.SwingLog (attack/equip packets of real players to the server log)
         bool forceProcs = false;         // Arpg.Test.ForceProcs (every chance-on-hit affix procs; tests only)
         int forceAffixCount = 0;         // Arpg.Test.ForceAffixCount (>0: every rolled item gets this many lines; tests only)

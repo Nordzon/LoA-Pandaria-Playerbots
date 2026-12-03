@@ -15,3 +15,6 @@
       <char> dead|cancel|stop|bad`. Phase-169 theory tested and dropped. Full run ALL OK 01:05
 - [ ] 7 Owner plays; next break -> read the flight dump around the trigger (quest pickup / turn-in / level-up:
       SMSG_SET_PROFICIENCY?) -> root-cause fix, then archive
+- [x] 8 Owner 2026-12-03: damaging spells start the swing too (Arpg.Combat.SpellStartsAttack, any range; never damage-breakable CC or a target held by one; no log/dump for spells) - code written
+- [x] 9 Rebuild + full run ALL OK 13:13 (48 GM files), committed
+- [ ] 10 Owner check (OWNER-CHECKS AQ)

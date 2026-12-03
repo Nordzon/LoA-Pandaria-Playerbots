@@ -25,7 +25,53 @@ namespace Arpg::Character
         // swing was followed by the client's CMSG_ATTACKSWING). So the strike is only noted; if the player still is not
         // swinging at that target GraceMs later, the client did not start it: then the server does (and dumps the recorder).
         uint32 const GraceMs = 600;
-        struct Pending { ObjectGuid target; uint32 spell = 0; uint32 at = 0; };
+        struct Pending { ObjectGuid target; uint32 spell = 0; uint32 at = 0; bool melee = true; };
+
+        // Owner 2026-12-03: spells with a damage component start the swing too (Arpg.Combat.SpellStartsAttack), except
+        // crowd control that damage breaks (Sap, Polymorph, Sleep, Fear...): the player keeps full control of those.
+        uint32 const BreakableMechanics = (1u << MECHANIC_CHARM) | (1u << MECHANIC_DISORIENTED) | (1u << MECHANIC_FEAR) |
+            (1u << MECHANIC_SLEEP) | (1u << MECHANIC_KNOCKOUT) | (1u << MECHANIC_POLYMORPH) | (1u << MECHANIC_BANISH) |
+            (1u << MECHANIC_SHACKLE) | (1u << MECHANIC_HORROR) | (1u << MECHANIC_SAPPED);
+
+        bool DealsDamage(SpellInfo const* info)
+        {
+            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+            {
+                SpellEffectInfo const& e = info->Effects[i];
+                switch (e.Effect)
+                {
+                    case SPELL_EFFECT_SCHOOL_DAMAGE: case SPELL_EFFECT_WEAPON_DAMAGE: case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+                    case SPELL_EFFECT_NORMALIZED_WEAPON_DMG: case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE: case SPELL_EFFECT_HEALTH_LEECH:
+                        return true;
+                    case SPELL_EFFECT_APPLY_AURA:
+                        if (e.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE || e.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH ||
+                            e.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE_PERCENT)
+                            return true;
+                        break;
+                    default:
+                        break;
+                }
+            }
+            return false;
+        }
+
+        bool BreakableControl(SpellInfo const* info)
+        {
+            if (info->HasAuraInterruptFlag(AURA_INTERRUPT_FLAG_TAKE_DAMAGE))
+                return true;
+            if (info->Mechanic < 32 && (BreakableMechanics & (1u << info->Mechanic)))
+                return true;
+            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+            {
+                SpellEffectInfo const& e = info->Effects[i];
+                if (e.Effect && e.Mechanic < 32 && (BreakableMechanics & (1u << e.Mechanic)))
+                    return true;
+                if (e.Effect == SPELL_EFFECT_APPLY_AURA && (e.ApplyAuraName == SPELL_AURA_MOD_CONFUSE ||
+                    e.ApplyAuraName == SPELL_AURA_MOD_FEAR || e.ApplyAuraName == SPELL_AURA_MOD_CHARM))
+                    return true;
+            }
+            return false;
+        }
         std::mutex g_lock;
         std::unordered_map<uint64, Pending> g_pending;   // player guid -> last strike
         std::atomic<uint32> g_pendingCount{ 0 };          // lock-free early exit in OnUpdate (runs for every bot too)
@@ -40,17 +86,21 @@ namespace Arpg::Character
                 if (!player || !spell || !spell->GetSpellInfo() || !Arpg::Scaling::IsRealPlayer(player))
                     return;
                 SpellInfo const* info = spell->GetSpellInfo();
-                if (info->DmgClass != SPELL_DAMAGE_CLASS_MELEE || info->IsPositive() || info->IsPassive())
+                if (info->IsPositive() || info->IsPassive())
                     return;
-                // Only the player's own strikes in melee reach: triggered spells (Frost Fever / Blood Plague from Icy Touch /
-                // Plague Strike, procs) are flagged melee too and fired from 15-25 yd (owner session 2026-12-02 23:15).
-                if (spell->IsTriggered() || !sArpgConfig.Get().abilityStartsAttack)
+                // Only spells the player casts: triggered ones (Frost Fever / Blood Plague from Icy Touch / Plague Strike,
+                // procs) are skipped - the cast that triggered them already counted (owner session 2026-12-02 23:15).
+                if (spell->IsTriggered())
+                    return;
+                bool const melee = info->DmgClass == SPELL_DAMAGE_CLASS_MELEE;
+                if (melee ? !sArpgConfig.Get().abilityStartsAttack
+                          : (!sArpgConfig.Get().spellStartsAttack || !DealsDamage(info) || BreakableControl(info)))
                     return;
                 Unit* target = ObjectAccessor::GetUnit(*player, spell->m_targets.GetUnitTargetGUID());
-                if (!target || target == player || !target->IsAlive() || !player->IsWithinMeleeRange(target))
+                if (!target || target == player || !target->IsAlive() || (melee && !player->IsWithinMeleeRange(target)))
                     return;
                 std::lock_guard<std::mutex> l(g_lock);
-                g_pending[player->GetGUID().GetCounter()] = { target->GetGUID(), info->Id, getMSTime() };
+                g_pending[player->GetGUID().GetCounter()] = { target->GetGUID(), info->Id, getMSTime(), melee };
                 g_pendingCount = uint32(g_pending.size());
             }
 
@@ -73,12 +123,18 @@ namespace Arpg::Character
                     return;
                 if (player->GetVictim() == target && player->HasUnitState(UNIT_STATE_MELEE_ATTACKING))
                     return;   // the client started it itself: healthy
-                if (!player->IsWithinMeleeRange(target) || !player->IsValidAttackTarget(target))
+                // Melee strikes: only in reach (as before). Spells: from any range, like a right-click - the swing starts
+                // once the player is in reach. Never on a target held by damage-breakable crowd control.
+                if ((pend.melee && !player->IsWithinMeleeRange(target)) || !player->IsValidAttackTarget(target) ||
+                    target->HasBreakableByDamageCrowdControlAura())
                     return;
                 if (player->Attack(target, true))
                 {
-                    Arpg::TestEvents::Record(player->GetGUID().GetCounter(), "ability starts attack spell=" +
+                    Arpg::TestEvents::Record(player->GetGUID().GetCounter(), std::string(pend.melee ? "ability" : "spell") + " starts attack spell=" +
                         std::to_string(pend.spell) + " target=" + std::to_string(target->GetEntry()));
+                    // Spells: the client never starts the swing on a cast, so this is the normal path - no log, no dump.
+                    if (!pend.melee)
+                        return;
                     TC_LOG_INFO("server.worldserver", "[ARPG] swing %s ability-attack spell=%u target=%s(%u) dist=%.1f (client did not start it in %u ms)",
                         player->GetName().c_str(), pend.spell, target->GetName().c_str(), target->GetEntry(),
                         player->GetDistance(target), GraceMs);

@@ -16,6 +16,14 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## AQ. New 2026-12-03 - damaging spells start auto-attack (after the next rebuild)
+1. On Moyrok, pull a mob with Icy Touch from range and walk up without right-clicking: white hits start once you're in reach.
+2. On a rogue/mage (if you have one): Sap / Polymorph a mob - no auto-attack starts and the mob stays asleep.
+
+## AP. New 2026-12-03 - skinning never fails (after the next rebuild)
+1. Skin corpses whose skinning requirement is close to your skill (the ones that used to fail with "try again").
+2. Every attempt should succeed: no more "try again" in a row.
+
 ## AO. New 2026-12-03 - zone levels on the world map (client add-on: **restart the client**, /reload is not enough for new add-on files)
 1. Open the map (M) and go up to Eastern Kingdoms. Every zone shows a coloured range at its centre (Elwynn 3-10, Westfall 10-18). Capitals show none.
 2. Hover Westfall: the label reads "Westfall (10-18, up to 33)" ("up to" = the highest level its monsters scale to).

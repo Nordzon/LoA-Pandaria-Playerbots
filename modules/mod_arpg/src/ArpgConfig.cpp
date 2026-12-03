@@ -12,7 +12,7 @@ namespace
     std::set<std::string> const KnownKeys =
     {
         "Arpg.Scale.Enabled", "Arpg.Scale.LevelOffset", "Arpg.Scale.LevelBelowMin", "Arpg.Scale.LevelBelowMax", "Arpg.Scale.Radius", "Arpg.Scale.HealthMod",
-        "Arpg.Scale.DamageMod", "Arpg.Scale.TickMs", "Arpg.Test.RecordEvents", "Arpg.Test.SwingLog", "Arpg.Combat.AbilityStartsAttack", "Arpg.Loot.EpicIlvlCurve",
+        "Arpg.Scale.DamageMod", "Arpg.Scale.TickMs", "Arpg.Test.RecordEvents", "Arpg.Test.SwingLog", "Arpg.Combat.AbilityStartsAttack", "Arpg.Combat.SpellStartsAttack", "Arpg.Loot.EpicIlvlCurve",
         "Arpg.Loot.Enabled", "Arpg.Loot.AffixBotItems", "Arpg.Loot.SmartLootPct", "Arpg.Display.Enabled",
         "Arpg.Display.EnchantBase", "Arpg.Display.EnchantStride", "Arpg.Display.EffectBase", "Arpg.Display.SuffixBase", "Arpg.Display.UniqueBase", "Arpg.Test.ForceProcs", "Arpg.Test.ForceAffixCount", "Arpg.Scale.ZoneCapAbove", "Arpg.Scale.UncappedZones",
         "Arpg.Loot.ZoneCeilingMargin", "Arpg.Loot.SubstituteGap", "Arpg.Loot.SellCopperPerAffixLevel", "Arpg.Loot.GodRollPityEvery",
@@ -63,6 +63,7 @@ namespace Arpg
         s.recordEvents = file.GetBool("Arpg.Test.RecordEvents", false);
         s.swingLog = file.GetBool("Arpg.Test.SwingLog", false);
         s.abilityStartsAttack = file.GetBool("Arpg.Combat.AbilityStartsAttack", true);
+        s.spellStartsAttack = file.GetBool("Arpg.Combat.SpellStartsAttack", true);
         s.forceProcs = file.GetBool("Arpg.Test.ForceProcs", false);
         s.forceAffixCount = std::clamp(file.GetInt("Arpg.Test.ForceAffixCount", 0), 0, 5);
         s.scaleZoneCapAbove = std::max(0, file.GetInt("Arpg.Scale.ZoneCapAbove", 15));
