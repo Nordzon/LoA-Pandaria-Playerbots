@@ -55,3 +55,8 @@ UPDATE `creature` SET `phaseId` = 0 WHERE `id` IN (42015, 42016) AND `map` = 1;
 -- Same report: Bomber faction 2102 is hostile to players only (hostile mask 1), not to the gun's faction 29 (Horde, mask 4), so
 -- the gun's explosion (enemy area search) skips Bombers. Give them the Flying Machines' faction 84 (hostile to Horde).
 UPDATE `creature_template` SET `faction` = 84 WHERE `entry` = 42015;
+-- Owner 2026-12-03 10:58: "increase the spawn speed of everything by about 30%": 30 s -> 23 s.
+UPDATE `creature` SET `spawntimesecs` = 23 WHERE `id` IN (42015, 42016) AND `map` = 1;
+-- Owner 2026-12-03 11:03: the guns vanish after dismounting (they keep the gunners' mask 2 while the player is back in 1).
+-- Spawn them in both masks so they stay visible either way.
+UPDATE `creature` SET `phaseMask` = 3 WHERE `id` = 41895 AND `map` = 1;
