@@ -19,3 +19,8 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
     `ScriptName`, `Comment`) VALUES
 (18, 41894, 78286, 0, 0, 9, 0, 26058, 0, 0, 0, 0, 0, '', 'mod_arpg: Goblin Heavy Gun click needs 26058 active'),
 (18, 41895, 78286, 0, 0, 9, 0, 26058, 0, 0, 0, 0, 0, '', 'mod_arpg: Goblin Heavy Gun click needs 26058 active');
+
+-- Owner 2026-12-03 10:00: bombers visible outside the gun, gone once seated. 78286 also puts rider and gun into phase 170
+-- (SPELL_AURA_PHASE, misc B 170), so the attack wave must live there: Gnomish Bombers (42015, Wing Commander 42017 rides
+-- each as accessory) and Flying Machines (42016) around Krom'gar Fortress. Like retail, only gunners see them.
+UPDATE `creature` SET `phaseId` = 170, `phaseGroup` = 0 WHERE `id` IN (42015, 42016) AND `map` = 1;
