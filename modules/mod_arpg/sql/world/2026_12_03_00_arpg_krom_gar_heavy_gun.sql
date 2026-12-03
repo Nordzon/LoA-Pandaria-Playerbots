@@ -45,3 +45,13 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (42015, 0, 0, 0, 6, 0, 100, 0, 0, 0, 0, 0, 33, 42017, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
  'mod_arpg: Gnomish Bomber - on death - Wing Commander kill credit to the tapper (26058)');
 UPDATE `creature` SET `spawntimesecs` = 30 WHERE `id` IN (42015, 42016) AND `map` = 1;
+
+-- Owner 2026-12-03 10:35: direct hits explode on the Bombers but do no damage. The phase aura gives phase id 170 to players
+-- only (AuraEffect::HandlePhase: creatures just take mask = misc A 2), so the gun - the caster of the Rocket Blast
+-- explosion (78294, TARGET_UNIT_DEST_AREA_ENEMY) - has mask 2 and no phase ids and its area search skips units in 170.
+-- Mask 2 alone is enough: seated player (mask 2, ids 169,170), gun (mask 2) and wave (mask 2, no ids) all match; anyone
+-- outside a gun (mask 1) still doesn't see the wave.
+UPDATE `creature` SET `phaseId` = 0 WHERE `id` IN (42015, 42016) AND `map` = 1;
+-- Same report: Bomber faction 2102 is hostile to players only (hostile mask 1), not to the gun's faction 29 (Horde, mask 4), so
+-- the gun's explosion (enemy area search) skips Bombers. Give them the Flying Machines' faction 84 (hostile to Horde).
+UPDATE `creature_template` SET `faction` = 84 WHERE `entry` = 42015;
