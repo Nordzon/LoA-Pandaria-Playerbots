@@ -23,4 +23,7 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 -- Owner 2026-12-03 10:00: bombers visible outside the gun, gone once seated. 78286 also puts rider and gun into phase 170
 -- (SPELL_AURA_PHASE, misc B 170), so the attack wave must live there: Gnomish Bombers (42015, Wing Commander 42017 rides
 -- each as accessory) and Flying Machines (42016) around Krom'gar Fortress. Like retail, only gunners see them.
-UPDATE `creature` SET `phaseId` = 170, `phaseGroup` = 0 WHERE `id` IN (42015, 42016) AND `map` = 1;
+-- 10:10: still empty. Logged phase shift while seated: player mask=0x2 ids=169,170 - the gun's phase aura also has misc A 2,
+-- which this core applies as phase MASK 2 to the gun, and the seated player takes the vehicle's mask. So the wave needs
+-- mask 2 as well as phase 170.
+UPDATE `creature` SET `phaseMask` = 2, `phaseId` = 170, `phaseGroup` = 0 WHERE `id` IN (42015, 42016) AND `map` = 1;
