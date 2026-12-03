@@ -177,6 +177,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-03 09:55 26058 Krom'gar heavy guns: no spellclick in DB (TCPP none either); SQL 2026_12_03_00 (click 78286, spell1 78295, quest condition) applied to DB, needs world restart. Quest chest Mechanized Air: bot-camped 5-min respawn (offered 10 s quest-chest respawn, owner to decide).
 - 2026-12-03 07:50 m16-map-zone-levels: ArpgUI shows our zone ranges on the world map (hover "Westfall (10-18, up to 33)", continent labels, zone line); add-on only, installed; owner check AO.
 - 2026-12-03 01:08 m15c-dk-flight-paths (hook ClassTaxiNodes: level-1 DKs no longer get every old-continent flight path; Moyrok reset to Alliance defaults) + c2-swing-log trigger/logging/swingreset; full run ALL OK, test-dk ALL OK; committed, pushed.
 - 2026-12-02 23:02 c2-swing-log: ability-starts-attack workaround + flight recorder; m2e-lootpet-respawn (kill forgets the GUID in "done"); full run ALL OK; committed, pushed.
