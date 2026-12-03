@@ -16,6 +16,11 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## AR. New 2026-12-03 - Workbench brackets give their own level (after the next rebuild)
+1. Leatherworking Workbench, Level 10 bracket: craft a green Leather Helm -> item level 15 (was 35). Level 20 -> item level 25.
+2. Blacksmithing on Level 10: plate options say "not in this bracket" (plate is worn from 40).
+3. After the first login: new items show normally (no question marks).
+
 ## AQ. New 2026-12-03 - damaging spells start auto-attack (after the next rebuild)
 1. On Moyrok, pull a mob with Icy Touch from range and walk up without right-clicking: white hits start once you're in reach.
 2. On a rogue/mage (if you have one): Sap / Polymorph a mob - no auto-attack starts and the mob stays asleep.

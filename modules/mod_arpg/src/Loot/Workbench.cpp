@@ -14,6 +14,7 @@
 #include "Player.h"
 #include "World.h"
 
+#include <algorithm>
 #include <map>
 #include <mutex>
 
@@ -59,6 +60,10 @@ namespace
         int const level = bracket >= 90 ? 90 : bracket + 9;   // the bracket's own blanks, never the next bracket's
         uint32 const blank = Arpg::Loot::BlankFor(o.inv, o.cls, o.sub, quality, level, Arpg::Loot::SpecMainStat(p));
         ItemTemplate const* bp = blank ? sObjectMgr->GetItemTemplate(blank) : nullptr;
+        // Never a higher bracket's item (owner 2026-12-03: a Level 10 leather helm came out at item level 35 because the
+        // lowest real helm was used): a blank of bracket B+10 requires B+1 or more. Nothing here -> "not in this bracket".
+        if (bp && int(bp->RequiredLevel) > std::max(1, bracket))
+            return 0;
         return bp && bp->Quality == quality ? blank : 0;
     }
 
