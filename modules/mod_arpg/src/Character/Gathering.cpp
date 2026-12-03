@@ -63,6 +63,13 @@ namespace Arpg::Character
             return true;
         }
 
+        // m10d: no "try again" failures on skinning for real players (bots keep the core rule).
+        bool GatherCanFail(Unit* caster, uint32 /*skillId*/)
+        {
+            Player* p = caster ? caster->ToPlayer() : nullptr;
+            return !(sArpgConfig.Get().m9.gatherNoFail && p && Arpg::Scaling::IsRealPlayer(p));
+        }
+
         bool GatherUnderskilled(Unit* caster, uint32 skillId, int32 skillValue, int32 reqSkillValue)
         {
             if (!sArpgConfig.Get().m9.gatherAnySkill || !caster)
@@ -216,6 +223,7 @@ namespace Arpg::Character
     {
         new ArpgGatheringPlayerScript();
         ArpgHooks::GatherUnderskilled = &GatherUnderskilled;
+        ArpgHooks::GatherCanFail = &GatherCanFail;
         ArpgHooks::CraftSkillRange = &CraftSkillRange;
     }
 

@@ -73,6 +73,7 @@ namespace Arpg
         int specDropPct = 65;               // Arpg.Loot.SpecDropPct (gear drops swapped to your spec's main stat + class armour)
         int classDropPct = 25;              // Arpg.Loot.ClassDropPct (... to another spec's main stat of your class; rest as dropped)
         bool gatherAnySkill = true;         // Arpg.Gather.AnySkill (herbs / ore / fishing at any skill: below = no loot, skill-up)
+        bool gatherNoFail = true;           // Arpg.Gather.NoFail (m10d: skinning never fails with "try again")
         int materialMultMin = 2;            // Arpg.Loot.MaterialMultMin (trade goods in loot x min..max, rolled per stack)
         int materialMultMax = 4;            // Arpg.Loot.MaterialMultMax
         bool dkLevelOne = true;             // Arpg.DeathKnight.LevelOne (m15: DK spell levels, plate at 40, quest skip, outfit)
@@ -214,6 +215,7 @@ namespace Arpg
             dualSpecCost = uint32_t(std::max(0, f.GetInt("Arpg.Companion.DualSpecCost", 0)));
             freeRespec = f.GetBool("Arpg.Companion.FreeRespec", true);
             gatherAnySkill = f.GetBool("Arpg.Gather.AnySkill", true);
+            gatherNoFail = f.GetBool("Arpg.Gather.NoFail", true);
             materialMultMin = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMin", 2), 1, 20);
             materialMultMax = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMax", 4), materialMultMin, 20);
             dkLevelOne = f.GetBool("Arpg.DeathKnight.LevelOne", true);

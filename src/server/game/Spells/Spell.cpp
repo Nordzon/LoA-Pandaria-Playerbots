@@ -67,6 +67,7 @@
 #include "VMapManager2.h"
 
 ArpgHooks::GatherUnderskilledFn ArpgHooks::GatherUnderskilled = nullptr; // ARPG: set by mod_arpg
+ArpgHooks::GatherCanFailFn ArpgHooks::GatherCanFail = nullptr;           // ARPG: set by mod_arpg (m10d)
 ArpgHooks::CastTimeFn ArpgHooks::CastTime = nullptr; // ARPG: set by mod_arpg (Superunique mechanic casts)
 
 extern pEffect SpellEffects[TOTAL_SPELL_EFFECTS];
@@ -6799,6 +6800,7 @@ SpellCastResult Spell::CheckCast(bool strict)
 
                 // chance for fail at orange skinning attempt
                 if (!arpgCatchUp && (m_selfContainer && (*m_selfContainer) == this) &&
+                    (!ArpgHooks::GatherCanFail || ArpgHooks::GatherCanFail(m_caster, skill)) &&   // ARPG: m10d no-fail
                     skillValue < sWorld->GetConfigMaxSkillValue() &&
                     (ReqValue < 0 ? 0 : ReqValue) > irand(skillValue - 25, skillValue + 37))
                     return SPELL_FAILED_TRY_AGAIN;

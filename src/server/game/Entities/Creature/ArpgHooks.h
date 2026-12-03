@@ -84,6 +84,10 @@ namespace ArpgHooks
     // through anyway (mod_arpg: gather anywhere; Spell::EffectOpenLock then gives no loot but still the skill-up).
     using GatherUnderskilledFn = bool (*)(Unit* caster, uint32 skillId, int32 skillValue, int32 reqSkillValue);
     TC_GAME_API extern GatherUnderskilledFn GatherUnderskilled;
+    // Spell::CheckCast skinning: return false to skip the core's "orange" failure roll (SPELL_FAILED_TRY_AGAIN) - mod_arpg
+    // Arpg.Gather.NoFail (owner 2026-12-03: "remove any failures").
+    using GatherCanFailFn = bool (*)(Unit* caster, uint32 skillId);
+    TC_GAME_API extern GatherCanFailFn GatherCanFail;
     // Spell::prepare after the cast time is computed: mod_arpg sets the Superunique ground-mechanic carrier casts to
     // Arpg.Mechanic.CastMs (the cast bar the player reacts to).
     using CastTimeFn = void (*)(Unit* caster, uint32 spellId, int32& castTime);

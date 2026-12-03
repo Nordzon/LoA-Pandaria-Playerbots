@@ -578,6 +578,8 @@ Arpg.DeathKnight.LevelOne = 1
 Arpg.Gather.NextTierMin = 1
 Arpg.Gather.NextTierMax = 4
 Arpg.Gather.AnySkill = 1
+#    Arpg.Gather.NoFail (m10d, owner 2026-12-03) - 1 = skinning never fails with "try again" (the core rolls a failure on orange corpses)
+Arpg.Gather.NoFail = 1
 Arpg.Loot.MaterialMultMin = 2
 Arpg.Loot.MaterialMultMax = 4
 #    Arpg.Craft.YellowExtend / GreyExtend - recipes stay yellow / turn grey this many skill points later (crafting skill-ups

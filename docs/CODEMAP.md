@@ -129,6 +129,7 @@ Every edit outside `modules/mod_arpg/`. Keep this list short; each entry is a me
 | `src/server/game/Handlers/SkillHandler.cpp` | include; `HandleUnlearnSkillOpcode` asks `ArpgHooks::UnlearnSkillAllowed` (client abandon refused) | `// ARPG:` | m9 |
 | `src/server/game/Handlers/NPCHandler.cpp` | include + `ArpgHooks::TrainerSpells` definition; `SendTrainerList` and `HandleTrainerBuySpellOpcode` take its list when set (companion profession trainers) | `// ARPG:` | m10 |
 | `src/server/game/Spells/Spell.cpp` | include + `ArpgHooks::GatherUnderskilled` definition; `CanOpenLock` asks it before `SPELL_FAILED_LOW_CASTLEVEL` | `// ARPG:` | m10 |
+| `src/server/game/Spells/Spell.cpp`, `ArpgHooks.h` | `ArpgHooks::GatherCanFail`: skinning CheckCast skips the orange "try again" roll when mod_arpg says so (`Arpg.Gather.NoFail`) | `// ARPG: m10d` | m10d |
 | `src/server/game/Spells/SpellEffects.cpp` (2nd touch) | `EffectOpenLock`: an underskilled gather (let through) skips `SendLoot`; skill-up unchanged | `// ARPG:` | m10 |
 | `src/server/game/Entities/Player/Player.cpp` (6th touch) | `ArpgHooks::CraftSkillRange` definition; `UpdateCraftSkill` lets it widen the recipe yellow/grey values | `// ARPG:` | m10 |
 | `src/server/game/Entities/Unit/Unit.cpp` + `Creature/ArpgHooks.h` | `ArpgHooks::SpeedMultiplier` definition; `UpdateSpeed` multiplies run/swim/flight speed by it after the aura bonuses (mounted too, stacks) | `// ARPG:` | m10 (of Speed) |
