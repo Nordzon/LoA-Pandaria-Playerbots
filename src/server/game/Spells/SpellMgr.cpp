@@ -2842,7 +2842,8 @@ void SpellMgr::LoadSpellInfoCustomAttributes()
                 }
             }
 
-            if (spellInfo->Id >= 203751) // I dunno why 203751 is the first in spell_dbc
+            if (spellInfo->Id >= 203751 // I dunno why 203751 is the first in spell_dbc
+                && !(spellInfo->Id >= 910000 && spellInfo->Id < 920000)) // ARPG: m17 our client-patch spells (Vow buffs) - the client knows them
                 spellInfo->AttributesCu |= SPELL_ATTR0_CU_SERVERSIDE_ONLY;
 
             if (spellInfo->HasEffect(SPELL_EFFECT_KNOCK_BACK) && !(spellInfo->AttributesEx2 & SPELL_ATTR2_CAN_TARGET_NOT_IN_LOS))
