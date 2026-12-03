@@ -466,6 +466,13 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   Champion/Superunique/boss extras and Unique counters, straight into the bags (mailed when full). One companion per player.
   Bots with friends: `$FriendsBotCount` (300) in network.local.ps1.
 
+### 4.12 Vows (m17, owner 2026-12-03)
+Selectable play-style powers with a price, sworn at the companion: one boon (a mechanic or a big bonus) and one malus each.
+Any class may take any Vow; one active, a second slot later; switching free out of combat with a 5-minute cooldown; from
+level 20. First build: Battle Caster (swing while casting, -20% spell power/healing), Glass Cannon, Juggernaut, Reaver
+(weapon splash), Volley (ranged chain), Gunslinger (ranged-weapon abilities with a melee weapon), Bloodbound (life leech).
+Catalogue and numbers: `openspec/changes/m17-vows/proposal.md`; tuning later through monster numbers.
+
 ## 5. Client patch pipeline (m2 spike, m6 full)
 - Git tracks only sources: `arpg/client-patch/dbc/*.csv` (rows we add/override, reserved high ID range), `icons/`, `arpg/addons/ArpgUI/`.
 - Build: merge CSV rows into the extracted base DBC/DB2 → **copy the same files to the server's DBC dir** → pack MPQ

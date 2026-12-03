@@ -1,0 +1,50 @@
+## ADDED Requirements
+
+### Requirement: Vows
+A character from `Arpg.Vow.MinLevel` SHALL be able to swear one Vow at the companion: a power that changes how they play
+(boon) together with a malus (price). Any class SHALL be able to take any Vow. Switching SHALL be free out of combat with a
+`Arpg.Vow.SwitchCooldown` wait between switches. The Vow SHALL persist across logins.
+
+#### Scenario: Swearing a Vow
+- WHEN a level-20 character picks Glass Cannon at the companion
+- THEN they deal 20% more damage, take 20% more damage, have 15% less maximum health, and carry a Glass Cannon buff
+
+#### Scenario: Switching too soon
+- WHEN they pick another Vow within 5 minutes of the last switch
+- THEN the companion refuses and says how long is left
+
+#### Scenario: After relog
+- WHEN the character logs out and in again
+- THEN the same Vow, boon and price are active
+
+### Requirement: Battle Caster
+With Battle Caster, auto-attack SHALL keep landing while the character casts or channels, and finishing a cast SHALL NOT
+reset the swing timer; spell power and healing SHALL be lowered by the Vow's price.
+
+#### Scenario: Smiting priest with a mace
+- WHEN a priest with a mace in melee range casts Smite back to back with auto-attack on
+- THEN white hits land on the weapon's swing time during the casts, and Smite / heals are 20% weaker
+
+### Requirement: Weapon splash and ranged chain
+Reaver SHALL splash a share of every weapon hit to enemies near the target; Volley SHALL chain ranged weapon hits to a
+second enemy; both SHALL lower the damage of the original hit by their price.
+
+#### Scenario: Reaver in a pack
+- WHEN a Reaver's weapon hit deals 1000 to a monster with two other monsters within 5 yd
+- THEN the target takes 850 and each of the other two takes 35% of the hit
+
+### Requirement: Gunslinger
+With Gunslinger, abilities that require a ranged weapon SHALL work with a melee weapon, using its damage, up to 20 yd;
+Auto Shot SHALL not be available.
+
+#### Scenario: Hunter with a two-hander
+- WHEN a hunter with Gunslinger and a two-handed axe casts Arcane Shot at a monster 15 yd away
+- THEN the shot fires and its damage comes from the axe
+
+### Requirement: Bloodbound
+Bloodbound SHALL heal the character for a share of all damage they deal and SHALL lower healing they receive from others,
+potions and regeneration.
+
+#### Scenario: Leeching
+- WHEN a Bloodbound character deals 1000 damage
+- THEN they are healed for 100, and a 1000 heal from a priest restores 500
