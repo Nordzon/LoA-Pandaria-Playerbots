@@ -13,7 +13,7 @@ Contents (m2-affix-loot task 4.7):
     py -I arpg/client-patch/build-client-patch.py --install  # also copy into the client (client must be closed)
     py -I arpg/client-patch/build-client-patch.py --remove   # remove it from the client
 """
-import collections, ctypes, os, re, shutil, struct, sys
+import collections, ctypes, json, os, re, shutil, struct, sys
 from ctypes import wintypes
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -572,6 +572,54 @@ def build_no_binding(files):
     return changed
 
 
+VOW_SPELLS_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vow_spells.json')
+
+
+def append_dbc_records(src_path, out_path, records):
+    """Copies a WDBC file and appends whole records. records: [(row as uint32 list, {field index: text})]; texts are added
+    to the string block. Ids already in the file are skipped (ids must be new)."""
+    d = open(src_path, 'rb').read()
+    magic, n, f, sz, ssz = struct.unpack('<4s4I', d[:20])
+    recs = bytearray(d[20:20 + n * sz])
+    strings = bytearray(d[20 + n * sz:])
+    existing = {struct.unpack_from('<I', recs, i * sz)[0] for i in range(n)}
+    added = 0
+    for row, texts in records:
+        if row[0] in existing:
+            continue
+        row = list(row)
+        for idx, text in texts.items():
+            row[idx] = len(strings)
+            strings += text.encode('utf-8') + b'\0'
+        assert len(row) == f, 'record has %d fields, file %d' % (len(row), f)
+        recs += struct.pack('<%dI' % f, *[x & 0xFFFFFFFF for x in row])
+        added += 1
+    open(out_path, 'wb').write(struct.pack('<4s4I', magic, n + added, f, sz, len(strings)) + bytes(recs) + bytes(strings))
+    return added
+
+
+def build_vow_spells(files, spell_src):
+    """m17-vows: the Vow buff spells (name, tooltip, icon) from vow_spells.json (sql/tools/gen_vow_spells.py writes it
+    together with the server's spell_dbc rows). Spell.dbc goes into the patch whole (13 MB) once Vows exist."""
+    if not os.path.exists(VOW_SPELLS_JSON):
+        return 0
+    data = json.load(open(VOW_SPELLS_JSON, encoding='utf-8'))
+    if not data.get('spell'):
+        return 0
+    spell_out = os.path.join(OUT_DIR, 'Spell.vows.client.dbc')
+    n = append_dbc_records(spell_src, spell_out, [(r['row'], {1: r['name'], 2: r['rank'], 3: r['desc'], 4: r['tooltip']})
+                                                  for r in data['spell']])
+    files[b'DBFilesClient\\Spell.dbc'] = spell_out
+    misc_src = files.get(b'DBFilesClient\\SpellMisc.dbc', os.path.join(SERVER_DBC_DIR, 'SpellMisc.dbc'))
+    misc_out = os.path.join(OUT_DIR, 'SpellMisc.vows.client.dbc')
+    append_dbc_records(misc_src, misc_out, [(r['row'], {}) for r in data['misc']])
+    files[b'DBFilesClient\\SpellMisc.dbc'] = misc_out
+    eff_out = os.path.join(OUT_DIR, 'SpellEffect.vows.client.dbc')
+    append_dbc_records(os.path.join(SERVER_DBC_DIR, 'SpellEffect.dbc'), eff_out, [(r['row'], {}) for r in data['effect']])
+    files[b'DBFilesClient\\SpellEffect.dbc'] = eff_out
+    return n
+
+
 def build_mpq(files, mpq_path):
     """files: {inner name (bytes): local path}. Plain MPQ v4 entries (the unlocked exe loads plain files)."""
     s = ctypes.WinDLL(DLL)
@@ -705,6 +753,7 @@ def main():
         spell = os.path.join(OUT_DIR, 'Spell.client.dbc')
         spells = build_spell_descriptions(spell)
         files[b'DBFilesClient\\Spell.dbc'] = spell
+    vows = build_vow_spells(files, files.get(b'DBFilesClient\\Spell.dbc', SERVER_SPELL_DBC))   # m17-vows buff spells
     build_mpq(files, mpq)
     print(f'built {mpq} ({os.path.getsize(mpq)} bytes): {rows} affix display rows (stats {base + 1}..{base + len(STATS) * stride - 1}, '
           f'effects {effect_base + EFFECT_ROWS_PER}..{effect_base + (len(EFFECTS) + 1) * EFFECT_ROWS_PER - 1})')
@@ -712,6 +761,7 @@ def main():
     print(f'  + {len(srows)} random-suffix rows ({srows[0][0]}..{srows[-1][0]}) for 5 lines + item names')
     print(f'  + CharBaseInfo: {pairs} race x class pairs (any race, any class)')
     print(f'  + Spell: {spells} potion tooltips (% heal / mana, shared cooldown)')
+    print(f'  + Vow buffs: {vows} spells (Spell / SpellMisc / SpellEffect)')
     print(f'  + no soulbound: {unbound} items do not bind (Item-sparse.db2)' if unbound else '  + binding: stock')
     print(f'  + level-up glow hidden, {levelup} level-up sounds muted' if levelup else '  + level-up effect: stock')
     print(f'  + Lock: {locks} herb / ore / fishing skill requirements lifted (gather anywhere)')

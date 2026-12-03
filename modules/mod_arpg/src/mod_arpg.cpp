@@ -5,6 +5,7 @@
 #include "Loot/Workbench.h"
 #include "Loot/Stations.h"
 #include "Items/HotfixFresh.h"
+#include "Character/Vows.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
 #include "Character/Gathering.h"
@@ -96,6 +97,7 @@ namespace
             Arpg::Items::ApplyNoBinding();
             Arpg::Loot::LoadWorkbench();
             Arpg::Loot::LoadStations();
+            Arpg::Character::LoadVows();
             Arpg::Character::LoadProfessionShop();
             Arpg::Character::LoadGatherNodes();
         }
@@ -139,6 +141,7 @@ void AddSC_mod_arpg()
     Arpg::World::InstallShrines();
     Arpg::Loot::InstallStations();
     Arpg::Items::InstallHotfixFresh();
+    Arpg::Character::InstallVows();
     Arpg::Monsters::InstallTreasureGoblins();
     Arpg::Dungeons::InstallRifts();
     Arpg::Loot::InstallLootPlanner();   // plans corpse loot after the others added items and pity

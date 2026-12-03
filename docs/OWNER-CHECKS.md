@@ -16,6 +16,16 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## AV. New 2026-12-03 - Vows, first slice (after the next rebuild + **client patch reinstall**, client closed)
+0. Reinstall the client patch: close WoW, `py -I arpg/client-patch/build-client-patch.py --install` (or ask me).
+1. Companion > **Vows (powers with a price)** (level 20+): Vow 1 > Glass Cannon. One buff named **Glass Cannon** (cannon icon), tooltip
+   "+20% damage done. Price: +20% damage taken, -15% maximum health."; character sheet: more damage, less health.
+1b. Without a Vow, the companion says so in a chat bubble about once a minute (out of combat).
+2. Switch to Juggernaut (no cooldown while testing): more armour, slower, less damage; stuns on you are shorter.
+3. Bloodbound: hits heal you a little; a heal from another player restores 30% less.
+4. Log out and in: the Vow and its buffs are back. Die and resurrect: the buffs come back within 2 seconds.
+5. On a level-80 character the second slot opens.
+
 ## AT. New 2026-12-03 - forges, anvils and fires on the fly (after the next rebuild)
 1. Out in the wild, companion > Professions > **Workstations** > Forge: a forge appears a few yards in front of you; smelt copper there.
 2. **Set up all of mine**: every station your professions use stands in a fan (Anvil, Cooking Fire, Alchemy Lab...). Craft a

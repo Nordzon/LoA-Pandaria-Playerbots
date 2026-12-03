@@ -602,6 +602,18 @@ Arpg.Stations.Tools = 1
 Arpg.Hotfix.PushOnLogin = 1
 Arpg.Hotfix.PushFromEntry = 700000
 Arpg.Hotfix.FreshOnLogin = 0
+
+#    Arpg.Vow.* (m17-vows, owner 2026-12-03) - Vows: play-style powers with a price, sworn at the companion (table arpg_vow)
+#    Arpg.Vow.Enable - 1 = on
+#    Arpg.Vow.MinLevel - level of the first Vow slot
+#    Arpg.Vow.SecondSlotLevel - level of the second slot (same pool; 0 = none)
+#    Arpg.Vow.SwitchCooldown - seconds before a slot can change again (owner: 0 while testing; planned 300)
+Arpg.Vow.Enable = 1
+Arpg.Vow.MinLevel = 20
+Arpg.Vow.SecondSlotLevel = 80
+Arpg.Vow.SwitchCooldown = 0
+#    Arpg.Vow.ReminderSeconds - the companion reminds you (chat bubble) about an empty Vow slot this often, out of combat (0 = off)
+Arpg.Vow.ReminderSeconds = 60
 Arpg.Loot.MaterialMultMin = 2
 Arpg.Loot.MaterialMultMax = 4
 #    Arpg.Craft.YellowExtend / GreyExtend - recipes stay yellow / turn grey this many skill points later (crafting skill-ups

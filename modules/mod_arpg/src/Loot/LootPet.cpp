@@ -1,6 +1,7 @@
 #include "Loot/LootPet.h"
 #include "Loot/Workbench.h"
 #include "Loot/Stations.h"
+#include "Character/Vows.h"
 #include "Dungeons/Rifts.h"
 
 #include "ArpgConfig.h"
@@ -382,7 +383,7 @@ namespace
     // Right-click on the companion: its owner gets a menu of the enabled roles; each opens the game's own window.
     enum CompanionAction : uint32 { ACT_VENDOR = 1, ACT_BANK = 2, ACT_MAIL = 3, ACT_LOOKS = 4, ACT_SALVAGE = 5, ACT_CATALYSTS = 6,
         ACT_BLANKS = 7, ACT_RIFT = 8, ACT_RIFT_CLOSE = 9, ACT_TRAINER = 10, ACT_RESET_SPEC = 11, ACT_RESET_TALENTS = 12, ACT_DUAL_SPEC = 13,
-        ACT_PROVING = 14, ACT_PROF_MENU = 15, ACT_PROF_BASE = 4000, ACT_PROFESSIONS = 16, ACT_IMBUE = 17, ACT_STATIONS = 18, ACT_TOOLS = 19, ACT_STATION_BASE = 8000, ACT_PROF_SKILL_BASE = 5000,
+        ACT_PROVING = 14, ACT_PROF_MENU = 15, ACT_PROF_BASE = 4000, ACT_PROFESSIONS = 16, ACT_IMBUE = 17, ACT_STATIONS = 18, ACT_TOOLS = 19, ACT_STATION_BASE = 8000, ACT_VOWS = 20, ACT_VOW_SLOT_BASE = 21, ACT_VOW_SET_BASE = 9000, ACT_PROF_SKILL_BASE = 5000,
         ACT_PROF_TRAIN_BASE = 6000, ACT_RECIPE_PAGE_BASE = 10000, ACT_SUPPLY_PAGE_BASE = 20000, ACT_WORKBENCH_BASE = 7000, ACT_RIFT_LEVEL_BASE = 400000, ACT_BLANK_SLOT_BASE = 2000, ACT_BLANK_BUY_BASE = 3000,   // buy: base + slot * 10 + quality
         ACT_BUY_BASE = 50, ACT_MODEL_BASE = 100, ACT_MOUNT_PAGE_BASE = 500000, ACT_MOUNT_BUY_BASE = 1000000 };
     uint32 const MountVendorEntry = 1000002;   // npc_vendor list of the mount shop (never spawned)
@@ -428,6 +429,8 @@ namespace
                 AddGossipItemFor(player, GOSSIP_ICON_TRAINER, "Class trainer", GOSSIP_SENDER_MAIN, ACT_TRAINER);
             if (sArpgConfig.Get().m9.companionProfessions)
                 AddGossipItemFor(player, GOSSIP_ICON_TRAINER, "Professions", GOSSIP_SENDER_MAIN, ACT_PROFESSIONS);
+            if (Arpg::Character::VowSlots(player) > 0)   // m17-vows
+                AddGossipItemFor(player, GOSSIP_ICON_BATTLE, "Vows (powers with a price)", GOSSIP_SENDER_MAIN, ACT_VOWS);
             AddGossipItemFor(player, GOSSIP_ICON_TABARD, "Change appearance", GOSSIP_SENDER_MAIN, ACT_LOOKS);
             SendGossipMenuFor(player, DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
             return true;
@@ -495,6 +498,44 @@ namespace
                         " (" + std::to_string(player->GetPureSkillValue(skill)) + "/" + std::to_string(player->GetPureMaxSkillValue(skill)) + ")" :
                         std::string(" (not learned)")), GOSSIP_SENDER_MAIN, ACT_PROF_SKILL_BASE + skill);
                 SendGossipMenuFor(player, DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
+                return true;
+            }
+            // m17-vows: the sworn Vows; pick a slot, then a Vow (any class, any Vow; 0 = give it up).
+            if (action == ACT_VOWS)
+            {
+                int const slots = Arpg::Character::VowSlots(player);
+                std::vector<std::string> const lines = Arpg::Character::VowSummary(player);
+                for (int i = 0; i < slots && i < 2; ++i)
+                    AddGossipItemFor(player, GOSSIP_ICON_BATTLE, (size_t(i) < lines.size() ? lines[size_t(i)] : "Vow") + "  [change]",
+                        GOSSIP_SENDER_MAIN, ACT_VOW_SLOT_BASE + uint32(i));
+                SendGossipMenuFor(player, DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
+                return true;
+            }
+            if (action == ACT_VOW_SLOT_BASE || action == ACT_VOW_SLOT_BASE + 1)
+            {
+                uint32 const slot = action - ACT_VOW_SLOT_BASE;
+                uint32 const cur = Arpg::Character::SwornVow(player, int(slot));
+                for (auto const& v : Arpg::Character::AllVows())
+                    if (v.id != cur && v.id < 100)
+                        AddGossipItemFor(player, GOSSIP_ICON_BATTLE, v.name + ": " + v.boon + " | price: " + v.price, GOSSIP_SENDER_MAIN,
+                            ACT_VOW_SET_BASE + slot * 100 + v.id, "Swear " + v.name + "?", 0, false);
+                if (cur)
+                    AddGossipItemFor(player, GOSSIP_ICON_CHAT, "Give up this Vow", GOSSIP_SENDER_MAIN, ACT_VOW_SET_BASE + slot * 100);
+                AddGossipItemFor(player, GOSSIP_ICON_CHAT, "Back", GOSSIP_SENDER_MAIN, ACT_VOWS);
+                SendGossipMenuFor(player, DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
+                return true;
+            }
+            if (action >= ACT_VOW_SET_BASE && action < ACT_VOW_SET_BASE + 200)
+            {
+                CloseGossipMenuFor(player);
+                uint32 const code = action - ACT_VOW_SET_BASE;
+                std::string out;
+                bool const ok = Arpg::Character::SetVow(player, int(code / 100), code % 100, false, out);
+                if (ok)
+                    for (std::string const& line : Arpg::Character::VowSummary(player))
+                        ChatHandler(player->GetSession()).PSendSysMessage("|cffffd200%s|r", line.c_str());
+                else
+                    ChatHandler(player->GetSession()).PSendSysMessage("|cffff4040%s|r", out.c_str());
                 return true;
             }
             if (action == ACT_STATIONS)

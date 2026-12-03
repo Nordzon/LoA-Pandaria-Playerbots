@@ -52,6 +52,9 @@ namespace Arpg::Core
 
     int32_t EffectTotals::Get(Effect e) const
     {
+        // Movement speed may go below zero (m17-vows: Juggernaut -10%), never below -50%; everything else is never negative.
+        if (e == Effect::MoveSpeedPct)
+            return std::max(-5000, std::min(Raw(e), 3000));
         int32_t v = std::max(0, Raw(e));
         switch (e)
         {

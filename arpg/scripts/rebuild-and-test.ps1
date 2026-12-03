@@ -11,12 +11,14 @@
 .EXAMPLE
   Start-Process pwsh -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','arpg\scripts\rebuild-and-test.ps1' -WindowStyle Minimized
   pwsh -File arpg\scripts\rebuild-and-test.ps1 -Filter scaling      # only GM tests whose name contains "scaling"
+  pwsh -File arpg\scripts\rebuild-and-test.ps1 -Force -Bots off -Filter 77-vows   # one slice, no random bots
 #>
 [CmdletBinding()]
 param(
   [string]$Filter = '',
   [switch]$TestsOnly,          # skip stop/build/restart: servers must be running; just hold Arpgtest and run GM tests
   [switch]$Force,              # restart even if real players are online (they get disconnected)
+  [ValidateSet('on', 'off')][string]$Bots = 'on',   # off = start without random bots (owner 2026-12-03: slice tests undisturbed)
   [string]$Work = 'D:\WoWMoPProject\ServerData\pipeline',
   [string]$Data = 'D:\WoWMoPProject\ServerData\data'
 )
@@ -67,7 +69,7 @@ if ($LASTEXITCODE -ne 0) { Say 'FAIL unit tests (see rebuild.log)' } else { Say 
 $unitOk = ($LASTEXITCODE -eq 0)
 
 & powershell -ExecutionPolicy Bypass -File (Join-Path $Scripts 'apply-sql.ps1') *>> $Log
-& powershell -ExecutionPolicy Bypass -File (Join-Path $Scripts 'write-confs.ps1') -DataDir ($Data -replace '\\', '/') -Bots on *>> $Log
+& powershell -ExecutionPolicy Bypass -File (Join-Path $Scripts 'write-confs.ps1') -DataDir ($Data -replace '\\', '/') -Bots $Bots *>> $Log
 & powershell -ExecutionPolicy Bypass -File (Join-Path $Scripts 'restart-world.ps1') -StartTimeout 3600 *>> $Log
 if ($LASTEXITCODE -ne 0) { Done 2 "FAIL server start (code $LASTEXITCODE; see D:\WoWMoPProject\ServerData\logs\Server.log)" }
 Say 'servers up, SOAP OK'
@@ -124,4 +126,4 @@ if (-not $hold.HasExited) { $hold.Kill() }
 if ($hold2 -and -not $hold2.HasExited) { $hold2.Kill() }
 $summary = (Select-String -Path (Join-Path $Work 'rebuild-gmtests.log') -Pattern '^(PASS|FAIL)\s' | ForEach-Object { $_.Line.Trim() }) -join '; '
 if ($failed -ne 0 -or -not $unitOk) { Done 4 "FAIL gmtests ($failed file(s)) unit=$unitOk : $summary" }
-Done 0 "ALL OK: $summary (world left running, bots on)"
+Done 0 "ALL OK: $summary (world left running, bots $Bots)"

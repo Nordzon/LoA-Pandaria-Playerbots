@@ -4,6 +4,7 @@
 #include "Character/AccountProfessions.h"
 #include "Loot/Workbench.h"
 #include "Loot/Stations.h"
+#include "Character/Vows.h"
 #include "Loot/Imbue.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
@@ -431,6 +432,7 @@ public:
             { "charm",   Arpg::Commands::CharmTable(),  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "shrine",  Arpg::Commands::ShrineTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "station", Arpg::Commands::StationTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "vow",     Arpg::Commands::VowTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "stacks",  Arpg::Commands::StackTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "goblin",  Arpg::Commands::GoblinTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "rift",    Arpg::Commands::RiftTable(),   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -540,7 +542,7 @@ public:
         std::string wskills = Arpg::Character::ApplyAnyWeaponSkills();
         std::string squests = Arpg::Character::LoadStartQuests();
         std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " +
-            Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Loot::LoadWorkbench() + ", " + Arpg::Loot::LoadStations() + ", " + Arpg::Character::LoadProfessionShop() +
+            Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Loot::LoadWorkbench() + ", " + Arpg::Loot::LoadStations() + ", " + Arpg::Character::LoadVows() + ", " + Arpg::Character::LoadProfessionShop() +
             ", " + Arpg::Character::LoadGatherNodes();
         handler->PSendSysMessage("%s %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s", ok ? "ok" : "error:", msg.c_str(), loot.c_str(), fx.c_str(), zones.c_str(),
             subst.c_str(), uniq.c_str(), champ.c_str(), su.c_str(), pot.c_str(), dun.c_str(), comp.c_str(), mounts.c_str(), blanks.c_str(), wskills.c_str(), squests.c_str(), m9.c_str());
@@ -2080,20 +2082,29 @@ public:
         return true;
     }
 
-    // .arpg test heal <char> <amount>   the character drops to half health, then heals itself for <amount> through the
-    // core's heal path (Unit::DealHeal -> OnHeal hooks: heal shield, heal procs, heal -> damage).
+    // .arpg test heal <char> <amount> [healer]   the character drops to half health, then is healed for <amount> through
+    // the core's heal path (Unit::DealHeal -> OnHeal hooks: heal shield, heal procs, heal -> damage, Vows). healer = another
+    // online character doing the heal (m17-vows: Bloodbound lowers heals from others); default: the character itself.
     static bool HandleTestHeal(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
-        if (t.size() != 2 || !IsNameLike(t[0]))
-            return Fail(handler, "usage: .arpg test heal <char> <amount>");
+        if ((t.size() != 2 && t.size() != 3) || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test heal <char> <amount> [healer]");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
         if (!p->IsAlive())
             p->ResurrectPlayer(0.5f);   // a test pack may have killed it
         p->SetHealth(std::max<uint32>(1, p->GetMaxHealth() / 2));
-        int32 gain = p->DealHeal(p, uint32(std::strtoul(t[1].c_str(), nullptr, 10)));
+        Unit* healer = p;
+        if (t.size() == 3)
+        {
+            Player* h = IsNameLike(t[2]) ? ObjectAccessor::FindPlayerByName(NormalizeName(t[2])) : nullptr;
+            if (!h || !h->IsInWorld())
+                return Fail(handler, "healer not online");
+            healer = h;
+        }
+        int32 gain = healer->DealHeal(p, uint32(std::strtoul(t[1].c_str(), nullptr, 10)));
         handler->PSendSysMessage("ok healed=%d health=%u/%u", gain, p->GetHealth(), p->GetMaxHealth());
         return true;
     }

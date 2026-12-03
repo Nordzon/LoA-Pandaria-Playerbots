@@ -82,6 +82,12 @@ namespace Arpg
         bool hotfixFreshOnLogin = false;    // Arpg.Hotfix.FreshOnLogin (m11f: login list dated at login; restarts the slow client fetch)
         bool hotfixPushOnLogin = true;      // Arpg.Hotfix.PushOnLogin (m11f: our item records sent to the client at login, unasked)
         uint32_t hotfixPushFromEntry = 700000; // Arpg.Hotfix.PushFromEntry (items with this id or higher)
+        // Vows (m17-vows)
+        bool vowsEnabled = true;            // Arpg.Vow.Enable
+        uint32_t vowMinLevel = 20;          // Arpg.Vow.MinLevel (first slot)
+        uint32_t vowSecondSlotLevel = 80;   // Arpg.Vow.SecondSlotLevel (0 = no second slot)
+        uint32_t vowSwitchCooldownS = 0;    // Arpg.Vow.SwitchCooldown (seconds between changes of one slot; owner: 0 while testing)
+        uint32_t vowReminderS = 60;         // Arpg.Vow.ReminderSeconds (companion reminds about an empty Vow slot; 0 = off)
         int materialMultMin = 2;            // Arpg.Loot.MaterialMultMin (trade goods in loot x min..max, rolled per stack)
         int materialMultMax = 4;            // Arpg.Loot.MaterialMultMax
         bool dkLevelOne = true;             // Arpg.DeathKnight.LevelOne (m15: DK spell levels, plate at 40, quest skip, outfit)
@@ -231,6 +237,11 @@ namespace Arpg
             hotfixFreshOnLogin = f.GetBool("Arpg.Hotfix.FreshOnLogin", false);
             hotfixPushOnLogin = f.GetBool("Arpg.Hotfix.PushOnLogin", true);
             hotfixPushFromEntry = uint32_t(std::max(1, f.GetInt("Arpg.Hotfix.PushFromEntry", 700000)));
+            vowsEnabled = f.GetBool("Arpg.Vow.Enable", true);
+            vowMinLevel = uint32_t(std::max(1, f.GetInt("Arpg.Vow.MinLevel", 20)));
+            vowSecondSlotLevel = uint32_t(std::max(0, f.GetInt("Arpg.Vow.SecondSlotLevel", 80)));
+            vowSwitchCooldownS = uint32_t(std::max(0, f.GetInt("Arpg.Vow.SwitchCooldown", 0)));
+            vowReminderS = uint32_t(std::max(0, f.GetInt("Arpg.Vow.ReminderSeconds", 60)));
             materialMultMin = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMin", 2), 1, 20);
             materialMultMax = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMax", 4), materialMultMin, 20);
             dkLevelOne = f.GetBool("Arpg.DeathKnight.LevelOne", true);
@@ -309,7 +320,7 @@ namespace Arpg
                                   "Arpg.Companion.ProfessionCost", "Arpg.Companion.ProfessionLevel", "Arpg.Champion.Camp",
                                   "Arpg.Companion.ProfessionTrainer", "Arpg.Companion.RecipeShop",
                                   "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Items.NoBinding", "Arpg.Professions.AccountWide", "Arpg.Workbench.", "Arpg.Imbue.", "Arpg.Mechanic.", "Arpg.Superunique.AlertRange", "Arpg.Superunique.AlertLeaveRange",
-                                  "Arpg.Companion.FreeRespec", "Arpg.Stations.", "Arpg.Hotfix.",
+                                  "Arpg.Companion.FreeRespec", "Arpg.Stations.", "Arpg.Hotfix.", "Arpg.Vow.",
                                   "Arpg.Affix.HealProcCooldown", "Arpg.Affix.HealNovaCooldown",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
                                   "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",

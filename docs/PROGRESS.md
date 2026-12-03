@@ -4,6 +4,9 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-03 23:51) m17-vows slice 1 + own buff spells + companion reminder: 77-vows ALL OK 23:51 (bots off); committed.** Full run (bots on) 23:47: 75/77 - 77 = new test vs old binary, 51-dungeon-finder LFG timing (flaky, recheck). Server running WITHOUT bots. Client patch with Vow buffs built, NOT installed (owner must close WoW). **Next:** install patch (`build-client-patch.py --install`) -> owner checks AV -> full run bots on (recheck 51) -> slice 2 Battle Caster.
+- **NOW (2026-12-03 23:12) m17-vows slice 1 passes its test** (77-vows ALL OK 23:12, bots OFF run; first run caught negative move speed clamped to 0 - fixed in EffectTotals::Get, unit test added). Server running WITHOUT bots. NOT committed (no full run yet). **Next:** owner checks AV -> full run with bots on (`rebuild-and-test -Force`) -> commit -> slice 2 Battle Caster.
+- **NOW (2026-12-03 23:00) m17-vows slice 1 written** (framework, companion page, Glass Cannon / Juggernaut / Bloodbound; unit tests pass, modules compile). rebuild-and-test.ps1 has `-Bots off|on`. **Next:** `rebuild-and-test -Force -Bots off -Filter 77-vows` -> pass -> owner checks AV -> commit -> slice 2 (Battle Caster). Server stays bots-off after that run until a bots-on restart.
 - **NOW (2026-12-03 22:30) active change m17-vows: proposal + owner decisions done, no code yet.** **Next:** design task 2 (hook points: swing while casting / no reset, weapon splash, ranged chain, ranged-ability weapon check + client SpellEquippedItems patch, healing-received aura), then SQL + Core/Vows + manager.
 - **NOW (2026-12-03 22:19) no build pending.** m11f-hotfix-fresh revised + live + committed: login push of our item records (Arpg.Hotfix.PushOnLogin, 6,572 SMSG_DB_REPLY per login); owner confirmed items back. **Next:** OWNER-CHECKS AT (workstations), AS (vehicle quests); archive m11f.
 - **NOW (2026-12-03 21:17) no build pending.** Live + committed: m11e-workstations (companion stations: forge/anvil/fire/lab/moonwell..., idle despawn, profession tools), m11f-hotfix-fresh (login hotfix list dated at login: client cache heals "?" items). **Next:** OWNER-CHECKS AU (Paladin "?" items), AT, AS; archive changes after checks.
@@ -186,6 +189,8 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-03 23:51 m17-vows: own buff spells (gen_vow_spells.py -> spell_dbc + client patch vow_spells.json), companion reminder; 77-vows ALL OK (bots off); committed, pushed.
+- 2026-12-03 23:12 m17-vows slice 1 (framework, companion page, Glass Cannon/Juggernaut/Bloodbound): 77-vows passes with bots off; rebuild-and-test.ps1 gained -Bots on|off.
 - 2026-12-03 22:30 m17-vows proposal (Battle Caster idea from the owner's disc priest): owner chose one slot + later second, free switch 5 min cooldown, any class any Vow, first seven Vows; SPEC 4.12 added.
 - 2026-12-03 22:19 m11f-hotfix-fresh: re-dating at login did not help (client fetches ~13 records/s, lowest id first, ours never reached); now the server pushes our 6,572 Item/Item-sparse records at login; owner: items back. Full run ALL OK 22:19; committed, pushed.
 - 2026-12-03 21:17 m11e-workstations + m11f-hotfix-fresh: full run ALL OK 21:16 (49 GM files, first build failed on a misplaced KnownKey edit, fixed); committed, pushed.

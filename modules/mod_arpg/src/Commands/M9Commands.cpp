@@ -10,6 +10,7 @@
 #include "Monsters/TreasureGoblin.h"
 #include "World/Shrines.h"
 #include "Loot/Stations.h"
+#include "Character/Vows.h"
 
 #include "Bag.h"
 #include "Creature.h"
@@ -241,6 +242,45 @@ namespace
         for (uint32 i : Arpg::Loot::MissingTools(p))
             ids += (ids.empty() ? "" : ",") + std::to_string(i);
         handler->PSendSysMessage("missing=%s", ids.empty() ? "none" : ids.c_str());
+        return true;
+    }
+
+    // ---- Vows (m17-vows) ----
+    // .arpg vow set <char> <slot 1|2> <vowId|0> [force]   force = ignore the switch cooldown and combat
+    bool HandleVowSet(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg vow set <char> <slot 1|2> <vowId|0> [force]");
+        if (!p)
+            return false;
+        if (t.size() < 3)
+            return Fail(handler, "usage: .arpg vow set <char> <slot 1|2> <vowId|0> [force]");
+        std::string out;
+        if (!Arpg::Character::SetVow(p, int(Num(t[1])) - 1, Num(t[2]), t.size() > 3 && t[3] == "force", out))
+        {
+            handler->PSendSysMessage("refused %s", out.c_str());
+            return true;
+        }
+        handler->PSendSysMessage("ok %s %s", p->GetName().c_str(), out.c_str());
+        return true;
+    }
+
+    // .arpg vow info <char>   sworn Vows, effect lines, live carrier aura amounts, max health
+    bool HandleVowInfo(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg vow info <char>");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("%s", Arpg::Character::DescribeVows(p).c_str());
+        return true;
+    }
+
+    // .arpg vow list   every Vow in arpg_vow
+    bool HandleVowList(ChatHandler* handler, char const* /*args*/)
+    {
+        for (auto const& v : Arpg::Character::AllVows())
+            handler->PSendSysMessage("%u %s | %s | price: %s", v.id, v.name.c_str(), v.boon.c_str(), v.price.c_str());
         return true;
     }
 
@@ -636,6 +676,17 @@ namespace Arpg::Commands
             { "clear", &HandleStationClear, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "focus", &HandleStationFocus, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "tools", &HandleStationTools, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+        };
+        return t;
+    }
+
+    std::vector<ChatCommand> const& VowTable()
+    {
+        static std::vector<ChatCommand> t =
+        {
+            { "set",  &HandleVowSet,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "info", &HandleVowInfo, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "list", &HandleVowList, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         return t;
     }

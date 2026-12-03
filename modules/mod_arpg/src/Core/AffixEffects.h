@@ -40,7 +40,7 @@ namespace Arpg::Core
         void Add(Effect e, int32_t value) { if (Valid(e)) _v[size_t(e)] += value; }
         void Remove(Effect e, int32_t value) { if (Valid(e)) _v[size_t(e)] -= value; }
         int32_t Raw(Effect e) const { return Valid(e) ? _v[size_t(e)] : 0; }
-        // Capped total in hundredths of a percent (move speed 30%, cast speed 30%, cooldown 30%, CC/snare reduction 75%,
+        // Capped total in hundredths of a percent (move speed -50%..30%, cast speed 30%, cooldown 30%, CC/snare reduction 75%,
         // leech 20%, damage reduction 50%).
         int32_t Get(Effect e) const;
         bool Any() const;

@@ -47,7 +47,7 @@ potions and regeneration.
 
 #### Scenario: Leeching
 - WHEN a Bloodbound character deals 1000 damage
-- THEN they are healed for 300, and a 1000 heal from a priest restores 500
+- THEN they are healed for 100, and a 1000 heal from a priest restores 700
 
 ### Requirement: Tumbler and Warden
 Tumbler SHALL give any class a Dodge Roll (short roll, then a brief speed boost); Warden SHALL give any class a stun skill and

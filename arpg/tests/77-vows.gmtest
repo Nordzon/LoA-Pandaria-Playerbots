@@ -1,0 +1,119 @@
+# Vows, first slice (change m17-vows, owner 2026-12-03): Glass Cannon, Juggernaut, Bloodbound. Needs Arpgtest online
+# (headless client) and Arpgtesttwo (parked; heals Arpgtest from outside). Owner: run with the random bots off
+# (rebuild-and-test.ps1 -Bots off -Filter 77-vows). Checks the buffs themselves: the carrier auras with their live amounts,
+# the effect lines, max health, movement speed, and what heals and leech actually do.
+
+# Start clean: a run that stopped half way may have left Vows in both slots.
+> .arpg test setup Arpgtest 80 elwynn-northshire
+? ok .*\(online\)
+> .arpg vow set Arpgtest 2 0 force
+? (ok|refused)
+> .arpg vow set Arpgtest 1 0 force
+? (ok|refused)
+> .arpg config set Arpg.Vow.SwitchCooldown 0
+? ok
+> .arpg test setup Arpgtest 19 elwynn-northshire
+? ok
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg vow list
+? 2 Glass Cannon
+? 3 Juggernaut
+? 7 Bloodbound
+
+# --- Reminder: with an empty open slot the companion says so (chat bubble), every Arpg.Vow.ReminderSeconds out of combat.
+> .arpg test setup Arpgtest 25 elwynn-northshire
+? ok
+> .arpg lootpet on Arpgtest
+? ok
+> .arpg config set Arpg.Vow.ReminderSeconds 2
+? ok
+> .arpg test events Arpgtest clear
+? ok
+~ 5000
+> .arpg test events Arpgtest
+? vow reminder slot=1
+> .arpg config set Arpg.Vow.ReminderSeconds 60
+? ok
+> .arpg test setup Arpgtest 19 elwynn-northshire
+? ok
+
+# --- Level 19: no slot yet. Level 20: one slot, the second stays closed (opens at 80).
+> .arpg vow set Arpgtest 1 2
+? refused Vows open at level 20
+> .arpg test setup Arpgtest 25 elwynn-northshire
+? ok
+> .arpg vow info Arpgtest
+? slots=1 \| slot1=0:none \| slot2=0:none \(closed\) \| lines= \| auras= \| ext_heal=0 \| maxhp=(\d+)
+> .arpg vow set Arpgtest 2 3
+? refused the second Vow opens at level 80
+
+# --- Glass Cannon: damage done +20, damage taken +20, max health -15 (live aura amounts on the character).
+> .arpg vow set Arpgtest 1 2
+? ok Arpgtest slot=1 vow=2 name=Glass Cannon
+> .arpg vow info Arpgtest
+? slot1=2:Glass Cannon
+? auras=910102:20/20/-15 \| ext_heal=0
+
+# --- Switch (cooldown 0 while testing): Juggernaut replaces it - armour, half CC, -10% speed, damage done -20.
+> .arpg vow set Arpgtest 1 3
+? ok Arpgtest slot=1 vow=3 name=Juggernaut
+> .arpg vow info Arpgtest
+? slot1=3:Juggernaut
+? lines=armor_pct=3000,cc_reduction_pct=5000,move_speed_pct=-1000 \| auras=910103:-20 \| ext_heal=0
+! 910102
+~ 1500
+> .arpg loot effects Arpgtest
+? aura_move_speed_pct=-10 speed_mult=0\.9
+
+# --- The cooldown: with 300 s, a second change of the same slot is refused; force (tests) still works.
+> .arpg config set Arpg.Vow.SwitchCooldown 300
+? ok
+> .arpg vow set Arpgtest 1 2
+? refused you can change this Vow in \d+ s
+> .arpg config set Arpg.Vow.SwitchCooldown 0
+? ok
+
+# --- Bloodbound: 10% leech (melee and spells), heals from others -30%, own heals untouched.
+> .arpg vow set Arpgtest 1 7
+? ok Arpgtest slot=1 vow=7 name=Bloodbound
+> .arpg vow info Arpgtest
+? lines=leech_pct=1000,spell_leech_pct=1000 \| auras=910107:0 \| ext_heal=-30
+> .arpg test heal Arpgtest 100
+? ok healed=100\b
+> .arpg test heal Arpgtest 100 Arpgtesttwo
+? ok healed=70\b
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 2 aggro
+? spawned=2
+> .arpg test strike Arpgtest 4
+? ok strike
+> .arpg test events Arpgtest
+? leech heal=\d+
+
+# --- Level 80: two slots, same pool, each Vow its own buff (Glass Cannon 910102, Juggernaut 910103 - both on at once;
+# their own buffs), the same Vow cannot be sworn twice.
+> .arpg test setup Arpgtest 80 elwynn-northshire
+? ok
+> .arpg vow set Arpgtest 1 2
+? ok Arpgtest slot=1 vow=2
+> .arpg vow set Arpgtest 2 3
+? ok Arpgtest slot=2 vow=3
+> .arpg vow info Arpgtest
+? slots=2 \| slot1=2:Glass Cannon \| slot2=3:Juggernaut
+? auras=910102:20/20/-15,910103:-20 \| ext_heal=0
+> .arpg vow set Arpgtest 2 2
+? refused already sworn in the other slot
+
+# --- Give both up: every aura and line is gone again.
+> .arpg vow set Arpgtest 2 0
+? ok Arpgtest slot=2 vow=0 name=none
+> .arpg vow set Arpgtest 1 0
+? ok Arpgtest slot=1 vow=0 name=none
+> .arpg vow info Arpgtest
+? lines= \| auras= \| ext_heal=0
+> .arpg test setup Arpgtest 20 elwynn-northshire
+? ok

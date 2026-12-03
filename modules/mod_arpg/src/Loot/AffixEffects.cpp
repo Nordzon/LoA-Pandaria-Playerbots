@@ -915,9 +915,10 @@ namespace Arpg::Loot
             return 1.0f;
         std::lock_guard<std::mutex> l(g_lock);
         auto it = g_fx.find(p->GetGUID().GetCounter());
-        if (it == g_fx.end() || it->second.moveApplied <= 0)
+        if (it == g_fx.end() || it->second.moveApplied == 0)
             return 1.0f;
-        return 1.0f + float(it->second.moveApplied) / 10000.0f;
+        // Negative totals slow (m17-vows: Juggernaut -10%), never below half speed.
+        return std::max(0.5f, 1.0f + float(it->second.moveApplied) / 10000.0f);
     }
 
     void InstallAffixEffects()
@@ -990,7 +991,7 @@ namespace Arpg::Loot
         {
             std::lock_guard<std::mutex> l(g_lock);
             auto it = g_fx.find(player->GetGUID().GetCounter());
-            if (it != g_fx.end() && it->second.moveApplied > 0)
+            if (it != g_fx.end() && it->second.moveApplied != 0)
                 out += " aura_move_speed_pct=" + std::to_string(it->second.moveApplied / 100) + " speed_mult=" +
                     std::to_string(1.0f + float(it->second.moveApplied) / 10000.0f).substr(0, 5) + " run_rate=" +
                     std::to_string(player->GetSpeedRate(MOVE_RUN)).substr(0, 5);
