@@ -4,6 +4,7 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-04 00:28) m17-vows slice 2 Battle Caster live + committed** (77-vows ALL OK 00:28, bots off; client patch reinstalled with 4 Vow buffs; server restarting WITH bots). Lorida (Troll priest, guid 1077) set up for the owner: level 20, Splintertree Post, mail with dagger/shield/cloth + 50g, 32 Horde flight paths. **Next:** owner checks AW (Battle Caster on Lorida); slice 3 Tumbler + Warden.
 - **NOW (2026-12-03 23:51) m17-vows slice 1 + own buff spells + companion reminder: 77-vows ALL OK 23:51 (bots off); committed.** Full run (bots on) 23:47: 75/77 - 77 = new test vs old binary, 51-dungeon-finder LFG timing (flaky, recheck). Server running WITHOUT bots. Client patch with Vow buffs built, NOT installed (owner must close WoW). **Next:** install patch (`build-client-patch.py --install`) -> owner checks AV -> full run bots on (recheck 51) -> slice 2 Battle Caster.
 - **NOW (2026-12-03 23:12) m17-vows slice 1 passes its test** (77-vows ALL OK 23:12, bots OFF run; first run caught negative move speed clamped to 0 - fixed in EffectTotals::Get, unit test added). Server running WITHOUT bots. NOT committed (no full run yet). **Next:** owner checks AV -> full run with bots on (`rebuild-and-test -Force`) -> commit -> slice 2 Battle Caster.
 - **NOW (2026-12-03 23:00) m17-vows slice 1 written** (framework, companion page, Glass Cannon / Juggernaut / Bloodbound; unit tests pass, modules compile). rebuild-and-test.ps1 has `-Bots off|on`. **Next:** `rebuild-and-test -Force -Bots off -Filter 77-vows` -> pass -> owner checks AV -> commit -> slice 2 (Battle Caster). Server stays bots-off after that run until a bots-on restart.
@@ -189,6 +190,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-04 00:28 m17-vows Battle Caster: core hook SwingWhileCasting (3 spots) + buff 910101; Vow buffs fixed (SpellMgr exempts 910000-919999 from SERVERSIDE_ONLY); Lorida prepared; committed, pushed.
 - 2026-12-03 23:51 m17-vows: own buff spells (gen_vow_spells.py -> spell_dbc + client patch vow_spells.json), companion reminder; 77-vows ALL OK (bots off); committed, pushed.
 - 2026-12-03 23:12 m17-vows slice 1 (framework, companion page, Glass Cannon/Juggernaut/Bloodbound): 77-vows passes with bots off; rebuild-and-test.ps1 gained -Bots on|off.
 - 2026-12-03 22:30 m17-vows proposal (Battle Caster idea from the owner's disc priest): owner chose one slot + later second, free switch 5 min cooldown, any class any Vow, first seven Vows; SPEC 4.12 added.

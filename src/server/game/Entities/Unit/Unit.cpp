@@ -79,6 +79,7 @@
 #include "ArpgHooks.h"   // ARPG: SpeedMultiplier
 
 ArpgHooks::SpeedMultiplierFn ArpgHooks::SpeedMultiplier = nullptr; // ARPG: set by mod_arpg
+ArpgHooks::SwingWhileCastingFn ArpgHooks::SwingWhileCasting = nullptr; // ARPG: set by mod_arpg (m17 Battle Caster)
 
 float baseMoveSpeed [MAX_MOVE_TYPE] =
 {
@@ -2522,7 +2523,9 @@ void Unit::CalcHealAbsorb(Unit* victim, SpellInfo const* healSpell, uint32& heal
 
 void Unit::AttackerStateUpdate(Unit* victim, bool ignoreLos, WeaponAttackType attType, bool extra)
 {
-    if (HasUnitState(UNIT_STATE_CANNOT_AUTOATTACK) || HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PACIFIED))
+    if (HasUnitState(UNIT_STATE_CANNOT_AUTOATTACK & ~UNIT_STATE_CASTING) || HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PACIFIED))
+        return;
+    if (HasUnitState(UNIT_STATE_CASTING) && !(ArpgHooks::SwingWhileCasting && ArpgHooks::SwingWhileCasting(this)))   // ARPG: m17
         return;
 
     if (!victim->IsAlive())

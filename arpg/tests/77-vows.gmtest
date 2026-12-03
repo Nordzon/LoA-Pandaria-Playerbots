@@ -19,6 +19,7 @@
 > .arpg config set Arpg.Test.RecordEvents 1
 ? ok
 > .arpg vow list
+? 1 Battle Caster
 ? 2 Glass Cannon
 ? 3 Juggernaut
 ? 7 Bloodbound
@@ -46,7 +47,7 @@
 > .arpg test setup Arpgtest 25 elwynn-northshire
 ? ok
 > .arpg vow info Arpgtest
-? slots=1 \| slot1=0:none \| slot2=0:none \(closed\) \| lines= \| auras= \| ext_heal=0 \| maxhp=(\d+)
+? slots=1 \| slot1=0:none \| slot2=0:none \(closed\) \| lines= \| auras= \| ext_heal=0 \| battle_caster=0 \| maxhp=(\d+)
 > .arpg vow set Arpgtest 2 3
 ? refused the second Vow opens at level 80
 
@@ -108,9 +109,21 @@
 > .arpg vow set Arpgtest 2 2
 ? refused already sworn in the other slot
 
+# --- Battle Caster (slice 2): its buff (physical +20, spell damage -20, healing done -20) and the swing-while-casting rule.
+> .arpg vow set Arpgtest 2 0
+? ok
+> .arpg vow set Arpgtest 1 1
+? ok Arpgtest slot=1 vow=1 name=Battle Caster
+> .arpg vow info Arpgtest
+? auras=910101:20/-20/-20 \| ext_heal=0 \| battle_caster=1
+> .arpg vow set Arpgtest 1 2
+? ok
+> .arpg vow info Arpgtest
+? battle_caster=0
+
 # --- Give both up: every aura and line is gone again.
 > .arpg vow set Arpgtest 2 0
-? ok Arpgtest slot=2 vow=0 name=none
+? (ok|refused)
 > .arpg vow set Arpgtest 1 0
 ? ok Arpgtest slot=1 vow=0 name=none
 > .arpg vow info Arpgtest

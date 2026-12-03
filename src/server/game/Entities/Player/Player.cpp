@@ -1274,7 +1274,8 @@ void Player::Update(uint32 p_time)
 
     m_achievementMgr->UpdateTimedCriteria(p_time);
 
-    if (HasUnitState(UNIT_STATE_MELEE_ATTACKING) && !HasUnitState(UNIT_STATE_CASTING))
+    if (HasUnitState(UNIT_STATE_MELEE_ATTACKING) && (!HasUnitState(UNIT_STATE_CASTING) ||
+        (ArpgHooks::SwingWhileCasting && ArpgHooks::SwingWhileCasting(this))))   // ARPG: m17 Battle Caster swings while casting
     {
         if (Unit* victim = GetVictim())
         {

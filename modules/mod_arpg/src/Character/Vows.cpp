@@ -10,6 +10,7 @@
 #include "Test/TestEvents.h"
 
 #include "Player.h"
+#include "ArpgHooks.h"
 #include "Creature.h"
 #include "DatabaseEnv.h"
 #include "ScriptMgr.h"
@@ -19,6 +20,7 @@
 #include "Timer.h"
 
 #include <array>
+#include <atomic>
 #include <ctime>
 #include <map>
 #include <mutex>
@@ -32,6 +34,7 @@ namespace
     {
         Arpg::Character::VowInfo info;
         std::vector<Arpg::Loot::EffectLine> lines;
+        std::string mechanic;               // a rule change in code (battle_caster)
         uint32 spell = 0;                   // the Vow's own buff (spell_dbc 910100 + id, gen_vow_spells.py)
         std::vector<int32> amounts;          // live amount per effect of that buff (aura*_amount; a dummy 0 when none)
         int32 extHealPct = 0;
@@ -50,6 +53,7 @@ namespace
         std::vector<Arpg::Loot::EffectLine> lines;
         std::map<uint32, std::vector<int32>> auras;   // Vow buff spell -> amount per effect
         int32 extHealPct = 0;
+        bool battleCaster = false;
         uint32 lastCheck = 0;
     };
 
@@ -61,6 +65,7 @@ namespace
     std::unordered_map<uint64, Sworn> g_sworn;
     std::unordered_map<uint64, Applied> g_applied;
     std::unordered_map<uint64, uint32> g_lastReminder;   // getMSTime of the companion's last "swear a Vow" line
+    std::atomic<int> g_battleCasters{ 0 };   // characters with Battle Caster now (lock-free early exit: the hook runs every swing)
 
     uint64 Key(Player* p) { return p->GetGUID().GetCounter(); }
 
@@ -139,6 +144,7 @@ namespace
         std::vector<Arpg::Loot::EffectLine> lines;
         std::map<uint32, std::vector<int32>> auras;
         int32 ext = 0;
+        bool battle = false;
         Applied old;
         {
             std::lock_guard<std::mutex> l(g_lock);
@@ -149,6 +155,7 @@ namespace
                     continue;
                 lines.insert(lines.end(), it->second.lines.begin(), it->second.lines.end());
                 auras[it->second.spell] = it->second.amounts;
+                battle = battle || it->second.mechanic == "battle_caster";
                 ext += it->second.extHealPct;
             }
             old = g_applied[Key(p)];
@@ -174,12 +181,18 @@ namespace
         a.lines = lines;
         a.auras = auras;
         a.extHealPct = ext;
+        if (a.battleCaster != battle)
+            g_battleCasters += battle ? 1 : -1;
+        a.battleCaster = battle;
         a.lastCheck = getMSTime();
     }
 
     void Forget(Player* p)
     {
         std::lock_guard<std::mutex> l(g_lock);
+        auto it = g_applied.find(Key(p));
+        if (it != g_applied.end() && it->second.battleCaster)
+            --g_battleCasters;
         g_sworn.erase(Key(p));
         g_applied.erase(Key(p));
         g_lastReminder.erase(Key(p));
@@ -310,7 +323,7 @@ namespace Arpg::Character
         std::set<uint32> carriers;
         if (QueryResult r = WorldDatabase.Query("SELECT id, name, boon, price, line1_effect, line1_value, line2_effect, line2_value, "
             "line3_effect, line3_value, line4_effect, line4_value, aura1_spell, aura1_amount, aura2_spell, aura2_amount, "
-            "aura3_spell, aura3_amount, ext_heal_pct, spell FROM arpg_vow ORDER BY sort, id"))
+            "aura3_spell, aura3_amount, ext_heal_pct, spell, mechanic FROM arpg_vow ORDER BY sort, id"))
             do
             {
                 Field* f = r->Fetch();
@@ -333,6 +346,7 @@ namespace Arpg::Character
                     d.amounts.push_back(0);
                 d.extHealPct = f[18].GetInt32();
                 d.spell = f[19].GetUInt32();
+                d.mechanic = f[20].GetString();
                 if (d.spell)
                     carriers.insert(d.spell);
                 defs[d.info.id] = d;
@@ -343,10 +357,21 @@ namespace Arpg::Character
         return "vows=" + std::to_string(defs.size());
     }
 
+    // ArpgHooks::SwingWhileCasting: Battle Caster swings while casting / channelling and keeps its swing timer after casts.
+    static bool SwingWhileCastingHook(Unit* unit)
+    {
+        if (!g_battleCasters.load() || !unit || unit->GetTypeId() != TYPEID_PLAYER)
+            return false;
+        std::lock_guard<std::mutex> l(g_lock);
+        auto it = g_applied.find(unit->GetGUID().GetCounter());
+        return it != g_applied.end() && it->second.battleCaster;
+    }
+
     void InstallVows()
     {
         new ArpgVowPlayerScript();
         new ArpgVowUnitScript();
+        ArpgHooks::SwingWhileCasting = &SwingWhileCastingHook;
     }
 
     std::vector<VowInfo> AllVows()
@@ -482,7 +507,7 @@ namespace Arpg::Character
                 }
             first = false;
         }
-        o << " | ext_heal=" << a.extHealPct << " | maxhp=" << player->GetMaxHealth();
+        o << " | ext_heal=" << a.extHealPct << " | battle_caster=" << (a.battleCaster ? 1 : 0) << " | maxhp=" << player->GetMaxHealth();
         return o.str();
     }
 

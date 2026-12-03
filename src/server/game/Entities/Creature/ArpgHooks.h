@@ -111,6 +111,11 @@ namespace ArpgHooks
     // our custom item records ("?" icons) heals itself at the next login (m11f-hotfix-fresh, owner 2026-12-03).
     using HotfixTimestampFn = uint32 (*)(uint32 stored);
     TC_GAME_API extern HotfixTimestampFn HotfixTimestamp;
+
+    // Player::Update, Unit::AttackerStateUpdate, Spell::HandleAfterCast: true = this unit keeps swinging while it casts or
+    // channels, and a finished cast does not reset its swing timer (mod_arpg Vow "Battle Caster", m17).
+    using SwingWhileCastingFn = bool (*)(Unit* unit);
+    TC_GAME_API extern SwingWhileCastingFn SwingWhileCasting;
 }
 
 #endif

@@ -16,6 +16,13 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## AW. New 2026-12-04 - Battle Caster on Lorida (Troll priest, level 20, Splintertree Post, Ashenvale)
+1. Lorida's mail (companion > Mailbox): Evocator's Blade (dagger), Seedcloud Buckler (shield), 8 cloth pieces, 50 gold. Equip.
+2. Companion > Vows > Vow 1 > **Battle Caster**: buff with the Holy Fire icon ("your weapon keeps swinging while you cast...").
+3. Fight with auto-attack on and cast Smite / Penance back to back in melee range: white hits keep landing during casts and
+   channels; Smite and heals are 20% weaker, white hits 20% stronger. Compare: without the Vow almost no white hits.
+4. Flight paths: 32 Horde ones (Durotar, Barrens, Mulgore, Azshara, Ashenvale, Stonetalon, Tirisfal, Silverpine, Ghostlands, capitals).
+
 ## AV. New 2026-12-03 - Vows, first slice (after the next rebuild + **client patch reinstall**, client closed)
 0. Reinstall the client patch: close WoW, `py -I arpg/client-patch/build-client-patch.py --install` (or ask me).
 1. Companion > **Vows (powers with a price)** (level 20+): Vow 1 > Glass Cannon. One buff named **Glass Cannon** (cannon icon), tooltip

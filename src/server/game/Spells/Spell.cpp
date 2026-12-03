@@ -8602,7 +8602,8 @@ void Spell::HandleAfterCast()
                 break;
             }
         }
-        if (!found && !(m_spellInfo->AttributesEx2 & SPELL_ATTR2_NOT_RESET_AUTO_ACTIONS))
+        if (!found && !(m_spellInfo->AttributesEx2 & SPELL_ATTR2_NOT_RESET_AUTO_ACTIONS) &&
+            !(ArpgHooks::SwingWhileCasting && ArpgHooks::SwingWhileCasting(m_caster)))   // ARPG: m17 Battle Caster keeps its swing timer
         {
             m_caster->resetAttackTimer(BASE_ATTACK);
             if (m_caster->HasOffhandWeapon())
