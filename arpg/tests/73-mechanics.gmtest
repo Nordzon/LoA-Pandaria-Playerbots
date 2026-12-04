@@ -1,6 +1,7 @@
 # Superunique ground mechanics + skill pool (change m13-superunique-mechanics, owner 2026-11-30). Needs Arpgtest online.
 # Rules, not rates: a mechanic is forced on the Superunique next to the character (.arpg superunique mechanic), the result
 # read from the events after the 5 s cast. Hit = 90% of current health; the companion half; interrupted = no hit.
+# m18: small skills (2 s, interruptible, 50% of max health) and the Superunique's crowd-control resistance.
 > .arpg test setup Arpgtest 30 elwynn-wilds
 ? ok .*\(online\)
 > .arpg test clearbags Arpgtest
@@ -79,6 +80,43 @@
 > .arpg test events Arpgtest
 ? mechanic end shape=checkers result=dodged
 ! mechanic hit
+
+# m18 (owner 2026-12-04): small skills - a 2 s cast, always interruptible, a hit of 50% of MAXIMUM health.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest circle s
+? ok mechanic shape=circle interruptible=1 circles=1 casting=1 carrier=24995 cast_ms=2000 small=1
+~ 2800
+> .arpg test events Arpgtest
+? mechanic hit shape=circle dmg=[1-9]\d* small=1
+? mechanic end shape=circle result=hit
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest square s
+? ok mechanic shape=square interruptible=1 .* small=1
+~ 600
+> .arpg superunique interrupt Arpgtest
+? ok interrupted=1
+~ 300
+> .arpg test events Arpgtest
+? mechanic end shape=square result=interrupted
+! mechanic hit
+
+# m18: crowd control on a Superunique - Hammer of Justice (6 s) lasts 70%, 90%, 99% shorter in a row; 10 s without any
+# crowd control and it is back to the first step.
+> .arpg superunique cc Arpgtest 853
+? ok cc spell=853 base=6000 duration=1800\b
+> .arpg superunique cc Arpgtest 853
+? ok cc spell=853 base=6000 duration=600\b
+> .arpg superunique cc Arpgtest 853
+? ok cc spell=853 base=6000 duration=60\b
+~ 10500
+> .arpg superunique cc Arpgtest 853
+? ok cc spell=853 base=6000 duration=1800\b
 
 # Level 60+: the fifth skill, a stun of at most 2 s, joins the two pool skills.
 > .arpg test setup Arpgtest 65 elwynn-wilds

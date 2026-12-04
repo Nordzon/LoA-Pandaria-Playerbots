@@ -188,6 +188,8 @@ namespace Arpg
         // Quest loot (change m10-quest-loot)
         bool questBlankRewards = true;      // Arpg.Quest.BlankRewards (a gear reward becomes its blank at your level)
         bool questChainRewards = true;      // Arpg.Quest.ChainRewards (m14: a 3+ chain end gives a scaled blue/epic blank)
+        int questFullAffixLevel = 60;       // Arpg.Quest.FullAffixLevel (m18: quest / chain blanks roll the most affixes from here)
+        int questChainBlueLevel = 20;       // Arpg.Quest.ChainBlueLevel (m18: a blue chain reward is green below this level)
         bool noBinding = true;              // Arpg.Items.NoBinding (no soulbound: BoP/BoE/BoU items do not bind)
         bool accountProfessions = true;     // Arpg.Professions.AccountWide (professions shared by an account's characters)
 
@@ -217,10 +219,10 @@ namespace Arpg
         uint32_t mechCastStepMs = 200;      // Arpg.Mechanic.CastStepMs (... then this much shorter ...)
         int mechCastStepLevels = 10;        // Arpg.Mechanic.CastStepLevels (... every this many levels)
         uint32_t mechCastMinMs = 1500;      // Arpg.Mechanic.CastMinMs
-        uint32_t mechFirstMinMs = 4000;     // Arpg.Mechanic.FirstMinMs / FirstMaxMs: first cast after the fight starts
-        uint32_t mechFirstMaxMs = 8000;
-        uint32_t mechEveryMinMs = 10000;    // Arpg.Mechanic.EveryMinMs / EveryMaxMs: between two casts of one Superunique
-        uint32_t mechEveryMaxMs = 15000;
+        uint32_t mechFirstMinMs = 3000;     // Arpg.Mechanic.FirstMinMs / FirstMaxMs: first cast after the fight starts
+        uint32_t mechFirstMaxMs = 5000;
+        uint32_t mechEveryMinMs = 3000;    // Arpg.Mechanic.EveryMinMs / EveryMaxMs: between two casts of one Superunique
+        uint32_t mechEveryMaxMs = 5000;
         int mechHitPct = 90;                // Arpg.Mechanic.HitPct (% of current health)
         int mechCompanionPct = 50;          // Arpg.Mechanic.CompanionPct (% of the hit the loot companion takes)
         int mechHitZonePct = 95;            // Arpg.Mechanic.HitZonePct (damage circle radius vs the drawn one)
@@ -232,6 +234,11 @@ namespace Arpg
         uint32_t mechCarrierSolid = 25150;  // Arpg.Mechanic.CarrierSolid ("Molten Rain", dummy, not interruptible)
         uint32_t mechStunCapMs = 2000;      // Arpg.Mechanic.StunCapMs
         int mechStunLevel = 60;             // Arpg.Mechanic.StunLevel (player level for the 5th, stun skill)
+        bool mechSmallOn = true;            // Arpg.Mechanic.Small (m18: two small, fast, interruptible skills between the big ones)
+        uint32_t mechSmallCastMs = 2000;    // Arpg.Mechanic.SmallCastMs
+        int mechSmallHitPct = 50;           // Arpg.Mechanic.SmallHitPct (% of MAXIMUM health)
+        std::string suCcTiers = "70,90,99"; // Arpg.Superunique.CcReduction (m18: % shorter crowd control, 1st / 2nd / 3rd+ in a row)
+        uint32_t suCcWindowMs = 10000;      // Arpg.Superunique.CcWindowMs (no crowd control this long -> back to the first step)
         float mechRange = 40.0f;            // Arpg.Mechanic.Range (the player must be this close)
 
         void Load(Core::ConfigFile const& f)
@@ -402,6 +409,8 @@ namespace Arpg
             suSquareLeaveS = uint32_t(std::max(10, f.GetInt("Arpg.Superunique.SquareLeave", 120)));
             questBlankRewards = f.GetBool("Arpg.Quest.BlankRewards", true);
             questChainRewards = f.GetBool("Arpg.Quest.ChainRewards", true);
+            questFullAffixLevel = std::clamp(f.GetInt("Arpg.Quest.FullAffixLevel", 60), 1, 100);
+            questChainBlueLevel = std::clamp(f.GetInt("Arpg.Quest.ChainBlueLevel", 20), 1, 100);
             noBinding = f.GetBool("Arpg.Items.NoBinding", true);
             accountProfessions = f.GetBool("Arpg.Professions.AccountWide", true);
             wbBaseMaterials = std::clamp(f.GetInt("Arpg.Workbench.BaseMaterials", 6), 1, 200);
@@ -425,10 +434,10 @@ namespace Arpg
             mechCastStepMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.CastStepMs", 200), 0, 5000));
             mechCastStepLevels = std::clamp(f.GetInt("Arpg.Mechanic.CastStepLevels", 10), 1, 100);
             mechCastMinMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.CastMinMs", 1500), 500, 15000));
-            mechFirstMinMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.FirstMinMs", 4000), 0, 600000));
-            mechFirstMaxMs = std::max(mechFirstMinMs, uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.FirstMaxMs", 8000), 0, 600000)));
-            mechEveryMinMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.EveryMinMs", 10000), 2000, 600000));
-            mechEveryMaxMs = std::max(mechEveryMinMs, uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.EveryMaxMs", 15000), 2000, 600000)));
+            mechFirstMinMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.FirstMinMs", 3000), 0, 600000));
+            mechFirstMaxMs = std::max(mechFirstMinMs, uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.FirstMaxMs", 5000), 0, 600000)));
+            mechEveryMinMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.EveryMinMs", 3000), 2000, 600000));
+            mechEveryMaxMs = std::max(mechEveryMinMs, uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.EveryMaxMs", 5000), 2000, 600000)));
             mechHitPct = std::clamp(f.GetInt("Arpg.Mechanic.HitPct", 90), 0, 100);
             mechCompanionPct = std::clamp(f.GetInt("Arpg.Mechanic.CompanionPct", 50), 0, 100);
             mechHitZonePct = std::clamp(f.GetInt("Arpg.Mechanic.HitZonePct", 95), 50, 100);
@@ -440,6 +449,11 @@ namespace Arpg
             mechCarrierSolid = uint32_t(std::max(0, f.GetInt("Arpg.Mechanic.CarrierSolid", 25150)));
             mechStunCapMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.StunCapMs", 2000), 0, 10000));
             mechStunLevel = std::clamp(f.GetInt("Arpg.Mechanic.StunLevel", 60), 1, 100);
+            mechSmallOn = f.GetBool("Arpg.Mechanic.Small", true);
+            mechSmallCastMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.SmallCastMs", 2000), 500, 10000));
+            mechSmallHitPct = std::clamp(f.GetInt("Arpg.Mechanic.SmallHitPct", 50), 0, 100);
+            suCcTiers = f.GetString("Arpg.Superunique.CcReduction", "70,90,99");
+            suCcWindowMs = uint32_t(std::clamp(f.GetInt("Arpg.Superunique.CcWindowMs", 10000), 0, 120000));
             mechRange = std::clamp(f.GetFloat("Arpg.Mechanic.Range", 40.0f), 5.0f, 100.0f);
             uniqueAlertRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertRange", 100.0f), 0.0f, 500.0f);
             uniqueLeaveRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertLeaveRange", 350.0f), uniqueAlertRange, 2000.0f);

@@ -3891,7 +3891,10 @@ void Spell::EffectInterruptCast(SpellEffIndex effIndex)
                     int32 duration = m_spellInfo->GetDuration();
                     if (Player* modOwner = m_originalCaster->GetSpellModOwner())
                         modOwner->ApplySpellMod(m_spellInfo->Id, SPELLMOD_DURATION, duration);
-                    unitTarget->ProhibitSpellSchool(curSpellInfo->GetSchoolMask(), unitTarget->ModSpellDuration(m_spellInfo, unitTarget, duration, false, 1 << effIndex));
+                    int32 lockout = unitTarget->ModSpellDuration(m_spellInfo, unitTarget, duration, false, 1 << effIndex);
+                    if (ArpgHooks::InterruptLockout)   // ARPG: m18 Superunique crowd-control resistance shortens the lockout
+                        ArpgHooks::InterruptLockout(unitTarget, lockout);
+                    unitTarget->ProhibitSpellSchool(curSpellInfo->GetSchoolMask(), lockout);
                 }
                 ExecuteLogEffectInterruptCast(effIndex, unitTarget, curSpellInfo->Id);
                 unitTarget->InterruptSpell(CurrentSpellTypes(i), false);

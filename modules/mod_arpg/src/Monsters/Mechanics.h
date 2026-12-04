@@ -24,13 +24,14 @@ namespace Arpg::Monsters
 
     // From the Superunique tick, for a Superunique fighting this (real) player: starts a mechanic when one is due.
     void MechanicTick(Player* player, Creature* superunique, uint32 superuniqueId);
-    // Starts one now (tests / owner): shape name, interruptible or not.
-    bool ForceMechanic(Player* player, Creature* superunique, std::string const& shape, bool interruptible, std::string& out);
+    // Starts one now (tests / owner): shape name, interruptible or not, small (m18: 2 s, % of max health, interruptible).
+    bool ForceMechanic(Player* player, Creature* superunique, std::string const& shape, bool interruptible, bool isSmall,
+                       std::string& out);
     // Drops the creature's mechanic state (death / despawn); its markers expire on their own.
     void ForgetMechanics(uint64 creatureGuid);
     // A ground mechanic of this creature is being cast right now.
     bool MechanicActive(uint64 creatureGuid);
-    // "interruptible=<shape> solid=<shape>" for a Superunique id.
+    // "interruptible=<shape> solid=<shape> small=<shape>,<shape>" for a Superunique id.
     std::string DescribeMechanics(uint32 superuniqueId);
 
     struct PoolSkill { uint32 spell = 0; uint8 kind = 0; uint32 everyMs = 0; uint32 damagePct = 0; uint8 minLevel = 1; bool stun = false; };

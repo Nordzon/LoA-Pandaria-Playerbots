@@ -75,6 +75,15 @@ namespace Arpg::Loot
     bool TakePlan(uint32 itemId, int32 rp, RollPlan& out);
     // What a pickup does: the item's loot plan (by its suffix id) if there is one, else a fresh roll for this source.
     void ApplyPickupRoll(Player* player, Item* item, ItemPickupSourceType source, uint32 sourceId);
+
+    // m18 (owner 2026-12-04): while one of these lives on this thread, a blank rolled for this player is a quest reward
+    // (quest blank / chain reward): below Arpg.Quest.FullAffixLevel it rolls a normal affix count instead of the most.
+    struct QuestRollScope
+    {
+        QuestRollScope();
+        ~QuestRollScope();
+    };
+    bool InQuestRoll();
     // The affix lines a planned loot item will get when `player` picks it up (exact values: the plan fixes its rolls), for the
     // loot window: "s:<display stat>:<value>;e:<effect>:<tenths, 0 = flag>;u:<unique id>:0". Empty = no plan. Nothing is taken.
     std::string PlanPreview(Player* player, uint32 itemId, int32 rp);

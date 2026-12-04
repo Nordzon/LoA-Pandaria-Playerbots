@@ -331,6 +331,7 @@ public:
             { "spawn", &HandleSuperuniqueSpawn, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "mechanic",  &HandleSuperuniqueMechanic,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "interrupt", &HandleSuperuniqueInterrupt, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "cc", &HandleSuperuniqueCc, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "next",  &HandleSuperuniqueNext,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "info",  &HandleSuperuniqueInfo,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "kill",  &HandleSuperuniqueKill,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -3624,13 +3625,13 @@ public:
     }
 
     // .arpg test events <char> [clear]   (event recorder; needs Arpg.Test.RecordEvents = 1)
-    // .arpg superunique mechanic <char> <shape> <1 interruptible|0 not>: the nearest Superunique (80 yd) starts that ground
+    // .arpg superunique mechanic <char> <shape> <1 interruptible|0 not|s small>: the nearest Superunique (80 yd) starts that ground
     // mechanic at the character now (m13; tests and owner checks).
     static bool HandleSuperuniqueMechanic(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
         if (t.size() != 3 || !IsNameLike(t[0]))
-            return Fail(handler, "usage: .arpg superunique mechanic <char> <shape> <1|0>");
+            return Fail(handler, "usage: .arpg superunique mechanic <char> <shape> <1|0|s>   (s = small skill)");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
@@ -3638,7 +3639,7 @@ public:
         if (!c)
             return Fail(handler, "no Superunique within 80 yd");
         std::string out;
-        if (!Arpg::Monsters::ForceMechanic(p, c, t[1], t[2] == "1", out))
+        if (!Arpg::Monsters::ForceMechanic(p, c, t[1], t[2] == "1", t[2] == "s", out))
             return Fail(handler, out);
         handler->PSendSysMessage("ok %s", out.c_str());
         return true;
@@ -3661,6 +3662,32 @@ public:
         bool const casting = c->HasUnitState(UNIT_STATE_CASTING);
         c->InterruptNonMeleeSpells(true);   // true: also a cast in progress (like a kick)
         handler->PSendSysMessage("ok interrupted=%u", casting ? 1u : 0u);
+        return true;
+    }
+
+    // .arpg superunique cc <char> <spellId>: the character puts that spell's aura on the nearest Superunique (80 yd) and
+    // prints its base and final duration (m18 crowd-control resistance tests: 70% / 90% / 99% shorter in a row).
+    static bool HandleSuperuniqueCc(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg superunique cc <char> <spellId>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        Creature* c = Arpg::Monsters::NearestSuperunique(p, 80.0f);
+        if (!c)
+            return Fail(handler, "no Superunique within 80 yd");
+        uint32 const spell = uint32(std::atoi(t[1].c_str()));
+        SpellInfo const* si = sSpellMgr->GetSpellInfo(spell);
+        if (!si)
+            return Fail(handler, "unknown spell");
+        c->RemoveAurasDueToSpell(spell);
+        Aura* a = p->AddAura(spell, c);
+        if (!a)
+            return Fail(handler, "aura not applied (immune?)");
+        handler->PSendSysMessage("ok cc spell=%u base=%d duration=%d", spell, si->GetMaxDuration(), a->GetMaxDuration());
+        c->RemoveAurasDueToSpell(spell);   // the fight goes on
         return true;
     }
 

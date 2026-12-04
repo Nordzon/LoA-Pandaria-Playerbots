@@ -32,6 +32,25 @@ namespace Arpg::Core
 
     // Cone length so its largest circle lands on the player at `distance` (circle centres at 0.92 of the length).
     float ConeLengthFor(float distance, float minLen, float maxLen);
+
+    // m18 (owner 2026-12-04): four different picks out of n for a Superunique id - [0],[1] its big (slow) shapes, [2],[3] its
+    // small (fast) ones, so the small ones never repeat a big shape. Stable per id. n < 4: as many different as there are
+    // (n >= 2: the small pair reuses the big pair in the other order; n < 2: all 0).
+    void PickFour(uint32_t id, uint32_t salt, uint32_t n, uint32_t out[4]);
+
+    // m18: the small skill's hit - `pct`% of MAXIMUM health (may kill), the companion `companionPct`% of that.
+    uint32_t MechanicHitMax(uint32_t maxHealth, int pct, bool companion, int companionPct);
+
+    // m18: what the Superunique casts at step `step` of its cycle (0 small A, 1 big A, 2 small B, 3 big B, repeat).
+    // smallOn = false: only big skills (the old rotation). Out: small = a small skill; which = 0 (A) or 1 (B).
+    void MechanicStep(uint32_t step, bool smallOn, bool& isSmall, int& which);
+
+    // m18: crowd control on a Superunique - the reduction (percent) of the `index`-th one in a row (0 = the first), from the
+    // tier list (e.g. 70, 90, 99; beyond the list the last). Empty list = 0. And the remaining duration (at least minMs).
+    int CcReductionPct(uint32_t index, std::vector<int> const& tiers);
+    int32_t CcReducedMs(int32_t ms, int pct, int32_t minMs);
+    // Parses "70,90,99" (values clamped 0-100; junk skipped).
+    std::vector<int> ParsePctList(char const* text);
 }
 
 #endif

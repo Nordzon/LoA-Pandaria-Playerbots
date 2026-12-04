@@ -31,6 +31,8 @@ namespace Arpg::Monsters
     // A native spawn of a creature that is in a Superunique pool (the rare's own spawn, not ours): it is despawned on sight so
     // the zone only has the Superunique version.
     bool IsNativeSuperuniqueRare(Creature* c);
+    // m18: is this creature (raw guid) one of our live Superuniques?
+    bool IsLiveSuperunique(uint64 creatureGuid);
     // The closest living Superunique within range of the player (nullptr = none). m13 marker spike.
     Creature* NearestSuperunique(Player* p, float range);
     // The nearest one that is running a ground mechanic right now (tests kick that one, not a neighbour), else nearest.

@@ -53,10 +53,10 @@ namespace Arpg
         Settings s;
         s.scale.enabled = file.GetBool("Arpg.Scale.Enabled", true);
         s.scale.levelOffset = file.GetInt("Arpg.Scale.LevelOffset", 0);
-        s.scale.levelBelowMin = std::clamp(file.GetInt("Arpg.Scale.LevelBelowMin", -1), -10, 20);
-        s.scale.levelBelowMax = std::max(s.scale.levelBelowMin, file.GetInt("Arpg.Scale.LevelBelowMax", 4));
-        s.scale.healthMod = file.GetFloat("Arpg.Scale.HealthMod", 1.0f);
-        s.scale.damageMod = file.GetFloat("Arpg.Scale.DamageMod", 1.0f);
+        s.scale.levelBelowMin = std::clamp(file.GetInt("Arpg.Scale.LevelBelowMin", -2), -10, 20);
+        s.scale.levelBelowMax = std::max(s.scale.levelBelowMin, file.GetInt("Arpg.Scale.LevelBelowMax", 1));
+        s.scale.healthMod = file.GetFloat("Arpg.Scale.HealthMod", 1.1f);
+        s.scale.damageMod = file.GetFloat("Arpg.Scale.DamageMod", 1.1f);
         s.scale.maxLevel = int(sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL));
         s.scaleRadius = file.GetFloat("Arpg.Scale.Radius", 100.0f);
         s.scaleTickMs = uint32_t(std::max(200, file.GetInt("Arpg.Scale.TickMs", 1000)));

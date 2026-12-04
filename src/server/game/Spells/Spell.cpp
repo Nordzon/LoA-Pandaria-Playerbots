@@ -72,6 +72,7 @@ ArpgHooks::CastTimeFn ArpgHooks::CastTime = nullptr; // ARPG: set by mod_arpg (S
 ArpgHooks::SpellMaxRangeFn ArpgHooks::SpellMaxRange = nullptr; // ARPG: set by mod_arpg (m17 Gunslinger range)
 ArpgHooks::IgnoreBehindFn ArpgHooks::IgnoreBehind = nullptr;     // ARPG: set by mod_arpg (m17b Flanker)
 ArpgHooks::SpellPowerCostFn ArpgHooks::SpellPowerCost = nullptr; // ARPG: set by mod_arpg (m17b Blood Magic)
+ArpgHooks::InterruptLockoutFn ArpgHooks::InterruptLockout = nullptr; // ARPG: set by mod_arpg (m18 Superunique CC resistance)
 
 extern pEffect SpellEffects[TOTAL_SPELL_EFFECTS];
 

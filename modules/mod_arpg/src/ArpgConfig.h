@@ -49,7 +49,7 @@ namespace Arpg
         uint32_t lootBeamAura = 120720;    // Arpg.Loot.BeamAura (light beam on corpses worth looting; owner pick; 0 = none)
         uint32_t lootBeamMinQuality = 2;   // Arpg.Loot.BeamMinQuality (2 green, 3 blue ...)
         // Arpg.Champion.DropTable (m12-drop-tables): one item per kill, green/blue/Unique % by level, interpolated
-        std::vector<Arpg::Core::DropPoint> championDrops = Arpg::Core::ParseDropTable("1:95/5/0, 50:90/9/1, 90:80/15/5");
+        std::vector<Arpg::Core::DropPoint> championDrops = Arpg::Core::ParseDropTable("1:98/2/0, 50:90/9/1, 90:80/15/5");
         uint32_t championChillSpell = 6136;      // Arpg.Champion.ChillSpell (Cold Enchanted slow aura)
         float championSparkChancePct = 25.0f;    // Arpg.Champion.SparkChance (Lightning Enchanted, per hit)
         uint32_t championNukeSpell = 133;        // Arpg.Champion.NukeSpell (Arcane Caster cast; damage replaced by % of max health)
@@ -60,7 +60,7 @@ namespace Arpg
         int superuniquePerZone = 3;              // Arpg.Superunique.PerZone
         uint32_t superuniqueRespawnDelaySec = 300; // Arpg.Superunique.RespawnDelay
         // Arpg.Superunique.DropTable (m12-drop-tables, no bad-luck counter)
-        std::vector<Arpg::Core::DropPoint> superuniqueDrops = Arpg::Core::ParseDropTable("1:90/9/1, 50:80/15/5, 90:70/20/10");
+        std::vector<Arpg::Core::DropPoint> superuniqueDrops = Arpg::Core::ParseDropTable("1:95/4/1, 50:80/15/5, 90:70/20/10");
         float superuniqueScale = 1.4f;             // Arpg.Superunique.Scale
         float superuniquePatrolRadius = 15.0f;     // Arpg.Superunique.PatrolRadius (yards around its point; 0 = stand)
         bool superuniqueAnnounce = true;           // Arpg.Superunique.Announce (zone message on spawn)

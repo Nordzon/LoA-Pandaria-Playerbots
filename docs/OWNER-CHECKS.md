@@ -16,6 +16,18 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BC. New 2026-12-04 - tougher early game (m18, after the next rebuild)
+1. Overland monsters around you are now your level +2 down to -1 (before +1 to -4) and have 10% more health and damage:
+   fights at level 20 (Kardo / Lorida / Nordok in Ashenvale) take a bit longer and hurt a bit more.
+2. A Superunique now drops four ground skills in a cycle: a **small** one 3-5 s into the fight (2 s cast, 50% of your max
+   health, can always be interrupted - kick / stun / step out), then 3-5 s later a **big** one (as before), then the other
+   small one, then the other big one, and so on. The small ones use different shapes from the big ones.
+3. Crowd control on a Superunique is short: the first stun lasts 30% of normal, a second right after 10%, then almost nothing;
+   10 s without crowd control and it resets. Kicks still stop the cast.
+4. Fewer early blues: a quest reward blank below level 60 rolls a normal number of affixes (not always the most); a quest chain
+   end gives a green below level 20 (blue from 20); Superuniques / Champions drop fewer blues at low level.
+> Result:
+
 ## BB. Vows - everything still to test (2026-12-04 10:07). Start WoW fresh with `Wow-64-all.exe` (new add-on file + client patch).
 Open the Vow window with companion > **Vows (powers with a price)** or `/vows`. Click a Vow, **Swear in slot 1**; **Give up** on the
 slot. Switching is free and instant out of combat. Write `> Result:` under each block (ok / what went wrong).

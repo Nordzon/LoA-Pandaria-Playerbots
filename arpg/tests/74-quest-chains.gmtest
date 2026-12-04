@@ -35,6 +35,18 @@
 > .arpg test events Arpgtest
 ? quest chain reward quest=114 zone=12 quality=3 level=10 item=71\d+
 
+# m18 (owner 2026-12-04): below level 20 the same chain end gives a green (Arpg.Quest.ChainBlueLevel).
+> .arpg test setup Arpgtest 15 elwynn-wilds
+? ok .*\(online\)
+> .arpg test events Arpgtest clear
+? ok
+> .arpg questchain reward Arpgtest 114
+? ok rewarded quest=114
+> .arpg test events Arpgtest
+? quest chain reward quest=114 zone=12 quality=2 level=10 item=7\d+
+> .arpg test setup Arpgtest 30 elwynn-wilds
+? ok .*\(online\)
+
 # A daily (Vale of Eternal Blossoms) and a Warrior class quest: no chain reward.
 > .arpg test events Arpgtest clear
 ? ok

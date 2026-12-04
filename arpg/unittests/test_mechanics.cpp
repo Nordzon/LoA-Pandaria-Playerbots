@@ -82,3 +82,62 @@ TEST(mechanics_cast_time_shortens_with_level)
     CHECK_EQ(MechanicCastMs(5000, 90, 10, 200, 10, 1000), 3400u);   // owner: level 90 casts in 3.4 s
     CHECK_EQ(MechanicCastMs(2000, 90, 10, 200, 10, 1500), 1500u);   // floor
 }
+
+// --- m18-low-level-balance (owner 2026-12-04) ---
+TEST(mechanic_pick_four_distinct)                          // 2 big + 2 small shapes, all different, stable per id
+{
+    for (uint32_t id = 1; id < 400; ++id)
+    {
+        uint32_t o[4];
+        PickFour(id, 13, 11, o);
+        for (int i = 0; i < 4; ++i)
+        {
+            CHECK(o[i] < 11u);
+            for (int j = i + 1; j < 4; ++j)
+                CHECK(o[i] != o[j]);
+        }
+        uint32_t a = 0, b = 0;
+        PickTwo(id, 13, 11, a, b);
+        CHECK_EQ(o[0], a);                                 // the big pair stays what it was before m18
+        CHECK_EQ(o[1], b);
+        uint32_t again[4];
+        PickFour(id, 13, 11, again);
+        CHECK_EQ(again[2], o[2]);
+        CHECK_EQ(again[3], o[3]);
+    }
+    uint32_t o[4];
+    PickFour(5, 13, 3, o);                                 // only 3 shapes: the small ones use the third
+    CHECK(o[2] != o[0] && o[2] != o[1]);
+}
+
+TEST(mechanic_small_hit_max_health)
+{
+    CHECK_EQ(MechanicHitMax(10000, 50, false, 50), 5000u); // 50% of max health
+    CHECK_EQ(MechanicHitMax(10000, 50, true, 50), 2500u);  // the companion half of that
+}
+
+TEST(mechanic_cycle_steps)                                 // small A, big A, small B, big B, repeat
+{
+    bool isSmall = false; int which = -1;
+    MechanicStep(0, true, isSmall, which); CHECK(isSmall); CHECK_EQ(which, 0);
+    MechanicStep(1, true, isSmall, which); CHECK(!isSmall); CHECK_EQ(which, 0);
+    MechanicStep(2, true, isSmall, which); CHECK(isSmall); CHECK_EQ(which, 1);
+    MechanicStep(3, true, isSmall, which); CHECK(!isSmall); CHECK_EQ(which, 1);
+    MechanicStep(4, true, isSmall, which); CHECK(isSmall); CHECK_EQ(which, 0);
+    MechanicStep(1, false, isSmall, which); CHECK(!isSmall); CHECK_EQ(which, 1);
+}
+
+TEST(superunique_cc_steps)                                 // 70% -> 90% -> 99% shorter
+{
+    std::vector<int> const tiers = ParsePctList("70, 90,99");
+    CHECK_EQ(tiers.size(), size_t(3));
+    CHECK_EQ(CcReductionPct(0, tiers), 70);
+    CHECK_EQ(CcReductionPct(1, tiers), 90);
+    CHECK_EQ(CcReductionPct(2, tiers), 99);
+    CHECK_EQ(CcReductionPct(7, tiers), 99);
+    CHECK_EQ(CcReducedMs(4000, 70, 50), 1200);
+    CHECK_EQ(CcReducedMs(4000, 90, 50), 400);
+    CHECK_EQ(CcReducedMs(4000, 99, 50), 50);              // 40 ms -> the floor
+    CHECK_EQ(CcReducedMs(-1, 99, 50), -1);                 // permanent: untouched
+    CHECK_EQ(CcReductionPct(0, ParsePctList("")), 0);
+}

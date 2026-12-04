@@ -152,6 +152,11 @@ namespace ArpgHooks
     // "Blood Magic", m17b: half of a mana cost is paid with health).
     using SpellPowerCostFn = void (*)(Unit* caster, SpellInfo const* spell, int32 power, int32& cost);
     TC_GAME_API extern SpellPowerCostFn SpellPowerCost;
+
+    // Spell::EffectInterruptCast, before ProhibitSpellSchool: may shorten the school lockout an interrupt puts on `victim`
+    // (mod_arpg m18: Superuniques' crowd-control resistance - the interrupt itself always works).
+    using InterruptLockoutFn = void (*)(Unit* victim, int32& durationMs);
+    TC_GAME_API extern InterruptLockoutFn InterruptLockout;
 }
 
 #endif

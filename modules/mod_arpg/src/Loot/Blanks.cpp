@@ -157,7 +157,10 @@ namespace Arpg::Loot
             {
                 Item* now = UpgradeQuestReward(player, item);
                 if (now)
+                {
+                    Arpg::Loot::QuestRollScope quest;   // m18: normal affix count below Arpg.Quest.FullAffixLevel
                     Arpg::Loot::ApplyPickupRoll(player, now, ItemPickupSourceType::QuestReward, 0);
+                }
             }
     }
 

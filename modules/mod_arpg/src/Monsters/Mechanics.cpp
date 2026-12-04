@@ -4,6 +4,7 @@
 #include "ArpgHooks.h"
 #include "Core/GroundShapes.h"
 #include "Core/Mechanics.h"
+#include "Monsters/Superuniques.h"
 #include "Scaling/WorldScaling.h"
 #include "Test/TestEvents.h"
 
@@ -18,6 +19,7 @@
 #include "Spell.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "SpellAuras.h"
 #include "SpellScript.h"
 #include "TemporarySummon.h"
 #include "AreaTrigger.h"
@@ -43,6 +45,8 @@ namespace
         uint32 nextAt = 0;        // getMSTime() when the next mechanic may start
         uint32 gen = 0;           // which mechanic the scheduled checks belong to
         uint32 castMs = 0;        // this mechanic's cast (shape's cast_ms or Arpg.Mechanic.CastMs)
+        bool isSmall = false;       // m18: a small skill (fast, always interruptible, % of MAX health)
+        uint32 step = 0;          // m18: where in the cycle small A, big A, small B, big B the next one is
         std::string shape;
         Placed placed;
         std::vector<ObjectGuid> markers;
@@ -76,16 +80,16 @@ namespace
         return false;
     }
 
-    // The interruptible and the solid shape of a Superunique (stable by id).
-    bool ShapesOf(uint32 id, ShapeDef& interruptible, ShapeDef& solid)
+    // m18: [0] interruptible big, [1] solid big (the same two as before m18), [2] / [3] the small pair, all different.
+    bool ShapesOf4(uint32 id, ShapeDef out[4])
     {
         std::lock_guard<std::mutex> l(g_lock);
         if (g_shapes.size() < 2)
             return false;
-        uint32 a = 0, b = 0;
-        Arpg::Core::PickTwo(id, 13, uint32(g_shapes.size()), a, b);
-        interruptible = g_shapes[a];
-        solid = g_shapes[b];
+        uint32 idx[4];
+        Arpg::Core::PickFour(id, 13, uint32(g_shapes.size()), idx);
+        for (int i = 0; i < 4; ++i)
+            out[i] = g_shapes[idx[i]];
         return true;
     }
 
@@ -119,14 +123,16 @@ namespace
 
     void Finish(Creature* c, uint32 gen);
 
-    bool Start(Player* p, Creature* c, ShapeDef const& def, bool interruptible, std::string& out)
+    bool Start(Player* p, Creature* c, ShapeDef const& def, bool interruptible, bool isSmall, std::string& out)
     {
         Arpg::M9Settings const m = M();
         SpellInfo const* art = sSpellMgr->GetSpellInfo(m.mechArtSpell);
+        if (isSmall)
+            interruptible = true;   // m18: small skills can always be interrupted
         uint32 const carrier = interruptible ? m.mechCarrierInterrupt : m.mechCarrierSolid;
-        // Faster with the player's level (5.0 s at 10 -> 3.4 s at 90); the shape's cast_ms is its base.
-        uint32 const castMs = Arpg::Core::MechanicCastMs(def.castMs ? def.castMs : m.mechCastMs, int(p->GetLevel()),
-            m.mechCastBaseLevel, m.mechCastStepMs, m.mechCastStepLevels, m.mechCastMinMs);
+        // Faster with the player's level (5.0 s at 10 -> 3.4 s at 90); the shape's cast_ms is its base. Small: flat.
+        uint32 const castMs = isSmall ? m.mechSmallCastMs : Arpg::Core::MechanicCastMs(def.castMs ? def.castMs : m.mechCastMs,
+            int(p->GetLevel()), m.mechCastBaseLevel, m.mechCastStepMs, m.mechCastStepLevels, m.mechCastMinMs);
         if (!art || !sSpellMgr->GetSpellInfo(carrier))
         {
             out = "missing art / carrier spell";
@@ -159,6 +165,7 @@ namespace
             st.active = true;
             ++st.gen;
             st.interruptible = interruptible;
+            st.isSmall = isSmall;
             st.completed = false;
             st.carrier = carrier;
             st.castMs = castMs;
@@ -241,7 +248,7 @@ namespace
         SendLine(p, "ARPGM|start|" + std::string(interruptible ? "1" : "0") + "|" + std::to_string(castMs) + "|" + def.name + "|" + name);
         out = "mechanic shape=" + def.name + " interruptible=" + (interruptible ? "1" : "0") + " circles=" +
             std::to_string(markers.size()) + " casting=" + (casting ? "1" : "0") + " carrier=" + std::to_string(carrier) +
-            " cast_ms=" + std::to_string(castTime);
+            " cast_ms=" + std::to_string(castTime) + " small=" + (isSmall ? "1" : "0");
         Rec(p, "mechanic start " + out);
         return true;
     }
@@ -296,7 +303,8 @@ namespace
         {
             if (!pl->IsAlive() || !InsideWorld(st.placed, hit, pl->GetPositionX(), pl->GetPositionY()))
                 continue;
-            uint32 const dmg = Arpg::Core::MechanicHit(pl->GetHealth(), m.mechHitPct, false, m.mechCompanionPct);
+            uint32 const dmg = st.isSmall ? Arpg::Core::MechanicHitMax(pl->GetMaxHealth(), m.mechSmallHitPct, false, m.mechCompanionPct)
+                                        : Arpg::Core::MechanicHit(pl->GetHealth(), m.mechHitPct, false, m.mechCompanionPct);
             if (!dmg)
                 continue;
             c->DealDamage(pl, dmg, nullptr, SPELL_DIRECT_DAMAGE, SPELL_SCHOOL_MASK_FIRE, carrierInfo, false);
@@ -304,7 +312,8 @@ namespace
             ++hits;
             if (pl->GetGUID() == st.target)
                 targetDmg = dmg;
-            Rec(pl, "mechanic hit shape=" + st.shape + " dmg=" + std::to_string(dmg));
+            Rec(pl, "mechanic hit shape=" + st.shape + " dmg=" + std::to_string(dmg) + " small=" + (st.isSmall ? "1" : "0") +
+                " max=" + std::to_string(pl->GetMaxHealth()));
         }
         std::list<Creature*> pets;
         c->GetCreatureListWithEntryInGrid(pets, CompanionEntry, 100.0f);
@@ -312,7 +321,8 @@ namespace
         {
             if (!pet->IsAlive() || !InsideWorld(st.placed, hit, pet->GetPositionX(), pet->GetPositionY()))
                 continue;
-            uint32 const dmg = Arpg::Core::MechanicHit(pet->GetHealth(), m.mechHitPct, true, m.mechCompanionPct);
+            uint32 const dmg = st.isSmall ? Arpg::Core::MechanicHitMax(pet->GetMaxHealth(), m.mechSmallHitPct, true, m.mechCompanionPct)
+                                        : Arpg::Core::MechanicHit(pet->GetHealth(), m.mechHitPct, true, m.mechCompanionPct);
             if (!dmg)
                 continue;
             c->DealDamage(pet, dmg, nullptr, SPELL_DIRECT_DAMAGE, SPELL_SCHOOL_MASK_FIRE, carrierInfo, false);
@@ -328,6 +338,80 @@ namespace
         Rec(target, "mechanic end shape=" + st.shape + " result=" + (targetDmg ? "hit" : "dodged") + " hits=" + std::to_string(hits) +
             " completed=" + (st.completed ? "1" : "0") + " target_d=" + std::to_string(int(td * 10.0f) / 10.0f).substr(0, 5) +
             " players_near=" + std::to_string(players.size()));
+    }
+
+    // m18 (owner 2026-12-04): crowd control on a Superunique is shortened - 70% / 90% / 99% for the 1st / 2nd / 3rd+ one
+    // within Arpg.Superunique.CcWindowMs of the previous one (all players together), so interrupts work but nobody chains
+    // it. Counts stuns, fears, roots, snares, confuses (polymorph, sap), silences and interrupt lockouts.
+    struct CcTrack { uint32 lastMs = 0; uint32 count = 0; };
+    std::unordered_map<uint64, CcTrack> g_cc;
+
+    // The reduction for the next crowd control on this Superunique (and counts it).
+    int NextCcPct(uint64 key)
+    {
+        Arpg::M9Settings const m = M();
+        std::vector<int> const tiers = Arpg::Core::ParsePctList(m.suCcTiers.c_str());
+        uint32 const now = getMSTime();
+        std::lock_guard<std::mutex> l(g_lock);
+        if (g_cc.size() > 500)
+            g_cc.clear();
+        CcTrack& t = g_cc[key];
+        if (t.count && getMSTimeDiff(t.lastMs, now) > m.suCcWindowMs)
+            t.count = 0;
+        int const pct = Arpg::Core::CcReductionPct(t.count, tiers);
+        ++t.count;
+        t.lastMs = now;
+        return pct;
+    }
+
+    bool IsCc(SpellInfo const* si)
+    {
+        for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+        {
+            if (!si->Effects[i].IsAura())
+                continue;
+            switch (si->Effects[i].ApplyAuraName)
+            {
+                case SPELL_AURA_MOD_STUN: case SPELL_AURA_MOD_FEAR: case SPELL_AURA_MOD_ROOT: case SPELL_AURA_MOD_DECREASE_SPEED:
+                case SPELL_AURA_MOD_CONFUSE: case SPELL_AURA_MOD_SILENCE: case SPELL_AURA_MOD_PACIFY_SILENCE:
+                case SPELL_AURA_MOD_PACIFY: case SPELL_AURA_MOD_CHARM: case SPELL_AURA_TRANSFORM:
+                    return true;
+                default:
+                    break;
+            }
+        }
+        return false;
+    }
+
+    class ArpgSuperuniqueCcScript : public UnitScript
+    {
+    public:
+        ArpgSuperuniqueCcScript() : UnitScript("arpg_superunique_cc") { }
+
+        void OnAuraApply(Unit* unit, Aura* aura) override
+        {
+            if (!unit || !aura || unit->GetTypeId() != TYPEID_UNIT || aura->GetMaxDuration() <= 0 || aura->GetCasterGUID() == unit->GetGUID())
+                return;
+            SpellInfo const* si = aura->GetSpellInfo();
+            if (si->IsPositive() || !IsCc(si) || !Arpg::Monsters::IsLiveSuperunique(unit->GetGUID().GetRawValue()))
+                return;
+            int const pct = NextCcPct(unit->GetGUID().GetRawValue());
+            int32 const before = aura->GetMaxDuration();
+            int32 const dur = Arpg::Core::CcReducedMs(before, pct, 50);
+            aura->SetMaxDuration(dur);
+            aura->SetDuration(dur);
+            if (Unit* caster = aura->GetCaster())
+                if (Player* p = caster->GetCharmerOrOwnerPlayerOrPlayerItself())
+                    Rec(p, "superunique cc spell=" + std::to_string(si->Id) + " pct=" + std::to_string(pct) + " dur=" +
+                        std::to_string(before) + "->" + std::to_string(dur));
+        }
+    };
+
+    void InterruptLockoutHook(Unit* victim, int32& durationMs)
+    {
+        if (!victim || victim->GetTypeId() != TYPEID_UNIT || durationMs <= 0 || !Arpg::Monsters::IsLiveSuperunique(victim->GetGUID().GetRawValue()))
+            return;
+        durationMs = Arpg::Core::CcReducedMs(durationMs, NextCcPct(victim->GetGUID().GetRawValue()), 50);
     }
 
     // Carrier spells: AfterCast = the cast finished (not interrupted).
@@ -410,7 +494,9 @@ namespace Arpg::Monsters
     void InstallMechanics()
     {
         ArpgHooks::CastTime = &CastTimeHook;
+        ArpgHooks::InterruptLockout = &InterruptLockoutHook;
         RegisterSpellScript(spell_arpg_mechanic_carrier);
+        new ArpgSuperuniqueCcScript();
     }
 
     void MechanicTick(Player* p, Creature* c, uint32 id)
@@ -440,20 +526,38 @@ namespace Arpg::Monsters
         }
         if (!p->IsAlive() || c->GetExactDist2d(p) > m.mechRange || c->HasUnitState(UNIT_STATE_CASTING) || c->HasUnitState(UNIT_STATE_STUNNED))
             return;
-        ShapeDef interruptible, solid;
-        if (!ShapesOf(id, interruptible, solid))
+        ShapeDef shapes[4];
+        if (!ShapesOf4(id, shapes))
             return;
-        // Which of its two goes off is random each time (owner 2026-11-30: "randomize interruptible/uninterruptible").
-        bool const useInterruptible = urand(0, 1) == 0;
-        std::string out;
-        if (!Start(p, c, useInterruptible ? interruptible : solid, useInterruptible, out))
+        // m18 (owner 2026-12-04): the cycle small A, big A, small B, big B (3-5 s apart); without small skills the old rule:
+        // which of its two big ones goes off is random each time (owner 2026-11-30).
+        uint32 step = 0;
         {
             std::lock_guard<std::mutex> l(g_lock);
-            g_state[key].nextAt = now + 3000;   // try again shortly
+            step = g_state[key].step;
         }
+        bool isSmall = false;
+        int which = 0;
+        Arpg::Core::MechanicStep(step, m.mechSmallOn, isSmall, which);
+        bool useInterruptible = true;
+        ShapeDef def;
+        if (isSmall)
+            def = shapes[2 + which];
+        else
+        {
+            useInterruptible = m.mechSmallOn ? which == 0 : urand(0, 1) == 0;
+            def = useInterruptible ? shapes[0] : shapes[1];
+        }
+        std::string out;
+        bool const ok = Start(p, c, def, useInterruptible, isSmall, out);
+        std::lock_guard<std::mutex> l(g_lock);
+        if (ok)
+            ++g_state[key].step;
+        else
+            g_state[key].nextAt = now + 3000;   // try again shortly
     }
 
-    bool ForceMechanic(Player* p, Creature* c, std::string const& shape, bool interruptible, std::string& out)
+    bool ForceMechanic(Player* p, Creature* c, std::string const& shape, bool interruptible, bool isSmall, std::string& out)
     {
         ShapeDef def;
         if (!ShapeByName(shape, def))
@@ -465,7 +569,7 @@ namespace Arpg::Monsters
         // would be refused (casting=0, 2026-12-01: test 73 forced one mid-Smite). The natural path waits instead.
         if (c && c->HasUnitState(UNIT_STATE_CASTING))
             c->InterruptNonMeleeSpells(true);
-        return Start(p, c, def, interruptible, out);
+        return Start(p, c, def, interruptible, isSmall, out);
     }
 
     bool MechanicActive(uint64 creatureGuid)
@@ -485,10 +589,10 @@ namespace Arpg::Monsters
 
     std::string DescribeMechanics(uint32 id)
     {
-        ShapeDef a, b;
-        if (!ShapesOf(id, a, b))
+        ShapeDef s[4];
+        if (!ShapesOf4(id, s))
             return "mechanics=none";
-        return "interruptible=" + a.name + " solid=" + b.name;
+        return "interruptible=" + s[0].name + " solid=" + s[1].name + " small=" + s[2].name + "," + s[3].name;
     }
 
     std::vector<PoolSkill> SkillsFor(uint32 id, int playerLevel)

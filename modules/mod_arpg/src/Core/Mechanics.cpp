@@ -1,6 +1,7 @@
 #include "Mechanics.h"
 
 #include <algorithm>
+#include <cstdlib>
 
 namespace Arpg::Core
 {
@@ -68,5 +69,84 @@ namespace Arpg::Core
     float ConeLengthFor(float distance, float minLen, float maxLen)
     {
         return std::clamp(distance / 0.92f, minLen, maxLen);
+    }
+
+    void PickFour(uint32_t id, uint32_t salt, uint32_t n, uint32_t out[4])
+    {
+        out[0] = out[1] = out[2] = out[3] = 0;
+        if (n < 2)
+            return;
+        PickTwo(id, salt, n, out[0], out[1]);
+        if (n < 4)
+        {
+            out[2] = out[1];
+            out[3] = out[0];
+            if (n == 3)
+                out[2] = out[3] = 3 - out[0] - out[1];   // the one not taken by the big pair (0+1+2 = 3)
+            return;
+        }
+        // The small pair: two different picks out of the n - 2 shapes the big pair left.
+        uint32_t a = 0, b = 0;
+        PickTwo(id, salt * 7u + 5u, n - 2, a, b);
+        uint32_t const lo = std::min(out[0], out[1]), hi = std::max(out[0], out[1]);
+        auto skip = [&](uint32_t v) { if (v >= lo) ++v; if (v >= hi) ++v; return v; };
+        out[2] = skip(a);
+        out[3] = skip(b);
+    }
+
+    uint32_t MechanicHitMax(uint32_t maxHealth, int pct, bool companion, int companionPct)
+    {
+        uint64_t d = uint64_t(maxHealth) * uint64_t(std::clamp(pct, 0, 100)) / 100;
+        if (companion)
+            d = d * uint64_t(std::clamp(companionPct, 0, 100)) / 100;
+        return uint32_t(d);
+    }
+
+    void MechanicStep(uint32_t step, bool smallOn, bool& isSmall, int& which)
+    {
+        if (!smallOn)
+        {
+            isSmall = false;
+            which = int(step % 2);
+            return;
+        }
+        isSmall = (step % 2) == 0;
+        which = int((step / 2) % 2);
+    }
+
+    int CcReductionPct(uint32_t index, std::vector<int> const& tiers)
+    {
+        if (tiers.empty())
+            return 0;
+        return tiers[std::min<size_t>(index, tiers.size() - 1)];
+    }
+
+    int32_t CcReducedMs(int32_t ms, int pct, int32_t minMs)
+    {
+        if (ms <= 0)
+            return ms;   // permanent / none: untouched
+        int64_t const left = int64_t(ms) * (100 - std::clamp(pct, 0, 100)) / 100;
+        return int32_t(std::max<int64_t>(left, std::min<int64_t>(minMs, ms)));
+    }
+
+    std::vector<int> ParsePctList(char const* text)
+    {
+        std::vector<int> out;
+        if (!text)
+            return out;
+        char const* p = text;
+        while (*p)
+        {
+            char* end = nullptr;
+            long v = std::strtol(p, &end, 10);
+            if (end != p)
+            {
+                out.push_back(int(std::clamp<long>(v, 0, 100)));
+                p = end;
+            }
+            else
+                ++p;
+        }
+        return out;
     }
 }

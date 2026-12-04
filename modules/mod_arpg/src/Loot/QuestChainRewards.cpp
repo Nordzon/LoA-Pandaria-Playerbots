@@ -177,6 +177,9 @@ namespace Arpg::Loot
             return false;
         }
         int const level = Core::QuestChainRewardLevel(int(player->GetLevel()), ZoneLevelsFor(row.zone).maxLevel);
+        // m18 (owner 2026-12-04): chains give greens early, blues from Arpg.Quest.ChainBlueLevel (epic chains unchanged).
+        if (row.quality == ITEM_QUALITY_RARE && int(player->GetLevel()) < sArpgConfig.Get().m9.questChainBlueLevel)
+            row.quality = ITEM_QUALITY_UNCOMMON;
         uint32 const stat = SpecMainStat(player);
         bool const offHand = Worn(player, EQUIPMENT_SLOT_OFFHAND) != nullptr;
         uint32 blank = 0;
@@ -194,14 +197,18 @@ namespace Arpg::Loot
             return false;
         }
         bool mailed = false;
-        Item* item = GiveItem(player, blank, 1, 0, "Quest chain reward", mailed);
+        Item* item = nullptr;
+        {
+            QuestRollScope quest;   // m18: normal affix count below Arpg.Quest.FullAffixLevel
+            item = GiveItem(player, blank, 1, 0, "Quest chain reward", mailed);
+        }
         if (!item)
         {
             out = "could not give item " + std::to_string(blank);
             return false;
         }
         ItemTemplate const* bp = item->GetTemplate();
-        char const* colour = row.quality == ITEM_QUALITY_EPIC ? "ffa335ee" : "ff0070dd";
+        char const* colour = row.quality == ITEM_QUALITY_EPIC ? "ffa335ee" : row.quality == ITEM_QUALITY_RARE ? "ff0070dd" : "ff1eff00";
         ChatHandler(player->GetSession()).PSendSysMessage("Chain complete! Your reward: |c%s[%s]|r%s", colour, bp->Name1.c_str(),
             mailed ? " (bags full - sent by mail)" : "");
         out = "quest chain reward quest=" + std::to_string(questId) + " zone=" + std::to_string(row.zone) + " quality=" +

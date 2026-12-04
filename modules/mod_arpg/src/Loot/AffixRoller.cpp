@@ -201,6 +201,11 @@ namespace
 
 namespace Arpg::Loot
 {
+    namespace { thread_local int t_questRoll = 0; }
+    QuestRollScope::QuestRollScope() { ++t_questRoll; }
+    QuestRollScope::~QuestRollScope() { --t_questRoll; }
+    bool InQuestRoll() { return t_questRoll > 0; }
+
     void ApplyPickupRoll(Player* player, Item* item, ItemPickupSourceType source, uint32 sourceId)
     {
         std::string why;
@@ -543,7 +548,8 @@ namespace Arpg::Loot
                 req.tierBonus += 1;
         // Typed blank bases (m6-blank-bases): a dropped or bought blank rolls the most affixes for its quality; a crafted one
         // keeps the crafting wheel's count.
-        if (!craft.isCraft && IsBlank(proto->ItemId))
+        if (!craft.isCraft && IsBlank(proto->ItemId) &&
+            !(InQuestRoll() && int(player->GetLevel()) < sArpgConfig.Get().m9.questFullAffixLevel))   // m18: early quest rewards
             req.forceCount = Core::BlankAffixCount(int(proto->Quality), req.maxCount);
         if (sArpgConfig.Get().forceAffixCount > 0)   // tests (e.g. 72-imbue needs a free line)
             req.forceCount = sArpgConfig.Get().forceAffixCount;

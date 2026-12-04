@@ -643,6 +643,16 @@ namespace
 
 namespace Arpg::Monsters
 {
+    bool IsLiveSuperunique(uint64 creatureGuid)
+    {
+        std::lock_guard<std::mutex> l(g_lock);
+        for (auto const& zs : g_zones)
+            for (auto const& kv : zs.second.alive)
+                if (kv.second.guid == creatureGuid)
+                    return true;
+        return false;
+    }
+
     Creature* NearestSuperunique(Player* p, float range)
     {
         std::vector<uint64> guids;
