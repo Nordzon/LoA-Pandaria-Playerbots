@@ -16,6 +16,10 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## AZ. New 2026-12-04 - Moyrok (Worgen DK, level 20, Darkshire, Duskwood) for your own try-out
+1. Mail (companion > Mailbox): Onyx Claymore (2H sword), Darkwater Talwar + Diamond Hammer (one-handers), 7 strength mail pieces (no plate at this level), 50 gold.
+2. 34 Alliance flight paths (Stormwind, Ironforge, Darnassus, Exodar, levels 1-20 zones, Duskwood).
+
 ## AY. New 2026-12-04 - Gunslinger on Nordok (Orc hunter, level 20, Splintertree Post, Ashenvale)
 1. Nordok's mail (companion > Mailbox): Reef Axe (blue, 3.6 speed) and Slayer's Battle Axe (green, agility), 7 agility leather pieces, 50 gold. Equip the Reef Axe (it replaces the bow).
 2. Companion > Vows > Vow 1 > **Gunslinger** (rifle icon, -15% haste).
