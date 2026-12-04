@@ -81,6 +81,7 @@
 ArpgHooks::SpeedMultiplierFn ArpgHooks::SpeedMultiplier = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::SwingWhileCastingFn ArpgHooks::SwingWhileCasting = nullptr; // ARPG: set by mod_arpg (m17 Battle Caster)
 ArpgHooks::HitDealtFn ArpgHooks::HitDealt = nullptr; // ARPG: set by mod_arpg (m17 Pyre / Phalanx)
+ArpgHooks::PowerGainFn ArpgHooks::PowerGain = nullptr; // ARPG: set by mod_arpg (m17b Overdrive)
 
 float baseMoveSpeed [MAX_MOVE_TYPE] =
 {
@@ -12377,6 +12378,9 @@ int32 Unit::ModifyPower(Powers power, int32 dVal)
 
     if (dVal == 0)
         return 0;
+
+    if (dVal > 0 && ArpgHooks::PowerGain)   // ARPG: m17b Overdrive - more resource gained
+        ArpgHooks::PowerGain(this, int32(power), dVal);
 
     int32 curPower = GetPower(power);
 

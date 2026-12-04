@@ -70,6 +70,8 @@ ArpgHooks::GatherUnderskilledFn ArpgHooks::GatherUnderskilled = nullptr; // ARPG
 ArpgHooks::GatherCanFailFn ArpgHooks::GatherCanFail = nullptr;           // ARPG: set by mod_arpg (m10d)
 ArpgHooks::CastTimeFn ArpgHooks::CastTime = nullptr; // ARPG: set by mod_arpg (Superunique mechanic casts)
 ArpgHooks::SpellMaxRangeFn ArpgHooks::SpellMaxRange = nullptr; // ARPG: set by mod_arpg (m17 Gunslinger range)
+ArpgHooks::IgnoreBehindFn ArpgHooks::IgnoreBehind = nullptr;     // ARPG: set by mod_arpg (m17b Flanker)
+ArpgHooks::SpellPowerCostFn ArpgHooks::SpellPowerCost = nullptr; // ARPG: set by mod_arpg (m17b Blood Magic)
 
 extern pEffect SpellEffects[TOTAL_SPELL_EFFECTS];
 
@@ -5962,6 +5964,9 @@ void Spell::TakePower()
         return;
     }
 
+    if (ArpgHooks::SpellPowerCost)   // ARPG: m17b Blood Magic - part of a mana cost paid with health
+        ArpgHooks::SpellPowerCost(m_caster, m_spellInfo, int32(powerType), m_powerCost);
+
     if (hit)
         m_caster->ModifyPower(powerType, -m_powerCost);
     else
@@ -6457,6 +6462,7 @@ SpellCastResult Spell::CheckCast(bool strict)
         {
             // Must be behind the target
             if ((m_spellInfo->AttributesCu & SPELL_ATTR0_CU_REQ_CASTER_BEHIND_TARGET) && target->HasInArc(static_cast<float>(M_PI), m_caster)
+                && !(ArpgHooks::IgnoreBehind && ArpgHooks::IgnoreBehind(m_caster, m_spellInfo))   // ARPG: m17b Flanker
                 && !(target->GetEntry() == 56471 || target->GetEntry() == 56168 || target->GetEntry() == 56846 || target->GetEntry() == 56167)) // Hack for Madness of Deathwing limbs and tentacles
                 return SPELL_FAILED_NOT_BEHIND;
 

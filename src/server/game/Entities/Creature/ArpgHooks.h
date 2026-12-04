@@ -133,6 +133,25 @@ namespace ArpgHooks
     // fired with a melee weapon reach only Arpg.Vow.GunslingerRange yards - owner 2026-12-04: a melee hunter).
     using SpellMaxRangeFn = void (*)(Unit* caster, SpellInfo const* spell, float& maxRange);
     TC_GAME_API extern SpellMaxRangeFn SpellMaxRange;
+
+    // Spell::CheckCast "must be behind the target": true = this caster may use the spell from any side (mod_arpg Vow
+    // "Flanker", m17b: Backstab / Shred work although a monster faces you).
+    using IgnoreBehindFn = bool (*)(Unit* caster, SpellInfo const* spell);
+    TC_GAME_API extern IgnoreBehindFn IgnoreBehind;
+
+    // Unit::ModifyPower, before a GAIN is applied (dVal > 0): may raise it (mod_arpg Vow "Overdrive", m17b: more rage,
+    // energy, focus, runic power). Power is the core's Powers value.
+    using PowerGainFn = void (*)(Unit* unit, int32 power, int32& dVal);
+    TC_GAME_API extern PowerGainFn PowerGain;
+
+    // Player::UpdateRuneRegen: a multiplier on the rune refresh rate (1 = unchanged; mod_arpg Vow "Overdrive", m17b).
+    using RuneRegenRateFn = float (*)(Player* player);
+    TC_GAME_API extern RuneRegenRateFn RuneRegenRate;
+
+    // Spell::TakePower, before the cost is taken: may lower `cost` and charge something else instead (mod_arpg Vow
+    // "Blood Magic", m17b: half of a mana cost is paid with health).
+    using SpellPowerCostFn = void (*)(Unit* caster, SpellInfo const* spell, int32 power, int32& cost);
+    TC_GAME_API extern SpellPowerCostFn SpellPowerCost;
 }
 
 #endif

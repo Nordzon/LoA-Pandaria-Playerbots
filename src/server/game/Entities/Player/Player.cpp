@@ -158,6 +158,7 @@ enum CharacterCustomizeFlags
 #define MAX_DEATH_COUNT 3
 
 ArpgHooks::ItemBonusesFn ArpgHooks::ItemBonuses = nullptr; // ARPG: set by mod_arpg
+ArpgHooks::RuneRegenRateFn ArpgHooks::RuneRegenRate = nullptr; // ARPG: set by mod_arpg (m17b Overdrive)
 ArpgHooks::ItemSellPriceFn ArpgHooks::ItemSellPrice = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::QuestClassAllowedFn ArpgHooks::QuestClassAllowed = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::SkillChangedFn ArpgHooks::SkillChanged = nullptr; // ARPG: set by mod_arpg

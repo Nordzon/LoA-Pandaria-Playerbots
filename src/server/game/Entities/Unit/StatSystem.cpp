@@ -24,6 +24,7 @@
 #include "SpellAuraEffects.h"
 #include "SpellMgr.h"
 #include "World.h"
+#include "ArpgHooks.h"   // ARPG: m17b RuneRegenRate
 
 static void ModifyUInt32(bool apply, uint32& baseValue, int32 amount)
 {
@@ -1113,6 +1114,8 @@ void Player::UpdateRuneRegen()
         {
             return effect->GetMiscValue() == POWER_RUNES && effect->GetMiscValueB() == i;
         });
+        if (ArpgHooks::RuneRegenRate)   // ARPG: m17b Overdrive - runes refresh faster
+            rate *= ArpgHooks::RuneRegenRate(this);
         rate = 1 / rate;
         float val = float(1 * IN_MILLISECONDS) / RUNE_READINESS_FULL / rate;
         SetFloatValue(PLAYER_FIELD_RUNE_REGEN + i, val);
