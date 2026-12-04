@@ -4,7 +4,7 @@ Work top-down; write the result under each section (`> Result: ...`; "ok" or "no
 the client as **`Wow-64-all.exe`** (stock `Wow-64.exe` ignores our patch: plain blues, no new race-class pairs). Commands go in
 the chat box exactly as written.
 
-**Confirmed and removed:** 2026-12-04: Battle Caster on Lorida (AW, "works great"). 2026-12-03: no more "?" items (AU, login push: "All back! Good stuff"). 2026-12-02: yellow quest arrow (AK, "simply great"), launcher teleport (AL). charms + Charm Pouch (B1, "working really well"), companion + dialogue, salvage/catalysts, Champion/Unique tags and drops, Paragon, professions panel,
+**Confirmed and removed:** 2026-12-04: Gunslinger on Nordok (AY: axe shots, 8 yd "Out of range", normal range with a bow), Vow buffs go when you change Vows; Moyrok set up (AZ). Battle Caster on Lorida (AW, "works great"). 2026-12-03: no more "?" items (AU, login push: "All back! Good stuff"). 2026-12-02: yellow quest arrow (AK, "simply great"), launcher teleport (AL). charms + Charm Pouch (B1, "working really well"), companion + dialogue, salvage/catalysts, Champion/Unique tags and drops, Paragon, professions panel,
 any weapon, character creation, catalysts, potion effects, mount purchase, client patch retest (0b), loot beam + Champion
 glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026-12-01 confirmed and removed: smaller shrines (Y "perfect size"), ground mechanics (X "loving it"), prices x3 + drop tables (W "may tune later"), potions v2 / account professions (U), shield + filter presets (T), no soulbound (S), low-level gear (R), "of Speed" (Q), ArpgUI alerts (P), quest loot (N), friendly Superuniques / goblins (M), Superunique squares (L), no level-up glow (K), loot filter rules (I), auction lines + respec (G), companion professions (F), gathering map (E), Champion camps (D), 999 stacks / trainer (C), shrines / goblins / rifts (B), any-weapon abilities (A), add-on files (1), Superuniques everywhere (2), companion windows (3), multi-player rules (6).
 
@@ -16,45 +16,58 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
-## BA. New 2026-12-04 - Vow window + 14 new Vows (start the client fresh: new add-on file + client patch)
-1. Companion > **Vows (powers with a price)**: a window opens (not the old menu). Two slots on top, tabs General / Healer /
-   Damage over time / Mana / Mechanics, each Vow with icon, boon, price (red). Click one, then **Swear in slot 1**; **Give up**
-   on the slot. `/vows` opens it too.
-2. On Nordok (hunter): the **Mana** tab is greyed ("needs a spec that uses mana"); **Overdrive** (Mechanics) works for him.
-   On Lorida (priest): Mana Vows can be sworn, Overdrive is greyed.
-3. **Pyre**: crits now hit for 170% and explode for 35% (no more -10% crit chance). **Executioner** +30%. **Zealot** heals only
-   other group members (solo: nothing). **Spellward**: -15% magic damage taken, -10% max health.
-4. Try a few Mechanics Vows: **Spellstride** (Lorida: cast Smite while running), **Flanker** (rogue: Backstab from the front),
-   **Ravenous** (kills heal ~8%), **Chain Reaction** (killing blow jumps), **Charger** (Charge in the spellbook), **Overdrive**
-   (Moyrok: runic power / runes faster), **Blood Magic** (Lorida: spells cost half the mana, health pays the rest).
+## BB. Vows - everything still to test (2026-12-04 10:07). Start WoW fresh with `Wow-64-all.exe` (new add-on file + client patch).
+Open the Vow window with companion > **Vows (powers with a price)** or `/vows`. Click a Vow, **Swear in slot 1**; **Give up** on the
+slot. Switching is free and instant out of combat. Write `> Result:` under each block (ok / what went wrong).
+
+**1. The window (any character, e.g. Kardo)**
+1. Companion > Vows: the companion's menu closes and the Vow window opens; slot 1 shows "empty", slot 2 "opens at level 80".
+2. Tabs General / Healer / Damage over time / Mana / Mechanics each list their Vows with icon, boon (white) and price (red);
+   the mouse wheel scrolls when a tab has more than 7.
+3. On Kardo the **Mana** tab is greyed with "needs a spec that uses mana", and Swear stays disabled for those.
+4. Swear one: the slot shows it, its buff appears (name, icon, tooltip with boon + price). Give up: the buff goes.
 > Result:
 
-## AZ. New 2026-12-04 - Moyrok (Worgen DK, level 20, Darkshire, Duskwood) for your own try-out
-1. Mail (companion > Mailbox): Onyx Claymore (2H sword), Darkwater Talwar + Diamond Hammer (one-handers), 7 strength mail pieces (no plate at this level), 50 gold.
-2. 34 Alliance flight paths (Stormwind, Ironforge, Darnassus, Exodar, levels 1-20 zones, Duskwood).
+**2. Kardo - Orc rogue, level 20, Splintertree Post (Ashenvale), on your account.** Mailbox (companion > Mailbox): Blackfang +
+Doomspike (daggers), 7 agility leather pieces, 50 gold; Lorida's Horde flight paths. Equip Blackfang in the main hand.
+1. **Flanker** - without it: face a monster that faces you, Backstab -> "You must be behind your target". Swear Flanker: Backstab
+   from the front works (Ambush from stealth too). Price: 10% less damage.
+2. **Overdrive** - energy refills about 30% faster (watch the bar after spending it all); you take 15% more damage.
+3. **Ravenous** - every kill gives back ~8% health and 15 energy (watch both bars on the killing blow).
+4. **Chain Reaction** - pull 2-3 monsters, kill one with a big hit: the nearest other one takes the overkill + 20% (combat log).
+5. **Restless** - use Evasion / Sprint, then kill monsters: each kill takes 3 s off their cooldowns.
+6. **Opening Salvo** - your first 5 seconds on a fresh monster hit harder (+40%), later hits on it are 10% weaker.
+7. **Charger** - Charge appears in the spellbook; use it on a monster 8-25 yards away. Give up the Vow: Charge is gone.
+8. **Purifier** - get poisoned / cursed (spiders, casters): it comes off within about 8 seconds.
+> Result:
 
-## AY. New 2026-12-04 - Gunslinger on Nordok (Orc hunter, level 20, Splintertree Post, Ashenvale)
-1. Nordok's mail (companion > Mailbox): Reef Axe (blue, 3.6 speed) and Slayer's Battle Axe (green, agility), 7 agility leather pieces, 50 gold. Equip the Reef Axe (it replaces the bow).
-2. Companion > Vows > Vow 1 > **Gunslinger** (rifle icon, -15% haste).
-3. (Client patch reinstalled 07:13: the client blocked shots with an axe - "Must have a Axe equipped"; Hunter shots now have no weapon requirement on the client, the server checks.) Shots with the axe reach only 8 yards (`Arpg.Vow.GunslingerRange`): from further away "Out of range" (the client still lets you press it). Arcane Shot / Steady Shot / Concussive Shot work with the axe and hit as hard as the axe; Auto Shot stays off. Optional: Reaver in slot 2 is level 80 only.
+**3. Lorida - Troll priest, level 20, Splintertree Post**
+1. **Spellstride** - cast Smite / Flash Heal while running: the cast finishes (normally it stops).
+2. **Mana tab** works for her: **Ascetic** (watch the mana bar: spells cost 30% less), **Meditation** (mana refills faster),
+   **Blood Magic** (each cast takes half the mana and some health). **Overdrive** is greyed for her ("not for specs that use mana").
+3. **Zealot** solo: no healing on yourself any more from your damage.
+4. **Pyre** in a pack: crits explode on monsters around the target (crits are a bit smaller than before).
+5. **Spellward**: caster monsters' spells hurt about 15% less; your max health is 10% lower.
+> Result:
 
-## AX. New 2026-12-04 (overnight) - all the Vows (list: docs/VOWS.md); client patch reinstalled
-1. Companion > Vows: 28 Vows to pick from, each with its own buff (name, icon, tooltip with boon and price).
-2. Try a few in play: Tumbler (you get Roll: short roll + speed burst), Warden (you get Hammer of Justice as Shackle), Reaver / Arcing
-   in a pack (splash numbers), a healer one on Lorida (Martyr's Oath: your heals on others +30%), a DoT one on a caster (Lingering).
-3. Bots now take Vows too (tanks Juggernaut, others from small pools) - you may see their buffs when you inspect them.
-4. Gunslinger (29th Vow) on a Hunter with a melee weapon: Arcane Shot / Steady Shot etc. fire and use the weapon's damage (Auto Shot
-   still needs a bow / gun). Without the Vow the shots are refused.
+**4. Nordok - Orc hunter** (Gunslinger already confirmed)
+1. **Soulbond** with your pet tanking: the pet loses health much slower; your own health drops a bit when the pet is hit.
+2. **Packleader**: the pet hits 50% harder; you hit 25% less.
+> Result:
 
-## AV. New 2026-12-03 - Vows, first slice (after the next rebuild + **client patch reinstall**, client closed)
-0. Reinstall the client patch: close WoW, `py -I arpg/client-patch/build-client-patch.py --install` (or ask me).
-1. Companion > **Vows (powers with a price)** (level 20+): Vow 1 > Glass Cannon. One buff named **Glass Cannon** (cannon icon), tooltip
-   "+20% damage done. Price: +20% damage taken, -15% maximum health."; character sheet: more damage, less health.
-1b. Without a Vow, the companion says so in a chat bubble about once a minute (out of combat).
-2. Switch to Juggernaut (no cooldown while testing): more armour, slower, less damage; stuns on you are shorter.
-3. Bloodbound: hits heal you a little; a heal from another player restores 30% less.
-4. Log out and in: the Vow and its buffs are back. Die and resurrect: the buffs come back within 2 seconds.
-5. On a level-80 character the second slot opens.
+**5. Moyrok - Worgen DK, level 20, Darkshire**
+1. **Overdrive**: runic power fills faster, runes come back faster.
+2. **Echo** or **Fester**: runic power spenders (Death Coil) cost 25% / 20% more (runes unchanged).
+3. **Spellward**: magic hits (casters) hurt less.
+> Result:
+
+**6. Older Vow points nobody has tried yet (any character)**
+1. Log out and in: the Vow and its buff are back. Die and resurrect: the buff comes back within 2 seconds.
+2. With slot 1 empty, the companion reminds you in a chat bubble about once a minute (out of combat).
+3. **Tumbler**: you get Roll (a short roll, then a speed burst). **Warden**: you get Shackle (Hammer of Justice, 3 s stun).
+4. **Reaver** / **Arcing** in a pack: splash / jump damage in the combat log. **Glass Cannon** / **Juggernaut**: character sheet changes.
+5. Bots have Vows: inspect a bot's buffs (tanks Juggernaut, others Glass Cannon / Reaver / Executioner / Volley / Arcing / Echo).
+> Result:
 
 ## AT. New 2026-12-03 - forges, anvils and fires on the fly (after the next rebuild)
 1. Out in the wild, companion > Professions > **Workstations** > Forge: a forge appears a few yards in front of you; smelt copper there.
