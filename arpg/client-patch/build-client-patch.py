@@ -475,8 +475,15 @@ def build_weapon_skills(eq_out, misc_out):
             w = widen_weapon_requirement(family.get(co_id, 0), r[3], r[5], r[4])
             # m17-vows Gunslinger: Hunter abilities that need a bow / gun / crossbow also take a melee weapon on the client;
             # the server allows it only with the Vow (ArpgHooks::WeaponFitsSpell). Auto Shot (75) stays ranged-only.
+            # A widened mask is not enough: the client still wants a ranged weapon for these and refused an axe ("Must have
+            # a Axe equipped", owner 2026-12-04), so the client gets no weapon requirement at all (item class -1) and the
+            # server decides (its own SpellEquippedItems + the Vow; without it: "Must have a Bow equipped").
             if not w and gunslinger and family.get(co_id, 0) == 9 and r[3] == 2 and sid != 75 and (r[5] & RANGED_MASK)                     and not (r[5] & MELEE_MASK):
-                w = (r[5] | MELEE_MASK, 0)
+                off = 20 + eq_index[eq_id] * esz
+                struct.pack_into('<i', eq_new, off + 3 * 4, -1)    # item class (field 3): any
+                struct.pack_into('<i', eq_new, off + 4 * 4, 0)
+                struct.pack_into('<i', eq_new, off + 5 * 4, 0)
+                widened.add(sid)
             if w:
                 off = 20 + eq_index[eq_id] * esz
                 struct.pack_into('<i', eq_new, off + 4 * 4, w[1])   # inventory type mask (field 4)

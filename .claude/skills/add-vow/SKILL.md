@@ -62,3 +62,4 @@ numbers live in SQL / `arpg.conf`, never in code. Catalogue + recorded ideas: `o
 - A taught skill survives in the saved spellbook: after relog treat a non-class teach_spell as taught.
 - `game_tele` positions can be under the terrain (SplintertreePost): use a creature's position (`arpg_test_spot`).
 - Monitors: start the tail at the run's own "rebuild-and-test start" line, or old ALL OK / FAIL lines replay.
+- A widened weapon mask on the client is not enough for ranged shots: the client still wants a ranged weapon and says "Must have a <first subclass> equipped". Give the client no requirement (item class -1) and let the server decide (Gunslinger).
