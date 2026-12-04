@@ -624,10 +624,15 @@ def append_dbc_records(src_path, out_path, records):
 def build_vow_spells(files, spell_src):
     """m17-vows: the Vow buff spells (name, tooltip, icon) from vow_spells.json (sql/tools/gen_vow_spells.py writes it
     together with the server's spell_dbc rows). Spell.dbc goes into the patch whole (13 MB) once Vows exist."""
-    if not os.path.exists(VOW_SPELLS_JSON):
-        return 0
-    data = json.load(open(VOW_SPELLS_JSON, encoding='utf-8'))
-    if not data.get('spell'):
+    # m19: every *_spells.json next to this script (vow_spells.json, lob_spells.json, ...) goes in together.
+    here = os.path.dirname(os.path.abspath(__file__))
+    data = {'spell': [], 'misc': [], 'effect': []}
+    for fn in sorted(os.listdir(here)):
+        if fn.endswith('_spells.json'):
+            part = json.load(open(os.path.join(here, fn), encoding='utf-8'))
+            for k in data:
+                data[k] += part.get(k, [])
+    if not data['spell']:
         return 0
     spell_out = os.path.join(OUT_DIR, 'Spell.vows.client.dbc')
     n = append_dbc_records(spell_src, spell_out, [(r['row'], {1: r['name'], 2: r['rank'], 3: r['desc'], 4: r['tooltip']})

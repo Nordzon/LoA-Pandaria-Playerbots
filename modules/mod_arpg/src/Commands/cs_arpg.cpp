@@ -30,6 +30,7 @@
 #include "Monsters/Champions.h"
 #include "Monsters/Superuniques.h"
 #include "Monsters/Mechanics.h"
+#include "Monsters/Lob.h"
 #include "Loot/Potions.h"
 #include "Paragon/Paragon.h"
 #include "Dungeons/InstanceScaling.h"
@@ -246,6 +247,8 @@ public:
             { "setskill", &HandleTestSetSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "ahpreview", &HandleTestAhPreview, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "heal",     &HandleTestHeal,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "aura",     &HandleTestAura,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "step",     &HandleTestStep,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "gather",   &HandleTestGather,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "materials", &HandleTestMaterials, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "nexttier", &HandleTestNextTier, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -337,6 +340,12 @@ public:
             { "kill",  &HandleSuperuniqueKill,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "loot",  &HandleSuperuniqueLoot,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "fight", &HandleSuperuniqueFight, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+        };
+        static std::vector<ChatCommand> lobTable =
+        {
+            { "preview", &HandleLobPreview, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "throw",   &HandleLobThrow,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "info",    &HandleLobInfo,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> paragonTable =
         {
@@ -442,6 +451,7 @@ public:
             { "dungeon", dungeonTable,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "paragon", paragonTable,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "superunique", superuniqueTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "lob", lobTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "workbench", workbenchTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "imbue", imbueTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "champion", championTable,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -2128,6 +2138,52 @@ public:
     // .arpg test heal <char> <amount> [healer]   the character drops to half health, then is healed for <amount> through
     // the core's heal path (Unit::DealHeal -> OnHeal hooks: heal shield, heal procs, heal -> damage, Vows). healer = another
     // online character doing the heal (m17-vows: Bloodbound lowers heals from others); default: the character itself.
+    // .arpg test aura <char> <spellId> [remove]: puts a spell's aura on the character (from itself), or removes it
+    // (m19b: a -20% damage-taken cooldown before a ground skill).
+    static bool HandleTestAura(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if ((t.size() != 2 && t.size() != 3) || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test aura <char> <spellId> [remove]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        uint32 const spell = uint32(std::atoi(t[1].c_str()));
+        if (!sSpellMgr->GetSpellInfo(spell))
+            return Fail(handler, "unknown spell");
+        if (t.size() == 3)
+        {
+            p->RemoveAurasDueToSpell(spell);
+            handler->PSendSysMessage("ok aura removed spell=%u", spell);
+            return true;
+        }
+        Aura* a = p->AddAura(spell, p);
+        if (!a)
+            return Fail(handler, "aura not applied");
+        handler->PSendSysMessage("ok aura spell=%u duration=%d", spell, a->GetMaxDuration());
+        return true;
+    }
+
+    // .arpg test step <char> <yards>: moves the character that far straight ahead (near teleport; m19 Lob: leave a pool).
+    static bool HandleTestStep(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test step <char> <yards>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        float const d = std::clamp(float(std::atof(t[1].c_str())), -100.0f, 100.0f);
+        float const x = p->GetPositionX() + d * std::cos(p->GetOrientation());
+        float const y = p->GetPositionY() + d * std::sin(p->GetOrientation());
+        float z = p->GetMap()->GetHeight(p->GetPhaseMask(), x, y, p->GetPositionZ() + 5.0f);
+        if (z < p->GetPositionZ() - 20.0f)
+            z = p->GetPositionZ();
+        p->NearTeleportTo(x, y, z + 0.5f, p->GetOrientation());
+        handler->PSendSysMessage("ok step %.1f", d);
+        return true;
+    }
+
     static bool HandleTestHeal(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
@@ -3688,6 +3744,61 @@ public:
             return Fail(handler, "aura not applied (immune?)");
         handler->PSendSysMessage("ok cc spell=%u base=%d duration=%d", spell, si->GetMaxDuration(), a->GetMaxDuration());
         c->RemoveAurasDueToSpell(spell);   // the fight goes on
+        return true;
+    }
+
+    // .arpg lob preview <char> <missileSpell> <artSpell> [artRadius]: look only - a helper 15 yd in front of the character throws
+    // the missile at its spot and the pool art is drawn there at Arpg.Lob.PoolRadius (m19; the owner picks the colours).
+    // 0 = skip that part. artRadius = yd the art covers at scale 1 (default 10).
+    static bool HandleLobPreview(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() < 3 || t.size() > 4 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg lob preview <char> <missileSpell|0> <artSpell|0> [artRadius]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        float const artRadius = t.size() == 4 ? float(std::atof(t[3].c_str())) : 10.0f;
+        std::string out;
+        if (!Arpg::Monsters::PreviewLob(p, uint32(std::atoi(t[1].c_str())), uint32(std::atoi(t[2].c_str())), artRadius, out))
+            return Fail(handler, out);
+        handler->PSendSysMessage("ok %s", out.c_str());
+        return true;
+    }
+
+    // .arpg lob throw <char> [colour]: the nearest Superunique (80 yd, in combat) throws its Lob at the character now
+    // (colour = venom|embers|frost|shadow|radiance|storm overrides its own; m19 tests).
+    static bool HandleLobThrow(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.empty() || t.size() > 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg lob throw <char> [colour]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        Creature* c = Arpg::Monsters::NearestSuperunique(p, 80.0f);
+        if (!c)
+            return Fail(handler, "no Superunique within 80 yd");
+        std::string out;
+        if (!Arpg::Monsters::ForceLob(p, c, t.size() == 2 ? t[1] : std::string(), out))
+            return Fail(handler, out);
+        handler->PSendSysMessage("ok %s", out.c_str());
+        return true;
+    }
+
+    // .arpg lob info <char>: the nearest Superunique's Lob - "colour=.. next_ms=.. pools=.. inside=0|1 debuff=0|1".
+    static bool HandleLobInfo(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg lob info <char>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        Creature* c = Arpg::Monsters::NearestSuperunique(p, 80.0f);
+        if (!c)
+            return Fail(handler, "no Superunique within 80 yd");
+        handler->PSendSysMessage("ok lob %s", Arpg::Monsters::DescribeLob(p, c).c_str());
         return true;
     }
 

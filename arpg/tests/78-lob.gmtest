@@ -1,0 +1,85 @@
+# Superunique Lob (change m19-superunique-lob, owner 2026-12-04). Needs Arpgtest online. A Lob is forced on the
+# Superunique next to the character (.arpg lob throw); the pool lands 2.5 s later on the spot, the colour's debuff comes on
+# inside and goes when the character steps out; a throw at a character who walks away lands empty.
+> .arpg test setup Arpgtest 30 elwynn-wilds
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg config set Arpg.Superunique.SquareSize 0
+? ok
+> .arpg config set Arpg.Champion.Camps 0
+? ok
+> .arpg config set Arpg.Superunique.RespawnDelay 5
+? ok
+# Only forced ground skills and Lobs.
+> .arpg config set Arpg.Mechanic.Enabled 0
+? ok
+> .arpg config set Arpg.Lob.EveryMinMs 600000
+? ok
+> .arpg config set Arpg.Lob.EveryMaxMs 600000
+? ok
+~ 2500
+> .arpg superunique next Arpgtest
+? ok
+~ 2500
+> .arpg superunique spawn Arpgtest 1
+? ok Arpgtest superunique id=1
+~ 1500
+# A Lob is only thrown in a fight: the character holds its aggro.
+> .arpg superunique fight Arpgtest
+? ok Arpgtest fighting .* in_combat=1
+~ 500
+> .arpg lob info Arpgtest
+? ok lob colour=\w+
+
+# Shadow: thrown at the spot, lands 2.5 s later, the character inside is silenced and takes ticks; stepping out ends it.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg lob throw Arpgtest shadow
+? ok lob colour=shadow missile=910203 debuff=910213 .* flight_ms=2500
+~ 1200
+> .arpg test events Arpgtest
+! lob enter
+~ 1800
+> .arpg test events Arpgtest
+? lob throw lob colour=shadow .* flight_ms=2500
+? lob enter spell=910213 tick=[1-9]\d*
+> .arpg lob info Arpgtest
+? ok lob colour=\w+ .* pools=1 inside=1 debuff=1
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test step Arpgtest 15
+? ok step
+~ 1200
+> .arpg test events Arpgtest
+? lob leave spell=910213
+> .arpg lob info Arpgtest
+? ok lob .* inside=0 debuff=0
+
+# Frost: walking away during the flight (further on, away from the shadow pool) -> it lands empty.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg lob throw Arpgtest frost
+? ok lob colour=frost
+> .arpg test step Arpgtest 15
+? ok step
+~ 3000
+> .arpg test events Arpgtest
+! lob enter
+
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg config set Arpg.Lob.EveryMinMs 5000
+? ok
+> .arpg config set Arpg.Lob.EveryMaxMs 10000
+? ok
+> .arpg config set Arpg.Mechanic.Enabled 1
+? ok
+> .arpg config set Arpg.Superunique.RespawnDelay 300
+? ok
+> .arpg config set Arpg.Test.RecordEvents 0
+? ok

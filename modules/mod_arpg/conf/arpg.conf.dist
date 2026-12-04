@@ -331,13 +331,48 @@ Arpg.Mechanic.StunLevel = 60
 #    SmallCastMs, always interruptible, hit SmallHitPct % of MAXIMUM health. The cycle: small A, big A, small B, big B, each
 #    EveryMinMs-EveryMaxMs after the previous one went off (the first FirstMinMs-FirstMaxMs into the fight). Big ones unchanged.
 Arpg.Mechanic.Small = 1
-Arpg.Mechanic.SmallCastMs = 2000
+#    Owner 2026-12-04: 2.5 s (2 s was too fast to walk out, especially backwards); live: .arpg config set Arpg.Mechanic.SmallCastMs <ms>
+Arpg.Mechanic.SmallCastMs = 2500
 Arpg.Mechanic.SmallHitPct = 50
+#    m19b (owner 2026-12-04): Reduction = 1: the ground skills' hit (big and small) is multiplied by the target's
+#    "damage taken" effects that cover physical damage - general and physical-only cooldowns or passives, one after the
+#    other (1000 health, big skill 900, -20% and -20% -> 576). More damage taken (e.g. Glass Cannon) counts too; a big skill
+#    still never kills.
+Arpg.Mechanic.Reduction = 1
 #    Crowd-control resistance (m18): stuns, fears, roots, snares, polymorph / sap, silences and interrupt lockouts on a
 #    Superunique last CcReduction % shorter - 1st, 2nd, 3rd+ one within CcWindowMs of the previous (all players together).
 #    The interrupt itself always stops the cast.
 Arpg.Superunique.CcReduction = "70,90,99"
 Arpg.Superunique.CcWindowMs = 10000
+
+# --- Warlock tank (change m20-warlock-tank, owner 2026-12-04) -----------------------------------------------------
+#    While Dark Apotheosis is up the warlock has "Demonic Hide": this many % less chance to be critically hit by any attack
+#    (the passive every other tank spec has: Thick Hide, Sturdy Ox, Unwavering Sentinel, Guarded by the Light, Blood Presence).
+Arpg.Warlock.TankCritReductionPct = 6
+
+# --- Superunique Lob (change m19-superunique-lob, owner 2026-12-04) -----------------------------------------------
+#    On its own timer (EveryMinMs-EveryMaxMs, the first one too) a fighting Superunique throws a missile at the player's
+#    spot: no cast bar, not interruptible, lands FlightMs later from any distance (the missile spells' client Speed says the
+#    same: sql/tools/gen_lob_spells.py FLIGHT_S). It goes first when a ground skill is due too, never during a ground skill's
+#    cast. Where it lands a pool PoolRadius yd lies PoolMs; players inside carry the colour's debuff (TickPct % of maximum
+#    health per second in its magic school - resistances and magic damage reduction count - plus: frost 50% slower, shadow
+#    silenced, radiance 50% less hit chance, storm disarmed); pets PetPct % of that. Leaving the pool removes it (checked
+#    every ScanMs). One colour per Superunique (name words, then creature type). Lists below are in colour order:
+#    venom, embers, frost, shadow, radiance, storm. Art = the ground art spell, ArtRadius = yd it covers at scale 1.
+#    Look at other art / missiles live: .arpg lob preview <char> <missileSpell> <artSpell> [artRadius]
+Arpg.Lob.Enabled = 1
+Arpg.Lob.EveryMinMs = 5000
+Arpg.Lob.EveryMaxMs = 10000
+Arpg.Lob.FlightMs = 2500
+Arpg.Lob.PoolMs = 10000
+Arpg.Lob.PoolRadius = 8
+Arpg.Lob.TickPct = 10
+Arpg.Lob.PetPct = 50
+Arpg.Lob.ScanMs = 500
+Arpg.Lob.Missile = "910200,910201,910202,910203,910204,910205"
+Arpg.Lob.Debuff = "910210,910211,910212,910213,910214,910215"
+Arpg.Lob.Art = "37615,30129,72217,56359,36946,6535"
+Arpg.Lob.ArtRadius = "10,10,10,10,10,10"
 Arpg.Mechanic.Range = 40
 Arpg.Superunique.Scale = 1.4
 #    Arpg.Superunique.PatrolRadius  yards it roams around its spawn point (0 = stands still)

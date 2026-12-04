@@ -16,6 +16,23 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BD. New 2026-12-04 - Lob pools, softer ground skills, warlock tank (m19 / m19b / m20)
+Needs the client patch + add-on (close WoW once, I install them); without it the pools still work but the missile is
+invisible and the Demonic Hide buff shows a blank name.
+1. A Superunique now throws a **Lob** every 5-10 s (no cast bar, can't be kicked): a missile flies 2.5 s and lands where you
+   stood; a 16 yd pool lies 10 s. The add-on shows "INCOMING: <colour> pool" with a countdown, then "LEAVE THE POOL!" while
+   you're in it. Inside: 10% of max health per second (resistances / magic reduction help) + the colour's effect: green
+   nothing, red nothing, blue 50% slower, purple silenced, gold 50% less hit chance, storm cloud disarmed. Step out ->
+   it all stops at once. Check: does it feel dodgeable as melee and as ranged? Too frequent?
+2. Pick the looks: stand in an open spot and tell me; I throw each colour's candidates at you
+   (`.arpg lob preview <you> <missile> <pool>`), you say keep / next.
+3. Ground skills (small and big) are now reduced by your defensive cooldowns / passives (Shield Wall, Barkskin, Pain
+   Suppression, Dark Apotheosis...): e.g. a 900 hit with two -20% effects -> 576.
+4. Small ground skills cast 2.5 s (was 2 s): easier to walk out.
+5. Warlock: Dark Apotheosis gives **Demonic Hide** (6% less chance to be crit, like the other tanks); it goes when you drop it.
+6. Potions: the tooltip no longer has the contradicting "ARPG: heals 10%" line (the green "Use:" 25% is right).
+> Result:
+
 ## BC. New 2026-12-04 - tougher early game (m18, after the next rebuild)
 1. Overland monsters around you are now your level +2 down to -1 (before +1 to -4) and have 10% more health and damage:
    fights at level 20 (Kardo / Lorida / Nordok in Ashenvale) take a bit longer and hurt a bit more.

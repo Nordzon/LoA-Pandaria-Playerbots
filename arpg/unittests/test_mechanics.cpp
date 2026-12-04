@@ -141,3 +141,13 @@ TEST(superunique_cc_steps)                                 // 70% -> 90% -> 99% 
     CHECK_EQ(CcReducedMs(-1, 99, 50), -1);                 // permanent: untouched
     CHECK_EQ(CcReductionPct(0, ParsePctList("")), 0);
 }
+
+TEST(mechanics_hit_reduced_by_damage_taken_effects)
+{
+    // Owner's example: 1000 health, 90% = 900, -20% damage taken and -20% physical damage taken -> 576.
+    CHECK_EQ(ReducedHit(MechanicHit(1000, 90, false, 50), 0.8f * 0.8f, 999), 576u);
+    CHECK_EQ(ReducedHit(900, 1.0f, 999), 900u);                 // no cooldowns
+    CHECK_EQ(ReducedHit(900, 1.2f, 999), 999u);                 // more damage taken, still never lethal
+    CHECK_EQ(ReducedHit(500, 0.6f, 0xFFFFFFFFu), 300u);         // small skill: no cap
+    CHECK_EQ(ReducedHit(500, -1.0f, 0xFFFFFFFFu), 0u);          // clamped
+}

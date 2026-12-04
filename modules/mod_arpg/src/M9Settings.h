@@ -235,10 +235,27 @@ namespace Arpg
         uint32_t mechStunCapMs = 2000;      // Arpg.Mechanic.StunCapMs
         int mechStunLevel = 60;             // Arpg.Mechanic.StunLevel (player level for the 5th, stun skill)
         bool mechSmallOn = true;            // Arpg.Mechanic.Small (m18: two small, fast, interruptible skills between the big ones)
-        uint32_t mechSmallCastMs = 2000;    // Arpg.Mechanic.SmallCastMs
+        uint32_t mechSmallCastMs = 2500;    // Arpg.Mechanic.SmallCastMs
         int mechSmallHitPct = 50;           // Arpg.Mechanic.SmallHitPct (% of MAXIMUM health)
+        bool mechReductionOn = true;        // Arpg.Mechanic.Reduction (m19b: "damage taken %" cooldowns / passives reduce the hits)
         std::string suCcTiers = "70,90,99"; // Arpg.Superunique.CcReduction (m18: % shorter crowd control, 1st / 2nd / 3rd+ in a row)
         uint32_t suCcWindowMs = 10000;      // Arpg.Superunique.CcWindowMs (no crowd control this long -> back to the first step)
+        // m19-superunique-lob: a thrown missile (fixed flight) leaving a coloured pool; lists are in colour order
+        // venom, embers, frost, shadow, radiance, storm (Core/Lob.h).
+        int warlockTankCritPct = 6;         // Arpg.Warlock.TankCritReductionPct (m20: Dark Apotheosis, less chance to be crit)
+        bool lobOn = true;                  // Arpg.Lob.Enabled
+        uint32_t lobEveryMinMs = 5000;      // Arpg.Lob.EveryMinMs / EveryMaxMs: own timer, the first one too
+        uint32_t lobEveryMaxMs = 10000;
+        uint32_t lobFlightMs = 2500;        // Arpg.Lob.FlightMs (server side; the missile spells' Speed must say the same)
+        uint32_t lobPoolMs = 10000;         // Arpg.Lob.PoolMs (pool life)
+        float lobPoolRadius = 8.0f;         // Arpg.Lob.PoolRadius (yd; 8 = the big Earthquake circle, 16 across)
+        int lobTickPct = 10;                // Arpg.Lob.TickPct (% of maximum health per second inside)
+        int lobPetPct = 50;                 // Arpg.Lob.PetPct (% of that for pets and guardians)
+        uint32_t lobScanMs = 500;           // Arpg.Lob.ScanMs (enter / leave check)
+        std::string lobMissiles = "910200,910201,910202,910203,910204,910205";   // Arpg.Lob.Missile (missile spells)
+        std::string lobDebuffs = "910210,910211,910212,910213,910214,910215";    // Arpg.Lob.Debuff (pool debuffs)
+        std::string lobArt = "37615,30129,72217,56359,36946,6535";               // Arpg.Lob.Art (pool art spells)
+        std::string lobArtRadius = "10,10,10,10,10,10";                         // Arpg.Lob.ArtRadius (yd of each art at scale 1)
         float mechRange = 40.0f;            // Arpg.Mechanic.Range (the player must be this close)
 
         void Load(Core::ConfigFile const& f)
@@ -450,10 +467,25 @@ namespace Arpg
             mechStunCapMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.StunCapMs", 2000), 0, 10000));
             mechStunLevel = std::clamp(f.GetInt("Arpg.Mechanic.StunLevel", 60), 1, 100);
             mechSmallOn = f.GetBool("Arpg.Mechanic.Small", true);
-            mechSmallCastMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.SmallCastMs", 2000), 500, 10000));
+            mechSmallCastMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.SmallCastMs", 2500), 500, 10000));
             mechSmallHitPct = std::clamp(f.GetInt("Arpg.Mechanic.SmallHitPct", 50), 0, 100);
+            mechReductionOn = f.GetBool("Arpg.Mechanic.Reduction", true);
             suCcTiers = f.GetString("Arpg.Superunique.CcReduction", "70,90,99");
             suCcWindowMs = uint32_t(std::clamp(f.GetInt("Arpg.Superunique.CcWindowMs", 10000), 0, 120000));
+            warlockTankCritPct = std::clamp(f.GetInt("Arpg.Warlock.TankCritReductionPct", 6), 0, 100);
+            lobOn = f.GetBool("Arpg.Lob.Enabled", true);
+            lobEveryMinMs = uint32_t(std::clamp(f.GetInt("Arpg.Lob.EveryMinMs", 5000), 1000, 600000));
+            lobEveryMaxMs = std::max(lobEveryMinMs, uint32_t(std::clamp(f.GetInt("Arpg.Lob.EveryMaxMs", 10000), 1000, 600000)));
+            lobFlightMs = uint32_t(std::clamp(f.GetInt("Arpg.Lob.FlightMs", 2500), 0, 10000));
+            lobPoolMs = uint32_t(std::clamp(f.GetInt("Arpg.Lob.PoolMs", 10000), 1000, 60000));
+            lobPoolRadius = std::clamp(f.GetFloat("Arpg.Lob.PoolRadius", 8.0f), 2.0f, 30.0f);
+            lobTickPct = std::clamp(f.GetInt("Arpg.Lob.TickPct", 10), 0, 100);
+            lobPetPct = std::clamp(f.GetInt("Arpg.Lob.PetPct", 50), 0, 100);
+            lobScanMs = uint32_t(std::clamp(f.GetInt("Arpg.Lob.ScanMs", 500), 100, 2000));
+            lobMissiles = f.GetString("Arpg.Lob.Missile", "910200,910201,910202,910203,910204,910205");
+            lobDebuffs = f.GetString("Arpg.Lob.Debuff", "910210,910211,910212,910213,910214,910215");
+            lobArt = f.GetString("Arpg.Lob.Art", "37615,30129,72217,56359,36946,6535");
+            lobArtRadius = f.GetString("Arpg.Lob.ArtRadius", "10,10,10,10,10,10");
             mechRange = std::clamp(f.GetFloat("Arpg.Mechanic.Range", 40.0f), 5.0f, 100.0f);
             uniqueAlertRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertRange", 100.0f), 0.0f, 500.0f);
             uniqueLeaveRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertLeaveRange", 350.0f), uniqueAlertRange, 2000.0f);
@@ -470,7 +502,8 @@ namespace Arpg
                                   "Arpg.Affix.HealProcCooldown", "Arpg.Affix.HealNovaCooldown",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
                                   "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
-                                  "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend" })
+                                  "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",
+                                  "Arpg.Superunique.Cc", "Arpg.Lob.", "Arpg.Warlock." })
                 if (key.rfind(p, 0) == 0)
                     return true;
             return false;

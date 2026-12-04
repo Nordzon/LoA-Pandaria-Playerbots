@@ -6,6 +6,9 @@
 # Superunique from the tracking (before the fix: alive=0 within a second, 300 s respawn, the creature left untracked).
 > .arpg test setup Arpgtesttwo 20 jadeforest-dawnsblossom
 ? ok .*\(online\)
+# m19: no Lobs here (their pools would add damage to the health checks); 78-lob tests them.
+> .arpg config set Arpg.Lob.Enabled 0
+? ok
 > .arpg test setup Arpgtest 20 elwynn-wilds
 ? ok .*\(online\)
 > .arpg test clearbags Arpgtest
@@ -116,3 +119,5 @@
 # Followed after the alert: the summon despawns after 20 s -> "ARPGX" (ArpgUI drops its queue row), event "removed ... gone".
 > .arpg test events Arpgtest
 *35 unique alert removed kind=rare gone
+> .arpg config set Arpg.Lob.Enabled 1
+? ok

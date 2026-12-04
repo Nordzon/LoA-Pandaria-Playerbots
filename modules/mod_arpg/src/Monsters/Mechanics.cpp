@@ -123,6 +123,15 @@ namespace
 
     void Finish(Creature* c, uint32 gen);
 
+    // m19b (owner 2026-12-04): the product of the target's "damage taken %" effects that cover physical damage (general
+    // ones like Shield Wall / Barkskin / Pain Suppression and physical-only ones); 1 when Arpg.Mechanic.Reduction is off.
+    float TakenMult(Unit* u, Arpg::M9Settings const& m)
+    {
+        if (!m.mechReductionOn || !u)
+            return 1.0f;
+        return u->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, SPELL_SCHOOL_MASK_NORMAL);
+    }
+
     bool Start(Player* p, Creature* c, ShapeDef const& def, bool interruptible, bool isSmall, std::string& out)
     {
         Arpg::M9Settings const m = M();
@@ -303,8 +312,10 @@ namespace
         {
             if (!pl->IsAlive() || !InsideWorld(st.placed, hit, pl->GetPositionX(), pl->GetPositionY()))
                 continue;
-            uint32 const dmg = st.isSmall ? Arpg::Core::MechanicHitMax(pl->GetMaxHealth(), m.mechSmallHitPct, false, m.mechCompanionPct)
-                                        : Arpg::Core::MechanicHit(pl->GetHealth(), m.mechHitPct, false, m.mechCompanionPct);
+            uint32 const base = st.isSmall ? Arpg::Core::MechanicHitMax(pl->GetMaxHealth(), m.mechSmallHitPct, false, m.mechCompanionPct)
+                                         : Arpg::Core::MechanicHit(pl->GetHealth(), m.mechHitPct, false, m.mechCompanionPct);
+            float const mult = TakenMult(pl, m);
+            uint32 const dmg = Arpg::Core::ReducedHit(base, mult, st.isSmall ? 0xFFFFFFFFu : (pl->GetHealth() > 1 ? pl->GetHealth() - 1 : 0));
             if (!dmg)
                 continue;
             c->DealDamage(pl, dmg, nullptr, SPELL_DIRECT_DAMAGE, SPELL_SCHOOL_MASK_FIRE, carrierInfo, false);
@@ -313,7 +324,8 @@ namespace
             if (pl->GetGUID() == st.target)
                 targetDmg = dmg;
             Rec(pl, "mechanic hit shape=" + st.shape + " dmg=" + std::to_string(dmg) + " small=" + (st.isSmall ? "1" : "0") +
-                " max=" + std::to_string(pl->GetMaxHealth()));
+                " max=" + std::to_string(pl->GetMaxHealth()) + " base=" + std::to_string(base) + " mult=" +
+                std::to_string(int(std::lround(mult * 100.0f))));
         }
         std::list<Creature*> pets;
         c->GetCreatureListWithEntryInGrid(pets, CompanionEntry, 100.0f);
@@ -321,8 +333,10 @@ namespace
         {
             if (!pet->IsAlive() || !InsideWorld(st.placed, hit, pet->GetPositionX(), pet->GetPositionY()))
                 continue;
-            uint32 const dmg = st.isSmall ? Arpg::Core::MechanicHitMax(pet->GetMaxHealth(), m.mechSmallHitPct, true, m.mechCompanionPct)
-                                        : Arpg::Core::MechanicHit(pet->GetHealth(), m.mechHitPct, true, m.mechCompanionPct);
+            uint32 const base = st.isSmall ? Arpg::Core::MechanicHitMax(pet->GetMaxHealth(), m.mechSmallHitPct, true, m.mechCompanionPct)
+                                         : Arpg::Core::MechanicHit(pet->GetHealth(), m.mechHitPct, true, m.mechCompanionPct);
+            uint32 const dmg = Arpg::Core::ReducedHit(base, TakenMult(pet, m),
+                st.isSmall ? 0xFFFFFFFFu : (pet->GetHealth() > 1 ? pet->GetHealth() - 1 : 0));
             if (!dmg)
                 continue;
             c->DealDamage(pet, dmg, nullptr, SPELL_DIRECT_DAMAGE, SPELL_SCHOOL_MASK_FIRE, carrierInfo, false);

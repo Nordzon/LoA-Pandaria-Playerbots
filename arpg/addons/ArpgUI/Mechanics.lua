@@ -3,7 +3,8 @@
 -- Server lines (hidden from chat):
 --   ARPGM|start|interruptible(1/0)|castMs|shape|mobName
 --   ARPGM|end|hit|damage   ARPGM|end|dodged|0   ARPGM|end|interrupted|0   ARPGM|end|dead|0
--- /arpgmech sound on|off   /arpgmech test
+--   m19 Lob: ARPGM|lob|throw|colour|flightMs|poolMs|mobName   ARPGM|lob|enter|colour   ARPGM|lob|leave|colour
+-- /arpgmech sound on|off   /arpgmech test   /arpgmech lob [colour]
 
 local frame = CreateFrame("Frame", "ArpgMechanicsFrame", UIParent)
 frame:SetSize(600, 140)
@@ -88,10 +89,101 @@ local function Start(interruptible, ms, shape, name)
     Play("start")
 end
 
+-- m19 Lob: a second, smaller alert below the ground-skill one (a ground skill may start while a Lob is in the air).
+local LOB = {
+    venom    = { "Venom",    0.35, 1.0,  0.25, "" },
+    embers   = { "Embers",   1.0,  0.35, 0.1,  "" },
+    frost    = { "Frost",    0.4,  0.75, 1.0,  "Slowed" },
+    shadow   = { "Shadow",   0.75, 0.4,  1.0,  "Silenced" },
+    radiance = { "Radiance", 1.0,  0.9,  0.35, "Blinded" },
+    storm    = { "Storm",    0.55, 0.85, 1.0,  "Disarmed" },
+}
+local lob = CreateFrame("Frame", "ArpgLobFrame", UIParent)
+lob:SetSize(500, 90)
+lob:SetPoint("CENTER", 0, 40)
+lob:SetFrameStrata("HIGH")
+lob:Hide()
+local lobBanner = lob:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+lobBanner:SetPoint("TOP", 0, 0)
+lobBanner:SetFont(STANDARD_TEXT_FONT, 26, "THICKOUTLINE")
+local lobCount = lob:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+lobCount:SetPoint("TOP", lobBanner, "BOTTOM", 0, -4)
+lobCount:SetFont(STANDARD_TEXT_FONT, 34, "THICKOUTLINE")
+local lobSub = lob:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+lobSub:SetPoint("TOP", lobCount, "BOTTOM", 0, -4)
+local lobState = { landsAt = 0, inside = false, hideAt = 0 }
+
+local function LobInfo(colour)
+    return LOB[colour] or { "Pool", 1, 1, 1, "" }
+end
+
+lob:SetScript("OnUpdate", function()
+    local now = GetTime()
+    if lobState.inside then return end
+    if lobState.landsAt > 0 then
+        local left = lobState.landsAt - now
+        if left > 0 then
+            lobCount:SetText(string.format("%.1f", left))
+            return
+        end
+        lobState.landsAt = 0
+        lobCount:SetText("")
+        lobSub:SetText("Pool down - stay out of it")
+        lobState.hideAt = now + 1.5
+    end
+    if lobState.hideAt > 0 and now > lobState.hideAt then
+        lobState.hideAt = 0
+        lob:Hide()
+    end
+end)
+
+local function LobThrow(colour, ms, name)
+    local i = LobInfo(colour)
+    lobState.landsAt = GetTime() + (ms or 2000) / 1000
+    lobState.hideAt = 0
+    lobBanner:SetText("INCOMING: " .. i[1] .. " pool")
+    lobBanner:SetTextColor(i[2], i[3], i[4])
+    lobCount:SetTextColor(i[2], i[3], i[4])
+    lobSub:SetText((name or "Superunique") .. " lobbed it at your spot - move away!")
+    lobSub:SetTextColor(1, 1, 1)
+    lob:Show()
+    Play("tick")
+end
+
+local function LobEnter(colour)
+    local i = LobInfo(colour)
+    lobState.inside = true
+    lobState.landsAt = 0
+    lobState.hideAt = 0
+    lobBanner:SetText("LEAVE THE POOL!" .. (i[5] ~= "" and ("  " .. i[5]) or ""))
+    lobBanner:SetTextColor(1, 0.25, 0.25)
+    lobCount:SetText("")
+    lobSub:SetText(i[1] .. ": " .. "damage every second while you stand in it")
+    lobSub:SetTextColor(i[2], i[3], i[4])
+    lob:Show()
+    Play("start")
+end
+
+local function LobLeave()
+    lobState.inside = false
+    lobBanner:SetText("")
+    lobSub:SetText("Out of the pool")
+    lobSub:SetTextColor(0.2, 1, 0.2)
+    lobState.hideAt = GetTime() + 1
+end
+
 ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
     if string.sub(msg, 1, 6) ~= "ARPGM|" then return false end
     local p = { strsplit("|", msg) }
-    if p[2] == "start" then
+    if p[2] == "lob" then
+        if p[3] == "throw" then
+            LobThrow(p[4], tonumber(p[5]), p[7])
+        elseif p[3] == "enter" then
+            LobEnter(p[4])
+        elseif p[3] == "leave" then
+            LobLeave()
+        end
+    elseif p[2] == "start" then
         Start(p[3] == "1", tonumber(p[4]) or 5000, p[5] or "area", p[6] or "Superunique")
     elseif p[2] == "end" then
         local what = p[3]
@@ -122,7 +214,10 @@ SlashCmdList["ARPGMECH"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage("ArpgUI: mechanic sounds on")
     elseif msg == "test" then
         Start(true, 5000, "circle", "Test Superunique")
+    elseif string.sub(msg, 1, 3) == "lob" then
+        local colour = string.match(msg, "^lob%s+(%a+)") or "shadow"
+        LobThrow(colour, 2000, "Test Superunique")
     else
-        DEFAULT_CHAT_FRAME:AddMessage("/arpgmech sound on|off, /arpgmech test")
+        DEFAULT_CHAT_FRAME:AddMessage("/arpgmech sound on|off, /arpgmech test, /arpgmech lob [venom|embers|frost|shadow|radiance|storm]")
     end
 end

@@ -1,6 +1,7 @@
 #include "Mechanics.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 
 namespace Arpg::Core
@@ -100,6 +101,13 @@ namespace Arpg::Core
         if (companion)
             d = d * uint64_t(std::clamp(companionPct, 0, 100)) / 100;
         return uint32_t(d);
+    }
+
+    uint32_t ReducedHit(uint32_t damage, float mult, uint32_t cap)
+    {
+        double const m = std::clamp(double(mult), 0.0, 2.0);
+        uint64_t const d = uint64_t(std::llround(double(damage) * m));
+        return uint32_t(std::min<uint64_t>(d, cap));
     }
 
     void MechanicStep(uint32_t step, bool smallOn, bool& isSmall, int& which)

@@ -1,5 +1,6 @@
 #include "Monsters/Superuniques.h"
 #include "Monsters/Mechanics.h"
+#include "Monsters/Lob.h"
 #include "Monsters/Champions.h"
 
 #include "ArpgConfig.h"
@@ -492,6 +493,9 @@ namespace
             Unit* target = c ? c->GetVictim() : nullptr;
             if (!c || !c->IsAlive() || !target || !target->IsAlive() || !c->IsWithinDistInMap(p, 100.0f) ||
                 !c->IsWithinDistInMap(target, 40.0f) || c->HasUnitState(UNIT_STATE_CASTING))
+                continue;
+            // m19: the Lob on its own timer goes first (no cast bar); the ground skill waits for the next tick.
+            if (Arpg::Monsters::LobTick(p, c))
                 continue;
             // m13: a ground mechanic when one is due (always aimed at this real player); its cast blocks the skills.
             Arpg::Monsters::MechanicTick(p, c, lv.id);

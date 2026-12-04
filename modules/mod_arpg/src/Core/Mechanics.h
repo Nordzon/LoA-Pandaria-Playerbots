@@ -41,6 +41,11 @@ namespace Arpg::Core
     // m18: the small skill's hit - `pct`% of MAXIMUM health (may kill), the companion `companionPct`% of that.
     uint32_t MechanicHitMax(uint32_t maxHealth, int pct, bool companion, int companionPct);
 
+    // m19b (owner 2026-12-04): a ground skill's hit after the target's "damage taken" effects that cover physical damage
+    // (general and physical-only cooldowns / passives, multiplied: 900 x 0.8 x 0.8 = 576). `mult` = their product (clamped
+    // 0..2; above 1 = more damage taken, e.g. Glass Cannon). Never more than `cap` (big skills: health - 1, never lethal).
+    uint32_t ReducedHit(uint32_t damage, float mult, uint32_t cap);
+
     // m18: what the Superunique casts at step `step` of its cycle (0 small A, 1 big A, 2 small B, 3 big B, repeat).
     // smallOn = false: only big skills (the old rotation). Out: small = a small skill; which = 0 (A) or 1 (B).
     void MechanicStep(uint32_t step, bool smallOn, bool& isSmall, int& which);
