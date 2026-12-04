@@ -193,6 +193,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-04 07:37 Gunslinger fix 2: client then said "Must have the proper item equipped" = SPELL_ATTR0_RANGED (client wants a ranged weapon); cleared on the client for the same Hunter shots (server keeps it). Server side verified on Nordok: fits=1, Arcane Shot hit for 520. Patch installs when WoW closes.
 - 2026-12-04 07:13 Gunslinger fix: the client refused shots with a melee weapon ("Must have a Axe equipped" = client-side, the server would say Bow) although the widened mask had axes; client patch now gives Hunter ranged shots item class -1 (no client check; server + Vow decide), Auto Shot untouched; patch reinstalled. Open: Arcane Shot tooltip "plus 0" (client data = server data, server computes ~51).
 - 2026-12-04 07:06 Moyrok (Worgen DK, guid 1081) set up: level 20, Darkshire (spot darkshire-fm), mail 2H + two 1H + strength mail + 50g, 34 Alliance flight paths; spots saved in sql 2026_12_04_00; OWNER-CHECKS AZ.
 - 2026-12-04 07:04 Nordok (Orc hunter, guid 1076) set up for Gunslinger: level 20, Splintertree Post (spot splintertree-fm), mail 2H axes + agility leather + 50g, Lorida's Horde flight paths; OWNER-CHECKS AY.

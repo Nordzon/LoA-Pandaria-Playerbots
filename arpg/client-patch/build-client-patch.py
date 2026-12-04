@@ -396,6 +396,7 @@ CLASS_FAMILIES = {3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 53}
 MELEE_MASK = sum(1 << b for b in (0, 1, 4, 5, 6, 7, 8, 10, 13, 15, 17))
 SERVER_DBC_DIR = os.path.dirname(SERVER_DBC)
 REQ_OFFHAND = 0x01000000
+ATTR0_RANGED = 0x00000002   # SpellMisc Attributes: ranged attack (the client then wants a ranged weapon)
 RANGED_MASK = sum(1 << b for b in (2, 3, 16, 18))   # bows, guns, thrown, crossbows (m17 Gunslinger)
 
 
@@ -484,6 +485,13 @@ def build_weapon_skills(eq_out, misc_out):
                 struct.pack_into('<i', eq_new, off + 4 * 4, 0)
                 struct.pack_into('<i', eq_new, off + 5 * 4, 0)
                 widened.add(sid)
+                # Then it said "Must have the proper item equipped": SPELL_ATTR0_RANGED (0x2) makes the client want a ranged
+                # weapon too. Cleared on the client only; the server keeps it (ranged attack, Gunslinger damage mirror).
+                if misc_id in misc_index:
+                    moff = 20 + misc_index[misc_id] * msz + 3 * 4          # Attributes (field 3)
+                    a0 = struct.unpack_from('<I', misc_new, moff)[0]
+                    if a0 & ATTR0_RANGED:
+                        struct.pack_into('<I', misc_new, moff, a0 & ~ATTR0_RANGED)
             if w:
                 off = 20 + eq_index[eq_id] * esz
                 struct.pack_into('<i', eq_new, off + 4 * 4, w[1])   # inventory type mask (field 4)
