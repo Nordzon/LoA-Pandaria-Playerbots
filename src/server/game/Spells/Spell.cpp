@@ -69,6 +69,7 @@
 ArpgHooks::GatherUnderskilledFn ArpgHooks::GatherUnderskilled = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::GatherCanFailFn ArpgHooks::GatherCanFail = nullptr;           // ARPG: set by mod_arpg (m10d)
 ArpgHooks::CastTimeFn ArpgHooks::CastTime = nullptr; // ARPG: set by mod_arpg (Superunique mechanic casts)
+ArpgHooks::SpellMaxRangeFn ArpgHooks::SpellMaxRange = nullptr; // ARPG: set by mod_arpg (m17 Gunslinger range)
 
 extern pEffect SpellEffects[TOTAL_SPELL_EFFECTS];
 
@@ -7498,6 +7499,9 @@ SpellCastResult Spell::CheckRange(bool strict)
 
     if (Player* modOwner = m_caster->GetSpellModOwner())
         modOwner->ApplySpellMod(m_spellInfo->Id, SPELLMOD_RANGE, max_range, this);
+
+    if (ArpgHooks::SpellMaxRange)   // ARPG: m17 Gunslinger - shots with a melee weapon reach only Arpg.Vow.GunslingerRange
+        ArpgHooks::SpellMaxRange(m_caster, m_spellInfo, max_range);
 
     if (target && target != m_caster)
     {

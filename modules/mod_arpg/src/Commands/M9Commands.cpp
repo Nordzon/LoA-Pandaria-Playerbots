@@ -14,6 +14,7 @@
 #include "SpellMgr.h"
 #include "SpellInfo.h"
 #include "Character/Vows.h"
+#include "ArpgHooks.h"
 
 #include "Bag.h"
 #include "Creature.h"
@@ -320,6 +321,15 @@ namespace
                 " invmask=" + std::to_string(si->EquippedItemInventoryTypeMask) +
                 " ranged=" + std::to_string(int(p->GetWeaponDamageRange(RANGED_ATTACK, MINDAMAGE))) + "-" +
                 std::to_string(int(p->GetWeaponDamageRange(RANGED_ATTACK, MAXDAMAGE)));
+        if (SpellInfo const* si = sSpellMgr->GetSpellInfo(spell))
+        {
+            float range = 40.0f;   // what a 40 yd spell reaches for this character (Gunslinger with a melee weapon: less)
+            if (ArpgHooks::SpellMaxRange)
+                ArpgHooks::SpellMaxRange(p, si, range);
+            char r[16];
+            snprintf(r, sizeof(r), "%.1f", range);
+            out += std::string(" gun_range=") + r;
+        }
         for (auto const& kv : target->GetOwnedAuras())
             if (kv.second->GetCasterGUID() == p->GetGUID() || target == p)
                 out += " aura=" + std::to_string(kv.first) + ":" + std::to_string(kv.second->GetMaxDuration());

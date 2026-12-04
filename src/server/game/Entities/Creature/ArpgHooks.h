@@ -128,6 +128,11 @@ namespace ArpgHooks
     // (mod_arpg Vow "Gunslinger", m17: abilities that need a bow / gun / crossbow work with a melee weapon).
     using WeaponFitsSpellFn = bool (*)(Player* owner, ItemTemplate const* proto, SpellInfo const* spell);
     TC_GAME_API extern WeaponFitsSpellFn WeaponFitsSpell;
+
+    // Spell::CheckRange, after the range spell mods: lowers the spell's maximum range (mod_arpg Vow "Gunslinger", m17: shots
+    // fired with a melee weapon reach only Arpg.Vow.GunslingerRange yards - owner 2026-12-04: a melee hunter).
+    using SpellMaxRangeFn = void (*)(Unit* caster, SpellInfo const* spell, float& maxRange);
+    TC_GAME_API extern SpellMaxRangeFn SpellMaxRange;
 }
 
 #endif

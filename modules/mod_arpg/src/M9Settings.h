@@ -98,6 +98,7 @@ namespace Arpg
         int32_t vowReaverMainPct = 85;      // Arpg.Vow.ReaverMainPct (what the main target still takes)
         float vowReaverRadius = 5.0f;       // Arpg.Vow.ReaverRadius
         uint32_t vowReaverMaxTargets = 5;   // Arpg.Vow.ReaverMaxTargets
+        float vowGunslingerRange = 8.0f;    // Arpg.Vow.GunslingerRange (yd: shots fired with a melee weapon reach this far; 0 = normal range)
         int32_t vowChainPct = 40;           // Arpg.Vow.ChainPct (Volley / Arcing: share of the hit on the second enemy)
         float vowChainRadius = 10.0f;       // Arpg.Vow.ChainRadius
         int32_t vowExecuteBelowPct = 30;    // Arpg.Vow.ExecuteBelowPct (target health %)
@@ -299,6 +300,7 @@ namespace Arpg
             vowReaverSplashPct = std::clamp(f.GetInt("Arpg.Vow.ReaverSplashPct", 35), 0, 200);
             vowReaverMainPct = std::clamp(f.GetInt("Arpg.Vow.ReaverMainPct", 85), 0, 200);
             vowReaverRadius = std::clamp(f.GetFloat("Arpg.Vow.ReaverRadius", 5.0f), 1.0f, 20.0f);
+            vowGunslingerRange = std::clamp(f.GetFloat("Arpg.Vow.GunslingerRange", 8.0f), 0.0f, 100.0f);
             vowReaverMaxTargets = uint32_t(std::clamp(f.GetInt("Arpg.Vow.ReaverMaxTargets", 5), 1, 20));
             vowChainPct = std::clamp(f.GetInt("Arpg.Vow.ChainPct", 40), 0, 200);
             vowChainRadius = std::clamp(f.GetFloat("Arpg.Vow.ChainRadius", 10.0f), 1.0f, 40.0f);

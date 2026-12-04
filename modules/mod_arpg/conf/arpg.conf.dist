@@ -626,6 +626,8 @@ Arpg.Vow.ReaverSplashPct = 35
 Arpg.Vow.ReaverMainPct = 85
 Arpg.Vow.ReaverRadius = 5
 Arpg.Vow.ReaverMaxTargets = 5
+#    Gunslinger: shots fired with a melee weapon reach GunslingerRange yd (owner 2026-12-04: a melee hunter; 0 = the shot's own range)
+Arpg.Vow.GunslingerRange = 8
 #    Volley (ranged hits) / Arcing (single-target spells): the hit jumps to a second enemy within ChainRadius yd for ChainPct %
 Arpg.Vow.ChainPct = 40
 Arpg.Vow.ChainRadius = 10

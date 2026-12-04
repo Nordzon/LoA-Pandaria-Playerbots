@@ -16,7 +16,7 @@ numbers in `arpg.conf` (`Arpg.Vow.*`).
 | 3 | **Juggernaut** | +30% armor, crowd control on you lasts half as long | -20% damage done, -10% movement speed | bull rush |
 | 4 | **Reaver** | your weapon hits (melee and shots) splash 35% of their damage to enemies within 5 yards of the target (up to 5) | -15% damage to the main target | Whirlwind |
 | 5 | **Volley** | ranged hits and shots chain to a second enemy within 10 yards for 40% | -15% damage done, -10% movement speed | moon glaive |
-| 6 | **Gunslinger** | abilities that need a bow, gun or crossbow (all Hunter shots) work with your melee weapon and use its damage; Auto Shot excluded | -15% haste | rifle |
+| 6 | **Gunslinger** | abilities that need a bow, gun or crossbow (all Hunter shots) work with your melee weapon and use its damage, but then reach only 8 yards (`Arpg.Vow.GunslingerRange`); Auto Shot excluded | -15% haste | rifle |
 | 7 | **Bloodbound** | 10% of all damage you deal heals you | heals from others restore 30% less (your own heals, potions and leech are untouched) | soul leech |
 | 8 | **Tumbler** | skill **Roll** for any class: a short roll (half the Monk's), then **Tumbler's Burst** +40% movement speed for 3 seconds | -10% maximum health | Roll |
 | 9 | **Warden** | skill **Shackle** (Hammer of Justice) for any class: 3-second stun; every stun, root, snare and fear you cast lasts 50% longer | -15% damage done | Hammer of Justice |

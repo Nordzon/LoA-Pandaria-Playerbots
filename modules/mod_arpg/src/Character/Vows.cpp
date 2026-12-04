@@ -1040,6 +1040,26 @@ namespace Arpg::Character
         return MechsOf(owner).count("gunslinger") > 0;
     }
 
+    // ArpgHooks::SpellMaxRange: Gunslinger shots fired with a melee weapon reach only Arpg.Vow.GunslingerRange yards (owner
+    // 2026-12-04: "a melee hunter"). With a bow / gun / crossbow in hand the shot keeps its own range.
+    static void SpellMaxRangeHook(Unit* caster, SpellInfo const* si, float& maxRange)
+    {
+        if (!caster || !si || caster->GetTypeId() != TYPEID_PLAYER || si->Id == 75 || si->EquippedItemClass != ITEM_CLASS_WEAPON)
+            return;
+        uint32 const mask = uint32(si->EquippedItemSubClassMask);
+        if (!(mask & RangedOnlyMask) || (mask & ~RangedOnlyMask & ~(1u << ITEM_SUBCLASS_WEAPON_WAND)))
+            return;                                         // not a shot that needs a ranged weapon
+        float const range = sArpgConfig.Get().m9.vowGunslingerRange;
+        if (range <= 0.0f || maxRange <= range)
+            return;
+        Player* p = caster->ToPlayer();
+        Item* weapon = p->GetWeaponForAttack(RANGED_ATTACK);   // MoP: the main-hand slot
+        if (!weapon || ((1u << weapon->GetTemplate()->SubClass) & (RangedOnlyMask | (1u << ITEM_SUBCLASS_WEAPON_WAND))))
+            return;                                         // a real ranged weapon: normal range
+        if (MechsOf(p).count("gunslinger"))
+            maxRange = range;
+    }
+
     // ArpgHooks::SwingWhileCasting: Battle Caster swings while casting / channelling and keeps its swing timer after casts.
     static bool SwingWhileCastingHook(Unit* unit)
     {
@@ -1057,6 +1077,7 @@ namespace Arpg::Character
         ArpgHooks::SwingWhileCasting = &SwingWhileCastingHook;
         ArpgHooks::HitDealt = &HitDealtHook;
         ArpgHooks::WeaponFitsSpell = &WeaponFitsSpellHook;
+        ArpgHooks::SpellMaxRange = &SpellMaxRangeHook;
         g_prevCastTime = ArpgHooks::CastTime;   // the monster mechanics' hook (installed earlier) keeps running
         ArpgHooks::CastTime = &CastTimeHook;
     }

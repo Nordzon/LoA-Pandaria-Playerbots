@@ -331,7 +331,7 @@
 ? vow plaguebearer spell=589 spread=[1-2]
 
 # --- Gunslinger: Arcane Shot (needs a bow / gun / crossbow) with a sword in the main hand - refused without the Vow,
-# fires with it (the shot uses the sword's damage).
+# fires with it (the shot uses the sword's damage). Shots with a melee weapon reach only Arpg.Vow.GunslingerRange (8 yd).
 > .arpg test equip Arpgtest 25
 ? ok
 > .arpg vow set Arpgtest 1 2 force
@@ -342,7 +342,7 @@
 > .arpg test events Arpgtest clear
 ? ok
 > .arpg vow cast Arpgtest 3044 nearest 49871 strict
-? cast spell=3044 .* fits=0
+? cast spell=3044 .* fits=0 .* gun_range=40\.0
 ~ 1500
 > .arpg test events Arpgtest
 ! vow spellhook spell=3044
@@ -353,7 +353,7 @@
 > .arpg test events Arpgtest clear
 ? ok
 > .arpg vow cast Arpgtest 3044 nearest 49871 strict
-? cast spell=3044 .* fits=1
+? cast spell=3044 .* fits=1 .* gun_range=8\.0
 ~ 1500
 > .arpg test events Arpgtest
 ? vow spellhook spell=3044

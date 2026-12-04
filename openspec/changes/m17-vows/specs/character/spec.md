@@ -34,12 +34,17 @@ second enemy; both SHALL lower the damage of the original hit by their price.
 - THEN the target takes 850 and each of the other two takes 35% of the hit
 
 ### Requirement: Gunslinger
-With Gunslinger, abilities that require a ranged weapon SHALL work with a melee weapon, using its damage, up to 20 yd;
+With Gunslinger, abilities that require a ranged weapon SHALL work with a melee weapon, using its damage, up to
+`Arpg.Vow.GunslingerRange` yards (owner 2026-12-04: 8, a melee hunter; with a real ranged weapon the normal range);
 Auto Shot SHALL not be available.
 
 #### Scenario: Hunter with a two-hander
-- WHEN a hunter with Gunslinger and a two-handed axe casts Arcane Shot at a monster 15 yd away
+- WHEN a hunter with Gunslinger and a two-handed axe casts Arcane Shot at a monster 5 yd away
 - THEN the shot fires and its damage comes from the axe
+
+#### Scenario: Out of reach
+- WHEN the same hunter casts Arcane Shot at a monster 20 yd away
+- THEN the cast fails with "Out of range"
 
 ### Requirement: Bloodbound
 Bloodbound SHALL heal the character for a share of all damage they deal and SHALL lower healing they receive from others,
