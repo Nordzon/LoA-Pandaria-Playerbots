@@ -42,8 +42,8 @@ namespace Arpg::Character
     // A one-line text per slot for the companion / .vow.
     std::vector<std::string> VowSummary(Player* player);
     // m17b: the Vow window's hidden lines (ArpgUI Vows.lua):
-    //   ARPGV|head|slots|vow1|vow2|minLevel|secondLevel|level|wait1|wait2|inCombat
-    //   ARPGV|vow|id|category|spell|allowed|why|name|boon|price      ...      ARPGV|end
+    //   ARPGO|head|slots|vow1|vow2|minLevel|secondLevel|level|wait1|wait2|inCombat
+    //   ARPGO|vow|id|category|spell|allowed|why|name|boon|price      ...      ARPGO|end
     std::vector<std::string> VowWindowData(Player* player);
 }
 

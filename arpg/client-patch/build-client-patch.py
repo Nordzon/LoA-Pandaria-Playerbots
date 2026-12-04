@@ -598,14 +598,16 @@ VOW_SPELLS_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vow_
 
 def append_dbc_records(src_path, out_path, records):
     """Copies a WDBC file and appends whole records. records: [(row as uint32 list, {field index: text})]; texts are added
-    to the string block. Ids already in the file are skipped (ids must be new)."""
+    to the string block. Ids already in the file are skipped (ids must be new and above the file's own ids)."""
     d = open(src_path, 'rb').read()
     magic, n, f, sz, ssz = struct.unpack('<4s4I', d[:20])
     recs = bytearray(d[20:20 + n * sz])
     strings = bytearray(d[20 + n * sz:])
     existing = {struct.unpack_from('<I', recs, i * sz)[0] for i in range(n)}
     added = 0
-    for row, texts in records:
+    # Sorted by id: the client looks DBC rows up by binary search, so a row out of order makes every later id resolve to a
+    # neighbour (2026-12-04: Tumbler's Burst 910120 after 910144 shifted Flanker's name and tooltip to Overdrive's).
+    for row, texts in sorted(records, key=lambda r: r[0][0]):
         if row[0] in existing:
             continue
         row = list(row)

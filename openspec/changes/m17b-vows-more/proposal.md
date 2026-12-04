@@ -46,7 +46,7 @@ hook PowerGain, runes via RuneRegenRate.
 ### Slice 3: Vow window (addon ArpgUI)
 The companion's "Vows" option opens a window (like the Workbench): both slots, a tab per group (General, Healer, Damage over
 time, Mana, Mechanics), each Vow with icon, boon, price; Vows the character cannot take are greyed with the reason ("needs
-mana", "slot 2 opens at level 80"); Swear / Give up buttons. Messages `ARPGV|...` (server -> addon), `.vow ui ...` commands back.
+mana", "slot 2 opens at level 80"); Swear / Give up buttons. Messages `ARPGO|...` (ARPGV is the loot preview) (server -> addon), `.vow ui ...` commands back.
 The gossip pages stay as a fallback (grouped, so no page passes the 64-item gossip limit).
 
 ## Out of scope

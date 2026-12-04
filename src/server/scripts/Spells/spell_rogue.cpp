@@ -27,6 +27,7 @@
 #include "SpellHistory.h"
 #include "spell_common.h"
 #include "Random.h"
+#include "ArpgHooks.h"   // ARPG: m17b Flanker (Ambush)
 
 enum RogueSpells
 {
@@ -2645,7 +2646,8 @@ class spell_rog_cloak_and_dagger : public SpellScript
             }
         }
         else if (GetSpellInfo()->Id == SPELL_ROGUE_AMBUSH)
-            if (GetExplTargetUnit() && GetExplTargetUnit()->HasInArc(M_PI, GetCaster()))
+            if (GetExplTargetUnit() && GetExplTargetUnit()->HasInArc(M_PI, GetCaster())
+                && !(ArpgHooks::IgnoreBehind && ArpgHooks::IgnoreBehind(GetCaster(), GetSpellInfo())))   // ARPG: m17b Flanker
                 return SPELL_FAILED_NOT_BEHIND;
 
         return SPELL_CAST_OK;

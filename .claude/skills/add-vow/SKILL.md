@@ -72,3 +72,6 @@ numbers live in SQL / `arpg.conf`, never in code. Catalogue + recorded ideas: `o
 - `arpg_vow.requires` ('mana' / 'no_mana') hides a Vow in the window and the companion and refuses it (force skips it).
   The C++ field is `requirement` (`requires` is a C++20 keyword).
 - The Vow window (ArpgUI `Vows.lua`) reads `.vow data`; categories = tabs (`arpg_vow.category`).
+- **Client DBC rows must be appended sorted by id** (build-client-patch.py `append_dbc_records` sorts now): the client
+  binary-searches Spell.dbc, so one row out of order shifts every later Vow's name / tooltip to a neighbour's
+  (2026-12-04: Flanker showed Overdrive's text).

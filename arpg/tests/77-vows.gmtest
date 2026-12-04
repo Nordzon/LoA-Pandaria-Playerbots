@@ -381,10 +381,26 @@
 ? ok Arpgtest slot=1 vow=32 name=Spellstride
 > .arpg vow info Arpgtest
 ? auras=910134:-15/-15,910151:100 \| ext_heal=0 \| battle_caster=0 \| mech=spellstride
+# Flanker: Backstab (53, server rule "behind the target") into the face of a monster that attacks you - refused without it.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 1 aggro
+? spawned=1
+~ 1500
+> .arpg vow cast Arpgtest 53 nearest 49871
+? cast spell=53
+> .arpg test events Arpgtest
+! vow spellhook spell=53
 > .arpg vow set Arpgtest 1 33 force
 ? ok Arpgtest slot=1 vow=33 name=Flanker
 > .arpg vow info Arpgtest
 ? auras=910135:-10 \| ext_heal=0 \| battle_caster=0 \| mech=flanker
+> .arpg test events Arpgtest clear
+? ok
+> .arpg vow cast Arpgtest 53 nearest 49871
+? cast spell=53
+> .arpg test events Arpgtest
+? vow spellhook spell=53
 > .arpg vow set Arpgtest 1 35 force
 ? ok Arpgtest slot=1 vow=35 name=Overdrive
 > .arpg vow info Arpgtest
@@ -439,11 +455,11 @@
 
 # --- m17b slice 3: the Vow window's data (slots, every Vow, allowed or why not).
 > .arpg vow data Arpgtest
-? ARPGV\|head\|2\|34\|\d+\|20\|80\|80\|
-? ARPGV\|vow\|12\|general\|910112\|1\|\|Pyre\|
-? ARPGV\|vow\|30\|mana\|910132\|0\|needs a spec that uses mana\|Ascetic\|
-? ARPGV\|vow\|32\|mechanic\|910134\|1\|\|Spellstride\|
-? ARPGV\|end
+? ARPGO\|head\|2\|34\|\d+\|20\|80\|80\|
+? ARPGO\|vow\|12\|general\|910112\|1\|\|Pyre\|
+? ARPGO\|vow\|30\|mana\|910132\|0\|needs a spec that uses mana\|Ascetic\|
+? ARPGO\|vow\|32\|mechanic\|910134\|1\|\|Spellstride\|
+? ARPGO\|end
 
 # --- Give both up: every aura and line is gone again.
 > .arpg vow set Arpgtest 2 0 force

@@ -1474,7 +1474,7 @@ namespace Arpg::Character
         Sworn const s = SwornOf(player);
         uint64 const now = uint64(time(nullptr));
         std::vector<std::string> out;
-        out.push_back("ARPGV|head|" + std::to_string(Slots(player)) + "|" + std::to_string(s.vow[0]) + "|" + std::to_string(s.vow[1]) +
+        out.push_back("ARPGO|head|" + std::to_string(Slots(player)) + "|" + std::to_string(s.vow[0]) + "|" + std::to_string(s.vow[1]) +
             "|" + std::to_string(m9.vowMinLevel) + "|" + std::to_string(m9.vowSecondSlotLevel) + "|" + std::to_string(player->GetLevel()) +
             "|" + std::to_string(Core::VowSwitchWait(now, s.switchedAt[0], m9.vowSwitchCooldownS)) +
             "|" + std::to_string(Core::VowSwitchWait(now, s.switchedAt[1], m9.vowSwitchCooldownS)) + "|" + (player->IsInCombat() ? "1" : "0"));
@@ -1485,11 +1485,11 @@ namespace Arpg::Character
                 continue;
             std::string why;
             bool const ok = VowAllowedFor(player, v, why);
-            out.push_back("ARPGV|vow|" + std::to_string(v.id) + "|" + (v.category.empty() ? "general" : v.category) + "|" +
+            out.push_back("ARPGO|vow|" + std::to_string(v.id) + "|" + (v.category.empty() ? "general" : v.category) + "|" +
                 std::to_string(v.spell) + "|" + (ok ? "1" : "0") + "|" + clean(why) + "|" + clean(v.name) + "|" + clean(v.boon) + "|" +
                 clean(v.price));
         }
-        out.push_back("ARPGV|end");
+        out.push_back("ARPGO|end");
         return out;
     }
 

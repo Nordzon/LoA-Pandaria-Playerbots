@@ -505,7 +505,7 @@ namespace
             {
                 // m17b: ArpgUI opens the Vow window on this hidden line (and closes this page); without the add-on the
                 // gossip pages below still work.
-                ChatHandler(player->GetSession()).SendSysMessage("ARPGV|open");
+                ChatHandler(player->GetSession()).SendSysMessage("ARPGO|open");
                 int const slots = Arpg::Character::VowSlots(player);
                 std::vector<std::string> const lines = Arpg::Character::VowSummary(player);
                 for (int i = 0; i < slots && i < 2; ++i)

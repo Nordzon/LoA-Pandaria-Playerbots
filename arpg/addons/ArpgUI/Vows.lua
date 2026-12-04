@@ -1,9 +1,9 @@
 -- Vow window (change m17b-vows-more, owner 2026-12-04: "a nice UI that opens when you click the option in the pet").
--- The companion's "Vows (powers with a price)" sends "ARPGV|open"; the window closes the gossip page, asks ".vow data" and
+-- The companion's "Vows (powers with a price)" sends "ARPGO|open"; the window closes the gossip page, asks ".vow data" and
 -- shows the server's hidden lines:
---   ARPGV|head|slots|vow1|vow2|minLevel|secondLevel|level|wait1|wait2|inCombat
---   ARPGV|vow|id|category|spell|allowed|why|name|boon|price
---   ARPGV|end            ARPGV|result|ok|text
+--   ARPGO|head|slots|vow1|vow2|minLevel|secondLevel|level|wait1|wait2|inCombat
+--   ARPGO|vow|id|category|spell|allowed|why|name|boon|price
+--   ARPGO|end            ARPGO|result|ok|text
 -- Swear = ".vow swear <slot> <id>", give up = ".vow swear <slot> 0" (the server answers with a result and fresh data).
 -- /vows opens it by hand.
 
@@ -23,7 +23,7 @@ local state = { slots = 0, vow = { 0, 0 }, minLevel = 20, secondLevel = 80, leve
 local function Send(cmd) SendChatMessage(cmd, "SAY") end
 
 local frame = CreateFrame("Frame", "ArpgVowFrame", UIParent)
-frame:SetSize(620, 520)
+frame:SetSize(620, 560)
 frame:SetPoint("CENTER", 0, 20)
 frame:SetFrameStrata("DIALOG")
 frame:SetBackdrop({
@@ -141,7 +141,7 @@ local swear = {}
 for i = 1, 2 do
     local b = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     b:SetSize(150, 24)
-    b:SetPoint("BOTTOMLEFT", 22 + (i - 1) * 158, 40)
+    b:SetPoint("BOTTOMLEFT", 22 + (i - 1) * 158, 44)
     b:SetText("Swear in slot " .. i)
     b:SetScript("OnClick", function()
         if state.selected then Send(".vow swear " .. i .. " " .. state.selected) end
@@ -149,7 +149,7 @@ for i = 1, 2 do
     swear[i] = b
 end
 local result = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-result:SetPoint("BOTTOMLEFT", 24, 18)
+result:SetPoint("BOTTOMLEFT", 24, 22)
 result:SetWidth(570)
 result:SetJustifyH("LEFT")
 local hint = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
@@ -248,7 +248,9 @@ local function Open()
 end
 
 ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
-    if string.sub(msg, 1, 6) ~= "ARPGV|" then return false end
+    local tag = string.sub(msg, 1, 6)
+    if tag ~= "ARPGO|" and tag ~= "ARPGV|" then return false end   -- ARPGV: servers built before the prefix fix
+    if tag == "ARPGV|" and string.match(msg, "^ARPGV|%d") then return false end   -- a loot preview line
     local p = { strsplit("|", msg) }
     local kind = p[2]
     if kind == "open" then

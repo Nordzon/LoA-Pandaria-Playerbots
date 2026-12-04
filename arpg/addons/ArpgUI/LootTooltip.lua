@@ -48,7 +48,8 @@ end)
 ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
     if string.sub(msg, 1, 6) ~= "ARPGV|" then return false end
     local item, suffix, lines = msg:match("^ARPGV|(%d+)|(%-?%d+)|(.*)$")
-    if item then preview[item .. ":" .. suffix] = lines end
+    if not item then return false end   -- not a loot preview line (servers before m17b sent the Vow window's lines as ARPGV too)
+    preview[item .. ":" .. suffix] = lines
     -- The answer can arrive after the mouse is already on a loot button: redraw that tooltip.
     local owner = GameTooltip:IsShown() and GameTooltip:GetOwner()
     if owner and owner.slot and owner:GetScript("OnEnter") then owner:GetScript("OnEnter")(owner) end

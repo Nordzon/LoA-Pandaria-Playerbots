@@ -1257,7 +1257,7 @@ public:
         return true;
     }
 
-    // .vow data   (player, ArpgUI Vow window) the hidden ARPGV lines: slots and every Vow (allowed or why not)
+    // .vow data   (player, ArpgUI Vow window) the hidden ARPGO lines: slots and every Vow (allowed or why not)
     static bool HandleMyVowData(ChatHandler* handler, char const* /*args*/)
     {
         Player* p = Me(handler);
@@ -1286,7 +1286,7 @@ public:
         for (char& ch : text)
             if (ch == '|')
                 ch = '/';
-        handler->PSendSysMessage("ARPGV|result|%u|%s", ok ? 1u : 0u, text.c_str());
+        handler->PSendSysMessage("ARPGO|result|%u|%s", ok ? 1u : 0u, text.c_str());
         for (std::string const& line : Arpg::Character::VowWindowData(p))
             handler->SendSysMessage(line.c_str());
         return true;
