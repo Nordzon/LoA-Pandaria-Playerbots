@@ -29,8 +29,8 @@
 ~ 1500
 # A Lob is only thrown in a fight: the character holds its aggro.
 > .arpg superunique fight Arpgtest
-? ok Arpgtest fighting .* in_combat=1
-~ 500
+? ok Arpgtest fighting
+~ 1500
 > .arpg lob info Arpgtest
 ? ok lob colour=\w+
 

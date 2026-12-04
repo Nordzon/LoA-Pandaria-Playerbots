@@ -345,6 +345,10 @@ Arpg.Mechanic.Reduction = 1
 Arpg.Superunique.CcReduction = "70,90,99"
 Arpg.Superunique.CcWindowMs = 10000
 
+# --- Hearthstone (change m21-hearthstone, owner 2026-12-05) -----------------------------------------------------
+#    Cooldown in seconds after a Hearthstone (6948 / spell 8690) cast; 0 = the stock 30 minutes. The client timer follows.
+Arpg.Hearthstone.CooldownSec = 60
+
 # --- Warlock tank (change m20-warlock-tank, owner 2026-12-04) -----------------------------------------------------
 #    While Dark Apotheosis is up the warlock has "Demonic Hide": this many % less chance to be critically hit by any attack
 #    (the passive every other tank spec has: Thick Hide, Sturdy Ox, Unwavering Sentinel, Guarded by the Light, Blood Presence).
@@ -371,7 +375,9 @@ Arpg.Lob.PetPct = 50
 Arpg.Lob.ScanMs = 500
 Arpg.Lob.Missile = "910200,910201,910202,910203,910204,910205"
 Arpg.Lob.Debuff = "910210,910211,910212,910213,910214,910215"
-Arpg.Lob.Art = "37615,30129,72217,56359,36946,6535"
+#    Owner 2026-12-05 picked in game: Toxic Slime, Charred Earth, Frost Trap, Consuming Darkness, Holy Word: Sanctuary, Lightning Cloud
+#    (Death and Decay and Consecration were too hard to see on the ground).
+Arpg.Lob.Art = "37615,30129,72217,109198,88685,6535"
 Arpg.Lob.ArtRadius = "10,10,10,10,10,10"
 Arpg.Mechanic.Range = 40
 Arpg.Superunique.Scale = 1.4

@@ -30,6 +30,7 @@ invisible and the Demonic Hide buff shows a blank name.
    Suppression, Dark Apotheosis...): e.g. a 900 hit with two -20% effects -> 576.
 4. Small ground skills cast 2.5 s (was 2 s): easier to walk out.
 5. Warlock: Dark Apotheosis gives **Demonic Hide** (6% less chance to be crit, like the other tanks); it goes when you drop it.
+7. Hearthstone: cooldown 1 minute (m21; the button shows it too).
 6. Potions: the tooltip no longer has the contradicting "ARPG: heals 10%" line (the green "Use:" 25% is right).
 > Result:
 

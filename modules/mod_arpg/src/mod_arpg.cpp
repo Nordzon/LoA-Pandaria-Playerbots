@@ -1,5 +1,6 @@
 // mod_arpg entry point: Pandaria ARPG layer (see docs/SPEC.md). Called by the generated modules/ModulesLoader.cpp.
 #include "Character/WarlockTank.h"
+#include "Character/Hearthstone.h"
 #include "Items/Stacks.h"
 #include "Items/Binding.h"
 #include "Character/AccountProfessions.h"
@@ -117,6 +118,7 @@ void AddSC_mod_arpg()
     Arpg::Monsters::InstallChampions();
     Arpg::Monsters::InstallSuperuniques();
     Arpg::Monsters::InstallMechanics();   // m13: ground mechanics (cast-time hook, carrier spell script)
+    Arpg::Character::InstallHearthstone();  // m21: Hearthstone cooldown 1 min
     Arpg::Character::InstallWarlockTank();  // m20: Dark Apotheosis gets the tanks' crit passive (Demonic Hide)
     Arpg::Loot::InstallPotions();
     Arpg::Paragon::InstallParagon();

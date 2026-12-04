@@ -222,7 +222,9 @@ namespace
         }
         float const x = p->GetPositionX(), y = p->GetPositionY(), z = GroundZ(p, x, y, p->GetPositionZ());
         float const dist = c->GetExactDist2d(p);
-        c->CastSpell(Position(x, y, z), missile, TRIGGERED_FULL_MASK);
+        // A normal (not triggered) instant cast: the client draws no missile for a triggered one (the go packet is either not
+        // sent - our spells have no visual in the server's tables - or flagged "pending"). Owner 2026-12-05: "no missiles at all".
+        c->CastSpell(Position(x, y, z), missile, TRIGGERED_NONE);
         uint64 const suRaw = c->GetGUID().GetRawValue();
         {
             std::lock_guard<std::mutex> l(g_lock);
@@ -333,7 +335,7 @@ namespace Arpg::Monsters
         h->SetFaction(35);
         uint32 const delay = SpellDelayMs(missile, h->GetExactDist2d(x, y));
         if (missile)
-            h->CastSpell(Position(x, y, z), missileSpell, TRIGGERED_FULL_MASK);
+            h->CastSpell(Position(x, y, z), missileSpell, TRIGGERED_NONE);   // not triggered: see Throw
         if (artSpell)
             h->Schedule(Milliseconds(delay), [artSpell, artRadius, x, y, z](Unit* u)
             {

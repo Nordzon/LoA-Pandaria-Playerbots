@@ -4,7 +4,7 @@
       one colour per Superunique, two pools fine, pets half)
 - [x] 2 Core: LobColourFor (theme from name / creature type), LobDue, InsideCircle + unit tests
 - [x] 3 Preview: `.arpg lob preview <char> <missileSpell> <artSpell> [artRadius]` (any existing spell, helper 15 yd away)
-- [ ] 4 Owner picks the missile + pool look per colour in game -> numbers into arpg.conf
+- [x] 4 Owner picked the pool looks in game (2026-12-05): Toxic Slime, Charred Earth, Frost Trap, Consuming Darkness, Holy Word: Sanctuary, Lightning Cloud -> Arpg.Lob.Art
 - [ ] 5 Spells: gen_lob_spells.py (6 missiles 910200-910205 fixed flight, 6 debuffs 910210-910215), SQL + lob_spells.json,
       build-client-patch.py reads every *_spells.json; install patch (WoW closed)
 - [x] 6 Lob runtime: timer per Superunique, throw, pools (AreaTrigger art), enter / leave scan, DoT + effect, pets half,
