@@ -193,7 +193,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
-- 2026-12-04 07:20 Moyrok (Worgen DK, guid 1081) set up: level 20, Darkshire (spot darkshire-fm), mail 2H + two 1H + strength mail + 50g, 34 Alliance flight paths; spots saved in sql 2026_12_04_00; OWNER-CHECKS AZ.
+- 2026-12-04 07:06 Moyrok (Worgen DK, guid 1081) set up: level 20, Darkshire (spot darkshire-fm), mail 2H + two 1H + strength mail + 50g, 34 Alliance flight paths; spots saved in sql 2026_12_04_00; OWNER-CHECKS AZ.
 - 2026-12-04 07:04 Nordok (Orc hunter, guid 1076) set up for Gunslinger: level 20, Splintertree Post (spot splintertree-fm), mail 2H axes + agility leather + 50g, Lorida's Horde flight paths; OWNER-CHECKS AY.
 - 2026-12-04 03:18 m17-vows Gunslinger: core hook WeaponFitsSpell (Item.cpp), ranged damage mirrors the melee weapon, client patch widening; test tool .arpg vow cast (target entry, strict, facing); full run ALL OK 03:17; committed, pushed.
 - 2026-12-04 02:31 m17-vows overnight: Tumbler, Warden, Reaver, Volley, Arcing, Executioner, Pyre, Momentum, Unstoppable, Packleader, Echo, Phalanx, 6 healer + 5 DoT Vows, bots with Vows, core hook HitDealt, docs/VOWS.md, skill add-vow; committed, pushed.
