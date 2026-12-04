@@ -16,6 +16,11 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## AY. New 2026-12-04 - Gunslinger on Nordok (Orc hunter, level 20, Splintertree Post, Ashenvale)
+1. Nordok's mail (companion > Mailbox): Reef Axe (blue, 3.6 speed) and Slayer's Battle Axe (green, agility), 7 agility leather pieces, 50 gold. Equip the Reef Axe (it replaces the bow).
+2. Companion > Vows > Vow 1 > **Gunslinger** (rifle icon, -15% haste).
+3. Arcane Shot / Steady Shot / Concussive Shot work with the axe and hit as hard as the axe; Auto Shot stays off. Optional: Reaver in slot 2 is level 80 only.
+
 ## AX. New 2026-12-04 (overnight) - all the Vows (list: docs/VOWS.md); client patch reinstalled
 1. Companion > Vows: 28 Vows to pick from, each with its own buff (name, icon, tooltip with boon and price).
 2. Try a few in play: Tumbler (you get Roll: short roll + speed burst), Warden (you get Hammer of Justice as Shackle), Reaver / Arcing
