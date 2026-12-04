@@ -11,6 +11,32 @@ namespace Arpg::Core
         return 1;
     }
 
+    bool SpecUsesMana(int cls, uint32_t spec)
+    {
+        switch (cls)
+        {
+            case 1: case 3: case 4: case 6:     // Warrior, Hunter, Rogue, Death Knight
+                return false;
+            case 11:                            // Druid: Feral, Guardian spend energy / rage
+                return spec != 103 && spec != 104;
+            case 10:                            // Monk: only Mistweaver
+                return spec == 270;
+            default:                            // Paladin, Priest, Shaman, Mage, Warlock
+                return true;
+        }
+    }
+
+    bool VowAllowed(std::string const& req, int cls, uint32_t spec)
+    {
+        if (req.empty())
+            return true;
+        if (req == "mana")
+            return SpecUsesMana(cls, spec);
+        if (req == "no_mana")
+            return !SpecUsesMana(cls, spec);
+        return false;
+    }
+
     uint32_t VowSwitchWait(uint64_t now, uint64_t lastSwitch, uint32_t cooldown)
     {
         if (!lastSwitch || now >= lastSwitch + cooldown)

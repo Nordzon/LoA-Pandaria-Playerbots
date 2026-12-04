@@ -65,3 +65,15 @@ make the crowd control the character applies last longer. Both skills SHALL be r
 #### Scenario: Mage with Warden
 - WHEN a Mage with Warden casts Frost Nova
 - THEN the root lasts 50% longer, and Shackle stuns a single target for 3 seconds
+
+### Requirement: Zealot heals others only
+Zealot SHALL turn 40% of the damage the character deals into healing on the most injured other group member within 40 yards;
+it SHALL never heal the character itself (owner 2026-12-04: healing yourself made a character unkillable solo).
+
+#### Scenario: Solo
+- WHEN a Hunter with Zealot and no group hits a monster while hurt
+- THEN nobody is healed; the Hunter's health does not go up from the hits
+
+#### Scenario: In a group
+- WHEN a Priest with Zealot deals 1000 damage and a group member within 40 yards is hurt
+- THEN that member (the most injured one besides the Priest) is healed for up to 400

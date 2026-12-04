@@ -592,6 +592,20 @@ namespace
                                     lowest = m;
                     Heal(p, lowest, PctOf(damage, at), 0);
                 }
+                // Zealot Vow: the most injured OTHER group member within 40 yd (solo: nobody - owner 2026-12-04, healing
+                // yourself for 40% of every hit made a character unkillable).
+                if (int32 aa = t.Get(Effect::AllyAtonementPct))
+                    if (Group* g = p->GetGroup())
+                    {
+                        Player* lowest = nullptr;
+                        for (GroupReference* ref = g->GetFirstMember(); ref; ref = ref->next())
+                            if (Player* m = ref->GetSource())
+                                if (m != p && m->IsAlive() && m->IsInMap(p) && m->GetHealth() < m->GetMaxHealth()
+                                    && p->IsWithinDistInMap(m, 40.0f) && (!lowest || m->GetHealthPct() < lowest->GetHealthPct()))
+                                    lowest = m;
+                        if (lowest)
+                            Heal(p, lowest, PctOf(damage, aa), 0);
+                    }
             }
             if (TotalsOf(victim, t))
             {

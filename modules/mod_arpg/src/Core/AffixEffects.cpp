@@ -31,6 +31,7 @@ namespace Arpg::Core
             { Effect::HealProcNature, "heal_proc_nature" }, { Effect::HealProcHoly, "heal_proc_holy" },
             { Effect::HealNovaFire, "heal_nova_fire" }, { Effect::HealNovaFrost, "heal_nova_frost" },
             { Effect::HealNovaNature, "heal_nova_nature" }, { Effect::HealNovaHoly, "heal_nova_holy" },
+            { Effect::AllyAtonementPct, "ally_atonement_pct" },
         };
     }
 

@@ -25,8 +25,13 @@ namespace Arpg::Character
         std::string name;
         std::string boon;
         std::string price;
+        std::string requirement;   // m17b: '' | 'mana' | 'no_mana' (Core::VowAllowed)
+        std::string category;   // m17b: general | healer | dot | mana | mechanic
+        uint32 spell = 0;       // the Vow's buff (its icon in the Vow window)
     };
     std::vector<VowInfo> AllVows();
+    // m17b: may this character swear that Vow (its requirement)? False + why ("needs a spec that uses mana").
+    bool VowAllowedFor(Player* player, VowInfo const& vow, std::string& why);
     // Slots the character has now (0, 1 or 2) and the Vow in each (0 = none).
     int VowSlots(Player* player);
     uint32 SwornVow(Player* player, int slot);
@@ -36,6 +41,10 @@ namespace Arpg::Character
     std::string DescribeVows(Player* player);
     // A one-line text per slot for the companion / .vow.
     std::vector<std::string> VowSummary(Player* player);
+    // m17b: the Vow window's hidden lines (ArpgUI Vows.lua):
+    //   ARPGV|head|slots|vow1|vow2|minLevel|secondLevel|level|wait1|wait2|inCombat
+    //   ARPGV|vow|id|category|spell|allowed|why|name|boon|price      ...      ARPGV|end
+    std::vector<std::string> VowWindowData(Player* player);
 }
 
 #endif

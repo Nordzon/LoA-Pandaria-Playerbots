@@ -26,6 +26,8 @@ namespace Arpg::Core
         SpellLeechPct, SteadyPct, HealShieldPct,
         HealProcFire, HealProcFrost, HealProcNature, HealProcHoly,
         HealNovaFire, HealNovaFrost, HealNovaNature, HealNovaHoly,
+        // m17-vows Zealot (owner 2026-12-04): like Atonement, but heals only other group members, never the dealer
+        AllyAtonementPct,
         Count
     };
 

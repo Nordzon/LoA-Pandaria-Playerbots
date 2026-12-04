@@ -503,6 +503,9 @@ namespace
             // m17-vows: the sworn Vows; pick a slot, then a Vow (any class, any Vow; 0 = give it up).
             if (action == ACT_VOWS)
             {
+                // m17b: ArpgUI opens the Vow window on this hidden line (and closes this page); without the add-on the
+                // gossip pages below still work.
+                ChatHandler(player->GetSession()).SendSysMessage("ARPGV|open");
                 int const slots = Arpg::Character::VowSlots(player);
                 std::vector<std::string> const lines = Arpg::Character::VowSummary(player);
                 for (int i = 0; i < slots && i < 2; ++i)
@@ -515,8 +518,9 @@ namespace
             {
                 uint32 const slot = action - ACT_VOW_SLOT_BASE;
                 uint32 const cur = Arpg::Character::SwornVow(player, int(slot));
+                std::string why;
                 for (auto const& v : Arpg::Character::AllVows())
-                    if (v.id != cur && v.id < 100)
+                    if (v.id != cur && v.id < 100 && Arpg::Character::VowAllowedFor(player, v, why))
                         AddGossipItemFor(player, GOSSIP_ICON_BATTLE, v.name + ": " + v.boon + " | price: " + v.price, GOSSIP_SENDER_MAIN,
                             ACT_VOW_SET_BASE + slot * 100 + v.id, "Swear " + v.name + "?", 0, false);
                 if (cur)

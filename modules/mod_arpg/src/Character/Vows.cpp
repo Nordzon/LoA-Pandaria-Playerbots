@@ -18,6 +18,7 @@
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "SpellMgr.h"
+#include "SpellHistory.h"
 #include "Timer.h"
 #include "Random.h"
 
@@ -66,7 +67,22 @@ namespace
         std::set<std::string> mech;         // every mechanic of the sworn Vows (reaver, volley, arcing, executioner, ...)
         std::set<uint32> taught;            // skills a Vow taught (given back when the Vow goes, unless the class has them)
         uint32 lastCheck = 0;
+        std::unordered_map<uint64, std::pair<uint32, time_t>> salvo;   // Opening Salvo: enemy -> first hit (getMSTime, unix time)
+        uint32 purifierAt = 0;              // Purifier: getMSTime of the next removal
     };
+
+    uint32 const SpellstrideBase = 910150;  // + class id: the class's "cast while moving" helper (gen_vow_spells.py)
+
+    // Mechanics behind the g_damageVows gate (every damage / power hook checks it first, lock-free).
+    bool IsDamageMechSet(std::set<std::string> const& m)
+    {
+        for (char const* k : { "reaver", "volley", "arcing", "executioner", "pyre", "echo", "packleader", "momentum", "phalanx",
+                               "withering", "lingering", "contagion", "fester", "plaguebearer", "flanker", "salvo", "overdrive",
+                               "ravenous", "soulbond", "restless", "chain_reaction", "bloodmagic" })
+            if (m.count(k))
+                return true;
+        return false;
+    }
 
     std::mutex g_lock;
     std::map<uint32, VowDef> g_defs;
@@ -223,6 +239,8 @@ namespace
             }
             old = g_applied[Key(p)];
         }
+        if (mech.count("spellstride"))     // the class's own "cast while moving" helper (its family = the class's spells)
+            auras[SpellstrideBase + p->GetClass()] = { 100 };
         Arpg::Loot::ApplyEffectLines(p, old.lines, false);
         Arpg::Loot::ApplyEffectLines(p, lines, true);
         std::set<uint32> carriers;
@@ -256,14 +274,8 @@ namespace
         {
             std::lock_guard<std::mutex> l(g_lock);
             Applied& a = g_applied[Key(p)];
-            auto damageMech = [](std::set<std::string> const& m)
-            {
-                return m.count("reaver") || m.count("volley") || m.count("arcing") || m.count("executioner") || m.count("pyre") ||
-                    m.count("echo") || m.count("packleader") || m.count("momentum") || m.count("phalanx") ||
-                m.count("withering") || m.count("lingering") || m.count("contagion") || m.count("fester") || m.count("plaguebearer");
-            };
-            if (damageMech(a.mech) != damageMech(mech))
-                g_damageVows += damageMech(mech) ? 1 : -1;
+            if (IsDamageMechSet(a.mech) != IsDamageMechSet(mech))
+                g_damageVows += IsDamageMechSet(mech) ? 1 : -1;
             auto healMech = [](std::set<std::string> const& m)
             {
                 return m.count("martyr") || m.count("sanctuary") || m.count("overflow") || m.count("guardian") || m.count("fieldmedic");
@@ -291,6 +303,8 @@ namespace
         if (isUnstoppable && !wasUnstoppable)
             p->RemoveAurasWithMechanic((1 << MECHANIC_SNARE) | (1 << MECHANIC_ROOT));
         GunslingerDamage(p, mech.count("gunslinger") > 0);
+        if (p->GetClass() == CLASS_DEATH_KNIGHT)
+            p->UpdateRuneRegen();           // Overdrive: rune refresh speed (ArpgHooks::RuneRegenRate)
     }
 
     void Forget(Player* p)
@@ -311,9 +325,7 @@ namespace
         if (it != g_applied.end())
         {
             auto const& m = it->second.mech;
-            if (m.count("reaver") || m.count("volley") || m.count("arcing") || m.count("executioner") || m.count("pyre") ||
-                m.count("echo") || m.count("packleader") || m.count("momentum") || m.count("phalanx") ||
-                m.count("withering") || m.count("lingering") || m.count("contagion") || m.count("fester") || m.count("plaguebearer"))
+            if (IsDamageMechSet(m))
                 --g_damageVows;
             if (m.count("martyr") || m.count("sanctuary") || m.count("overflow") || m.count("guardian") || m.count("fieldmedic"))
                 --g_healVows;
@@ -371,6 +383,41 @@ namespace
             if (Arpg::Character::SetVow(bot, i, v, true, out))
                 s.vow[size_t(i)] = v;
         }
+    }
+
+    // Purifier: every Arpg.Vow.PurifierMs one harmful magic / curse / poison / disease effect on the character comes off.
+    void Purify(Player* player)
+    {
+        uint32 const now = getMSTime();
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = g_applied.find(Key(player));
+            if (it == g_applied.end() || int32(now - it->second.purifierAt) < 0)
+                return;
+        }
+        uint32 spell = 0;
+        ObjectGuid caster;
+        for (auto const& kv : player->GetAppliedAuras())
+        {
+            AuraApplication const* app = kv.second;
+            SpellInfo const* si = app->GetBase()->GetSpellInfo();
+            if (app->IsPositive() || si->IsPassive() || app->GetBase()->GetDuration() == -1)
+                continue;
+            if (si->Dispel == DISPEL_MAGIC || si->Dispel == DISPEL_CURSE || si->Dispel == DISPEL_DISEASE || si->Dispel == DISPEL_POISON)
+            {
+                spell = si->Id;
+                caster = app->GetBase()->GetCasterGUID();
+                break;
+            }
+        }
+        if (!spell)
+            return;
+        player->RemoveAurasDueToSpell(spell, caster);
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            g_applied[Key(player)].purifierAt = now + sArpgConfig.Get().m9.vowPurifierMs;
+        }
+        Rec(player, "vow purifier removed=" + std::to_string(spell));
     }
 
     class ArpgVowPlayerScript : public PlayerScript
@@ -487,8 +534,11 @@ namespace
                 if (!ok)
                     SetBuff(player, w.first, w.second);
             }
-            if (MechsOf(player).count("gunslinger"))
+            std::set<std::string> const mech = MechsOf(player);
+            if (mech.count("gunslinger"))
                 GunslingerDamage(player, true);   // after a weapon swap
+            if (mech.count("purifier"))
+                Purify(player);
         }
     };
 
@@ -565,6 +615,50 @@ namespace
         auto const& c = sArpgConfig.Get().m9;
         int32 pct = target->GetHealthPct() < float(c.vowExecuteBelowPct) ? c.vowExecuteBonusPct : c.vowExecuteAbovePct;
         return std::max<int64>(0, damage * (100 + pct) / 100);
+    }
+
+    // Opening Salvo: +SalvoPct % to an enemy for SalvoMs after the character's first hit on it, SalvoAfterPct % later.
+    // dotApplied (unix time, 0 = a direct hit): a DoT keeps the bonus of the moment it was cast (MoP DoTs snapshot).
+    int64 SalvoScaled(std::set<std::string> const& m, Unit* attacker, Unit* target, int64 d, time_t dotApplied = 0)
+    {
+        if (!m.count("salvo") || !target)
+            return d;
+        auto const& c = sArpgConfig.Get().m9;
+        uint32 const nowMs = getMSTime();
+        time_t const nowS = time(nullptr);
+        bool early = true;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = g_applied.find(attacker->GetGUID().GetCounter());
+            if (it == g_applied.end())
+                return d;
+            auto& map = it->second.salvo;
+            if (map.size() > 300)           // forget enemies first hit more than a minute ago
+                for (auto e = map.begin(); e != map.end();)
+                    e = nowS - e->second.second > 60 ? map.erase(e) : std::next(e);
+            auto f = map.find(target->GetGUID().GetRawValue());
+            if (f == map.end())
+                map[target->GetGUID().GetRawValue()] = { nowMs, nowS };
+            else if (dotApplied)
+                early = int64(dotApplied - f->second.second) * 1000 < int64(c.vowSalvoMs);
+            else
+                early = getMSTimeDiff(f->second.first, nowMs) < c.vowSalvoMs;
+        }
+        return std::max<int64>(0, d * (100 + (early ? c.vowSalvoPct : c.vowSalvoAfterPct)) / 100);
+    }
+
+    bool EliteOrBoss(Unit* u)
+    {
+        Creature* c = u ? u->ToCreature() : nullptr;
+        return c && (c->isElite() || c->isWorldBoss() || c->IsDungeonBoss());
+    }
+
+    // Chain Reaction's price: less damage to elites and bosses.
+    int64 EliteScaled(std::set<std::string> const& m, Unit* target, int64 d)
+    {
+        if (!m.count("chain_reaction") || !EliteOrBoss(target))
+            return d;
+        return std::max<int64>(0, d * (100 + sArpgConfig.Get().m9.vowChainReactionElitePct) / 100);
     }
 
     // Reaver: a share of the hit on every enemy near the target (up to ReaverMaxTargets); the target itself takes less.
@@ -701,10 +795,79 @@ namespace
         }
 
         // Guardian Angel: a group member (or the Vow's owner) who would die is saved at a share of their health.
-        void OnDamage(Unit* /*attacker*/, Unit* victim, uint32& damage) override
+        void OnDamage(Unit* attacker, Unit* victim, uint32& damage) override
         {
+            Soulbond(attacker, victim, damage);
+            KillVows(attacker, victim, damage);
             Plaguebearer(victim, damage);
             GuardianAngel(victim, damage);
+        }
+
+        // Soulbond: the character's pets / guardians take less; the character takes a share of the original hit instead.
+        void Soulbond(Unit* attacker, Unit* victim, uint32& damage)
+        {
+            static thread_local bool t_in = false;
+            if (t_in || !g_damageVows.load() || !victim || !damage || victim->GetTypeId() == TYPEID_PLAYER)
+                return;
+            Player* owner = victim->GetCharmerOrOwnerPlayerOrPlayerItself();
+            if (!owner || owner == victim || owner == attacker || !MechsOf(owner).count("soulbond"))
+                return;
+            auto const& c = sArpgConfig.Get().m9;
+            uint32 const share = uint32(uint64(damage) * c.vowSoulbondSharePct / 100);
+            damage = uint32(uint64(damage) * (100 - c.vowSoulbondPetPct) / 100);
+            if (share && attacker && attacker->IsAlive() && owner->IsAlive() && owner->IsInMap(victim))
+            {
+                t_in = true;
+                attacker->DealDamage(owner, share, nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                t_in = false;
+                Rec(owner, "vow soulbond pet=" + std::to_string(damage) + " you=" + std::to_string(share));
+            }
+        }
+
+        // Ravenous, Restless, Chain Reaction: the character (or its pet) lands a killing blow on a monster.
+        void KillVows(Unit* attacker, Unit* victim, uint32 damage)
+        {
+            if (!g_damageVows.load() || !attacker || !victim || victim->GetTypeId() == TYPEID_PLAYER || !victim->IsAlive() ||
+                damage < victim->GetHealth())
+                return;
+            Player* p = attacker->GetCharmerOrOwnerPlayerOrPlayerItself();
+            std::set<std::string> const m = p ? DamageMechs(p) : std::set<std::string>();   // empty inside our own damage
+            if (m.empty())
+                return;
+            auto const& c = sArpgConfig.Get().m9;
+            if (m.count("ravenous"))
+            {
+                uint32 const heal = uint32(uint64(p->GetMaxHealth()) * c.vowRavenousHealPct / 100);
+                if (heal && p->IsAlive())
+                    Arpg::Loot::DealOurHeal(p, p, heal, 0);
+                Powers const pt = p->GetPowerType();
+                int32 const gain = int32(int64(p->GetMaxPower(pt)) * c.vowRavenousPowerPct / 100);
+                if (gain > 0)
+                    p->ModifyPower(pt, gain);
+                Rec(p, "vow ravenous heal=" + std::to_string(heal) + " power=" + std::to_string(gain));
+            }
+            if (m.count("restless") && c.vowRestlessMs)
+            {
+                std::vector<uint32> ids;
+                for (auto const& cd : p->GetSpellHistory()->GetCooldowns())
+                    if (!cd.second.ItemId)
+                        if (SpellInfo const* si = sSpellMgr->GetSpellInfo(cd.first))
+                            if (std::max(si->RecoveryTime, si->CategoryRecoveryTime) >= c.vowRestlessMinMs)
+                                ids.push_back(cd.first);
+                for (uint32 id : ids)
+                    p->ModifySpellCooldown(id, -int32(c.vowRestlessMs));
+                Rec(p, "vow restless spells=" + std::to_string(ids.size()));
+            }
+            if (m.count("chain_reaction"))
+            {
+                uint32 const amount = (damage - uint32(victim->GetHealth())) + uint32(uint64(damage) * c.vowChainReactionPct / 100);
+                Unit* best = nullptr;
+                for (Unit* u : Arpg::Loot::HostilesNear(p, victim, c.vowChainReactionRadius))
+                    if (u != victim && u->IsAlive() && (!best || victim->GetDistance(u) < victim->GetDistance(best)))
+                        best = u;
+                if (best && amount && Arpg::Loot::DealOurDamage(p, best, amount, 0, SPELL_SCHOOL_MASK_FIRE))
+                    Rec(p, "vow chain_reaction dmg=" + std::to_string(amount));
+            }
         }
 
         // Plaguebearer: an enemy dying with the character's DoTs passes them on (remaining time) to enemies nearby.
@@ -784,6 +947,7 @@ namespace
             if (m.empty() || !target || !damage)
                 return;
             int64 d = DirectScaled(m, ExecuteScaled(m, target, damage));
+            d = EliteScaled(m, target, SalvoScaled(m, attacker, target, d));
             if (m.count("momentum"))
                 d = d * (100 + MomentumPct(attacker)) / 100;
             if (m.count("reaver"))
@@ -808,6 +972,7 @@ namespace
             Player* p = attacker->ToPlayer();
             Rec(p, "vow spellhit spell=" + std::to_string(si->Id) + " class=" + std::to_string(si->DmgClass) + " dmg=" + std::to_string(damage));
             int64 d = DirectScaled(m, ExecuteScaled(m, target, damage));
+            d = EliteScaled(m, target, SalvoScaled(m, attacker, target, d));
             if (m.count("momentum"))
                 d = d * (100 + MomentumPct(attacker)) / 100;
             bool const weapon = si->DmgClass == SPELL_DAMAGE_CLASS_MELEE || si->DmgClass == SPELL_DAMAGE_CLASS_RANGED;
@@ -828,7 +993,7 @@ namespace
         }
 
         // DoT ticks: Executioner.
-        void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, int32& damage, SpellInfo const* /*si*/) override
+        void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, int32& damage, SpellInfo const* si) override
         {
             if (int32 pack = PackPct(attacker))
             {
@@ -840,6 +1005,12 @@ namespace
                 return;
             auto const& c = sArpgConfig.Get().m9;
             int64 d = ExecuteScaled(m, target, damage);
+            if (m.count("salvo") && si)
+            {
+                Aura* dot = target->GetAura(si->Id, attacker->GetGUID());
+                d = SalvoScaled(m, attacker, target, d, dot ? std::max<time_t>(1, dot->GetApplyTime()) : time(nullptr));
+            }
+            d = EliteScaled(m, target, d);
             if (m.count("momentum"))
                 d = d * (100 + MomentumPct(attacker)) / 100;
             if (m.count("withering"))
@@ -941,7 +1112,7 @@ namespace Arpg::Character
         std::set<uint32> carriers;
         if (QueryResult r = WorldDatabase.Query("SELECT id, name, boon, price, line1_effect, line1_value, line2_effect, line2_value, "
             "line3_effect, line3_value, line4_effect, line4_value, aura1_spell, aura1_amount, aura2_spell, aura2_amount, "
-            "aura3_spell, aura3_amount, ext_heal_pct, spell, mechanic, teach_spell FROM arpg_vow ORDER BY sort, id"))
+            "aura3_spell, aura3_amount, ext_heal_pct, spell, mechanic, teach_spell, `requires`, category FROM arpg_vow ORDER BY sort, id"))
             do
             {
                 Field* f = r->Fetch();
@@ -966,8 +1137,14 @@ namespace Arpg::Character
                 d.spell = f[19].GetUInt32();
                 d.mechanic = f[20].GetString();
                 d.teachSpell = f[21].GetUInt32();
+                d.info.requirement = f[22].GetString();
+                d.info.category = f[23].GetString();
+                d.info.spell = f[19].GetUInt32();
                 if (d.spell)
                     carriers.insert(d.spell);
+                for (uint32 cls = 1; cls <= 11; ++cls)   // Spellstride's per-class helpers come and go like Vow buffs
+                    if (sSpellMgr->GetSpellInfo(SpellstrideBase + cls))
+                        carriers.insert(SpellstrideBase + cls);
                 defs[d.info.id] = d;
             } while (r->NextRow());
         std::lock_guard<std::mutex> l(g_lock);
@@ -1070,6 +1247,46 @@ namespace Arpg::Character
         return it != g_applied.end() && it->second.battleCaster;
     }
 
+    // Flanker: "must be behind the target" abilities work from any side.
+    static bool IgnoreBehindHook(Unit* caster, SpellInfo const* /*si*/)
+    {
+        return g_damageVows.load() && caster && caster->GetTypeId() == TYPEID_PLAYER && MechsOf(caster).count("flanker");
+    }
+
+    // Overdrive: more rage, energy, focus and runic power from every gain (passive energy / focus regen: the buff's auras).
+    static void PowerGainHook(Unit* unit, int32 power, int32& dVal)
+    {
+        if (!g_damageVows.load() || !unit || unit->GetTypeId() != TYPEID_PLAYER ||
+            (power != POWER_RAGE && power != POWER_ENERGY && power != POWER_FOCUS && power != POWER_RUNIC_POWER))
+            return;
+        if (MechsOf(unit).count("overdrive"))
+            dVal = int32(int64(dVal) * (100 + sArpgConfig.Get().m9.vowOverdrivePct) / 100);
+    }
+
+    static float RuneRegenRateHook(Player* player)
+    {
+        if (!g_damageVows.load() || !player || !MechsOf(player).count("overdrive"))
+            return 1.0f;
+        return 1.0f + float(sArpgConfig.Get().m9.vowOverdrivePct) / 100.0f;
+    }
+
+    // Blood Magic: part of a mana cost is paid with health (never the last of it).
+    static void SpellPowerCostHook(Unit* caster, SpellInfo const* si, int32 power, int32& cost)
+    {
+        if (!g_damageVows.load() || power != POWER_MANA || cost <= 0 || !caster || caster->GetTypeId() != TYPEID_PLAYER ||
+            !MechsOf(caster).count("bloodmagic"))
+            return;
+        auto const& c = sArpgConfig.Get().m9;
+        int32 const part = int32(int64(cost) * c.vowBloodMagicPct / 100);
+        uint64 const health = uint64(part) * uint32(c.vowBloodMagicHealth);
+        if (!part || caster->GetHealth() <= health + 1)
+            return;                         // not enough health left: the whole cost stays mana
+        caster->ModifyHealth(-int32(std::min<uint64>(health, INT32_MAX)));
+        cost -= part;
+        Rec(caster->ToPlayer(), "vow bloodmagic spell=" + std::to_string(si ? si->Id : 0) + " mana=" + std::to_string(cost) +
+            " health=" + std::to_string(health));
+    }
+
     void InstallVows()
     {
         new ArpgVowPlayerScript();
@@ -1078,6 +1295,10 @@ namespace Arpg::Character
         ArpgHooks::HitDealt = &HitDealtHook;
         ArpgHooks::WeaponFitsSpell = &WeaponFitsSpellHook;
         ArpgHooks::SpellMaxRange = &SpellMaxRangeHook;
+        ArpgHooks::IgnoreBehind = &IgnoreBehindHook;
+        ArpgHooks::PowerGain = &PowerGainHook;
+        ArpgHooks::RuneRegenRate = &RuneRegenRateHook;
+        ArpgHooks::SpellPowerCost = &SpellPowerCostHook;
         g_prevCastTime = ArpgHooks::CastTime;   // the monster mechanics' hook (installed earlier) keeps running
         ArpgHooks::CastTime = &CastTimeHook;
     }
@@ -1094,6 +1315,15 @@ namespace Arpg::Character
         for (auto const& x : v)
             out.push_back(x.second);
         return out;
+    }
+
+    bool VowAllowedFor(Player* player, VowInfo const& vow, std::string& why)
+    {
+        if (Core::VowAllowed(vow.requirement, int(player->GetClass()), player->GetTalentSpecialization()))
+            return true;
+        why = vow.requirement == "mana" ? "needs a spec that uses mana" : vow.requirement == "no_mana" ? "not for specs that use mana"
+                                                                      : "not available";
+        return false;
     }
 
     int VowSlots(Player* player) { return Slots(player); }
@@ -1131,6 +1361,8 @@ namespace Arpg::Character
                 return false;
             }
             name = it->second.info.name;
+            if (!force && !VowAllowedFor(player, it->second.info, out))
+                return false;
         }
         Sworn s = SwornOf(player);
         if (vow && s.vow[size_t(1 - slot)] == vow)
@@ -1234,6 +1466,31 @@ namespace Arpg::Character
         o << " | ext_heal=" << a.extHealPct << " | battle_caster=" << (a.battleCaster ? 1 : 0)
           << " | mech=" << MechText(a.mech) << " | tumbler=" << (a.tumbler ? 1 : 0) << " | warden=" << (a.warden ? 1 : 0) << " | taught=" << TaughtText(a.taught) << " | maxhp=" << player->GetMaxHealth();
         return o.str();
+    }
+
+    std::vector<std::string> VowWindowData(Player* player)
+    {
+        auto const& m9 = sArpgConfig.Get().m9;
+        Sworn const s = SwornOf(player);
+        uint64 const now = uint64(time(nullptr));
+        std::vector<std::string> out;
+        out.push_back("ARPGV|head|" + std::to_string(Slots(player)) + "|" + std::to_string(s.vow[0]) + "|" + std::to_string(s.vow[1]) +
+            "|" + std::to_string(m9.vowMinLevel) + "|" + std::to_string(m9.vowSecondSlotLevel) + "|" + std::to_string(player->GetLevel()) +
+            "|" + std::to_string(Core::VowSwitchWait(now, s.switchedAt[0], m9.vowSwitchCooldownS)) +
+            "|" + std::to_string(Core::VowSwitchWait(now, s.switchedAt[1], m9.vowSwitchCooldownS)) + "|" + (player->IsInCombat() ? "1" : "0"));
+        auto clean = [](std::string t) { for (char& ch : t) if (ch == '|') ch = '/'; return t; };
+        for (VowInfo const& v : AllVows())
+        {
+            if (v.id >= 100)
+                continue;
+            std::string why;
+            bool const ok = VowAllowedFor(player, v, why);
+            out.push_back("ARPGV|vow|" + std::to_string(v.id) + "|" + (v.category.empty() ? "general" : v.category) + "|" +
+                std::to_string(v.spell) + "|" + (ok ? "1" : "0") + "|" + clean(why) + "|" + clean(v.name) + "|" + clean(v.boon) + "|" +
+                clean(v.price));
+        }
+        out.push_back("ARPGV|end");
+        return out;
     }
 
     std::vector<std::string> VowSummary(Player* player)

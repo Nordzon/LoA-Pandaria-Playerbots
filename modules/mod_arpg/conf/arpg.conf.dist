@@ -633,12 +633,12 @@ Arpg.Vow.ChainPct = 40
 Arpg.Vow.ChainRadius = 10
 #    Executioner: below ExecuteBelowPct % target health damage + ExecuteBonusPct %, above it ExecuteAbovePct %
 Arpg.Vow.ExecuteBelowPct = 30
-Arpg.Vow.ExecuteBonusPct = 50
+Arpg.Vow.ExecuteBonusPct = 30
 Arpg.Vow.ExecuteAbovePct = -15
 #    Pyre: crits explode PyrePct % within PyreRadius yd. Momentum: +MomentumStepPct % per second moving (MomentumMaxStacks);
 #    standing still MomentumStillMs drops them, MomentumStillPct while still. Packleader: pets etc. +PackleaderPct %.
 #    Echo: EchoChance % for a damage spell to strike again for EchoPct %. Phalanx: blocks strike back PhalanxPct % of the blocked damage.
-Arpg.Vow.PyrePct = 30
+Arpg.Vow.PyrePct = 35
 Arpg.Vow.PyreRadius = 8
 Arpg.Vow.MomentumStepPct = 5
 Arpg.Vow.MomentumMaxStacks = 5
@@ -678,6 +678,28 @@ Arpg.Vow.BotHealer = "18,19"
 Arpg.Vow.BotMelee = "2,4,11"
 Arpg.Vow.BotRanged = "2,5,11"
 Arpg.Vow.BotCaster = "2,10,16"
+#    m17b-vows-more: Opening Salvo (+SalvoPct % to an enemy for SalvoMs after your first hit, SalvoAfterPct % after),
+#    Overdrive (OverdrivePct % more rage/energy/focus/runic power, runes faster), Ravenous (per kill RavenousHealPct % health,
+#    RavenousPowerPct % resource), Soulbond (pets take SoulbondPetPct % less, you take SoulbondSharePct % of the hit), Restless
+#    (RestlessMs off cooldowns >= RestlessMinCooldownMs per kill), Chain Reaction (overkill + ChainReactionPct % of the killing
+#    blow to the nearest enemy within ChainReactionRadius; ChainReactionElitePct % vs elites/bosses), Purifier (one harmful
+#    effect off every PurifierMs), Blood Magic (BloodMagicPct % of a mana cost paid as BloodMagicHealthPerMana health per mana).
+Arpg.Vow.SalvoPct = 40
+Arpg.Vow.SalvoMs = 5000
+Arpg.Vow.SalvoAfterPct = -10
+Arpg.Vow.OverdrivePct = 30
+Arpg.Vow.RavenousHealPct = 8
+Arpg.Vow.RavenousPowerPct = 15
+Arpg.Vow.SoulbondPetPct = 60
+Arpg.Vow.SoulbondSharePct = 30
+Arpg.Vow.RestlessMs = 3000
+Arpg.Vow.RestlessMinCooldownMs = 30000
+Arpg.Vow.ChainReactionPct = 20
+Arpg.Vow.ChainReactionRadius = 10
+Arpg.Vow.ChainReactionElitePct = -10
+Arpg.Vow.PurifierMs = 8000
+Arpg.Vow.BloodMagicPct = 50
+Arpg.Vow.BloodMagicHealthPerMana = 2
 Arpg.Loot.MaterialMultMin = 2
 Arpg.Loot.MaterialMultMax = 4
 #    Arpg.Craft.YellowExtend / GreyExtend - recipes stay yellow / turn grey this many skill points later (crafting skill-ups

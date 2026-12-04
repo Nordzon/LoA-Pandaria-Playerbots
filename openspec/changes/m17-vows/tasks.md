@@ -22,6 +22,7 @@
 - [x] 7g Gunslinger: client patch widens Hunter ranged-only spells; core hook ArpgHooks::WeaponFitsSpell (Item::IsFitToSpellRequirements); ranged damage mirrors the main-hand melee weapon
 - [x] 7h Gunslinger range (owner 2026-12-04, option 2): core hook ArpgHooks::SpellMaxRange (Spell::CheckRange) caps shots with a melee weapon at Arpg.Vow.GunslingerRange (8); client patch: no weapon requirement + no ATTR0_RANGED on Hunter shots
 - [ ] 7 Mechanics: Battle Caster, Reaver, Volley, Gunslinger, Bloodbound (30%), Tumbler (Dodge Roll), Warden (Shackle + longer CC); Glass Cannon / Juggernaut are lines only
+  - [x] 7i Zealot heals other group members only (ally_atonement_pct, owner 2026-12-04)
 - [ ] 8 Client patch: Gunslinger weapon rule; owner reinstalls
 - [x] 9 GM test 77-vows (slice 1; rebuild-and-test -Bots off -Filter 77-vows)
 - [ ] 10 Rebuild + full run, commit; OWNER-CHECKS

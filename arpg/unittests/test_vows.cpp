@@ -37,6 +37,21 @@ TEST(vow_external_heal_scaling)                            // Bloodbound: heals 
     CHECK_EQ(ScaleExternalHeal(1000, -150), 0u);
 }
 
+TEST(vow_mana_requirement)                                 // m17b: mana Vows only for specs that spend mana
+{
+    CHECK(VowAllowed("", 4, 0));                           // anyone
+    CHECK(!VowAllowed("mana", 4, 260));                    // Rogue
+    CHECK(!VowAllowed("mana", 6, 250));                    // Death Knight
+    CHECK(VowAllowed("mana", 5, 256));                     // Priest
+    CHECK(!VowAllowed("mana", 11, 103));                   // Feral
+    CHECK(VowAllowed("mana", 11, 105));                    // Restoration Druid
+    CHECK(VowAllowed("mana", 10, 270));                    // Mistweaver
+    CHECK(!VowAllowed("mana", 10, 269));                   // Windwalker
+    CHECK(VowAllowed("no_mana", 1, 71));                   // Arms
+    CHECK(!VowAllowed("no_mana", 8, 62));                  // Arcane
+    CHECK(!VowAllowed("weird", 8, 62));                    // unknown rule refuses
+}
+
 #include "AffixEffects.h"
 
 TEST(vow_negative_move_speed)                              // Juggernaut -10% movement speed

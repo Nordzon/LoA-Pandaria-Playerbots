@@ -478,6 +478,12 @@ public:
             { "raise",   &HandleMyImbueRaise,   rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "add",     &HandleMyImbueAdd,     rbac::RBAC_PERM_COMMAND_HELP, Console::No },
         };
+        // .vow data / swear <slot 1|2> <vowId|0> - ArpgUI Vow window (m17b-vows-more)
+        static std::vector<ChatCommand> playerVowTable =
+        {
+            { "data",  &HandleMyVowData,  rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "swear", &HandleMyVowSwear, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+        };
         static std::vector<ChatCommand> playerWorkbenchTable =
         {
             { "data",  &HandleMyWorkbenchData,  rbac::RBAC_PERM_COMMAND_HELP, Console::No },
@@ -493,6 +499,7 @@ public:
             { "arpg",    arpgTable,       rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "alertrange", playerAlertRangeTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "workbench", playerWorkbenchTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "vow", playerVowTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "imbue", playerImbueTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "paragon", playerParagonTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lootpet", playerLootPetTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
@@ -1246,6 +1253,41 @@ public:
         bool ok = Arpg::Loot::WorkbenchCraft(p, skill, uint32(std::atoi(t[1].c_str())), uint32(std::atoi(t[2].c_str())), bracket, out);
         handler->PSendSysMessage("ARPGW|result|%u|%s", ok ? 1u : 0u, out.c_str());
         for (std::string const& line : Arpg::Loot::WorkbenchData(p, skill, bracket))
+            handler->SendSysMessage(line.c_str());
+        return true;
+    }
+
+    // .vow data   (player, ArpgUI Vow window) the hidden ARPGV lines: slots and every Vow (allowed or why not)
+    static bool HandleMyVowData(ChatHandler* handler, char const* /*args*/)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        for (std::string const& line : Arpg::Character::VowWindowData(p))
+            handler->SendSysMessage(line.c_str());
+        return true;
+    }
+
+    // .vow swear <slot 1|2> <vowId|0>   (player, ArpgUI) swears (0 = gives up), then the data again so the window updates
+    static bool HandleMyVowSwear(ChatHandler* handler, char const* args)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2)
+            return true;
+        std::string out;
+        bool const ok = Arpg::Character::SetVow(p, std::atoi(t[0].c_str()) - 1, uint32(std::atoi(t[1].c_str())), false, out);
+        std::string text = ok ? "" : out;
+        if (ok)
+            for (std::string const& line : Arpg::Character::VowSummary(p))
+                text += (text.empty() ? "" : "  ") + line;
+        for (char& ch : text)
+            if (ch == '|')
+                ch = '/';
+        handler->PSendSysMessage("ARPGV|result|%u|%s", ok ? 1u : 0u, text.c_str());
+        for (std::string const& line : Arpg::Character::VowWindowData(p))
             handler->SendSysMessage(line.c_str());
         return true;
     }

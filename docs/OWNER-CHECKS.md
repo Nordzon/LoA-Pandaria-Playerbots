@@ -16,6 +16,19 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BA. New 2026-12-04 - Vow window + 14 new Vows (start the client fresh: new add-on file + client patch)
+1. Companion > **Vows (powers with a price)**: a window opens (not the old menu). Two slots on top, tabs General / Healer /
+   Damage over time / Mana / Mechanics, each Vow with icon, boon, price (red). Click one, then **Swear in slot 1**; **Give up**
+   on the slot. `/vows` opens it too.
+2. On Nordok (hunter): the **Mana** tab is greyed ("needs a spec that uses mana"); **Overdrive** (Mechanics) works for him.
+   On Lorida (priest): Mana Vows can be sworn, Overdrive is greyed.
+3. **Pyre**: crits now hit for 170% and explode for 35% (no more -10% crit chance). **Executioner** +30%. **Zealot** heals only
+   other group members (solo: nothing). **Spellward**: -15% magic damage taken, -10% max health.
+4. Try a few Mechanics Vows: **Spellstride** (Lorida: cast Smite while running), **Flanker** (rogue: Backstab from the front),
+   **Ravenous** (kills heal ~8%), **Chain Reaction** (killing blow jumps), **Charger** (Charge in the spellbook), **Overdrive**
+   (Moyrok: runic power / runes faster), **Blood Magic** (Lorida: spells cost half the mana, health pays the rest).
+> Result:
+
 ## AZ. New 2026-12-04 - Moyrok (Worgen DK, level 20, Darkshire, Duskwood) for your own try-out
 1. Mail (companion > Mailbox): Onyx Claymore (2H sword), Darkwater Talwar + Diamond Hammer (one-handers), 7 strength mail pieces (no plate at this level), 50 gold.
 2. 34 Alliance flight paths (Stormwind, Ironforge, Darnassus, Exodar, levels 1-20 zones, Duskwood).

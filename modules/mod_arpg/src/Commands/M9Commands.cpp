@@ -280,6 +280,18 @@ namespace
         return true;
     }
 
+    // .arpg vow data <char>   the Vow window's lines for that character (m17b; the player's own is .vow data)
+    bool HandleVowData(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg vow data <char>");
+        if (!p)
+            return false;
+        for (std::string const& line : Arpg::Character::VowWindowData(p))
+            handler->PSendSysMessage("%s", line.c_str());
+        return true;
+    }
+
     // .arpg vow cast <char> <spellId> [nearest [entry]]   the character casts the spell (triggered: no cost / cooldown) on itself or on
     // the nearest enemy within 30 yd; prints the aura it left (duration in ms) - Tumbler's Roll, Warden's crowd control.
     bool HandleVowCast(ChatHandler* handler, char const* args)
@@ -752,6 +764,7 @@ namespace Arpg::Commands
             { "info", &HandleVowInfo, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "list", &HandleVowList, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "cast", &HandleVowCast, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "data", &HandleVowData, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         return t;
     }

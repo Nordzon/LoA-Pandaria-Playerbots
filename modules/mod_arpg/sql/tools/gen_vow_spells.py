@@ -45,6 +45,18 @@ EXTRA = [
      'effects': [(3288, 1)], 'duration': 1, 'permanent': False},     # 3288 Moss Hide: absorb all schools; 1 = 10 s
 ]
 
+# m17b Spellstride: "cast while moving" (aura 330) only affects spells of the aura spell's own class family, so there is one
+# helper buff per class (910150 + class id), family from an existing SpellClassOptions row, effect class mask all ones.
+# class id: (family, SpellClassOptions row of that family)
+CLASS_FAMILY = {1: (4, 10), 2: (10, 9), 3: (9, 12), 4: (8, 4), 5: (6, 3), 6: (15, 4424), 7: (11, 22), 8: (3, 1),
+                9: (5, 20), 10: (53, 13422), 11: (7, 14)}
+CLASS_NAMES = {1: 'Warrior', 2: 'Paladin', 3: 'Hunter', 4: 'Rogue', 5: 'Priest', 6: 'Death Knight', 7: 'Shaman', 8: 'Mage',
+               9: 'Warlock', 10: 'Monk', 11: 'Druid'}
+for cls, (fam, opt) in CLASS_FAMILY.items():
+    EXTRA.append({'id': 910150 + cls, 'name': 'Spellstride', 'tooltip': 'You can cast while moving.', 'icon': 4781,
+                  'effects': [(79206, 100)], 'duration': 21, 'permanent': True, 'class_options': opt, 'all_mask': True,
+                  'comment': 'Spellstride ' + CLASS_NAMES[cls]})
+
 
 def q(sql):
     out = subprocess.run([MYSQL, '--defaults-extra-file=' + CNF, '-D', 'world', '-B', '-N', '-e', sql],
@@ -78,19 +90,31 @@ client = {'spell': [], 'misc': [], 'effect': []}
 ids = []
 
 
-def aura_of(template_spell):
+AURA_POWER_COST_PCT = 72          # SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT: MiscValueB = mask of power types (1 << POWER_*)
+ALL_SPENT_POWERS = 1 | 2 | 4 | 8 | 64   # mana, rage, focus, energy, runic power (runes have no cost percent)
+
+
+def aura_of(template_spell, amount=0):
+    """(aura, misc, miscB) of the template's first effect. m17b: a power-cost PRICE (amount > 0) covers every spent
+    power, so Death Knights pay runic power and Rogues energy; a power-cost boon keeps the template's mask (83511: mana)."""
     e = sorted(effects_of[template_spell], key=lambda r: r[28])[0]
-    return e[4], e[13]
+    misc_b = e[14]
+    if e[4] == AURA_POWER_COST_PCT and amount > 0:
+        misc_b = ALL_SPENT_POWERS
+    return e[4], e[13], misc_b
 
 
-def emit(sid, name, desc, tooltip, icon, effects, duration, permanent):
-    """effects: [(aura, misc, amount)]"""
+def emit(sid, name, desc, tooltip, icon, effects, duration, permanent, class_options=0, all_mask=False, comment=None):
+    """effects: [(aura, misc, miscB, amount)]; class_options: SpellClassOptions row (class family), all_mask: the effects
+    affect every spell of that family (EffectSpellClassMask A-D all ones)."""
     ids.append(sid)
     srow = list(tpl_spell)
     srow[0] = sid
     srow[24] = sid                      # SpellMiscId: same number as the spell
     for k in (5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23):
         srow[k] = 0                     # no rune cost, missile, scaling, cooldowns, requirements ... from the template
+    srow[14] = class_options
+    mask = 0xFFFFFFFF if all_mask else 0
     client['spell'].append({'row': srow, 'name': name, 'rank': '', 'desc': desc, 'tooltip': tooltip})
     mrow = list(tpl_misc)
     mrow[0] = sid
@@ -101,13 +125,16 @@ def emit(sid, name, desc, tooltip, icon, effects, duration, permanent):
     mrow[23] = icon
     mrow[24] = 0
     client['misc'].append({'row': mrow})
-    for idx, (aura, misc, amount) in enumerate(effects):
+    for idx, (aura, misc, misc_b, amount) in enumerate(effects):
         erow = list(tpl_eff)
         erow[0] = sid * 10 + idx
         erow[2] = 6                     # SPELL_EFFECT_APPLY_AURA
         erow[4] = aura
         erow[6] = amount & 0xFFFFFFFF
         erow[13] = misc
+        erow[14] = misc_b
+        for k in (19, 20, 21, 22):      # EffectSpellClassMask A-D
+            erow[k] = mask
         erow[25] = 1                    # TARGET_UNIT_CASTER
         erow[26] = 0
         erow[27] = sid
@@ -116,7 +143,8 @@ def emit(sid, name, desc, tooltip, icon, effects, duration, permanent):
     sql.append("DELETE FROM `spell_dbc` WHERE `Id` = %d;" % sid)
     sql.append("INSERT INTO `spell_dbc` (`Id`, `SpellAuraOptionsId`, `SpellCastingRequirementsId`, `SpellCategoriesId`, "
                "`SpellClassOptionsId`, `SpellEquippedItemsId`, `SpellLevelsId`, `SpellTargetRestrictionsId`, `SpellInterruptsId`, "
-               "`SpellMiscId`, `Comment`) VALUES (%d, 0, 0, 0, 0, 0, 0, 0, 0, %d, %s);" % (sid, sid, sql_str('mod_arpg Vow: ' + name)))
+               "`SpellMiscId`, `Comment`) VALUES (%d, 0, 0, 0, %d, 0, 0, 0, 0, %d, %s);" % (sid, class_options, sid,
+                                                                             sql_str('mod_arpg Vow: ' + (comment or name))))
     sql.append("DELETE FROM `spellmisc_dbc` WHERE `Id` = %d;" % sid)
     sql.append("INSERT INTO `spellmisc_dbc` (`Id`, `Attributes`, `AttributesEx`, `AttributesEx2`, `AttributesEx3`, `AttributesEx4`, "
                "`AttributesEx5`, `AttributesEx6`, `AttributesEx7`, `AttributesEx8`, `AttributesEx9`, `AttributesEx10`, `AttributesEx11`, "
@@ -124,14 +152,14 @@ def emit(sid, name, desc, tooltip, icon, effects, duration, permanent):
                "(%d, %s, 1, %d, 1, %d, %s);" % (sid, ', '.join(str(x) for x in mrow[3:17]), duration, mrow[25],
                                                 sql_str('mod_arpg Vow: ' + name)))
     sql.append("DELETE FROM `spelleffect_dbc` WHERE `EffectSpellId` = %d;" % sid)
-    for idx, (aura, misc, amount) in enumerate(effects):
+    for idx, (aura, misc, misc_b, amount) in enumerate(effects):
         sql.append("INSERT INTO `spelleffect_dbc` (`Id`, `Effect`, `EffectValueMultiplier`, `EffectApplyAuraName`, `EffectAplitude`, "
                    "`EffectBasePoints`, `EffectBonusMultiplier`, `EffectDamageMultiplier`, `EffectChainTarget`, `EffectDieSides`, "
                    "`EffectMechanic`, `EffectMiscValue`, `EffectMiscValueB`, `EffectRadiusIndex`, `EffectRadiusIndexMax`, "
                    "`EffectRealPointsPerLevel`, `EffectSpellClassMaskA`, `EffectSpellClassMaskB`, `EffectSpellClassMaskC`, "
                    "`EffectSpellClassMaskD`, `EffectTriggerSpell`, `EffectImplicitTargetA`, `EffectImplicitTargetB`, `EffectSpellId`, "
-                   "`EffectIndex`, `EffectAttributes`) VALUES (%d, 6, 0, %d, 0, %d, 0, 0, 0, 0, 0, %d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, %d, %d, 0);"
-                   % (sid * 10 + idx, aura, amount, misc, sid, idx))
+                   "`EffectIndex`, `EffectAttributes`) VALUES (%d, 6, 0, %d, 0, %d, 0, 0, 0, 0, 0, %d, %d, 0, 0, 0, %d, %d, %d, %d, 0, 1, 0, %d, %d, 0);"
+                   % (sid * 10 + idx, aura, amount, misc, misc_b, mask, mask, mask, mask, sid, idx))
 
 
 for v in q("SELECT id, name, boon, price, aura1_spell, aura1_amount, aura2_spell, aura2_amount, aura3_spell, aura3_amount, "
@@ -144,16 +172,16 @@ for v in q("SELECT id, name, boon, price, aura1_spell, aura1_amount, aura2_spell
     for i in range(3):
         tspell, amount = int(v[4 + i * 2]), int(v[5 + i * 2])
         if tspell:
-            aura, misc = aura_of(tspell)
-            effects.append((aura, misc, amount))
+            effects.append(aura_of(tspell, amount) + (amount,))
     if not effects:
-        effects.append((DUMMY_AURA, 0, 0))
+        effects.append((DUMMY_AURA, 0, 0, 0))
     emit(sid, name, 'Vow: %s. Price: %s.' % (boon, price), '%s. Price: %s.' % (boon[0].upper() + boon[1:], price), icon,
          effects, DURATION_PERMANENT, True)
 
 for x in EXTRA:
-    effects = [aura_of(t) + (amount,) for t, amount in x['effects']]
-    emit(x['id'], x['name'], x['tooltip'], x['tooltip'], x['icon'], effects, x['duration'], x['permanent'])
+    effects = [aura_of(t, amount) + (amount,) for t, amount in x['effects']]
+    emit(x['id'], x['name'], x['tooltip'], x['tooltip'], x['icon'], effects, x['duration'], x['permanent'],
+         x.get('class_options', 0), x.get('all_mask', False), x.get('comment'))
 
 open(OUT_SQL, 'w', encoding='utf-8', newline='\n').write('\n'.join(sql) + '\n')
 json.dump(client, open(OUT_JSON, 'w', encoding='utf-8'), indent=1)

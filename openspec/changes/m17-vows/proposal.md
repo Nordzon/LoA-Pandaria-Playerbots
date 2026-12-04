@@ -51,7 +51,7 @@ Tumbler and Warden fill a class's gap (mobility, crowd control) - and stack on c
 | **Warden** | new skill **Shackle**: stun the target 3 s (30 s cooldown, 20 yd); and every stun, root, snare and fear you cast lasts 50% longer | -15% damage done | teach a stun spell while sworn; duration hook on auras the player applies (mechanic stun/root/snare/fear) |
 | Arcing | single-target damaging spells jump to a second enemy for 40% | -15% spell damage | chain on spell hit |
 | Pyre | critical hits explode for 30% of the hit to enemies within 8 yd | -10% critical strike chance | area deal on crit |
-| Executioner | +50% damage to targets below 30% health | -15% damage to targets above it | damage hook |
+| Executioner | +30% damage to targets below 30% health (was 50, owner 2026-12-04) | -15% damage to targets above it | damage hook |
 | Momentum | each second you keep moving: +5% damage, up to +25% | the stacks fall off after 2 s standing still; -10% damage while stationary | movement tracker |
 | Echo | 15% chance a damaging spell fires again for free at 50% | +25% mana / energy / rage cost | spell hook, power-cost aura |
 | Packleader | pets, guardians and totems +50% damage and health | your own damage -25% | pet damage hook |
@@ -91,7 +91,7 @@ Assigned when a bot is created / levels into 20 and 80; never changes afterwards
 | Martyr's Oath | heals on others +30% | heals on yourself -50% |
 | Sanctuary | your single-target heals also heal everyone within 8 yd of the target for 25% | +20% mana cost |
 | Overflow | overhealing becomes an absorb shield on the target (up to 30% of its health) | -15% healing |
-| Zealot | 40% of the damage you deal heals the most injured ally within 30 yd (Atonement for every class) | -20% direct healing |
+| Zealot | 40% of the damage you deal heals the most injured other group member within 40 yd, never you (owner 2026-12-04) | -20% direct healing |
 | Guardian Angel | once every 2 minutes an ally who would die is saved at 20% health | -10% max health, -10% healing |
 | Field Medic | every 10 s your next heal is instant | -20% spell damage |
 

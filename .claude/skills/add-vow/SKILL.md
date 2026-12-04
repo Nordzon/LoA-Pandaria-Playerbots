@@ -63,3 +63,12 @@ numbers live in SQL / `arpg.conf`, never in code. Catalogue + recorded ideas: `o
 - `game_tele` positions can be under the terrain (SplintertreePost): use a creature's position (`arpg_test_spot`).
 - Monitors: start the tail at the run's own "rebuild-and-test start" line, or old ALL OK / FAIL lines replay.
 - A widened weapon mask on the client is not enough for ranged shots: the client still wants a ranged weapon and says "Must have a <first subclass> equipped". Give the client no requirement (item class -1) and clear SPELL_ATTR0_RANGED (0x2) on the client copy (else "Must have the proper item equipped"); the server decides (Gunslinger).
+- **Power-cost auras (72) need MiscValueB** = mask of power types; gen_vow_spells.py sets all spent powers for a price, the
+  template's mask (mana) for a boon. Before m17b the server rows had 0 = the price did nothing.
+- **"Per class" auras** (cast while moving 330, spell mods) only touch spells of the aura spell's family: give each class its own
+  helper spell (EXTRA with `class_options` + `all_mask`, like Spellstride 910151-910161) and put it on in Reapply.
+- **Client-side checks win first**: no mana -> the client never sends the cast (Blood Magic had to become "half the cost");
+  weapon type / ranged flag (Gunslinger) needed the client patch.
+- `arpg_vow.requires` ('mana' / 'no_mana') hides a Vow in the window and the companion and refuses it (force skips it).
+  The C++ field is `requirement` (`requires` is a C++20 keyword).
+- The Vow window (ArpgUI `Vows.lua`) reads `.vow data`; categories = tabs (`arpg_vow.category`).

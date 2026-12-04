@@ -25,3 +25,4 @@ Workbench.lua
 Imbue.lua
 Mechanics.lua
 DeathKnight.lua
+Vows.lua

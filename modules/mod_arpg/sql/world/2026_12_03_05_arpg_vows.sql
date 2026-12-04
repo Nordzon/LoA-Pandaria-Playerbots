@@ -5,7 +5,9 @@
 -- it into the Vow's own buff spell, `spell`, with our amount; the server sets the live amount from here). Templates: 33779 Twin Spire Blessing = all damage done %, 37075 Damage Amplification: All = damage taken %, 43833 Increase
 -- Health = max health %, 19381 Melee Specialization = physical damage %, 66228 Nether Power = spell (magic) damage %,
 -- 44978 Wild Magic = healing done %, 68975 Viciousness = crit chance %, 3248 Improved Blocking = block chance %,
--- 83511 No Mana Cost = power cost % (all schools), 127466 Ancient Magic = haste %. icon = SpellIcon.dbc id of the buff (156 Holy Fire, 3761 siege cannon, 2769 bull rush, 1987 soul leech, 5810 roll, 302 hammer).
+-- 83511 No Mana Cost = power cost % (all schools; gen_vow_spells.py: a price covers mana, rage, focus, energy and runic
+-- power, a boon mana only), 45004 = critical damage % (-15 = crits deal 170%), 498 Divine Protection = magic damage taken %,
+-- 27747 = mana regeneration %, 13750 / 38390 = energy / focus regeneration %, 7041 = healing received %, 127466 Ancient Magic = haste %. icon = SpellIcon.dbc id of the buff (156 Holy Fire, 3761 siege cannon, 2769 bull rush, 1987 soul leech, 5810 roll, 302 hammer).
 -- teach_spell: 109132 Roll (Monk), 853 Hammer of Justice (Paladin) - both free, cooldown only; a class that has it keeps it.
 -- ext_heal_pct: heals from someone else change by this many percent (-30 = 30% less).
 DROP TABLE IF EXISTS `arpg_vow`;
@@ -27,6 +29,8 @@ CREATE TABLE `arpg_vow` (
     `spell`         INT UNSIGNED NOT NULL DEFAULT 0,  -- the Vow buff (910100 + id): spell_dbc rows from gen_vow_spells.py
     `mechanic`      VARCHAR(32)  NOT NULL DEFAULT '', -- a rule change in code: battle_caster, tumbler, warden
     `teach_spell`   INT UNSIGNED NOT NULL DEFAULT 0,  -- a skill known while sworn (owner: Vow skills cost nothing, cooldown only)
+    `requires`      VARCHAR(16)  NOT NULL DEFAULT '', -- m17b: '' anyone | 'mana' spec spends mana | 'no_mana' the others
+    `category`      VARCHAR(16)  NOT NULL DEFAULT 'general', -- m17b: general | healer | dot | mana | mechanic (window tabs)
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -60,12 +64,12 @@ INSERT INTO `arpg_vow` (`id`, `name`, `boon`, `price`, `sort`,
 (10, 'Arcing', 'your single-target damage spells arc to a second enemy within 10 yards for 40% of their damage', '-15% spell damage', 100,
     '', 0, '', 0, '', 0, '', 0,
     66228, -15, 0, 0, 0, 0, 0, 165, 910110, 'arcing', 0),
-(11, 'Executioner', '+50% damage to enemies below 30% health', '-15% damage to enemies above 30% health', 110,
+(11, 'Executioner', '+30% damage to enemies below 30% health', '-15% damage to enemies above 30% health', 110,
     '', 0, '', 0, '', 0, '', 0,
     0, 0, 0, 0, 0, 0, 0, 559, 910111, 'executioner', 0),
-(12, 'Pyre', 'your critical hits explode for 30% of the hit on enemies within 8 yards', '-10% critical strike chance', 120,
+(12, 'Pyre', 'your critical hits explode for 35% of the hit on enemies within 8 yards', 'your critical hits deal 170% damage instead of 200%', 120,
     '', 0, '', 0, '', 0, '', 0,
-    68975, -10, 0, 0, 0, 0, 0, 37, 910112, 'pyre', 0),
+    45004, -15, 0, 0, 0, 0, 0, 37, 910112, 'pyre', 0),
 (13, 'Momentum', 'every second you keep moving: +5% damage, up to +25%', 'the bonus fades after 2 seconds standing still, and standing still costs 10% damage', 130,
     '', 0, '', 0, '', 0, '', 0,
     0, 0, 0, 0, 0, 0, 0, 959, 910113, 'momentum', 0),
@@ -75,7 +79,7 @@ INSERT INTO `arpg_vow` (`id`, `name`, `boon`, `price`, `sort`,
 (15, 'Packleader', 'your pets, guardians and totems deal 50% more damage', '-25% damage done by you', 150,
     '', 0, '', 0, '', 0, '', 0,
     33779, -25, 0, 0, 0, 0, 0, 455, 910115, 'packleader', 0),
-(16, 'Echo', 'your damage spells have a 15% chance to strike again for 50% of their damage', '+25% mana, energy and rage cost', 160,
+(16, 'Echo', 'your damage spells have a 15% chance to strike again for 50% of their damage', '+25% mana, rage, energy, focus and runic power cost', 160,
     '', 0, '', 0, '', 0, '', 0,
     83511, 25, 0, 0, 0, 0, 0, 2120, 910116, 'echo', 0),
 (17, 'Phalanx', '+10% block chance; blocked attacks strike back for 50% of the blocked damage', '-20% movement speed', 170,
@@ -84,14 +88,14 @@ INSERT INTO `arpg_vow` (`id`, `name`, `boon`, `price`, `sort`,
 (18, 'Martyr''s Oath', '+30% healing on others', '-50% healing on yourself', 180,
     '', 0, '', 0, '', 0, '', 0,
     0, 0, 0, 0, 0, 0, 0, 504, 910118, 'martyr', 0),
-(19, 'Sanctuary', 'your heals on others also heal allies within 8 yards of them for 25%', '+20% mana cost', 190,
+(19, 'Sanctuary', 'your heals on others also heal allies within 8 yards of them for 25%', '+20% mana, rage, energy, focus and runic power cost', 190,
     '', 0, '', 0, '', 0, '', 0,
     83511, 20, 0, 0, 0, 0, 0, 540, 910119, 'sanctuary', 0),
 (20, 'Overflow', 'overhealing becomes an absorb shield on the target (up to 30% of its maximum health, 10 seconds)', '-15% healing done', 200,
     '', 0, '', 0, '', 0, '', 0,
     44978, -15, 0, 0, 0, 0, 0, 566, 910122, 'overflow', 0),
-(21, 'Zealot', '40% of the damage you deal heals the most injured group member within 40 yards', '-20% healing done', 210,
-    'atonement_pct', 4000, '', 0, '', 0, '', 0,
+(21, 'Zealot', '40% of the damage you deal heals the most injured other group member within 40 yards (never you)', '-20% healing done', 210,
+    'ally_atonement_pct', 4000, '', 0, '', 0, '', 0,
     44978, -20, 0, 0, 0, 0, 0, 4938, 910123, '', 0),
 (22, 'Guardian Angel', 'once every 2 minutes, a group member (or you) who would die is saved at 20% health', '-10% maximum health, -10% healing done', 220,
     '', 0, '', 0, '', 0, '', 0,
@@ -108,7 +112,7 @@ INSERT INTO `arpg_vow` (`id`, `name`, `boon`, `price`, `sort`,
 (26, 'Contagion', 'every tick of your damage over time splashes 20% to enemies within 5 yards', 'your damage-over-time effects last 20% shorter', 260,
     '', 0, '', 0, '', 0, '', 0,
     0, 0, 0, 0, 0, 0, 0, 97, 910128, 'contagion', 0),
-(27, 'Fester', 'every tick of your damage over time has a 15% chance to strike twice', '+20% mana, energy and rage cost', 270,
+(27, 'Fester', 'every tick of your damage over time has a 15% chance to strike twice', '+20% mana, rage, energy, focus and runic power cost', 270,
     '', 0, '', 0, '', 0, '', 0,
     83511, 20, 0, 0, 0, 0, 0, 1737, 910129, 'fester', 0),
 (28, 'Plaguebearer', 'when an enemy dies with your damage over time on it, it spreads to 2 enemies nearby', '-15% direct damage', 280,
@@ -116,4 +120,54 @@ INSERT INTO `arpg_vow` (`id`, `name`, `boon`, `price`, `sort`,
     0, 0, 0, 0, 0, 0, 0, 1468, 910130, 'plaguebearer', 0),
 (6, 'Gunslinger', 'abilities that need a bow, gun or crossbow work with your melee weapon and use its damage (Auto Shot excluded)', '-15% haste', 60,
     '', 0, '', 0, '', 0, '', 0,
-    127466, -15, 0, 0, 0, 0, 0, 393, 910106, 'gunslinger', 0);
+    127466, -15, 0, 0, 0, 0, 0, 393, 910106, 'gunslinger', 0),
+-- m17b-vows-more (owner 2026-12-04): magic damage for tanks, mana Vows (only specs that spend mana).
+(29, 'Spellward', '-15% magic damage taken', '-10% maximum health', 290,
+    '', 0, '', 0, '', 0, '', 0,
+    498, -15, 43833, -10, 0, 0, 0, 99, 910131, '', 0),
+(30, 'Ascetic', 'your spells cost 30% less mana', '-15% damage and healing done', 300,
+    '', 0, '', 0, '', 0, '', 0,
+    83511, -30, 33779, -15, 44978, -15, 0, 62, 910132, '', 0),
+(31, 'Meditation', '+50% mana regeneration', '-10% damage and healing done', 310,
+    '', 0, '', 0, '', 0, '', 0,
+    27747, 50, 33779, -10, 44978, -10, 0, 47, 910133, '', 0),
+-- m17b slice 2: Vows that change mechanics, each answering a class weakness of the MoP era (proposal m17b-vows-more).
+(32, 'Spellstride', 'you can cast while moving', '-15% spell damage and healing done', 320,
+    '', 0, '', 0, '', 0, '', 0,
+    66228, -15, 44978, -15, 0, 0, 0, 4781, 910134, 'spellstride', 0),
+(33, 'Flanker', 'abilities that need you behind the target work from any side (Backstab, Ambush, Shred, Ravage, Garrote)', '-10% damage done', 330,
+    '', 0, '', 0, '', 0, '', 0,
+    33779, -10, 0, 0, 0, 0, 0, 243, 910135, 'flanker', 0),
+(34, 'Opening Salvo', '+40% damage to an enemy for 5 seconds after your first hit on it (damage over time cast then keeps it)', '-10% damage to that enemy afterwards', 340,
+    '', 0, '', 0, '', 0, '', 0,
+    0, 0, 0, 0, 0, 0, 0, 856, 910136, 'salvo', 0),
+(35, 'Overdrive', '+30% rage, energy, focus and runic power generation; runes refresh 30% faster', '+15% damage taken', 350,
+    '', 0, '', 0, '', 0, '', 0,
+    37075, 15, 13750, 30, 38390, 30, 0, 235, 910137, 'overdrive', 0),
+(36, 'Ravenous', 'every kill heals you for 8% of your maximum health and refunds 15% of your main resource', '-10% maximum health', 360,
+    '', 0, '', 0, '', 0, '', 0,
+    43833, -10, 0, 0, 0, 0, 0, 38, 910138, 'ravenous', 0),
+(37, 'Soulbond', 'your pets and guardians take 60% less damage', 'you take 30% of the damage they would have taken', 370,
+    '', 0, '', 0, '', 0, '', 0,
+    0, 0, 0, 0, 0, 0, 0, 6173, 910139, 'soulbond', 0),
+(38, 'Restless', 'every kill takes 3 seconds off your cooldowns longer than 30 seconds', '-10% damage done', 380,
+    '', 0, '', 0, '', 0, '', 0,
+    33779, -10, 0, 0, 0, 0, 0, 5045, 910140, 'restless', 0),
+(39, 'Chain Reaction', 'when you kill an enemy, the overkill plus 20% of the killing blow hits the nearest enemy within 10 yards', '-10% damage to elites and bosses', 390,
+    '', 0, '', 0, '', 0, '', 0,
+    0, 0, 0, 0, 0, 0, 0, 3000, 910141, 'chain_reaction', 0),
+(40, 'Charger', 'skill Charge for any class: rush to an enemy 8-25 yards away', '-10% maximum health', 400,
+    '', 0, '', 0, '', 0, '', 0,
+    43833, -10, 0, 0, 0, 0, 0, 457, 910142, 'charger', 100),
+(41, 'Purifier', 'every 8 seconds one harmful magic, curse, poison or disease effect on you is removed', '-10% healing received', 410,
+    '', 0, '', 0, '', 0, '', 0,
+    7041, -10, 0, 0, 0, 0, 0, 300, 910143, 'purifier', 0),
+(42, 'Blood Magic', 'your spells cost half the mana', 'the other half is paid with health (2 health per mana)', 420,
+    '', 0, '', 0, '', 0, '', 0,
+    0, 0, 0, 0, 0, 0, 0, 208, 910144, 'bloodmagic', 0);
+
+UPDATE `arpg_vow` SET `category` = 'healer' WHERE `id` BETWEEN 18 AND 23;
+UPDATE `arpg_vow` SET `category` = 'dot' WHERE `id` BETWEEN 24 AND 28;
+UPDATE `arpg_vow` SET `category` = 'mana', `requires` = 'mana' WHERE `id` IN (30, 31, 42);
+UPDATE `arpg_vow` SET `category` = 'mechanic' WHERE `id` BETWEEN 32 AND 41;
+UPDATE `arpg_vow` SET `requires` = 'no_mana' WHERE `id` = 35;

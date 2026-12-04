@@ -196,7 +196,7 @@
 > .arpg vow set Arpgtest 1 12 force
 ? ok Arpgtest slot=1 vow=12 name=Pyre
 > .arpg vow info Arpgtest
-? auras=910112:-10 \| ext_heal=0 \| battle_caster=0 \| mech=pyre
+? auras=910112:-15 \| ext_heal=0 \| battle_caster=0 \| mech=pyre
 > .arpg test events Arpgtest clear
 ? ok
 > .arpg test pack Arpgtest 49871 3 aggro
@@ -267,7 +267,7 @@
 > .arpg vow set Arpgtest 1 21 force
 ? ok Arpgtest slot=1 vow=21 name=Zealot
 > .arpg vow info Arpgtest
-? lines=atonement_pct=4000 \| auras=910123:-20
+? lines=ally_atonement_pct=4000 \| auras=910123:-20
 > .arpg vow set Arpgtest 1 22 force
 ? ok Arpgtest slot=1 vow=22 name=Guardian Angel
 > .arpg vow info Arpgtest
@@ -357,6 +357,93 @@
 ~ 1500
 > .arpg test events Arpgtest
 ? vow spellhook spell=3044
+
+# --- m17b-vows-more: Spellward (magic damage taken -15, max health -10); mana Vows refused for a Warrior (forced: their buffs).
+> .arpg vow set Arpgtest 1 29 force
+? ok Arpgtest slot=1 vow=29 name=Spellward
+> .arpg vow info Arpgtest
+? auras=910131:-15/-10 \| ext_heal=0
+> .arpg vow set Arpgtest 1 30
+? refused needs a spec that uses mana
+> .arpg vow set Arpgtest 1 31
+? refused needs a spec that uses mana
+> .arpg vow set Arpgtest 1 30 force
+? ok Arpgtest slot=1 vow=30 name=Ascetic
+> .arpg vow info Arpgtest
+? auras=910132:-30/-15/-15 \| ext_heal=0
+> .arpg vow set Arpgtest 1 31 force
+? ok Arpgtest slot=1 vow=31 name=Meditation
+> .arpg vow info Arpgtest
+? auras=910133:50/-10/-10 \| ext_heal=0
+
+# --- m17b slice 2: Vows that change mechanics (Arpgtest = Warrior, class 1: Spellstride's helper is 910151).
+> .arpg vow set Arpgtest 1 32 force
+? ok Arpgtest slot=1 vow=32 name=Spellstride
+> .arpg vow info Arpgtest
+? auras=910134:-15/-15,910151:100 \| ext_heal=0 \| battle_caster=0 \| mech=spellstride
+> .arpg vow set Arpgtest 1 33 force
+? ok Arpgtest slot=1 vow=33 name=Flanker
+> .arpg vow info Arpgtest
+? auras=910135:-10 \| ext_heal=0 \| battle_caster=0 \| mech=flanker
+> .arpg vow set Arpgtest 1 35 force
+? ok Arpgtest slot=1 vow=35 name=Overdrive
+> .arpg vow info Arpgtest
+? auras=910137:15/30/30 \| ext_heal=0 \| battle_caster=0 \| mech=overdrive
+> .arpg vow set Arpgtest 1 37 force
+? ok Arpgtest slot=1 vow=37 name=Soulbond
+> .arpg vow set Arpgtest 1 40 force
+? ok Arpgtest slot=1 vow=40 name=Charger
+> .arpg vow info Arpgtest
+? auras=910142:-10 \| ext_heal=0 \| battle_caster=0 \| mech=charger
+> .arpg vow set Arpgtest 1 41 force
+? ok Arpgtest slot=1 vow=41 name=Purifier
+> .arpg vow info Arpgtest
+? auras=910143:-10 \| ext_heal=0 \| battle_caster=0 \| mech=purifier
+> .arpg vow set Arpgtest 1 42
+? refused needs a spec that uses mana
+# Kills: Ravenous heals, Restless shortens cooldowns, Chain Reaction jumps.
+> .arpg vow set Arpgtest 1 36 force
+? ok Arpgtest slot=1 vow=36 name=Ravenous
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 3 aggro
+? spawned=3
+> .arpg test strike Arpgtest 6
+? ok strike
+> .arpg test events Arpgtest
+? vow ravenous heal=\d+ power=
+> .arpg vow set Arpgtest 1 38 force
+? ok Arpgtest slot=1 vow=38 name=Restless
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 3 aggro
+? spawned=3
+> .arpg test strike Arpgtest 6
+? ok strike
+> .arpg test events Arpgtest
+? vow restless spells=\d+
+> .arpg vow set Arpgtest 1 39 force
+? ok Arpgtest slot=1 vow=39 name=Chain Reaction
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 3 aggro
+? spawned=3
+> .arpg test strike Arpgtest 6
+? ok strike
+> .arpg test events Arpgtest
+? vow chain_reaction dmg=\d+
+> .arpg vow set Arpgtest 1 34 force
+? ok Arpgtest slot=1 vow=34 name=Opening Salvo
+> .arpg vow info Arpgtest
+? mech=salvo
+
+# --- m17b slice 3: the Vow window's data (slots, every Vow, allowed or why not).
+> .arpg vow data Arpgtest
+? ARPGV\|head\|2\|34\|\d+\|20\|80\|80\|
+? ARPGV\|vow\|12\|general\|910112\|1\|\|Pyre\|
+? ARPGV\|vow\|30\|mana\|910132\|0\|needs a spec that uses mana\|Ascetic\|
+? ARPGV\|vow\|32\|mechanic\|910134\|1\|\|Spellstride\|
+? ARPGV\|end
 
 # --- Give both up: every aura and line is gone again.
 > .arpg vow set Arpgtest 2 0 force
