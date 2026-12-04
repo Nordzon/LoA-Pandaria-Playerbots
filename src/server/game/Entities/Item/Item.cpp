@@ -30,6 +30,9 @@
 #include "Opcodes.h"
 #include "WorldSession.h"
 #include "DatabaseEnv.h"
+#include "ArpgHooks.h"   // ARPG
+
+ArpgHooks::WeaponFitsSpellFn ArpgHooks::WeaponFitsSpell = nullptr; // ARPG: set by mod_arpg (m17 Gunslinger)
 
 void AddItemsSetItem(Player* player, Item* item)
 {
@@ -954,7 +957,11 @@ bool Item::IsFitToSpellRequirements(SpellInfo const* spellInfo) const
         if (spellInfo->EquippedItemSubClassMask != 0)        // 0 == any subclass
         {
             if ((spellInfo->EquippedItemSubClassMask & (1 << proto->SubClass)) == 0)
+            {
+                if (ArpgHooks::WeaponFitsSpell && ArpgHooks::WeaponFitsSpell(GetOwner(), proto, spellInfo))   // ARPG: m17 Gunslinger
+                    return true;
                 return false;                               // subclass not present in mask
+            }
         }
     }
 

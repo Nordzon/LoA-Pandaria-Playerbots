@@ -15,6 +15,7 @@ struct Loot;
 class Map;
 class Unit;
 class SpellInfo;
+struct ItemTemplate;
 struct TrainerSpellData;
 enum class ItemPickupSourceType : uint8;
 
@@ -122,6 +123,11 @@ namespace ArpgHooks
     // amount; spell = null for white hits). mod_arpg Vows: Pyre (crits explode), Phalanx (blocks strike back) - m17.
     using HitDealtFn = void (*)(Unit* attacker, Unit* victim, uint32 damage, bool crit, uint32 blocked, SpellInfo const* spell);
     TC_GAME_API extern HitDealtFn HitDealt;
+
+    // Item::IsFitToSpellRequirements, when the weapon's subclass is not in the spell's mask: true = it fits anyway
+    // (mod_arpg Vow "Gunslinger", m17: abilities that need a bow / gun / crossbow work with a melee weapon).
+    using WeaponFitsSpellFn = bool (*)(Player* owner, ItemTemplate const* proto, SpellInfo const* spell);
+    TC_GAME_API extern WeaponFitsSpellFn WeaponFitsSpell;
 }
 
 #endif

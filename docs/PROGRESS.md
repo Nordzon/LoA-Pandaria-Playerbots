@@ -4,6 +4,7 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-04 03:18) m17-vows complete: 29 Vows incl. Gunslinger live + committed** (full run ALL OK 03:17, 50 GM files, bots on). Client patch installed (30 spells). Server up WITH bots. **Next:** owner checks AX (docs/VOWS.md); then tuning / balance pass (m18-balance); archive m17 after the owner's checks.
 - **NOW (2026-12-04 02:31) m17-vows: 28 Vows + bots with Vows live + committed** (77-vows ALL OK with bots on 02:31; full run 49/50 earlier, the 50th = this file, fixed: test spells now fixed-damage 81527 + pinned target entry). Client patch installed (29 Vow spells, Gunslinger client widening). Server up WITH bots. **Next:** Gunslinger server side (ArpgHooks::WeaponFitsSpell in Item::IsFitToSpellRequirements, ranged damage mirror); owner checks AX.
 - **NOW (2026-12-04 01:48) m17-vows overnight (owner asleep, cron check-ins :13/:43):** 28 Vows written (slices 1-7: Battle Caster ... Plaguebearer, healer + DoT Vows), bots with Vows, summary docs/VOWS.md, skill .claude/skills/add-vow. 77-vows passes except Arcing (debug trace added, run in progress). NOT yet committed since b988c10e. **Next:** fix Arcing -> green 77 -> full run bots ON -> install client patch (WoW closed) -> commit/push; then Gunslinger.
 - **NOW (2026-12-04 00:28) m17-vows slice 2 Battle Caster live + committed** (77-vows ALL OK 00:28, bots off; client patch reinstalled with 4 Vow buffs; server restarting WITH bots). Lorida (Troll priest, guid 1077) set up for the owner: level 20, Splintertree Post, mail with dagger/shield/cloth + 50g, 32 Horde flight paths. **Next:** owner checks AW (Battle Caster on Lorida); slice 3 Tumbler + Warden.
@@ -192,6 +193,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-04 03:18 m17-vows Gunslinger: core hook WeaponFitsSpell (Item.cpp), ranged damage mirrors the melee weapon, client patch widening; test tool .arpg vow cast (target entry, strict, facing); full run ALL OK 03:17; committed, pushed.
 - 2026-12-04 02:31 m17-vows overnight: Tumbler, Warden, Reaver, Volley, Arcing, Executioner, Pyre, Momentum, Unstoppable, Packleader, Echo, Phalanx, 6 healer + 5 DoT Vows, bots with Vows, core hook HitDealt, docs/VOWS.md, skill add-vow; committed, pushed.
 - 2026-12-04 00:28 m17-vows Battle Caster: core hook SwingWhileCasting (3 spots) + buff 910101; Vow buffs fixed (SpellMgr exempts 910000-919999 from SERVERSIDE_ONLY); Lorida prepared; committed, pushed.
 - 2026-12-03 23:51 m17-vows: own buff spells (gen_vow_spells.py -> spell_dbc + client patch vow_spells.json), companion reminder; 77-vows ALL OK (bots off); committed, pushed.

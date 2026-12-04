@@ -19,7 +19,7 @@
 - [x] 7d Skill `.claude/skills/add-vow/SKILL.md` (owner: "create a skill for yourself ... so we don't re-invent hot water")
 - [x] 7e Pyre (core hook ArpgHooks::HitDealt), Momentum, Unstoppable, Packleader, Echo, Phalanx
 - [x] 7f Healer Vows (Martyr's Oath, Sanctuary, Overflow, Zealot, Guardian Angel, Field Medic; Field Medic chains ArpgHooks::CastTime); DoT Vows (Withering, Lingering, Contagion, Fester, Plaguebearer); bots with Vows (role pools, Arpg.Vow.Bot*); docs/VOWS.md
-- [ ] 7g Gunslinger (client patch part done: Hunter ranged-only spells widened; server hook + damage mirror pending)
+- [x] 7g Gunslinger: client patch widens Hunter ranged-only spells; core hook ArpgHooks::WeaponFitsSpell (Item::IsFitToSpellRequirements); ranged damage mirrors the main-hand melee weapon
 - [ ] 7 Mechanics: Battle Caster, Reaver, Volley, Gunslinger, Bloodbound (30%), Tumbler (Dodge Roll), Warden (Shackle + longer CC); Glass Cannon / Juggernaut are lines only
 - [ ] 8 Client patch: Gunslinger weapon rule; owner reinstalls
 - [x] 9 GM test 77-vows (slice 1; rebuild-and-test -Bots off -Filter 77-vows)

@@ -158,6 +158,38 @@ namespace
     }
 
     // Takes off what was applied and puts on what the sworn Vows (in open slots) give now.
+    // The mechanics of a player (heals, saves) - empty when none.
+    std::set<std::string> MechsOf(Unit* u)
+    {
+        if (!u || u->GetTypeId() != TYPEID_PLAYER)
+            return {};
+        std::lock_guard<std::mutex> l(g_lock);
+        auto it = g_applied.find(u->GetGUID().GetCounter());
+        return it == g_applied.end() ? std::set<std::string>() : it->second.mech;
+    }
+
+    // Gunslinger: ranged attacks (shots) use the main-hand melee weapon's damage and speed.
+    void GunslingerDamage(Player* p, bool on)
+    {
+        Item* mh = p->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+        ItemTemplate const* proto = mh ? mh->GetTemplate() : nullptr;
+        if (proto && proto->IsRangedInventoryType())
+            return;                                         // a real ranged weapon: the core already uses it
+        float mn = BASE_MINDAMAGE, mx = BASE_MAXDAMAGE;
+        uint32 delay = BASE_ATTACK_TIME;
+        if (on && proto && proto->Class == ITEM_CLASS_WEAPON)
+        {
+            p->GetItemDamage(mn, mx, mh);
+            delay = proto->Delay ? proto->Delay : BASE_ATTACK_TIME;
+        }
+        if (p->GetWeaponDamageRange(RANGED_ATTACK, MINDAMAGE) == mn && p->GetWeaponDamageRange(RANGED_ATTACK, MAXDAMAGE) == mx)
+            return;
+        p->SetBaseWeaponDamage(RANGED_ATTACK, MINDAMAGE, mn);
+        p->SetBaseWeaponDamage(RANGED_ATTACK, MAXDAMAGE, mx);
+        p->SetAttackTime(RANGED_ATTACK, delay);
+        p->UpdateDamagePhysical(RANGED_ATTACK);
+    }
+
     void Reapply(Player* p)
     {
         if (!p || !p->IsInWorld())
@@ -258,6 +290,7 @@ namespace
                 p->ApplySpellImmune(0, IMMUNITY_MECHANIC, mc, isUnstoppable);
         if (isUnstoppable && !wasUnstoppable)
             p->RemoveAurasWithMechanic((1 << MECHANIC_SNARE) | (1 << MECHANIC_ROOT));
+        GunslingerDamage(p, mech.count("gunslinger") > 0);
     }
 
     void Forget(Player* p)
@@ -454,6 +487,8 @@ namespace
                 if (!ok)
                     SetBuff(player, w.first, w.second);
             }
+            if (MechsOf(player).count("gunslinger"))
+                GunslingerDamage(player, true);   // after a weapon swap
         }
     };
 
@@ -477,16 +512,6 @@ namespace
             return {};
         std::lock_guard<std::mutex> l(g_lock);
         auto it = g_applied.find(attacker->GetGUID().GetCounter());
-        return it == g_applied.end() ? std::set<std::string>() : it->second.mech;
-    }
-
-    // The mechanics of a player (heals, saves) - empty when none.
-    std::set<std::string> MechsOf(Unit* u)
-    {
-        if (!u || u->GetTypeId() != TYPEID_PLAYER)
-            return {};
-        std::lock_guard<std::mutex> l(g_lock);
-        auto it = g_applied.find(u->GetGUID().GetCounter());
         return it == g_applied.end() ? std::set<std::string>() : it->second.mech;
     }
 
@@ -1000,6 +1025,21 @@ namespace Arpg::Character
         Rec(caster->ToPlayer(), "vow fieldmedic instant spell=" + std::to_string(spellId));
     }
 
+    // ArpgHooks::WeaponFitsSpell: Gunslinger - a melee weapon fits abilities that need a bow / gun / crossbow (not Auto Shot).
+    uint32 const RangedOnlyMask = (1u << ITEM_SUBCLASS_WEAPON_BOW) | (1u << ITEM_SUBCLASS_WEAPON_GUN) |
+        (1u << ITEM_SUBCLASS_WEAPON_THROWN) | (1u << ITEM_SUBCLASS_WEAPON_CROSSBOW);
+    static bool WeaponFitsSpellHook(Player* owner, ItemTemplate const* proto, SpellInfo const* si)
+    {
+        if (!owner || !proto || !si || si->Id == 75 || proto->Class != ITEM_CLASS_WEAPON || si->EquippedItemClass != ITEM_CLASS_WEAPON)
+            return false;
+        uint32 const mask = uint32(si->EquippedItemSubClassMask);
+        if (!(mask & RangedOnlyMask) || (mask & ~RangedOnlyMask & ~(1u << ITEM_SUBCLASS_WEAPON_WAND)))
+            return false;                                   // not a ranged-only requirement
+        if ((1u << proto->SubClass) & (RangedOnlyMask | (1u << ITEM_SUBCLASS_WEAPON_WAND)))
+            return false;                                   // a ranged weapon fits by itself
+        return MechsOf(owner).count("gunslinger") > 0;
+    }
+
     // ArpgHooks::SwingWhileCasting: Battle Caster swings while casting / channelling and keeps its swing timer after casts.
     static bool SwingWhileCastingHook(Unit* unit)
     {
@@ -1016,6 +1056,7 @@ namespace Arpg::Character
         new ArpgVowUnitScript();
         ArpgHooks::SwingWhileCasting = &SwingWhileCastingHook;
         ArpgHooks::HitDealt = &HitDealtHook;
+        ArpgHooks::WeaponFitsSpell = &WeaponFitsSpellHook;
         g_prevCastTime = ArpgHooks::CastTime;   // the monster mechanics' hook (installed earlier) keeps running
         ArpgHooks::CastTime = &CastTimeHook;
     }

@@ -330,6 +330,34 @@
 > .arpg test events Arpgtest
 ? vow plaguebearer spell=589 spread=[1-2]
 
+# --- Gunslinger: Arcane Shot (needs a bow / gun / crossbow) with a sword in the main hand - refused without the Vow,
+# fires with it (the shot uses the sword's damage).
+> .arpg test equip Arpgtest 25
+? ok
+> .arpg vow set Arpgtest 1 2 force
+? ok
+> .arpg test pack Arpgtest 49871 2 aggro
+? spawned=2
+~ 1000
+> .arpg test events Arpgtest clear
+? ok
+> .arpg vow cast Arpgtest 3044 nearest 49871 strict
+? cast spell=3044 .* fits=0
+~ 1500
+> .arpg test events Arpgtest
+! vow spellhook spell=3044
+> .arpg vow set Arpgtest 1 6 force
+? ok Arpgtest slot=1 vow=6 name=Gunslinger
+> .arpg vow info Arpgtest
+? auras=910106:-15 \| ext_heal=0 \| battle_caster=0 \| mech=gunslinger
+> .arpg test events Arpgtest clear
+? ok
+> .arpg vow cast Arpgtest 3044 nearest 49871 strict
+? cast spell=3044 .* fits=1
+~ 1500
+> .arpg test events Arpgtest
+? vow spellhook spell=3044
+
 # --- Give both up: every aura and line is gone again.
 > .arpg vow set Arpgtest 2 0 force
 ? (ok|refused)

@@ -16,6 +16,7 @@ numbers in `arpg.conf` (`Arpg.Vow.*`).
 | 3 | **Juggernaut** | +30% armor, crowd control on you lasts half as long | -20% damage done, -10% movement speed | bull rush |
 | 4 | **Reaver** | your weapon hits (melee and shots) splash 35% of their damage to enemies within 5 yards of the target (up to 5) | -15% damage to the main target | Whirlwind |
 | 5 | **Volley** | ranged hits and shots chain to a second enemy within 10 yards for 40% | -15% damage done, -10% movement speed | moon glaive |
+| 6 | **Gunslinger** | abilities that need a bow, gun or crossbow (all Hunter shots) work with your melee weapon and use its damage; Auto Shot excluded | -15% haste | rifle |
 | 7 | **Bloodbound** | 10% of all damage you deal heals you | heals from others restore 30% less (your own heals, potions and leech are untouched) | soul leech |
 | 8 | **Tumbler** | skill **Roll** for any class: a short roll (half the Monk's), then **Tumbler's Burst** +40% movement speed for 3 seconds | -10% maximum health | Roll |
 | 9 | **Warden** | skill **Shackle** (Hammer of Justice) for any class: 3-second stun; every stun, root, snare and fear you cast lasts 50% longer | -15% damage done | Hammer of Justice |
@@ -50,7 +51,9 @@ numbers in `arpg.conf` (`Arpg.Vow.*`).
 Notes: Momentum, Phalanx, Packleader, Sanctuary, Guardian Angel and Field Medic are tested for their buff and flags; their
 behaviour (moving, blocking, pets, group heals, saves, instant heals) is best checked in play. Volley needs a ranged weapon or shots.
 
-## Next (recorded, not built yet)
-- **Gunslinger**: ranged-weapon abilities (all Hunter shots) with a melee weapon (needs a client patch change).
-- **Bots with Vows**: tanks Juggernaut, damage dealers / casters / healers from small pools.
+## Bots
+Bots swear Vows too, once per slot: tanks Juggernaut; healers Martyr's Oath or Sanctuary; melee Glass Cannon, Reaver or
+Executioner; hunters Glass Cannon, Volley or Executioner; casters Glass Cannon, Arcing or Echo (`Arpg.Vow.Bot*`).
+
+## More
 Details and numbers: `openspec/changes/m17-vows/proposal.md`.

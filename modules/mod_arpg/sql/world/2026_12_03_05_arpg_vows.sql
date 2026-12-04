@@ -113,4 +113,7 @@ INSERT INTO `arpg_vow` (`id`, `name`, `boon`, `price`, `sort`,
     83511, 20, 0, 0, 0, 0, 0, 1737, 910129, 'fester', 0),
 (28, 'Plaguebearer', 'when an enemy dies with your damage over time on it, it spreads to 2 enemies nearby', '-15% direct damage', 280,
     '', 0, '', 0, '', 0, '', 0,
-    0, 0, 0, 0, 0, 0, 0, 1468, 910130, 'plaguebearer', 0);
+    0, 0, 0, 0, 0, 0, 0, 1468, 910130, 'plaguebearer', 0),
+(6, 'Gunslinger', 'abilities that need a bow, gun or crossbow work with your melee weapon and use its damage (Auto Shot excluded)', '-15% haste', 60,
+    '', 0, '', 0, '', 0, '', 0,
+    127466, -15, 0, 0, 0, 0, 0, 393, 910106, 'gunslinger', 0);

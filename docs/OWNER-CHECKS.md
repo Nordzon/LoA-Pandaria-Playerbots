@@ -21,8 +21,8 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 2. Try a few in play: Tumbler (you get Roll: short roll + speed burst), Warden (you get Hammer of Justice as Shackle), Reaver / Arcing
    in a pack (splash numbers), a healer one on Lorida (Martyr's Oath: your heals on others +30%), a DoT one on a caster (Lingering).
 3. Bots now take Vows too (tanks Juggernaut, others from small pools) - you may see their buffs when you inspect them.
-4. Known: Hunter shots show as usable with a melee weapon (Gunslinger's client half is in the patch); the server still refuses them
-   until Gunslinger is finished.
+4. Gunslinger (29th Vow) on a Hunter with a melee weapon: Arcane Shot / Steady Shot etc. fire and use the weapon's damage (Auto Shot
+   still needs a bow / gun). Without the Vow the shots are refused.
 
 ## AV. New 2026-12-03 - Vows, first slice (after the next rebuild + **client patch reinstall**, client closed)
 0. Reinstall the client patch: close WoW, `py -I arpg/client-patch/build-client-patch.py --install` (or ask me).

@@ -292,7 +292,7 @@ namespace
         if (t.size() > 2 && t[2] == "nearest")
         {
             // nearest <entry>: that creature (tests: the spawned pack - with bots on, invisible world triggers are near too)
-            if (t.size() > 3)
+            if (t.size() > 3 && t[3] != "strict")
             {
                 Creature* c = p->FindNearestCreature(Num(t[3]), 30.0f, true);
                 target = c;
@@ -305,13 +305,21 @@ namespace
         uint32 const hpBefore = target->GetHealth();
         char dist[16];
         snprintf(dist, sizeof(dist), "%.1f", p->GetDistance(target));
-        p->CastSpell(target, spell, true);
+        // strict: keep the equipped-item requirement (tests of Gunslinger); otherwise a fully triggered cast
+        bool const strict = !t.empty() && t.back() == "strict";
+        if (target != p)
+            p->SetFacingToObject(target);   // shots need the target in front (an aggroed pack sits on top of the character)
+        p->CastSpell(target, spell, strict ? TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_IGNORE_EQUIPPED_ITEM_REQUIREMENT) : TRIGGERED_FULL_MASK);
         std::string out = "cast spell=" + std::to_string(spell) + " target=" + std::to_string(target->GetEntry()) + " dist=" + dist +
             " hp=" + std::to_string(hpBefore) + "->" + std::to_string(target->GetHealth()) + " alive=" + (target->IsAlive() ? "1" : "0");
         if (SpellInfo const* si = sSpellMgr->GetSpellInfo(spell))
             out += " caster_alive=" + std::to_string(p->IsAlive() ? 1 : 0) + " check_target=" + std::to_string(int(si->CheckTarget(p, target, true))) +
                 " valid_attack=" + std::to_string(p->IsValidAttackTarget(target) ? 1 : 0) + " los=" + std::to_string(p->IsWithinLOSInMap(target) ? 1 : 0) +
-                " state=" + std::to_string(p->GetUInt32Value(UNIT_FIELD_FLAGS));
+                " state=" + std::to_string(p->GetUInt32Value(UNIT_FIELD_FLAGS)) +
+                " fits=" + std::to_string(p->HasItemFitToSpellRequirements(si) ? 1 : 0) + " eqmask=" + std::to_string(si->EquippedItemSubClassMask) +
+                " invmask=" + std::to_string(si->EquippedItemInventoryTypeMask) +
+                " ranged=" + std::to_string(int(p->GetWeaponDamageRange(RANGED_ATTACK, MINDAMAGE))) + "-" +
+                std::to_string(int(p->GetWeaponDamageRange(RANGED_ATTACK, MAXDAMAGE)));
         for (auto const& kv : target->GetOwnedAuras())
             if (kv.second->GetCasterGUID() == p->GetGUID() || target == p)
                 out += " aura=" + std::to_string(kv.first) + ":" + std::to_string(kv.second->GetMaxDuration());
