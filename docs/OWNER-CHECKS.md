@@ -4,7 +4,7 @@ Work top-down; write the result under each section (`> Result: ...`; "ok" or "no
 the client as **`Wow-64-all.exe`** (stock `Wow-64.exe` ignores our patch: plain blues, no new race-class pairs). Commands go in
 the chat box exactly as written.
 
-**Confirmed and removed:** 2026-12-03: no more "?" items (AU, login push: "All back! Good stuff"). 2026-12-02: yellow quest arrow (AK, "simply great"), launcher teleport (AL). charms + Charm Pouch (B1, "working really well"), companion + dialogue, salvage/catalysts, Champion/Unique tags and drops, Paragon, professions panel,
+**Confirmed and removed:** 2026-12-04: Battle Caster on Lorida (AW, "works great"). 2026-12-03: no more "?" items (AU, login push: "All back! Good stuff"). 2026-12-02: yellow quest arrow (AK, "simply great"), launcher teleport (AL). charms + Charm Pouch (B1, "working really well"), companion + dialogue, salvage/catalysts, Champion/Unique tags and drops, Paragon, professions panel,
 any weapon, character creation, catalysts, potion effects, mount purchase, client patch retest (0b), loot beam + Champion
 glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026-12-01 confirmed and removed: smaller shrines (Y "perfect size"), ground mechanics (X "loving it"), prices x3 + drop tables (W "may tune later"), potions v2 / account professions (U), shield + filter presets (T), no soulbound (S), low-level gear (R), "of Speed" (Q), ArpgUI alerts (P), quest loot (N), friendly Superuniques / goblins (M), Superunique squares (L), no level-up glow (K), loot filter rules (I), auction lines + respec (G), companion professions (F), gathering map (E), Champion camps (D), 999 stacks / trainer (C), shrines / goblins / rifts (B), any-weapon abilities (A), add-on files (1), Superuniques everywhere (2), companion windows (3), multi-player rules (6).
 
@@ -16,12 +16,13 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
-## AW. New 2026-12-04 - Battle Caster on Lorida (Troll priest, level 20, Splintertree Post, Ashenvale)
-1. Lorida's mail (companion > Mailbox): Evocator's Blade (dagger), Seedcloud Buckler (shield), 8 cloth pieces, 50 gold. Equip.
-2. Companion > Vows > Vow 1 > **Battle Caster**: buff with the Holy Fire icon ("your weapon keeps swinging while you cast...").
-3. Fight with auto-attack on and cast Smite / Penance back to back in melee range: white hits keep landing during casts and
-   channels; Smite and heals are 20% weaker, white hits 20% stronger. Compare: without the Vow almost no white hits.
-4. Flight paths: 32 Horde ones (Durotar, Barrens, Mulgore, Azshara, Ashenvale, Stonetalon, Tirisfal, Silverpine, Ghostlands, capitals).
+## AX. New 2026-12-04 (overnight) - all the Vows (list: docs/VOWS.md); client patch reinstalled
+1. Companion > Vows: 28 Vows to pick from, each with its own buff (name, icon, tooltip with boon and price).
+2. Try a few in play: Tumbler (you get Roll: short roll + speed burst), Warden (you get Hammer of Justice as Shackle), Reaver / Arcing
+   in a pack (splash numbers), a healer one on Lorida (Martyr's Oath: your heals on others +30%), a DoT one on a caster (Lingering).
+3. Bots now take Vows too (tanks Juggernaut, others from small pools) - you may see their buffs when you inspect them.
+4. Known: Hunter shots show as usable with a melee weapon (Gunslinger's client half is in the patch); the server still refuses them
+   until Gunslinger is finished.
 
 ## AV. New 2026-12-03 - Vows, first slice (after the next rebuild + **client patch reinstall**, client closed)
 0. Reinstall the client patch: close WoW, `py -I arpg/client-patch/build-client-patch.py --install` (or ask me).

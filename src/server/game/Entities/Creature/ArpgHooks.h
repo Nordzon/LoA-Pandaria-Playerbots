@@ -14,6 +14,7 @@ class Player;
 struct Loot;
 class Map;
 class Unit;
+class SpellInfo;
 struct TrainerSpellData;
 enum class ItemPickupSourceType : uint8;
 
@@ -116,6 +117,11 @@ namespace ArpgHooks
     // channels, and a finished cast does not reset its swing timer (mod_arpg Vow "Battle Caster", m17).
     using SwingWhileCastingFn = bool (*)(Unit* unit);
     TC_GAME_API extern SwingWhileCastingFn SwingWhileCasting;
+
+    // Unit::DealMeleeDamage / Unit::DealSpellDamage, before the damage is dealt: a hit with its outcome (crit, blocked
+    // amount; spell = null for white hits). mod_arpg Vows: Pyre (crits explode), Phalanx (blocks strike back) - m17.
+    using HitDealtFn = void (*)(Unit* attacker, Unit* victim, uint32 damage, bool crit, uint32 blocked, SpellInfo const* spell);
+    TC_GAME_API extern HitDealtFn HitDealt;
 }
 
 #endif

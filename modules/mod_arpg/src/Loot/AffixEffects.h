@@ -10,9 +10,12 @@
 #include "Define.h"
 
 #include <string>
+#include <list>
 #include <vector>
 
 class Player;
+class Unit;
+class WorldObject;
 
 namespace Arpg::Loot
 {
@@ -23,6 +26,12 @@ namespace Arpg::Loot
 
     // Called by AffixStats when an item's lines are applied (equip, login) or removed (unequip, break).
     void ApplyEffectLines(Player* player, std::vector<EffectLine> const& lines, bool apply);
+    // Shared with the Vows (m17): enemies near `center` that are hostile or already fighting `attacker` (no critters, no
+    // neutral bystanders), nearest first; damage / heal dealt by our code (our damage hooks ignore it: no proc chains).
+    std::list<Unit*> HostilesNear(Unit* attacker, WorldObject* center, float radius);
+    uint32 DealOurDamage(Unit* attacker, Unit* target, uint32 amount, uint32 spellId, uint32 schoolMask);
+    void DealOurHeal(Player* healer, Unit* who, uint32 amount, uint32 spellId);
+    bool InOurDamage();   // true while our code deals damage / heals (hooks must not react to it)
     // Paragon Utility (m4): extra move speed above the affix cap, in hundredths of a percent (set, not added).
     void SetParagonMoveSpeed(Player* player, int32 hundredths);
     // Called by AffixStats on equip/unequip of a Unique: its power becomes active / inactive (idempotent per item).

@@ -614,6 +614,68 @@ Arpg.Vow.SecondSlotLevel = 80
 Arpg.Vow.SwitchCooldown = 0
 #    Arpg.Vow.ReminderSeconds - the companion reminds you (chat bubble) about an empty Vow slot this often, out of combat (0 = off)
 Arpg.Vow.ReminderSeconds = 60
+#    Tumbler: a non-Monk's Roll lasts RollDurationPct % of the Monk's; then Tumbler's Burst (+RollSpeedPct % speed, RollSpeedSeconds)
+Arpg.Vow.RollDurationPct = 50
+Arpg.Vow.RollSpeedPct = 40
+Arpg.Vow.RollSpeedSeconds = 3
+#    Warden: stuns / roots / snares / fears you cast last WardenCcPct % longer; Shackle (Hammer of Justice, non-Paladins) stuns ShackleSeconds
+Arpg.Vow.WardenCcPct = 50
+Arpg.Vow.ShackleSeconds = 3
+#    Reaver: weapon hits splash ReaverSplashPct % within ReaverRadius yd (up to ReaverMaxTargets); the main target takes ReaverMainPct %
+Arpg.Vow.ReaverSplashPct = 35
+Arpg.Vow.ReaverMainPct = 85
+Arpg.Vow.ReaverRadius = 5
+Arpg.Vow.ReaverMaxTargets = 5
+#    Volley (ranged hits) / Arcing (single-target spells): the hit jumps to a second enemy within ChainRadius yd for ChainPct %
+Arpg.Vow.ChainPct = 40
+Arpg.Vow.ChainRadius = 10
+#    Executioner: below ExecuteBelowPct % target health damage + ExecuteBonusPct %, above it ExecuteAbovePct %
+Arpg.Vow.ExecuteBelowPct = 30
+Arpg.Vow.ExecuteBonusPct = 50
+Arpg.Vow.ExecuteAbovePct = -15
+#    Pyre: crits explode PyrePct % within PyreRadius yd. Momentum: +MomentumStepPct % per second moving (MomentumMaxStacks);
+#    standing still MomentumStillMs drops them, MomentumStillPct while still. Packleader: pets etc. +PackleaderPct %.
+#    Echo: EchoChance % for a damage spell to strike again for EchoPct %. Phalanx: blocks strike back PhalanxPct % of the blocked damage.
+Arpg.Vow.PyrePct = 30
+Arpg.Vow.PyreRadius = 8
+Arpg.Vow.MomentumStepPct = 5
+Arpg.Vow.MomentumMaxStacks = 5
+Arpg.Vow.MomentumStillMs = 2000
+Arpg.Vow.MomentumStillPct = -10
+Arpg.Vow.PackleaderPct = 50
+Arpg.Vow.EchoChance = 15
+Arpg.Vow.EchoPct = 50
+Arpg.Vow.PhalanxPct = 50
+#    Healer Vows: Martyr's Oath (heals on others / on yourself %), Sanctuary (share for allies within the radius), Overflow (shield cap %
+#    of the target's max health), Guardian Angel (cooldown s, health % after the save), Field Medic (seconds between instant heals)
+Arpg.Vow.MartyrOtherPct = 30
+Arpg.Vow.MartyrSelfPct = -50
+Arpg.Vow.SanctuaryPct = 25
+Arpg.Vow.SanctuaryRadius = 8
+Arpg.Vow.OverflowMaxPct = 30
+Arpg.Vow.GuardianCooldown = 120
+Arpg.Vow.GuardianSavePct = 20
+Arpg.Vow.FieldMedicCooldown = 10
+#    DoT Vows: Withering (DoT / direct %), Lingering (DoT duration +%), Contagion (tick splash % within radius; DoT duration %),
+#    Fester (chance a tick strikes twice), Plaguebearer (DoTs spread to N enemies within radius on death; direct %)
+Arpg.Vow.WitherDotPct = 40
+Arpg.Vow.WitherDirectPct = -30
+Arpg.Vow.LingerPct = 50
+Arpg.Vow.ContagionPct = 20
+Arpg.Vow.ContagionRadius = 5
+Arpg.Vow.ContagionDurationPct = -20
+Arpg.Vow.FesterChance = 15
+Arpg.Vow.PlagueTargets = 2
+Arpg.Vow.PlagueRadius = 10
+Arpg.Vow.PlagueDirectPct = -15
+#    Bots with Vows (owner 2026-12-03: "tanks get Juggernaut by default, a small pool for DPS and casters"): Vow ids per role,
+#    drawn once when a bot reaches the slot level (20, 80) and kept. Bots 0 = bots take no Vows.
+Arpg.Vow.Bots = 1
+Arpg.Vow.BotTank = "3"
+Arpg.Vow.BotHealer = "18,19"
+Arpg.Vow.BotMelee = "2,4,11"
+Arpg.Vow.BotRanged = "2,5,11"
+Arpg.Vow.BotCaster = "2,10,16"
 Arpg.Loot.MaterialMultMin = 2
 Arpg.Loot.MaterialMultMax = 4
 #    Arpg.Craft.YellowExtend / GreyExtend - recipes stay yellow / turn grey this many skill points later (crafting skill-ups

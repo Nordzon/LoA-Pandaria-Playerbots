@@ -3,6 +3,7 @@
 #ifndef ARPG_M9SETTINGS_H
 #define ARPG_M9SETTINGS_H
 
+#include <string>
 #include "Core/ConfigFile.h"
 
 #include <algorithm>
@@ -88,6 +89,54 @@ namespace Arpg
         uint32_t vowSecondSlotLevel = 80;   // Arpg.Vow.SecondSlotLevel (0 = no second slot)
         uint32_t vowSwitchCooldownS = 0;    // Arpg.Vow.SwitchCooldown (seconds between changes of one slot; owner: 0 while testing)
         uint32_t vowReminderS = 60;         // Arpg.Vow.ReminderSeconds (companion reminds about an empty Vow slot; 0 = off)
+        uint32_t vowRollDurationPct = 50;   // Arpg.Vow.RollDurationPct (Tumbler: a non-Monk's Roll lasts this % of the Monk's)
+        int32_t vowRollSpeedPct = 40;       // Arpg.Vow.RollSpeedPct (Tumbler's Burst after a roll)
+        uint32_t vowRollSpeedS = 3;         // Arpg.Vow.RollSpeedSeconds
+        uint32_t vowWardenCcPct = 50;       // Arpg.Vow.WardenCcPct (Warden: stuns / roots / snares / fears you cast last this % longer)
+        uint32_t vowShackleS = 3;           // Arpg.Vow.ShackleSeconds (Warden's Shackle = Hammer of Justice for non-Paladins)
+        int32_t vowReaverSplashPct = 35;    // Arpg.Vow.ReaverSplashPct (share of a weapon hit splashed around the target)
+        int32_t vowReaverMainPct = 85;      // Arpg.Vow.ReaverMainPct (what the main target still takes)
+        float vowReaverRadius = 5.0f;       // Arpg.Vow.ReaverRadius
+        uint32_t vowReaverMaxTargets = 5;   // Arpg.Vow.ReaverMaxTargets
+        int32_t vowChainPct = 40;           // Arpg.Vow.ChainPct (Volley / Arcing: share of the hit on the second enemy)
+        float vowChainRadius = 10.0f;       // Arpg.Vow.ChainRadius
+        int32_t vowExecuteBelowPct = 30;    // Arpg.Vow.ExecuteBelowPct (target health %)
+        int32_t vowExecuteBonusPct = 50;    // Arpg.Vow.ExecuteBonusPct (damage change below)
+        int32_t vowExecuteAbovePct = -15;   // Arpg.Vow.ExecuteAbovePct (damage change above)
+        int32_t vowPyrePct = 30;            // Arpg.Vow.PyrePct (share of a crit exploding around the target)
+        float vowPyreRadius = 8.0f;         // Arpg.Vow.PyreRadius
+        int32_t vowMomentumStepPct = 5;     // Arpg.Vow.MomentumStepPct (per second moving)
+        int32_t vowMomentumMaxStacks = 5;   // Arpg.Vow.MomentumMaxStacks
+        uint32_t vowMomentumStillMs = 2000; // Arpg.Vow.MomentumStillMs (standing still this long drops the stacks)
+        int32_t vowMomentumStillPct = -10;  // Arpg.Vow.MomentumStillPct (damage change while standing still)
+        int32_t vowPackleaderPct = 50;      // Arpg.Vow.PackleaderPct (pet / guardian / totem damage)
+        uint32_t vowEchoChance = 15;        // Arpg.Vow.EchoChance (percent)
+        int32_t vowEchoPct = 50;            // Arpg.Vow.EchoPct (share of the spell's damage)
+        int32_t vowPhalanxPct = 50;         // Arpg.Vow.PhalanxPct (share of the blocked damage struck back)
+        int32_t vowMartyrOtherPct = 30;     // Arpg.Vow.MartyrOtherPct (healing on others)
+        int32_t vowMartyrSelfPct = -50;     // Arpg.Vow.MartyrSelfPct (healing on yourself)
+        int32_t vowSanctuaryPct = 25;       // Arpg.Vow.SanctuaryPct (share for allies near the healed one)
+        float vowSanctuaryRadius = 8.0f;    // Arpg.Vow.SanctuaryRadius
+        int32_t vowOverflowMaxPct = 30;     // Arpg.Vow.OverflowMaxPct (shield cap, % of the target's max health)
+        uint32_t vowGuardianCooldownS = 120;// Arpg.Vow.GuardianCooldown (seconds)
+        int32_t vowGuardianSavePct = 20;    // Arpg.Vow.GuardianSavePct (health left after a save)
+        uint32_t vowFieldMedicCooldownS = 10;// Arpg.Vow.FieldMedicCooldown (seconds between instant heals)
+        int32_t vowWitherDotPct = 40;       // Arpg.Vow.WitherDotPct (DoT ticks)
+        int32_t vowWitherDirectPct = -30;   // Arpg.Vow.WitherDirectPct (direct hits)
+        int32_t vowLingerPct = 50;          // Arpg.Vow.LingerPct (DoT duration +)
+        int32_t vowContagionPct = 20;       // Arpg.Vow.ContagionPct (tick splash)
+        float vowContagionRadius = 5.0f;    // Arpg.Vow.ContagionRadius
+        int32_t vowContagionDurationPct = -20; // Arpg.Vow.ContagionDurationPct (DoT duration change)
+        uint32_t vowFesterChance = 15;      // Arpg.Vow.FesterChance (percent per tick)
+        uint32_t vowPlagueTargets = 2;      // Arpg.Vow.PlagueTargets
+        float vowPlagueRadius = 10.0f;      // Arpg.Vow.PlagueRadius
+        int32_t vowPlagueDirectPct = -15;   // Arpg.Vow.PlagueDirectPct (direct hits)
+        bool vowBots = true;                // Arpg.Vow.Bots (bots swear Vows from the role pools below)
+        std::string vowBotTank = "3";       // Arpg.Vow.BotTank (Vow ids; tanks)
+        std::string vowBotHealer = "18,19"; // Arpg.Vow.BotHealer
+        std::string vowBotMelee = "2,4,11"; // Arpg.Vow.BotMelee
+        std::string vowBotRanged = "2,5,11";// Arpg.Vow.BotRanged (hunters)
+        std::string vowBotCaster = "2,10,16";// Arpg.Vow.BotCaster
         int materialMultMin = 2;            // Arpg.Loot.MaterialMultMin (trade goods in loot x min..max, rolled per stack)
         int materialMultMax = 4;            // Arpg.Loot.MaterialMultMax
         bool dkLevelOne = true;             // Arpg.DeathKnight.LevelOne (m15: DK spell levels, plate at 40, quest skip, outfit)
@@ -242,6 +291,54 @@ namespace Arpg
             vowSecondSlotLevel = uint32_t(std::max(0, f.GetInt("Arpg.Vow.SecondSlotLevel", 80)));
             vowSwitchCooldownS = uint32_t(std::max(0, f.GetInt("Arpg.Vow.SwitchCooldown", 0)));
             vowReminderS = uint32_t(std::max(0, f.GetInt("Arpg.Vow.ReminderSeconds", 60)));
+            vowRollDurationPct = uint32_t(std::clamp(f.GetInt("Arpg.Vow.RollDurationPct", 50), 10, 100));
+            vowRollSpeedPct = std::clamp(f.GetInt("Arpg.Vow.RollSpeedPct", 40), 0, 200);
+            vowRollSpeedS = uint32_t(std::clamp(f.GetInt("Arpg.Vow.RollSpeedSeconds", 3), 1, 30));
+            vowWardenCcPct = uint32_t(std::clamp(f.GetInt("Arpg.Vow.WardenCcPct", 50), 0, 300));
+            vowShackleS = uint32_t(std::clamp(f.GetInt("Arpg.Vow.ShackleSeconds", 3), 1, 10));
+            vowReaverSplashPct = std::clamp(f.GetInt("Arpg.Vow.ReaverSplashPct", 35), 0, 200);
+            vowReaverMainPct = std::clamp(f.GetInt("Arpg.Vow.ReaverMainPct", 85), 0, 200);
+            vowReaverRadius = std::clamp(f.GetFloat("Arpg.Vow.ReaverRadius", 5.0f), 1.0f, 20.0f);
+            vowReaverMaxTargets = uint32_t(std::clamp(f.GetInt("Arpg.Vow.ReaverMaxTargets", 5), 1, 20));
+            vowChainPct = std::clamp(f.GetInt("Arpg.Vow.ChainPct", 40), 0, 200);
+            vowChainRadius = std::clamp(f.GetFloat("Arpg.Vow.ChainRadius", 10.0f), 1.0f, 40.0f);
+            vowExecuteBelowPct = std::clamp(f.GetInt("Arpg.Vow.ExecuteBelowPct", 30), 1, 99);
+            vowExecuteBonusPct = std::clamp(f.GetInt("Arpg.Vow.ExecuteBonusPct", 50), 0, 500);
+            vowExecuteAbovePct = std::clamp(f.GetInt("Arpg.Vow.ExecuteAbovePct", -15), -90, 100);
+            vowPyrePct = std::clamp(f.GetInt("Arpg.Vow.PyrePct", 30), 0, 300);
+            vowPyreRadius = std::clamp(f.GetFloat("Arpg.Vow.PyreRadius", 8.0f), 1.0f, 30.0f);
+            vowMomentumStepPct = std::clamp(f.GetInt("Arpg.Vow.MomentumStepPct", 5), 0, 50);
+            vowMomentumMaxStacks = std::clamp(f.GetInt("Arpg.Vow.MomentumMaxStacks", 5), 1, 20);
+            vowMomentumStillMs = uint32_t(std::clamp(f.GetInt("Arpg.Vow.MomentumStillMs", 2000), 200, 30000));
+            vowMomentumStillPct = std::clamp(f.GetInt("Arpg.Vow.MomentumStillPct", -10), -90, 0);
+            vowPackleaderPct = std::clamp(f.GetInt("Arpg.Vow.PackleaderPct", 50), 0, 500);
+            vowEchoChance = uint32_t(std::clamp(f.GetInt("Arpg.Vow.EchoChance", 15), 0, 100));
+            vowEchoPct = std::clamp(f.GetInt("Arpg.Vow.EchoPct", 50), 0, 200);
+            vowPhalanxPct = std::clamp(f.GetInt("Arpg.Vow.PhalanxPct", 50), 0, 300);
+            vowMartyrOtherPct = std::clamp(f.GetInt("Arpg.Vow.MartyrOtherPct", 30), 0, 300);
+            vowMartyrSelfPct = std::clamp(f.GetInt("Arpg.Vow.MartyrSelfPct", -50), -100, 0);
+            vowSanctuaryPct = std::clamp(f.GetInt("Arpg.Vow.SanctuaryPct", 25), 0, 200);
+            vowSanctuaryRadius = std::clamp(f.GetFloat("Arpg.Vow.SanctuaryRadius", 8.0f), 1.0f, 40.0f);
+            vowOverflowMaxPct = std::clamp(f.GetInt("Arpg.Vow.OverflowMaxPct", 30), 0, 200);
+            vowGuardianCooldownS = uint32_t(std::clamp(f.GetInt("Arpg.Vow.GuardianCooldown", 120), 1, 3600));
+            vowGuardianSavePct = std::clamp(f.GetInt("Arpg.Vow.GuardianSavePct", 20), 1, 100);
+            vowFieldMedicCooldownS = uint32_t(std::clamp(f.GetInt("Arpg.Vow.FieldMedicCooldown", 10), 0, 600));
+            vowWitherDotPct = std::clamp(f.GetInt("Arpg.Vow.WitherDotPct", 40), 0, 300);
+            vowWitherDirectPct = std::clamp(f.GetInt("Arpg.Vow.WitherDirectPct", -30), -90, 0);
+            vowLingerPct = std::clamp(f.GetInt("Arpg.Vow.LingerPct", 50), 0, 300);
+            vowContagionPct = std::clamp(f.GetInt("Arpg.Vow.ContagionPct", 20), 0, 200);
+            vowContagionRadius = std::clamp(f.GetFloat("Arpg.Vow.ContagionRadius", 5.0f), 1.0f, 30.0f);
+            vowContagionDurationPct = std::clamp(f.GetInt("Arpg.Vow.ContagionDurationPct", -20), -90, 0);
+            vowFesterChance = uint32_t(std::clamp(f.GetInt("Arpg.Vow.FesterChance", 15), 0, 100));
+            vowPlagueTargets = uint32_t(std::clamp(f.GetInt("Arpg.Vow.PlagueTargets", 2), 1, 10));
+            vowPlagueRadius = std::clamp(f.GetFloat("Arpg.Vow.PlagueRadius", 10.0f), 1.0f, 40.0f);
+            vowPlagueDirectPct = std::clamp(f.GetInt("Arpg.Vow.PlagueDirectPct", -15), -90, 0);
+            vowBots = f.GetBool("Arpg.Vow.Bots", true);
+            vowBotTank = f.GetString("Arpg.Vow.BotTank", "3");
+            vowBotHealer = f.GetString("Arpg.Vow.BotHealer", "18,19");
+            vowBotMelee = f.GetString("Arpg.Vow.BotMelee", "2,4,11");
+            vowBotRanged = f.GetString("Arpg.Vow.BotRanged", "2,5,11");
+            vowBotCaster = f.GetString("Arpg.Vow.BotCaster", "2,10,16");
             materialMultMin = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMin", 2), 1, 20);
             materialMultMax = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMax", 4), materialMultMin, 20);
             dkLevelOne = f.GetBool("Arpg.DeathKnight.LevelOne", true);

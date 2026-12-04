@@ -1,0 +1,56 @@
+# Vows - what is in the game
+
+Vows are powers with a price, sworn at your companion (main menu > **Vows (powers with a price)**).
+Any class can take any Vow. Slot 1 opens at level 20, slot 2 at level 80 (same list, not the same Vow twice).
+Switching is free out of combat; the wait between switches is `Arpg.Vow.SwitchCooldown` (0 for now). Without a Vow, your
+companion reminds you about once a minute. Each Vow shows as its own buff (name, icon, tooltip with boon and price).
+Skills a Vow teaches cost nothing and only have a cooldown; you lose them when you give the Vow up (unless your class has them).
+
+All numbers are starting points (tuning comes later through monster numbers): Vow rows in the `arpg_vow` table, mechanic
+numbers in `arpg.conf` (`Arpg.Vow.*`).
+
+| # | Vow | Boon | Price | Icon |
+| --- | --- | --- | --- | --- |
+| 1 | **Battle Caster** | your weapon keeps swinging while you cast or channel, and casts no longer reset the swing; +20% physical damage | -20% spell damage and healing done | Holy Fire |
+| 2 | **Glass Cannon** | +20% damage done | +20% damage taken, -15% maximum health | siege cannon |
+| 3 | **Juggernaut** | +30% armor, crowd control on you lasts half as long | -20% damage done, -10% movement speed | bull rush |
+| 4 | **Reaver** | your weapon hits (melee and shots) splash 35% of their damage to enemies within 5 yards of the target (up to 5) | -15% damage to the main target | Whirlwind |
+| 5 | **Volley** | ranged hits and shots chain to a second enemy within 10 yards for 40% | -15% damage done, -10% movement speed | moon glaive |
+| 7 | **Bloodbound** | 10% of all damage you deal heals you | heals from others restore 30% less (your own heals, potions and leech are untouched) | soul leech |
+| 8 | **Tumbler** | skill **Roll** for any class: a short roll (half the Monk's), then **Tumbler's Burst** +40% movement speed for 3 seconds | -10% maximum health | Roll |
+| 9 | **Warden** | skill **Shackle** (Hammer of Justice) for any class: 3-second stun; every stun, root, snare and fear you cast lasts 50% longer | -15% damage done | Hammer of Justice |
+| 10 | **Arcing** | your single-target damage spells arc to a second enemy within 10 yards for 40% | -15% spell damage | Chain Lightning |
+| 11 | **Executioner** | +50% damage to enemies below 30% health | -15% damage to enemies above 30% health | Decisive Strike |
+| 12 | **Pyre** | your critical hits explode for 30% of the hit on enemies within 8 yards | -10% critical strike chance | self-destruct |
+| 13 | **Momentum** | every second you keep moving: +5% damage, up to +25% | the bonus fades after 2 seconds standing still; standing still costs 10% damage | Dash |
+| 14 | **Unstoppable** | immune to snares and roots | -15% maximum health, -10% damage done | Divine Shield |
+| 15 | **Packleader** | your pets, guardians and totems deal 50% more damage | -25% damage done by you | Beast Call |
+| 16 | **Echo** | your damage spells have a 15% chance to strike again for 50% of their damage | +25% mana, energy and rage cost | Arcane Potency |
+| 17 | **Phalanx** | +10% block chance; blocked attacks strike back for 50% of the blocked damage | -20% movement speed | Shield Mastery |
+
+### Healer Vows
+| # | Vow | Boon | Price | Icon |
+| --- | --- | --- | --- | --- |
+| 18 | **Martyr's Oath** | +30% healing on others | -50% healing on yourself | Seal of Sacrifice |
+| 19 | **Sanctuary** | your heals on others also heal allies (your group) within 8 yards of them for 25% | +20% mana cost | Prayer of Healing |
+| 20 | **Overflow** | overhealing becomes an absorb shield (**Overflow Shield**) on the target, up to 30% of its maximum health, 10 seconds | -15% healing done | Power Word: Shield |
+| 21 | **Zealot** | 40% of the damage you deal heals the most injured group member within 40 yards | -20% healing done | Atonement |
+| 22 | **Guardian Angel** | once every 2 minutes, a group member (or you) who would die is saved at 20% health | -10% maximum health, -10% healing done | Guardian Spirit |
+| 23 | **Field Medic** | every 10 seconds your next heal is instant | -20% spell damage | Flash Heal |
+
+### Damage-over-time Vows
+| # | Vow | Boon | Price | Icon |
+| --- | --- | --- | --- | --- |
+| 24 | **Withering** | your damage over time deals 40% more | -30% direct damage | Curse of Mannoroth |
+| 25 | **Lingering** | your damage-over-time effects last 50% longer | -15% haste | Shadow Word: Pain |
+| 26 | **Contagion** | every tick of your damage over time splashes 20% to enemies within 5 yards | your damage-over-time effects last 20% shorter | Plague Cloud |
+| 27 | **Fester** | every tick of your damage over time has a 15% chance to strike twice | +20% mana, energy and rage cost | disease |
+| 28 | **Plaguebearer** | when an enemy dies with your damage over time on it, it spreads (remaining time) to 2 enemies nearby | -15% direct damage | Creeping Plague |
+
+Notes: Momentum, Phalanx, Packleader, Sanctuary, Guardian Angel and Field Medic are tested for their buff and flags; their
+behaviour (moving, blocking, pets, group heals, saves, instant heals) is best checked in play. Volley needs a ranged weapon or shots.
+
+## Next (recorded, not built yet)
+- **Gunslinger**: ranged-weapon abilities (all Hunter shots) with a melee weapon (needs a client patch change).
+- **Bots with Vows**: tanks Juggernaut, damage dealers / casters / healers from small pools.
+Details and numbers: `openspec/changes/m17-vows/proposal.md`.

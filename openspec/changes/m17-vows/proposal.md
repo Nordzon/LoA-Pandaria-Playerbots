@@ -19,6 +19,8 @@ mace therefore almost never swings.
 ## Owner decisions (2026-12-03)
 - Name: **Vows**. Any class may take any Vow.
 - **One Vow** from level 20; a **second slot at level 80**, same pool (owner 2026-12-03).
+- Vow skills cost nothing, cooldown only (owner 2026-12-04). Owner 2026-12-04: "proceed with all suggestions in the list -
+  spell bounces and so forth, with the additional inventions for healers".
 - Switching: free, out of combat; cooldown `Arpg.Vow.SwitchCooldown` - **0 for now** so the owner can test (planned 300).
 - From level 20 (`Arpg.Vow.MinLevel`), second slot `Arpg.Vow.SecondSlotLevel` = 80.
 - Numbers are starting points; tuning comes later through monster numbers.

@@ -47,7 +47,7 @@
 > .arpg test setup Arpgtest 25 elwynn-northshire
 ? ok
 > .arpg vow info Arpgtest
-? slots=1 \| slot1=0:none \| slot2=0:none \(closed\) \| lines= \| auras= \| ext_heal=0 \| battle_caster=0 \| maxhp=(\d+)
+? slots=1 \| slot1=0:none \| slot2=0:none \(closed\) \| lines= \| auras= \| ext_heal=0 \| battle_caster=0 \| mech=- \| tumbler=0 \| warden=0 \| taught=- \| maxhp=(\d+)
 > .arpg vow set Arpgtest 2 3
 ? refused the second Vow opens at level 80
 
@@ -121,10 +121,219 @@
 > .arpg vow info Arpgtest
 ? battle_caster=0
 
+# --- Tumbler (slice 3): Roll taught (Arpgtest is a Warrior), half as long as the Monk's (800 -> 400 ms), then Tumbler's
+# Burst (+40% speed). Price: -10% max health. Giving the Vow up takes Roll away again.
+> .arpg vow set Arpgtest 1 8 force
+? ok Arpgtest slot=1 vow=8 name=Tumbler
+> .arpg vow info Arpgtest
+? auras=910108:-10 \| ext_heal=0 \| battle_caster=0 \| mech=tumbler \| tumbler=1 \| warden=0 \| taught=109132
+> .arpg test events Arpgtest clear
+? ok
+> .arpg vow cast Arpgtest 109132
+? self=107427:400
+~ 1500
+> .arpg test events Arpgtest
+? vow tumbler roll dur=400
+? vow tumbler burst speed=40
+
+# --- Warden: Shackle (Hammer of Justice) stuns 3 s for a non-Paladin, other crowd control +50% (Chains of Ice 8 -> 12 s).
+> .arpg vow set Arpgtest 1 9 force
+? ok Arpgtest slot=1 vow=9 name=Warden
+> .arpg vow info Arpgtest
+? auras=910109:-15 \| ext_heal=0 \| battle_caster=0 \| mech=warden \| tumbler=0 \| warden=1 \| taught=853
+! 109132
+> .arpg test pack Arpgtest 49871 2 aggro
+? spawned=2
+> .arpg vow cast Arpgtest 853 nearest 49871
+? aura=853:3000
+> .arpg vow cast Arpgtest 45524 nearest 49871
+? aura=45524:12000
+> .arpg vow set Arpgtest 1 2 force
+? ok
+> .arpg vow info Arpgtest
+? warden=0 \| taught=-
+
+# --- Slice 4: Reaver (weapon hits splash around the target), Arcing (single-target spells jump), Volley, Executioner.
+> .arpg vow set Arpgtest 1 4 force
+? ok Arpgtest slot=1 vow=4 name=Reaver
+> .arpg vow info Arpgtest
+? auras=910104:0 \| ext_heal=0 \| battle_caster=0 \| mech=reaver
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 3 aggro
+? spawned=3
+> .arpg test strike Arpgtest 4
+? ok strike
+> .arpg test events Arpgtest
+? vow reaver splash=\d+ targets=[1-5]
+> .arpg vow set Arpgtest 1 10 force
+? ok Arpgtest slot=1 vow=10 name=Arcing
+> .arpg vow info Arpgtest
+? auras=910110:-15 \| ext_heal=0 \| battle_caster=0 \| mech=arcing
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 3 aggro
+? spawned=3
+~ 1500
+> .arpg vow cast Arpgtest 81527 nearest 49871
+? cast spell=81527
+~ 1000
+> .arpg test events Arpgtest
+? vow arcing chain=\d+
+> .arpg vow set Arpgtest 1 5 force
+? ok Arpgtest slot=1 vow=5 name=Volley
+> .arpg vow info Arpgtest
+? lines=move_speed_pct=-1000 \| auras=910105:-15 \| ext_heal=0 \| battle_caster=0 \| mech=volley
+> .arpg vow set Arpgtest 1 11 force
+? ok Arpgtest slot=1 vow=11 name=Executioner
+> .arpg vow info Arpgtest
+? auras=910111:0 \| ext_heal=0 \| battle_caster=0 \| mech=executioner
+
+# --- Slice 5: Pyre (crits explode; ForceProcs makes every hit count), Momentum, Unstoppable (no snare sticks), Packleader,
+# Echo (chance 100 for the test), Phalanx.
+> .arpg config set Arpg.Test.ForceProcs 1
+? ok
+> .arpg vow set Arpgtest 1 12 force
+? ok Arpgtest slot=1 vow=12 name=Pyre
+> .arpg vow info Arpgtest
+? auras=910112:-10 \| ext_heal=0 \| battle_caster=0 \| mech=pyre
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 3 aggro
+? spawned=3
+> .arpg test strike Arpgtest 2
+? ok strike
+> .arpg test events Arpgtest
+? vow pyre dmg=\d+ targets=
+> .arpg config set Arpg.Test.ForceProcs 0
+? ok
+> .arpg vow set Arpgtest 1 13 force
+? ok Arpgtest slot=1 vow=13 name=Momentum
+> .arpg vow info Arpgtest
+? mech=momentum
+> .arpg vow set Arpgtest 1 14 force
+? ok Arpgtest slot=1 vow=14 name=Unstoppable
+> .arpg vow info Arpgtest
+? auras=910114:-15/-10 \| ext_heal=0 \| battle_caster=0 \| mech=unstoppable
+> .arpg vow cast Arpgtest 45524
+? cast spell=45524
+! aura=45524:
+> .arpg vow set Arpgtest 1 15 force
+? ok Arpgtest slot=1 vow=15 name=Packleader
+> .arpg vow info Arpgtest
+? auras=910115:-25 \| ext_heal=0 \| battle_caster=0 \| mech=packleader
+> .arpg config set Arpg.Vow.EchoChance 100
+? ok
+> .arpg vow set Arpgtest 1 16 force
+? ok Arpgtest slot=1 vow=16 name=Echo
+> .arpg vow info Arpgtest
+? auras=910116:25 \| ext_heal=0 \| battle_caster=0 \| mech=echo
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 2 aggro
+? spawned=2
+> .arpg vow cast Arpgtest 81527 nearest 49871
+? cast spell=81527
+~ 1000
+> .arpg test events Arpgtest
+? vow echo spell=81527 dmg=\d+
+> .arpg config set Arpg.Vow.EchoChance 15
+? ok
+> .arpg vow set Arpgtest 1 17 force
+? ok Arpgtest slot=1 vow=17 name=Phalanx
+> .arpg vow info Arpgtest
+? lines=move_speed_pct=-2000 \| auras=910117:10 \| ext_heal=0 \| battle_caster=0 \| mech=phalanx
+
+# --- Healer Vows: Martyr's Oath (+30% on others, -50% on yourself), Sanctuary, Overflow (overheal -> shield), Zealot,
+# Guardian Angel, Field Medic.
+> .arpg vow set Arpgtest 1 18 force
+? ok Arpgtest slot=1 vow=18 name=Martyr's Oath
+> .arpg test heal Arpgtest 100
+? ok healed=50\b
+> .arpg test heal Arpgtesttwo 100 Arpgtest
+? ok healed=130\b
+> .arpg vow set Arpgtest 1 19 force
+? ok Arpgtest slot=1 vow=19 name=Sanctuary
+> .arpg vow info Arpgtest
+? auras=910119:20 \| ext_heal=0 \| battle_caster=0 \| mech=sanctuary
+> .arpg vow set Arpgtest 1 20 force
+? ok Arpgtest slot=1 vow=20 name=Overflow
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test heal Arpgtesttwo 999999 Arpgtest
+? ok healed=
+> .arpg test events Arpgtest
+? vow overflow shield=[1-9]\d*
+> .arpg vow set Arpgtest 1 21 force
+? ok Arpgtest slot=1 vow=21 name=Zealot
+> .arpg vow info Arpgtest
+? lines=atonement_pct=4000 \| auras=910123:-20
+> .arpg vow set Arpgtest 1 22 force
+? ok Arpgtest slot=1 vow=22 name=Guardian Angel
+> .arpg vow info Arpgtest
+? auras=910124:-10/-10 \| ext_heal=0 \| battle_caster=0 \| mech=guardian
+> .arpg vow set Arpgtest 1 23 force
+? ok Arpgtest slot=1 vow=23 name=Field Medic
+> .arpg vow info Arpgtest
+? auras=910125:-20 \| ext_heal=0 \| battle_caster=0 \| mech=fieldmedic
+
+# --- DoT Vows (Shadow Word: Pain 589 = 18 s): Withering, Lingering (27 s), Contagion (14.4 s + splashing ticks), Fester
+# (ForceProcs: every tick twice), Plaguebearer (the target dies -> its DoT spreads).
+> .arpg vow set Arpgtest 1 24 force
+? ok Arpgtest slot=1 vow=24 name=Withering
+> .arpg vow info Arpgtest
+? mech=withering
+> .arpg vow set Arpgtest 1 25 force
+? ok Arpgtest slot=1 vow=25 name=Lingering
+> .arpg vow info Arpgtest
+? auras=910127:-15 \| ext_heal=0 \| battle_caster=0 \| mech=lingering
+> .arpg test pack Arpgtest 49871 3 aggro
+? spawned=3
+> .arpg vow cast Arpgtest 589 nearest 49871
+? aura=589:2[5-7]\d{3}
+> .arpg vow set Arpgtest 1 26 force
+? ok Arpgtest slot=1 vow=26 name=Contagion
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 3 aggro
+? spawned=3
+> .arpg vow cast Arpgtest 589 nearest 49871
+? aura=589:14400
+~ 7000
+> .arpg test events Arpgtest
+? vow contagion splash=\d+ targets=[1-5]
+> .arpg config set Arpg.Test.ForceProcs 1
+? ok
+> .arpg vow set Arpgtest 1 27 force
+? ok Arpgtest slot=1 vow=27 name=Fester
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 2 aggro
+? spawned=2
+> .arpg vow cast Arpgtest 589 nearest 49871
+? cast spell=589
+~ 7000
+> .arpg test events Arpgtest
+? vow fester double=\d+
+> .arpg config set Arpg.Test.ForceProcs 0
+? ok
+> .arpg vow set Arpgtest 1 28 force
+? ok Arpgtest slot=1 vow=28 name=Plaguebearer
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 3 aggro
+? spawned=3
+> .arpg vow cast Arpgtest 589 nearest 49871
+? cast spell=589
+> .arpg test strike Arpgtest 6
+? ok strike
+> .arpg test events Arpgtest
+? vow plaguebearer spell=589 spread=[1-2]
+
 # --- Give both up: every aura and line is gone again.
-> .arpg vow set Arpgtest 2 0
+> .arpg vow set Arpgtest 2 0 force
 ? (ok|refused)
-> .arpg vow set Arpgtest 1 0
+> .arpg vow set Arpgtest 1 0 force
 ? ok Arpgtest slot=1 vow=0 name=none
 > .arpg vow info Arpgtest
 ? lines= \| auras= \| ext_heal=0

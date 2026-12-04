@@ -929,6 +929,14 @@ namespace Arpg::Loot
         new ArpgEffectsPlayerScript();
     }
 
+    std::list<Unit*> HostilesNear(Unit* attacker, WorldObject* center, float radius) { return EnemiesNear(attacker, center, radius); }
+    uint32 DealOurDamage(Unit* attacker, Unit* target, uint32 amount, uint32 spellId, uint32 schoolMask)
+    {
+        return DealProcDamage(attacker, target, amount, spellId, schoolMask);
+    }
+    void DealOurHeal(Player* healer, Unit* who, uint32 amount, uint32 spellId) { Guard g; Heal(healer, who, amount, spellId); }
+    bool InOurDamage() { return t_depth > 0; }
+
     void ApplyEffectLines(Player* player, std::vector<EffectLine> const& lines, bool apply)
     {
         if (!player || lines.empty())

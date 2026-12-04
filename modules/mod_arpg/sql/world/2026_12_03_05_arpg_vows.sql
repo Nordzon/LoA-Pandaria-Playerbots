@@ -4,7 +4,9 @@
 -- Auras (aura*_spell / aura*_amount): the aura TYPE comes from that client spell's first effect (gen_vow_spells.py copies
 -- it into the Vow's own buff spell, `spell`, with our amount; the server sets the live amount from here). Templates: 33779 Twin Spire Blessing = all damage done %, 37075 Damage Amplification: All = damage taken %, 43833 Increase
 -- Health = max health %, 19381 Melee Specialization = physical damage %, 66228 Nether Power = spell (magic) damage %,
--- 44978 Wild Magic = healing done %. icon = SpellIcon.dbc id of the buff (156 Holy Fire for Battle Caster, 3761 siege cannon, 2769 bull rush, 1987 soul leech).
+-- 44978 Wild Magic = healing done %, 68975 Viciousness = crit chance %, 3248 Improved Blocking = block chance %,
+-- 83511 No Mana Cost = power cost % (all schools), 127466 Ancient Magic = haste %. icon = SpellIcon.dbc id of the buff (156 Holy Fire, 3761 siege cannon, 2769 bull rush, 1987 soul leech, 5810 roll, 302 hammer).
+-- teach_spell: 109132 Roll (Monk), 853 Hammer of Justice (Paladin) - both free, cooldown only; a class that has it keeps it.
 -- ext_heal_pct: heals from someone else change by this many percent (-30 = 30% less).
 DROP TABLE IF EXISTS `arpg_vow`;
 CREATE TABLE `arpg_vow` (
@@ -23,22 +25,92 @@ CREATE TABLE `arpg_vow` (
     `ext_heal_pct`  INT NOT NULL DEFAULT 0,
     `icon`          INT UNSIGNED NOT NULL DEFAULT 0,  -- SpellIcon.dbc id of the Vow buff
     `spell`         INT UNSIGNED NOT NULL DEFAULT 0,  -- the Vow buff (910100 + id): spell_dbc rows from gen_vow_spells.py
-    `mechanic`      VARCHAR(32)  NOT NULL DEFAULT '', -- a rule change in code: battle_caster (swing while casting)
+    `mechanic`      VARCHAR(32)  NOT NULL DEFAULT '', -- a rule change in code: battle_caster, tumbler, warden
+    `teach_spell`   INT UNSIGNED NOT NULL DEFAULT 0,  -- a skill known while sworn (owner: Vow skills cost nothing, cooldown only)
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO `arpg_vow` (`id`, `name`, `boon`, `price`, `sort`,
     `line1_effect`, `line1_value`, `line2_effect`, `line2_value`, `line3_effect`, `line3_value`, `line4_effect`, `line4_value`,
-    `aura1_spell`, `aura1_amount`, `aura2_spell`, `aura2_amount`, `aura3_spell`, `aura3_amount`, `ext_heal_pct`, `icon`, `spell`, `mechanic`) VALUES
+    `aura1_spell`, `aura1_amount`, `aura2_spell`, `aura2_amount`, `aura3_spell`, `aura3_amount`, `ext_heal_pct`, `icon`, `spell`, `mechanic`, `teach_spell`) VALUES
 (1, 'Battle Caster', 'your weapon keeps swinging while you cast or channel and casts no longer reset the swing; +20% physical damage', '-20% spell damage and healing done', 10,
     '', 0, '', 0, '', 0, '', 0,
-    19381, 20, 66228, -20, 44978, -20, 0, 156, 910101, 'battle_caster'),
+    19381, 20, 66228, -20, 44978, -20, 0, 156, 910101, 'battle_caster', 0),
 (2, 'Glass Cannon', '+20% damage done', '+20% damage taken, -15% maximum health', 20,
     '', 0, '', 0, '', 0, '', 0,
-    33779, 20, 37075, 20, 43833, -15, 0, 3761, 910102, ''),
+    33779, 20, 37075, 20, 43833, -15, 0, 3761, 910102, '', 0),
 (3, 'Juggernaut', '+30% armor, crowd control on you lasts half as long', '-20% damage done, -10% movement speed', 30,
     'armor_pct', 3000, 'cc_reduction_pct', 5000, 'move_speed_pct', -1000, '', 0,
-    33779, -20, 0, 0, 0, 0, 0, 2769, 910103, ''),
+    33779, -20, 0, 0, 0, 0, 0, 2769, 910103, '', 0),
 (7, 'Bloodbound', '10% of all damage you deal heals you', 'heals from others restore 30% less', 70,
     'leech_pct', 1000, 'spell_leech_pct', 1000, '', 0, '', 0,
-    0, 0, 0, 0, 0, 0, -30, 1987, 910107, '');
+    0, 0, 0, 0, 0, 0, -30, 1987, 910107, '', 0),
+(8, 'Tumbler', 'skill Roll (any class): a short roll, then +40% movement speed for 3 seconds', '-10% maximum health', 80,
+    '', 0, '', 0, '', 0, '', 0,
+    43833, -10, 0, 0, 0, 0, 0, 5810, 910108, 'tumbler', 109132),
+(9, 'Warden', 'skill Shackle (Hammer of Justice, any class): stun 3 seconds; every stun, root, snare and fear you cast lasts 50% longer', '-15% damage done', 90,
+    '', 0, '', 0, '', 0, '', 0,
+    33779, -15, 0, 0, 0, 0, 0, 302, 910109, 'warden', 853),
+(4, 'Reaver', 'your weapon hits (melee and shots) splash 35% of their damage to enemies within 5 yards of the target', '-15% damage to the main target', 40,
+    '', 0, '', 0, '', 0, '', 0,
+    0, 0, 0, 0, 0, 0, 0, 83, 910104, 'reaver', 0),
+(5, 'Volley', 'ranged hits and shots chain to a second enemy within 10 yards for 40% of their damage', '-15% damage done, -10% movement speed', 50,
+    'move_speed_pct', -1000, '', 0, '', 0, '', 0,
+    33779, -15, 0, 0, 0, 0, 0, 85, 910105, 'volley', 0),
+(10, 'Arcing', 'your single-target damage spells arc to a second enemy within 10 yards for 40% of their damage', '-15% spell damage', 100,
+    '', 0, '', 0, '', 0, '', 0,
+    66228, -15, 0, 0, 0, 0, 0, 165, 910110, 'arcing', 0),
+(11, 'Executioner', '+50% damage to enemies below 30% health', '-15% damage to enemies above 30% health', 110,
+    '', 0, '', 0, '', 0, '', 0,
+    0, 0, 0, 0, 0, 0, 0, 559, 910111, 'executioner', 0),
+(12, 'Pyre', 'your critical hits explode for 30% of the hit on enemies within 8 yards', '-10% critical strike chance', 120,
+    '', 0, '', 0, '', 0, '', 0,
+    68975, -10, 0, 0, 0, 0, 0, 37, 910112, 'pyre', 0),
+(13, 'Momentum', 'every second you keep moving: +5% damage, up to +25%', 'the bonus fades after 2 seconds standing still, and standing still costs 10% damage', 130,
+    '', 0, '', 0, '', 0, '', 0,
+    0, 0, 0, 0, 0, 0, 0, 959, 910113, 'momentum', 0),
+(14, 'Unstoppable', 'immune to snares and roots', '-15% maximum health, -10% damage done', 140,
+    '', 0, '', 0, '', 0, '', 0,
+    43833, -15, 33779, -10, 0, 0, 0, 5552, 910114, 'unstoppable', 0),
+(15, 'Packleader', 'your pets, guardians and totems deal 50% more damage', '-25% damage done by you', 150,
+    '', 0, '', 0, '', 0, '', 0,
+    33779, -25, 0, 0, 0, 0, 0, 455, 910115, 'packleader', 0),
+(16, 'Echo', 'your damage spells have a 15% chance to strike again for 50% of their damage', '+25% mana, energy and rage cost', 160,
+    '', 0, '', 0, '', 0, '', 0,
+    83511, 25, 0, 0, 0, 0, 0, 2120, 910116, 'echo', 0),
+(17, 'Phalanx', '+10% block chance; blocked attacks strike back for 50% of the blocked damage', '-20% movement speed', 170,
+    'move_speed_pct', -2000, '', 0, '', 0, '', 0,
+    3248, 10, 0, 0, 0, 0, 0, 2007, 910117, 'phalanx', 0),
+(18, 'Martyr''s Oath', '+30% healing on others', '-50% healing on yourself', 180,
+    '', 0, '', 0, '', 0, '', 0,
+    0, 0, 0, 0, 0, 0, 0, 504, 910118, 'martyr', 0),
+(19, 'Sanctuary', 'your heals on others also heal allies within 8 yards of them for 25%', '+20% mana cost', 190,
+    '', 0, '', 0, '', 0, '', 0,
+    83511, 20, 0, 0, 0, 0, 0, 540, 910119, 'sanctuary', 0),
+(20, 'Overflow', 'overhealing becomes an absorb shield on the target (up to 30% of its maximum health, 10 seconds)', '-15% healing done', 200,
+    '', 0, '', 0, '', 0, '', 0,
+    44978, -15, 0, 0, 0, 0, 0, 566, 910122, 'overflow', 0),
+(21, 'Zealot', '40% of the damage you deal heals the most injured group member within 40 yards', '-20% healing done', 210,
+    'atonement_pct', 4000, '', 0, '', 0, '', 0,
+    44978, -20, 0, 0, 0, 0, 0, 4938, 910123, '', 0),
+(22, 'Guardian Angel', 'once every 2 minutes, a group member (or you) who would die is saved at 20% health', '-10% maximum health, -10% healing done', 220,
+    '', 0, '', 0, '', 0, '', 0,
+    43833, -10, 44978, -10, 0, 0, 0, 2873, 910124, 'guardian', 0),
+(23, 'Field Medic', 'every 10 seconds your next heal is instant', '-20% spell damage', 230,
+    '', 0, '', 0, '', 0, '', 0,
+    66228, -20, 0, 0, 0, 0, 0, 242, 910125, 'fieldmedic', 0),
+(24, 'Withering', 'your damage over time deals 40% more', '-30% direct damage', 240,
+    '', 0, '', 0, '', 0, '', 0,
+    0, 0, 0, 0, 0, 0, 0, 543, 910126, 'withering', 0),
+(25, 'Lingering', 'your damage-over-time effects last 50% longer', '-15% haste', 250,
+    '', 0, '', 0, '', 0, '', 0,
+    127466, -15, 0, 0, 0, 0, 0, 234, 910127, 'lingering', 0),
+(26, 'Contagion', 'every tick of your damage over time splashes 20% to enemies within 5 yards', 'your damage-over-time effects last 20% shorter', 260,
+    '', 0, '', 0, '', 0, '', 0,
+    0, 0, 0, 0, 0, 0, 0, 97, 910128, 'contagion', 0),
+(27, 'Fester', 'every tick of your damage over time has a 15% chance to strike twice', '+20% mana, energy and rage cost', 270,
+    '', 0, '', 0, '', 0, '', 0,
+    83511, 20, 0, 0, 0, 0, 0, 1737, 910129, 'fester', 0),
+(28, 'Plaguebearer', 'when an enemy dies with your damage over time on it, it spreads to 2 enemies nearby', '-15% direct damage', 280,
+    '', 0, '', 0, '', 0, '', 0,
+    0, 0, 0, 0, 0, 0, 0, 1468, 910130, 'plaguebearer', 0);

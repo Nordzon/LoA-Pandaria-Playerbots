@@ -10,6 +10,9 @@
 #include "Monsters/TreasureGoblin.h"
 #include "World/Shrines.h"
 #include "Loot/Stations.h"
+#include "SpellAuras.h"
+#include "SpellMgr.h"
+#include "SpellInfo.h"
 #include "Character/Vows.h"
 
 #include "Bag.h"
@@ -273,6 +276,49 @@ namespace
         if (!p)
             return false;
         handler->PSendSysMessage("%s", Arpg::Character::DescribeVows(p).c_str());
+        return true;
+    }
+
+    // .arpg vow cast <char> <spellId> [nearest [entry]]   the character casts the spell (triggered: no cost / cooldown) on itself or on
+    // the nearest enemy within 30 yd; prints the aura it left (duration in ms) - Tumbler's Roll, Warden's crowd control.
+    bool HandleVowCast(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg vow cast <char> <spellId> [nearest]");
+        if (!p || t.size() < 2)
+            return p ? Fail(handler, "usage: .arpg vow cast <char> <spellId> [nearest]") : false;
+        uint32 const spell = Num(t[1]);
+        Unit* target = p;
+        if (t.size() > 2 && t[2] == "nearest")
+        {
+            // nearest <entry>: that creature (tests: the spawned pack - with bots on, invisible world triggers are near too)
+            if (t.size() > 3)
+            {
+                Creature* c = p->FindNearestCreature(Num(t[3]), 30.0f, true);
+                target = c;
+            }
+            else
+                target = p->SelectNearbyTarget(nullptr, 30.0f);
+            if (!target)
+                return Fail(handler, "no enemy within 30 yd");
+        }
+        uint32 const hpBefore = target->GetHealth();
+        char dist[16];
+        snprintf(dist, sizeof(dist), "%.1f", p->GetDistance(target));
+        p->CastSpell(target, spell, true);
+        std::string out = "cast spell=" + std::to_string(spell) + " target=" + std::to_string(target->GetEntry()) + " dist=" + dist +
+            " hp=" + std::to_string(hpBefore) + "->" + std::to_string(target->GetHealth()) + " alive=" + (target->IsAlive() ? "1" : "0");
+        if (SpellInfo const* si = sSpellMgr->GetSpellInfo(spell))
+            out += " caster_alive=" + std::to_string(p->IsAlive() ? 1 : 0) + " check_target=" + std::to_string(int(si->CheckTarget(p, target, true))) +
+                " valid_attack=" + std::to_string(p->IsValidAttackTarget(target) ? 1 : 0) + " los=" + std::to_string(p->IsWithinLOSInMap(target) ? 1 : 0) +
+                " state=" + std::to_string(p->GetUInt32Value(UNIT_FIELD_FLAGS));
+        for (auto const& kv : target->GetOwnedAuras())
+            if (kv.second->GetCasterGUID() == p->GetGUID() || target == p)
+                out += " aura=" + std::to_string(kv.first) + ":" + std::to_string(kv.second->GetMaxDuration());
+        for (uint32 extra : { 107427u, 910120u })
+            if (Aura* a = p->GetAura(extra))
+                out += " self=" + std::to_string(extra) + ":" + std::to_string(a->GetMaxDuration());
+        handler->PSendSysMessage("%s", out.c_str());
         return true;
     }
 
@@ -687,6 +733,7 @@ namespace Arpg::Commands
             { "set",  &HandleVowSet,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "info", &HandleVowInfo, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "list", &HandleVowList, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "cast", &HandleVowCast, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         return t;
     }

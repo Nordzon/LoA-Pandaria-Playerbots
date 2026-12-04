@@ -80,6 +80,7 @@
 
 ArpgHooks::SpeedMultiplierFn ArpgHooks::SpeedMultiplier = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::SwingWhileCastingFn ArpgHooks::SwingWhileCasting = nullptr; // ARPG: set by mod_arpg (m17 Battle Caster)
+ArpgHooks::HitDealtFn ArpgHooks::HitDealt = nullptr; // ARPG: set by mod_arpg (m17 Pyre / Phalanx)
 
 float baseMoveSpeed [MAX_MOVE_TYPE] =
 {
@@ -1571,6 +1572,9 @@ void Unit::DealSpellDamage(SpellNonMeleeDamage* damageInfo, bool durabilityLoss)
         return;
     }
 
+    if (ArpgHooks::HitDealt)   // ARPG: m17 Pyre / Phalanx
+        ArpgHooks::HitDealt(this, victim, damageInfo->damage, (damageInfo->HitInfo & SPELL_HIT_TYPE_CRIT) != 0, damageInfo->blocked, spellProto);
+
     // Call default DealDamage
     CleanDamage cleanDamage(damageInfo->cleanDamage, damageInfo->absorb, BASE_ATTACK, MELEE_HIT_NORMAL);
     DealDamage(victim, damageInfo->damage, &cleanDamage, SPELL_DIRECT_DAMAGE, SpellSchoolMask(damageInfo->schoolMask), spellProto, durabilityLoss);
@@ -1801,6 +1805,9 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
 
     if (!canTakeMeleeDamage())
         return;
+
+    if (ArpgHooks::HitDealt)   // ARPG: m17 Pyre / Phalanx
+        ArpgHooks::HitDealt(this, victim, damageInfo->damage, (damageInfo->HitInfo & HITINFO_CRITICALHIT) != 0, damageInfo->blocked_amount, nullptr);
 
     // Hmmmm dont like this emotes client must by self do all animations
     if (damageInfo->HitInfo & HITINFO_CRITICALHIT)

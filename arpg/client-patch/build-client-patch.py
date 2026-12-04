@@ -396,6 +396,7 @@ CLASS_FAMILIES = {3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 53}
 MELEE_MASK = sum(1 << b for b in (0, 1, 4, 5, 6, 7, 8, 10, 13, 15, 17))
 SERVER_DBC_DIR = os.path.dirname(SERVER_DBC)
 REQ_OFFHAND = 0x01000000
+RANGED_MASK = sum(1 << b for b in (2, 3, 16, 18))   # bows, guns, thrown, crossbows (m17 Gunslinger)
 
 
 def widen_weapon_requirement(family, item_class, sub_mask, inv_mask):
@@ -464,6 +465,7 @@ def build_weapon_skills(eq_out, misc_out):
     eq_new, misc_new = bytearray(eq), bytearray(misc)
     widened, main_hand, row_users = set(), set(), {}
     want_main = set(conf_id_list('Arpg.AnyWeapon.MainHandSpells', [1329, 60103, 100130]))
+    gunslinger = conf_int('Arpg.Vow.Gunslinger', 1) != 0
     for i in range(sn):
         s = rec(spell, i, ssz_, sf)
         sid, co_id, eq_id, misc_id = s[0], s[14], s[16], s[24]
@@ -471,6 +473,10 @@ def build_weapon_skills(eq_out, misc_out):
             row_users.setdefault(eq_id, []).append(sid)
             r = rec(eq, eq_index[eq_id], esz, ef)
             w = widen_weapon_requirement(family.get(co_id, 0), r[3], r[5], r[4])
+            # m17-vows Gunslinger: Hunter abilities that need a bow / gun / crossbow also take a melee weapon on the client;
+            # the server allows it only with the Vow (ArpgHooks::WeaponFitsSpell). Auto Shot (75) stays ranged-only.
+            if not w and gunslinger and family.get(co_id, 0) == 9 and r[3] == 2 and sid != 75 and (r[5] & RANGED_MASK)                     and not (r[5] & MELEE_MASK):
+                w = (r[5] | MELEE_MASK, 0)
             if w:
                 off = 20 + eq_index[eq_id] * esz
                 struct.pack_into('<i', eq_new, off + 4 * 4, w[1])   # inventory type mask (field 4)
