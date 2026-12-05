@@ -37,10 +37,10 @@ NATURE, FIRE, FROST, SHADOW, HOLY = 8, 4, 16, 32, 2
 # colour: (missile look = existing thrown spell, school, pool name, extra effects [(aura, amount)], tooltip, icon spell)
 COLOURS = [
     ('Venom', 79607, NATURE, [], 'Taking Nature damage every second. Leave the pool!', 79607),
-    ('Embers', 90077, FIRE, [], 'Taking Fire damage every second. Leave the pool!', 30129),
-    ('Frost', 51103, FROST, [(AURA_SLOW, -50)], 'Movement speed reduced by 50% and taking Frost damage every second. Leave the pool!', 72217),
-    ('Shadow', 109396, SHADOW, [(AURA_SILENCE, 0)], 'Silenced and taking Shadow damage every second. Leave the pool!', 109198),
-    ('Radiance', 54086, HOLY, [(AURA_HIT, -50), (AURA_SPELL_HIT, -50)],
+    ('Embers', 66313, FIRE, [], 'Taking Fire damage every second. Leave the pool!', 30129),
+    ('Frost', 28522, FROST, [(AURA_SLOW, -50)], 'Movement speed reduced by 50% and taking Frost damage every second. Leave the pool!', 72217),
+    ('Shadow', 37395, SHADOW, [(AURA_SILENCE, 0)], 'Silenced and taking Shadow damage every second. Leave the pool!', 109198),
+    ('Radiance', 37959, HOLY, [(AURA_HIT, -50), (AURA_SPELL_HIT, -50)],
      'Blinded: 50% less chance to hit with attacks and spells, and taking Holy damage every second. Leave the pool!', 88685),
     ('Storm', 52780, NATURE, [(AURA_DISARM, 0), (AURA_DISARM_RANGED, 0)],
      'Weapons electrified: disarmed, and taking Nature damage every second. Leave the cloud!', 6535),
@@ -146,24 +146,11 @@ for i, (colour, look, school, extra, tooltip, icon_spell) in enumerate(COLOURS):
     emit(910210 + i, colour + ' Pool' if colour != 'Storm' else 'Storm Cloud', tooltip, tooltip,
          {18: DURATION_10S, 19: RANGE_ANYWHERE, 23: misc_of(icon_spell)[23], 25: school}, effects, 'pool debuff ' + colour)
 
-# Look candidates (owner 2026-12-05: embers "not there", frost "no arc", shadow (Ooze Spit) "weird", radiance "miniature"):
-# test missiles 910220-910242 with other borrowed looks, shown with `.arpg lob preview <char> <id> 0`. The winners' look ids
-# go into COLOURS above; then these can go.
-CANDIDATES = [
-    ('Embers', FIRE, [76076, 69375, 66313, 7978, 99867, 120429]),          # Magma Spit, Lob Fire, Fire Bomb, Throw Dynamite, Magma Spit (big), Volatile Orb
-    ('Frost', FROST, [69846, 49315, 28522, 39965, 35008, 44862]),          # Frost Bomb, Ice Cannon, Icebolt, Frost Grenade, Water Spit, Frost Blast
-    ('Shadow', SHADOW, [59460, 46589, 46269, 63025, 37395, 47443]),        # Blight Barrel, Shadow Spike, Darkness, Gravity Bomb, Shadow Rain, Blighted Shriek
-    ('Radiance', HOLY, [39831, 37959, 52836, 36743, 19821]),               # Light of the Naaru, Holy Vision, Holy Wrath, Holy Bolt Volley, Arcane Bomb
-]
-cand_id = 910220
-for colour, school, looks in CANDIDATES:
-    for look in looks:
-        lm = misc_of(look)
-        emit(cand_id, 'Lob test: ' + colour + ' %d' % look, 'Look candidate.', '',
-             {12: ATTR9_SPECIAL_DELAY, 18: 0, 19: RANGE_ANYWHERE, 20: f2u(FLIGHT_S), 21: lm[21], 22: lm[22], 23: lm[23], 25: school},
-             [(EFFECT_DUMMY, 0, 0, 0, TARGET_DEST_DEST)], 'look candidate %s (look of %d)' % (colour, look))
-        print('candidate', cand_id, colour, look)
-        cand_id += 1
+# Missile looks picked in game by the owner 2026-12-05 from 23 candidates (910220-910242, now removed): embers Fire Bomb,
+# frost Icebolt, shadow Shadow Rain, radiance Holy Vision (venom and storm kept). Clear the old candidate rows.
+sql.append("DELETE FROM `spell_dbc` WHERE `Id` BETWEEN 910220 AND 910242;")
+sql.append("DELETE FROM `spellmisc_dbc` WHERE `Id` BETWEEN 910220 AND 910242;")
+sql.append("DELETE FROM `spelleffect_dbc` WHERE `EffectSpellId` BETWEEN 910220 AND 910242;")
 
 # m20-warlock-tank: Demonic Hide 910170 - while Dark Apotheosis is up, less chance to be critically hit (aura 197; the server
 # sets the amount from Arpg.Warlock.TankCritReductionPct). Lives here with the other non-Vow custom spells.

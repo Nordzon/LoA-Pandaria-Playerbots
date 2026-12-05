@@ -32,7 +32,10 @@ param(
   [double]$AggroRate = 0.6,                          # Rate.Creature.Aggro (owner 2026-11-29: zones too swarmy, -40%)
   [int]$AssistRadius = 6,                            # CreatureFamilyAssistanceRadius (stock 10, -40%)
   [int]$FleeAssistRadius = 18,                       # CreatureFamilyFleeAssistanceRadius (stock 30, -40%)
-  [string]$BindIP = ''                               # m8: '' = network.local.ps1's $BindIP, else 127.0.0.1
+  [string]$BindIP = '',                              # m8: '' = network.local.ps1's $BindIP, else 127.0.0.1
+  # Servers' CPU mask (UseProcessors; owner 2026-12-05: keep the server off the game's fast cores). This PC (Core Ultra 9
+  # 275HX) has P-cores 0,1,10-13,22,23 and E-cores 2-9,14-21: 0x3FC3FC = the 16 E-cores, all P-cores left to WoW. 0 = any core.
+  [long]$ServerCpuMask = 0x3FC3FC
 )
 # m8-friends: friends' access is configured once in network.local.ps1, so every rebuild keeps it.
 # Read in its own scope: the file can't overwrite this script's parameters by accident.
@@ -70,6 +73,7 @@ $overrides = @{
       'LoginDatabaseInfo' = (DbInfo 'auth')
       'LogsDir'           = "`"$LogsDir`""
       'BindIP'            = "`"$BindIP`""
+      'UseProcessors'     = "$ServerCpuMask"
     }
   }
   'worldserver.conf' = @{
@@ -82,6 +86,7 @@ $overrides = @{
       'DataDir'                = "`"$DataDir`""
       'LogsDir'                = "`"$LogsDir`""
       'BindIP'                 = "`"$BindIP`""
+      'UseProcessors'          = "$ServerCpuMask"
       'SOAP.Enabled'           = '1'
       'SOAP.IP'                = '"127.0.0.1"'
       'SOAP.Port'              = '7878'
