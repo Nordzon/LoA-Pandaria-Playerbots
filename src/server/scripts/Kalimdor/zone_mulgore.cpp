@@ -103,6 +103,7 @@ public:
         ObjectGuid PlayerGUID;
         uint32 EventTimer;
         uint8 EventPhase;
+        uint32 LunchWaitMs = 10000;   // ARPG: walk-to-lunch timeout
 
         void Reset() override
         {
@@ -111,6 +112,7 @@ public:
             PlayerGUID = ObjectGuid::Empty;
             EventTimer = 5000;
             EventPhase = 0;
+            LunchWaitMs = 10000;   // ARPG
 
             if (me->GetEntry() == NPC_KYLE_FRIENDLY)
                 me->UpdateEntry(NPC_KYLE_FRENZIED);
@@ -150,7 +152,16 @@ public:
             if (EventActive)
             {
                 if (IsMovingToLunch)
-                    return;
+                {
+                    // ARPG: the walk to the lunch can fail (no MovementInform): give up after 10 s instead of ignoring every
+                    // later feeding for good (owner 2026-12-05: Kyle stuck, quest 11129 blocked).
+                    if (LunchWaitMs > diff)
+                    {
+                        LunchWaitMs -= diff;
+                        return;
+                    }
+                    IsMovingToLunch = false;
+                }
 
                 if (EventTimer <= diff)
                 {
@@ -192,6 +203,7 @@ public:
                             me->HandleEmoteStateCommand(EMOTE_STATE_NONE);
                             Reset();
                             me->GetMotionMaster()->Clear();
+                            me->GetMotionMaster()->Initialize();   // ARPG: back to his path (Clear left him standing for good)
                             break;
                     }
                 }

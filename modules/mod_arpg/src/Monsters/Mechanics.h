@@ -31,6 +31,8 @@ namespace Arpg::Monsters
     void ForgetMechanics(uint64 creatureGuid);
     // A ground mechanic of this creature is being cast right now.
     bool MechanicActive(uint64 creatureGuid);
+    // A ground mechanic may start now (the Superunique tick interrupts the mob's own cast for it).
+    bool MechanicDue(uint64 creatureGuid);
     // "interruptible=<shape> solid=<shape> small=<shape>,<shape>" for a Superunique id.
     std::string DescribeMechanics(uint32 superuniqueId);
 

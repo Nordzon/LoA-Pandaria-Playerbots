@@ -242,7 +242,7 @@ namespace Arpg
         uint32_t suCcWindowMs = 10000;      // Arpg.Superunique.CcWindowMs (no crowd control this long -> back to the first step)
         // m19-superunique-lob: a thrown missile (fixed flight) leaving a coloured pool; lists are in colour order
         // venom, embers, frost, shadow, radiance, storm (Core/Lob.h).
-        int hearthCooldownSec = 60;         // Arpg.Hearthstone.CooldownSec (m21; 0 = the stock 30 min)
+        int hearthCooldownSec = 120;         // Arpg.Hearthstone.CooldownSec (m21; 0 = the stock 30 min)
         int warlockTankCritPct = 6;         // Arpg.Warlock.TankCritReductionPct (m20: Dark Apotheosis, less chance to be crit)
         // m20b-warlock-tank (owner 2026-12-05): Dark Apotheosis as a real tank.
         int warlockVengeanceSpPct = 50;     // Arpg.Warlock.VengeanceSpPct (spell-power Vengeance, % of the plate tanks' amount)
@@ -503,7 +503,7 @@ namespace Arpg
             mechReductionOn = f.GetBool("Arpg.Mechanic.Reduction", true);
             suCcTiers = f.GetString("Arpg.Superunique.CcReduction", "70,90,99");
             suCcWindowMs = uint32_t(std::clamp(f.GetInt("Arpg.Superunique.CcWindowMs", 10000), 0, 120000));
-            hearthCooldownSec = std::clamp(f.GetInt("Arpg.Hearthstone.CooldownSec", 60), 0, 3600);
+            hearthCooldownSec = std::clamp(f.GetInt("Arpg.Hearthstone.CooldownSec", 120), 0, 3600);
             warlockTankCritPct = std::clamp(f.GetInt("Arpg.Warlock.TankCritReductionPct", 6), 0, 100);
             warlockVengeanceSpPct = std::clamp(f.GetInt("Arpg.Warlock.VengeanceSpPct", 50), 0, 500);
             warlockStaminaPct = std::clamp(f.GetInt("Arpg.Warlock.TankStaminaPct", 25), 0, 200);

@@ -27,6 +27,7 @@
 #include "Player.h"
 #include "Random.h"
 #include "ScriptMgr.h"
+#include "Spell.h"
 #include "SpellInfo.h"
 #include "TemporarySummon.h"
 #include "Timer.h"
@@ -492,11 +493,35 @@ namespace
             // player is near (no fights run in empty zones).
             Unit* target = c ? c->GetVictim() : nullptr;
             if (!c || !c->IsAlive() || !target || !target->IsAlive() || !c->IsWithinDistInMap(p, 100.0f) ||
-                !c->IsWithinDistInMap(target, 40.0f) || c->HasUnitState(UNIT_STATE_CASTING))
+                !c->IsWithinDistInMap(target, 40.0f))
                 continue;
-            // m19: the Lob on its own timer goes first (no cast bar); the ground skill waits for the next tick.
+            // m19: the Lob on its own timer goes first (no cast bar; thrown by a helper, so the mob's own casts don't block it).
             if (Arpg::Monsters::LobTick(p, c))
                 continue;
+            // A cast in progress: ours (a ground skill's carrier, a kit ability) is never cut off. The mob's OWN cast (owner
+            // 2026-12-05: a caster Superunique - Windfury Matriarch's Lightning Bolt - starved its whole kit) is interrupted
+            // when one of our skills is due, so the kit always gets its turn.
+            if (c->HasUnitState(UNIT_STATE_CASTING))
+            {
+                uint64 const key = c->GetGUID().GetRawValue();
+                Spell const* cs = c->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                if (!cs)
+                    cs = c->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+                uint32 const castId = cs ? cs->GetSpellInfo()->Id : 0;
+                Arpg::M9Settings const ms = sArpgConfig.Get().m9;
+                bool own = Arpg::Monsters::MechanicActive(key) || castId == ms.mechCarrierInterrupt || castId == ms.mechCarrierSolid;
+                bool abilityDue = false;
+                for (size_t i = 0; i < lv.abilities.size(); ++i)
+                {
+                    own = own || lv.abilities[i].spell == castId;
+                    if (!lv.lastUse[i] || getMSTimeDiff(lv.lastUse[i], now) >= lv.abilities[i].everyMs)
+                        abilityDue = true;
+                }
+                if (own || !(abilityDue || Arpg::Monsters::MechanicDue(key)))
+                    continue;
+                c->InterruptNonMeleeSpells(false);
+                Rec(p, "superunique interrupts own cast spell=" + std::to_string(castId));
+            }
             // m13: a ground mechanic when one is due (always aimed at this real player); its cast blocks the skills.
             Arpg::Monsters::MechanicTick(p, c, lv.id);
             if (c->HasUnitState(UNIT_STATE_CASTING))

@@ -347,7 +347,7 @@ Arpg.Superunique.CcWindowMs = 10000
 
 # --- Hearthstone (change m21-hearthstone, owner 2026-12-05) -----------------------------------------------------
 #    Cooldown in seconds after a Hearthstone (6948 / spell 8690) cast; 0 = the stock 30 minutes. The client timer follows.
-Arpg.Hearthstone.CooldownSec = 60
+Arpg.Hearthstone.CooldownSec = 120
 
 # --- Warlock tank (change m20-warlock-tank, owner 2026-12-04) -----------------------------------------------------
 #    While Dark Apotheosis is up the warlock has "Demonic Hide": this many % less chance to be critically hit by any attack

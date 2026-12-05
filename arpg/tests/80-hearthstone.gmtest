@@ -1,4 +1,4 @@
-# m21-hearthstone (owner 2026-12-05): after a Hearthstone (8690) the cooldown is Arpg.Hearthstone.CooldownSec (60 s), not
+# m21-hearthstone (owner 2026-12-05): after a Hearthstone (8690) the cooldown is Arpg.Hearthstone.CooldownSec (120 s, owner 2026-12-05 evening; was 60), not
 # 30 minutes. The cast is forced (vow cast = triggered); the hook sets the cooldown half a second after it. Needs Arpgtest online.
 > .arpg test setup Arpgtest 20 elwynn-wilds
 ? ok .*\(online\)
@@ -10,6 +10,6 @@
 ? cast spell=8690
 ~ 1500
 > .arpg test events Arpgtest
-? hearthstone cooldown=60 delay=(5\d|60)\d\d\d\b
+? hearthstone cooldown=120 delay=(11\d|120)\d\d\d\b
 > .arpg test setup Arpgtest 20 elwynn-wilds
 ? ok .*\(online\)
