@@ -22,4 +22,4 @@
 - [x] 14 Demonic Siphon 910173 (owner 2026-12-05 go): Drain Life button in DA (aura 332 on Demonic Hide, Drain Life mask), 30 Fury,
       8 yd, 8 x level + 60% SP per enemy, heals 30%, 1.5 s cooldown, Consuming Darkness circle 1 s, ray from each enemy
       (candidates 910180-910185); `.arpg warlock siphon <char>`; test 79
-- [ ] 15 Owner picks the ray look (Arpg.Warlock.SiphonRay), then drop the other candidates
+- [x] 15 (2026-12-05: Soul Siphon 910182) Owner picks the ray look (Arpg.Warlock.SiphonRay), then drop the other candidates

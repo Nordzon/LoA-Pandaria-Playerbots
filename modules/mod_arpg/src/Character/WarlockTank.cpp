@@ -126,14 +126,13 @@ namespace
         if (!v)
             return;
         // The float amount is kept (small hits add fractions; the aura shows the whole part).
-        int32 const sp = int32(amount);
         if (AuraEffect* e = v->GetEffect(0))
             e->ChangeAmount(amount);
         if (AuraEffect* e = v->GetEffect(1))
             e->ChangeAmount(amount);
         v->RefreshDuration();
         if (Arpg::TestEvents::Enabled())
-            Rec(victim, "warlock tank unmitigated=" + std::to_string(unmitigated) + " vengeance=" + std::to_string(sp));
+            Rec(victim, "warlock tank unmitigated=" + std::to_string(unmitigated) + " vengeance=" + std::to_string(amount));   // with decimals: tiny hits count
     }
 
     class ArpgWarlockTankScript : public UnitScript

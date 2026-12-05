@@ -266,7 +266,7 @@ namespace Arpg
         uint32_t siphonArt = 109198;        // Art (ground circle around the warlock; 0 = none)
         float siphonArtRadius = 10.0f;      // ArtRadius (yd the art covers at scale 1)
         uint32_t siphonArtMs = 1000;        // ArtMs
-        uint32_t siphonRay = 910180;        // Ray (missile thrown from each enemy hit to the warlock; 0 = none)
+        uint32_t siphonRay = 910182;        // Ray (missile thrown from each enemy hit to the warlock; 0 = none)
         bool lobOn = true;                  // Arpg.Lob.Enabled
         uint32_t lobEveryMinMs = 5000;      // Arpg.Lob.EveryMinMs / EveryMaxMs: own timer, the first one too
         uint32_t lobEveryMaxMs = 10000;
@@ -524,7 +524,7 @@ namespace Arpg
             siphonArt = uint32_t(std::max(0, f.GetInt("Arpg.Warlock.SiphonArt", 109198)));
             siphonArtRadius = std::clamp(f.GetFloat("Arpg.Warlock.SiphonArtRadius", 10.0f), 0.5f, 40.0f);
             siphonArtMs = uint32_t(std::clamp(f.GetInt("Arpg.Warlock.SiphonArtMs", 1000), 100, 10000));
-            siphonRay = uint32_t(std::max(0, f.GetInt("Arpg.Warlock.SiphonRay", 910180)));
+            siphonRay = uint32_t(std::max(0, f.GetInt("Arpg.Warlock.SiphonRay", 910182)));
             lobOn = f.GetBool("Arpg.Lob.Enabled", true);
             lobEveryMinMs = uint32_t(std::clamp(f.GetInt("Arpg.Lob.EveryMinMs", 5000), 1000, 600000));
             lobEveryMaxMs = std::max(lobEveryMinMs, uint32_t(std::clamp(f.GetInt("Arpg.Lob.EveryMaxMs", 10000), 1000, 600000)));

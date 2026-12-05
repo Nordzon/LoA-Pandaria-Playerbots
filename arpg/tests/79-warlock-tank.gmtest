@@ -20,7 +20,7 @@
 ? ok struck
 > .arpg test events Arpgtest
 ? warlock tank hit=\d+ fury=\d+
-? warlock tank unmitigated=[1-9]\d* vengeance=[1-9]\d*
+? warlock tank unmitigated=[1-9]\d* vengeance=\d+\.\d*[1-9]
 > .arpg test events Arpgtest clear
 ? ok
 # Demonic Siphon (Drain Life in the stance): every enemy around takes damage, the warlock heals a share.

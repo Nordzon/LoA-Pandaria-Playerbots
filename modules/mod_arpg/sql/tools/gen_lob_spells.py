@@ -203,15 +203,17 @@ emit(910172, 'Demonic Bulwark', 'Spend 40 Demonic Fury to reduce physical damage
 emit(910173, 'Demonic Siphon', 'Spend 30 Demonic Fury to drain every enemy within 8 yards for Shadow damage, healing you for 30% of the damage dealt. Dark Apotheosis only.',
      '', {19: 1, 23: misc_of(689)[23], 25: SHADOW}, [(EFFECT_DUMMY, 0, 0, 0, TARGET_UNIT_CASTER)], 'Demonic Siphon (m20b warlock tank)')
 
-# Siphon ray look candidates 910180-910185 (owner picks in game): a helper on each enemy hit throws one at the warlock,
-# fixed flight SIPHON_RAY_S. Shown with `.arpg lob preview <char> <id> 0`.
+# Siphon Ray 910182: thrown from each enemy Demonic Siphon hits to the warlock, fixed flight SIPHON_RAY_S. Owner picked the
+# look in game 2026-12-05: Soul Siphon (43591) from 6 candidates (910180-910185; the others are deleted below).
 SIPHON_RAY_S = 0.8
-RAYS = [33346, 73489, 43591, 41303, 35913, 99433]   # Green Beam, Life Siphon, Soul Siphon, Soul Drain, Fel Fireball, Essence of the Green
-for i, look in enumerate(RAYS):
-    lm = misc_of(look)
-    emit(910180 + i, 'Siphon Ray %d' % look, 'Look candidate.', '',
-         {12: ATTR9_SPECIAL_DELAY, 18: 0, 19: RANGE_ANYWHERE, 20: f2u(SIPHON_RAY_S), 21: lm[21], 22: lm[22], 23: lm[23], 25: SHADOW},
-         [(EFFECT_DUMMY, 0, 0, 0, TARGET_DEST_DEST)], 'siphon ray (look of %d)' % look)
+lm = misc_of(43591)
+emit(910182, 'Siphon Ray', 'Demonic Siphon.', '',
+     {12: ATTR9_SPECIAL_DELAY, 18: 0, 19: RANGE_ANYWHERE, 20: f2u(SIPHON_RAY_S), 21: lm[21], 22: lm[22], 23: lm[23], 25: SHADOW},
+     [(EFFECT_DUMMY, 0, 0, 0, TARGET_DEST_DEST)], 'siphon ray (look of Soul Siphon 43591)')
+for gone in (910180, 910181, 910183, 910184, 910185):
+    sql.append("DELETE FROM `spell_dbc` WHERE `Id` = %d;" % gone)
+    sql.append("DELETE FROM `spellmisc_dbc` WHERE `Id` = %d;" % gone)
+    sql.append("DELETE FROM `spelleffect_dbc` WHERE `EffectSpellId` = %d;" % gone)
 
 open(OUT_SQL, 'w', encoding='utf-8', newline='\n').write('\n'.join(sql) + '\n')
 json.dump(client, open(OUT_JSON, 'w', encoding='utf-8'), indent=1)
