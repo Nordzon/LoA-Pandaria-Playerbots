@@ -41,6 +41,7 @@ namespace
         std::vector<Pool> pools;           // pools on the ground
         std::set<ObjectGuid> affected;     // units carrying this Superunique's debuff
         uint32 debuff = 0;                 // the debuff spell those carry
+        ObjectGuid launcher;               // invisible thrower above the Superunique, summoned before the throw is due
     };
 
     std::mutex g_lock;
@@ -207,6 +208,21 @@ namespace
             g_state.erase(it);
     }
 
+    // The invisible thrower Arpg.Lob.LaunchHeight yd above the Superunique. Owner 2026-12-05: the missile showed up late -
+    // a thrower made in the same moment as the throw is only known to the client at its next visibility update, which
+    // drops or delays the missile. LobTick makes it Arpg.Lob.LaunchPrepareMs before the throw is due.
+    TempSummon* SummonLauncher(Creature* c, Arpg::M9Settings const& m)
+    {
+        TempSummon* t = c->SummonCreature(WORLD_TRIGGER, c->GetPositionX(), c->GetPositionY(), c->GetPositionZ() + m.lobLaunchHeight,
+            c->GetOrientation(), TEMPSUMMON_TIMED_DESPAWN, Milliseconds(m.lobLaunchPrepareMs + m.lobFlightMs + 3000));
+        if (t)
+        {
+            t->SetFaction(35);
+            t->SetDisableGravity(true);
+        }
+        return t;
+    }
+
     bool Throw(Player* p, Creature* c, LobColour colour, std::string& out)
     {
         Arpg::M9Settings const m = M();
@@ -226,16 +242,31 @@ namespace
         // sent - our spells have no visual in the server's tables - or flagged "pending"). Owner 2026-12-05: "no missiles at all".
         // Owner 2026-12-05: in melee range the missile hardly moved or arced and hid between the models. It now starts
         // Arpg.Lob.LaunchHeight yd above the Superunique (an invisible thrower; the Superunique itself when 0 or no thrower).
-        bool fromAbove = false;
+        bool fromAbove = false, prepared = false;
         if (m.lobLaunchHeight > 0.0f)
-            if (TempSummon* t = c->SummonCreature(WORLD_TRIGGER, c->GetPositionX(), c->GetPositionY(),
-                    c->GetPositionZ() + m.lobLaunchHeight, c->GetOrientation(), TEMPSUMMON_TIMED_DESPAWN, Milliseconds(m.lobFlightMs + 1500)))
+        {
+            ObjectGuid lg;
             {
-                t->SetFaction(35);
-                t->SetDisableGravity(true);
+                std::lock_guard<std::mutex> l(g_lock);
+                lg = g_state[c->GetGUID().GetRawValue()].launcher;
+                g_state[c->GetGUID().GetRawValue()].launcher = ObjectGuid::Empty;
+            }
+            Creature* t = lg.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*c, lg);
+            if (t && t->IsInWorld())
+            {
+                prepared = true;
+                // Follow the Superunique if it moved since (a short hop the client shows as movement).
+                if (t->GetExactDist2d(c) > 1.0f)
+                    t->NearTeleportTo(c->GetPositionX(), c->GetPositionY(), c->GetPositionZ() + m.lobLaunchHeight, c->GetOrientation());
+            }
+            else
+                t = SummonLauncher(c, m);
+            if (t)
+            {
                 t->CastSpell(Position(x, y, z), missile, TRIGGERED_NONE);
                 fromAbove = true;
             }
+        }
         if (!fromAbove)
             c->CastSpell(Position(x, y, z), missile, TRIGGERED_NONE);
         // "X marks the spot" until the pool appears (Arpg.Lob.MarkerArt).
@@ -275,7 +306,7 @@ namespace
         });
         out = "lob colour=" + std::string(Arpg::Core::LobColourName(colour)) + " missile=" + std::to_string(missile) +
             " debuff=" + std::to_string(debuff) + " art=" + std::to_string(art) + " dist=" + std::to_string(int(dist)) +
-            " flight_ms=" + std::to_string(flight) + " launch=" + (fromAbove ? "above" : "self") +
+            " flight_ms=" + std::to_string(flight) + " launch=" + (fromAbove ? (prepared ? "above_ready" : "above") : "self") +
             " marker=" + (marked ? std::to_string(m.lobMarkerArt) : "0") + " spell_delay_ms=" + std::to_string(SpellDelayMs(sSpellMgr->GetSpellInfo(missile), dist));
         SendLine(p, "ARPGM|lob|throw|" + std::string(Arpg::Core::LobColourName(colour)) + "|" + std::to_string(flight) + "|" +
             std::to_string(m.lobPoolMs) + "|" + c->GetName());
@@ -293,6 +324,7 @@ namespace Arpg::Monsters
             return false;
         uint32 const now = getMSTime();
         uint64 const key = c->GetGUID().GetRawValue();
+        bool due = false, prepare = false;
         {
             std::lock_guard<std::mutex> l(g_lock);
             LobState& st = g_state[key];
@@ -301,9 +333,20 @@ namespace Arpg::Monsters
                 st.nextAt = Arpg::Core::LobNextAt(now, m.lobEveryMinMs, m.lobEveryMaxMs, rand_norm());   // the fight just started
                 return false;
             }
-            if (int32(now - st.nextAt) < 0)
-                return false;
+            due = int32(now - st.nextAt) >= 0;
+            prepare = !due && m.lobLaunchHeight > 0.0f && m.lobLaunchPrepareMs && st.launcher.IsEmpty() &&
+                int32(st.nextAt - now) <= int32(m.lobLaunchPrepareMs);
         }
+        if (prepare)
+        {
+            // The thrower for the coming Lob, a moment early so the client knows it when the missile leaves.
+            TempSummon* t = SummonLauncher(c, m);
+            std::lock_guard<std::mutex> l(g_lock);
+            g_state[key].launcher = t ? t->GetGUID() : ObjectGuid::Empty;
+            return false;
+        }
+        if (!due)
+            return false;
         // Not during a ground skill's cast (owner: the Lob goes first when both are due, it does not stack on a cast).
         if (!p->IsAlive() || MechanicActive(key) || c->HasUnitState(UNIT_STATE_STUNNED) || c->GetExactDist2d(p) > 40.0f)
             return false;

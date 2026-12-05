@@ -424,6 +424,9 @@ Arpg.Lob.MarkerArt = 84999
 Arpg.Lob.MarkerArtRadius = 3
 Arpg.Lob.MarkerRadius = 3
 Arpg.Lob.LaunchHeight = 8
+#    LaunchPrepareMs: the invisible thrower is made this long before the Lob is due - one made at the moment of the throw is
+#    only known to the client at its next visibility update, so the missile showed up late (owner 2026-12-05).
+Arpg.Lob.LaunchPrepareMs = 1000
 Arpg.Mechanic.Range = 40
 Arpg.Superunique.Scale = 1.4
 #    Arpg.Superunique.PatrolRadius  yards it roams around its spawn point (0 = stands still)

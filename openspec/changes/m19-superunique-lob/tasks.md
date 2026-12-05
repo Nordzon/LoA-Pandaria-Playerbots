@@ -15,5 +15,6 @@
 - [x] 7c Owner 2026-12-05 "can't see the missile in fights" (melee range: 2.5 s over 3 yd barely moves): X marker where it lands
       until the pool appears (Arpg.Lob.MarkerArt, owner picks the art in game) + missile launched Arpg.Lob.LaunchHeight yd above
       the Superunique (invisible thrower); 78-lob checks launch=above marker=
+- [x] 7d Owner 2026-12-05 "missile appears some time after the Lob starts": thrower summoned Arpg.Lob.LaunchPrepareMs early
 - [ ] 8 Docs: SPEC, CODEMAP, OWNER-CHECKS BD, PROGRESS; rebuild + full run; commit
 - [ ] 9 Merge deltas into openspec/specs, archive

@@ -286,6 +286,7 @@ namespace Arpg
         float lobMarkerArtRadius = 3.0f;    // Arpg.Lob.MarkerArtRadius (yd the art covers at scale 1)
         float lobMarkerRadius = 3.0f;       // Arpg.Lob.MarkerRadius (yd it is drawn at)
         float lobLaunchHeight = 8.0f;       // Arpg.Lob.LaunchHeight (yd above the Superunique; 0 = thrown by the Superunique itself)
+        uint32_t lobLaunchPrepareMs = 1000; // Arpg.Lob.LaunchPrepareMs (the thrower appears this long before the throw: client sees it)
         float mechRange = 40.0f;            // Arpg.Mechanic.Range (the player must be this close)
 
         void Load(Core::ConfigFile const& f)
@@ -542,6 +543,7 @@ namespace Arpg
             lobMarkerArtRadius = std::clamp(f.GetFloat("Arpg.Lob.MarkerArtRadius", 3.0f), 0.5f, 30.0f);
             lobMarkerRadius = std::clamp(f.GetFloat("Arpg.Lob.MarkerRadius", 3.0f), 0.5f, 30.0f);
             lobLaunchHeight = std::clamp(f.GetFloat("Arpg.Lob.LaunchHeight", 8.0f), 0.0f, 40.0f);
+            lobLaunchPrepareMs = uint32_t(std::clamp(f.GetInt("Arpg.Lob.LaunchPrepareMs", 1000), 0, 5000));
             mechRange = std::clamp(f.GetFloat("Arpg.Mechanic.Range", 40.0f), 5.0f, 100.0f);
             uniqueAlertRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertRange", 100.0f), 0.0f, 500.0f);
             uniqueLeaveRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertLeaveRange", 350.0f), uniqueAlertRange, 2000.0f);
