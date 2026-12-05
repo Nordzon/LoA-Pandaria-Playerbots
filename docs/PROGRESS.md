@@ -195,6 +195,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-05 20:08 m20b Demonic Siphon 910173 (Drain Life in Dark Apotheosis: 30 Fury AoE drain + 30% heal, circle + rays, candidates 910180-910185; override via aura 332 on Demonic Hide); full run 52/53 + 77 rerun OK (flake); client patch installed.
 - 2026-12-05 19:35 m19 Lob X marker (Raid Marker 84999) + launch 8 yd above; m20b warlock tank phase 1+2 (Vengeance SP from unmitigated hits via ArpgHooks::HitTaken, stamina +25%, Fury from hits, Slash heal, Resolve 2 min, Bulwark 910172, Hellfire AoE taunt, Demonology = tank role in client); ALL OK; Nordrak (lvl 25 Orc lock) made for the owner on NORDON.
 - 2026-12-05 11:25 owner picked missile looks in game (embers Fire Bomb 66313, frost Icebolt 28522, shadow Shadow Rain 37395, radiance Holy Vision 37959); candidates removed; servers now UseProcessors 0x3FC3FC (E-cores, write-confs -ServerCpuMask); patch installed, restarted 11:23; committed bd74e081.
 - 2026-12-05 01:59 Lob missile cast not triggered (client showed none), Hearthstone cooldown 1 min (m21), 23 missile look candidates; full run + reruns green; committed.

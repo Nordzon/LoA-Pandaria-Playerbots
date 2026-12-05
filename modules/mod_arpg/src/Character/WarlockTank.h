@@ -3,9 +3,17 @@
 #ifndef ARPG_CHARACTER_WARLOCKTANK_H
 #define ARPG_CHARACTER_WARLOCKTANK_H
 
+#include <string>
+
+class Player;
+
 namespace Arpg::Character
 {
     void InstallWarlockTank();
+
+    // Demonic Siphon (m20b): drains every enemy around, heals, draws the circle and rays. free = no stance / Fury needed
+    // (tests: `.arpg warlock siphon <char>`). out = "targets=N damage=N heal=N".
+    bool DoSiphon(Player* player, bool free, std::string& out);
 }
 
 #endif

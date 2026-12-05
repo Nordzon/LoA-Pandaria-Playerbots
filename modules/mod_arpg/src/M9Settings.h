@@ -256,6 +256,17 @@ namespace Arpg
         int warlockGuardPct = 25;           // Arpg.Warlock.GuardPct (% less physical damage taken)
         float warlockAoeTauntRange = 10.0f; // Arpg.Warlock.TankAoeTauntRange (Hellfire in Dark Apotheosis taunts within this)
         uint32_t warlockAoeTauntCdMs = 8000; // Arpg.Warlock.TankAoeTauntCdMs (0 = AoE taunt off)
+        // Demonic Siphon 910173 (Drain Life in Dark Apotheosis): Arpg.Warlock.Siphon*
+        int siphonFury = 30;                // FuryCost
+        float siphonRange = 8.0f;           // Range (yd around the warlock)
+        int siphonSpPct = 60;               // SpellPowerPct (damage = BasePerLevel x level + this % of spell power, per enemy)
+        int siphonBasePerLevel = 8;         // BasePerLevel
+        int siphonHealPct = 30;             // HealPct (of all damage dealt)
+        uint32_t siphonCdMs = 1500;         // CooldownMs
+        uint32_t siphonArt = 109198;        // Art (ground circle around the warlock; 0 = none)
+        float siphonArtRadius = 10.0f;      // ArtRadius (yd the art covers at scale 1)
+        uint32_t siphonArtMs = 1000;        // ArtMs
+        uint32_t siphonRay = 910180;        // Ray (missile thrown from each enemy hit to the warlock; 0 = none)
         bool lobOn = true;                  // Arpg.Lob.Enabled
         uint32_t lobEveryMinMs = 5000;      // Arpg.Lob.EveryMinMs / EveryMaxMs: own timer, the first one too
         uint32_t lobEveryMaxMs = 10000;
@@ -504,6 +515,16 @@ namespace Arpg
             warlockGuardPct = std::clamp(f.GetInt("Arpg.Warlock.GuardPct", 25), 0, 90);
             warlockAoeTauntRange = std::clamp(f.GetFloat("Arpg.Warlock.TankAoeTauntRange", 10.0f), 0.0f, 40.0f);
             warlockAoeTauntCdMs = uint32_t(std::clamp(f.GetInt("Arpg.Warlock.TankAoeTauntCdMs", 8000), 0, 600000));
+            siphonFury = std::clamp(f.GetInt("Arpg.Warlock.SiphonFuryCost", 30), 0, 1000);
+            siphonRange = std::clamp(f.GetFloat("Arpg.Warlock.SiphonRange", 8.0f), 1.0f, 40.0f);
+            siphonSpPct = std::clamp(f.GetInt("Arpg.Warlock.SiphonSpellPowerPct", 60), 0, 1000);
+            siphonBasePerLevel = std::clamp(f.GetInt("Arpg.Warlock.SiphonBasePerLevel", 8), 0, 1000);
+            siphonHealPct = std::clamp(f.GetInt("Arpg.Warlock.SiphonHealPct", 30), 0, 200);
+            siphonCdMs = uint32_t(std::clamp(f.GetInt("Arpg.Warlock.SiphonCooldownMs", 1500), 0, 60000));
+            siphonArt = uint32_t(std::max(0, f.GetInt("Arpg.Warlock.SiphonArt", 109198)));
+            siphonArtRadius = std::clamp(f.GetFloat("Arpg.Warlock.SiphonArtRadius", 10.0f), 0.5f, 40.0f);
+            siphonArtMs = uint32_t(std::clamp(f.GetInt("Arpg.Warlock.SiphonArtMs", 1000), 100, 10000));
+            siphonRay = uint32_t(std::max(0, f.GetInt("Arpg.Warlock.SiphonRay", 910180)));
             lobOn = f.GetBool("Arpg.Lob.Enabled", true);
             lobEveryMinMs = uint32_t(std::clamp(f.GetInt("Arpg.Lob.EveryMinMs", 5000), 1000, 600000));
             lobEveryMaxMs = std::max(lobEveryMinMs, uint32_t(std::clamp(f.GetInt("Arpg.Lob.EveryMaxMs", 10000), 1000, 600000)));

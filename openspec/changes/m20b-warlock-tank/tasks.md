@@ -19,4 +19,7 @@
 - [x] 12 Dungeon Finder tank role: owner 2026-12-05 "allow ALL warlocks" -> client ChrSpecialization Demonology role = tank
       (build-client-patch.py, Arpg.Warlock.TankRole); server accepts any role
 - [ ] 13 Merge deltas, archive
-- [ ] 14 Demonic Siphon (owner 2026-12-05): Fury AoE lifesteal spender, dark circle + green rays - proposal sent, waiting for go
+- [x] 14 Demonic Siphon 910173 (owner 2026-12-05 go): Drain Life button in DA (aura 332 on Demonic Hide, Drain Life mask), 30 Fury,
+      8 yd, 8 x level + 60% SP per enemy, heals 30%, 1.5 s cooldown, Consuming Darkness circle 1 s, ray from each enemy
+      (candidates 910180-910185); `.arpg warlock siphon <char>`; test 79
+- [ ] 15 Owner picks the ray look (Arpg.Warlock.SiphonRay), then drop the other candidates

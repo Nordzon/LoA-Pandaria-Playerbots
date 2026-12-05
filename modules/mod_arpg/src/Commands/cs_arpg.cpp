@@ -5,6 +5,7 @@
 #include "Loot/Workbench.h"
 #include "Loot/Stations.h"
 #include "Character/Vows.h"
+#include "Character/WarlockTank.h"
 #include "Loot/Imbue.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
@@ -347,6 +348,10 @@ public:
             { "throw",   &HandleLobThrow,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "info",    &HandleLobInfo,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
+        static std::vector<ChatCommand> warlockTable =
+        {
+            { "siphon", &HandleWarlockSiphon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+        };
         static std::vector<ChatCommand> paragonTable =
         {
             { "info", &HandleParagonInfo, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -452,6 +457,7 @@ public:
             { "paragon", paragonTable,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "superunique", superuniqueTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "lob", lobTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "warlock", warlockTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "workbench", workbenchTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "imbue", imbueTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "champion", championTable,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -3787,6 +3793,22 @@ public:
     }
 
     // .arpg lob info <char>: the nearest Superunique's Lob - "colour=.. next_ms=.. pools=.. inside=0|1 debuff=0|1".
+    // .arpg warlock siphon <char>   Demonic Siphon now, free (no stance / Fury): m20b tests and owner looks.
+    static bool HandleWarlockSiphon(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg warlock siphon <char>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        std::string out;
+        if (!Arpg::Character::DoSiphon(p, true, out))
+            return Fail(handler, out.c_str());
+        handler->PSendSysMessage("ok siphon %s", out.c_str());
+        return true;
+    }
+
     static bool HandleLobInfo(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);

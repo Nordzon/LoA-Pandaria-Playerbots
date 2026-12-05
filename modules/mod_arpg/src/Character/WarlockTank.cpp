@@ -8,6 +8,8 @@
 #include "Player.h"
 #include "Pet.h"
 #include "SpellScript.h"
+#include "TemporarySummon.h"
+#include "AreaTrigger.h"
 #include "ScriptMgr.h"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
@@ -36,6 +38,7 @@ namespace
     uint32 const DemonicBulwark = 910172;
     uint32 const Hellfire = 1949;
     uint32 const Provocation = 97827;
+    uint32 const DemonicSiphon = 910173;
 
     std::mutex g_lock;
     std::map<uint64, std::vector<uint32>> g_petTaunts;   // warlock guid -> pet auto-cast taunts we switched off
@@ -251,6 +254,37 @@ namespace
         }
     };
 
+    // Demonic Siphon 910173: Drain Life's button in the stance. Fury and stance checked here; the drain is DoSiphon.
+    class spell_arpg_warlock_siphon : public SpellScript
+    {
+        PrepareSpellScript(spell_arpg_warlock_siphon);
+
+        SpellCastResult CheckStance()
+        {
+            Unit* c = GetCaster();
+            if (!c || !c->HasAura(DarkApotheosis))
+                return SPELL_FAILED_ONLY_SHAPESHIFT;
+            if (c->GetPower(POWER_DEMONIC_FURY) < M().siphonFury)
+                return SPELL_FAILED_NO_POWER;
+            return SPELL_CAST_OK;
+        }
+
+        void HandleAfterCast()
+        {
+            Player* p = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+            if (!p)
+                return;
+            std::string out;
+            Arpg::Character::DoSiphon(p, false, out);
+        }
+
+        void Register() override
+        {
+            OnCheckCast += SpellCheckCastFn(spell_arpg_warlock_siphon::CheckStance);
+            AfterCast += SpellCastFn(spell_arpg_warlock_siphon::HandleAfterCast);
+        }
+    };
+
     // Hellfire in the stance taunts every enemy around (Provocation on each; owner: AoE taunt on an existing warlock AoE).
     void HellfireTaunt(Player* p)
     {
@@ -323,5 +357,71 @@ namespace Arpg::Character
         new ArpgWarlockResolveScript();
         ArpgHooks::HitTaken = &HitTakenHook;
         RegisterSpellScript(spell_arpg_warlock_bulwark);
+        RegisterSpellScript(spell_arpg_warlock_siphon);
+    }
+}
+
+namespace Arpg::Character
+{
+    bool DoSiphon(Player* p, bool free, std::string& out)
+    {
+        Arpg::M9Settings const m = M();
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(DemonicSiphon);
+        if (!p || !info || !p->IsAlive())
+        {
+            out = "no siphon spell";
+            return false;
+        }
+        if (!free)
+        {
+            p->ModifyPower(POWER_DEMONIC_FURY, -m.siphonFury);
+            if (m.siphonCdMs)
+            {
+                p->GetSpellHistory()->AddCooldown(DemonicSiphon, 0, m.siphonCdMs, 0, 0);
+                p->GetSpellHistory()->SendCooldown(DemonicSiphon, m.siphonCdMs);
+            }
+        }
+        // Ground circle around the warlock for a moment.
+        if (m.siphonArt)
+            if (SpellInfo const* art = sSpellMgr->GetSpellInfo(m.siphonArt))
+            {
+                AreaTrigger* at = new AreaTrigger;
+                at->SetArpgOverrides(m.siphonRange / m.siphonArtRadius, int32(m.siphonArtMs));
+                if (!at->CreateAreaTrigger(p->GetMap()->GenerateLowGuid<HighGuid::AreaTrigger>(), 0, p, art, p->GetPosition()))
+                    delete at;
+            }
+        std::list<Unit*> units;
+        p->GetAttackableUnitListInRange(units, m.siphonRange);
+        int32 const perTarget = int32(m.siphonBasePerLevel) * int32(p->GetLevel()) +
+            p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW) * m.siphonSpPct / 100;
+        uint32 total = 0;
+        int n = 0;
+        for (Unit* u : units)
+        {
+            if (!u->IsAlive() || u == p || !p->IsValidAttackTarget(u) || u->IsCharmedOwnedByPlayerOrPlayer())
+                continue;
+            SpellNonMeleeDamage dmg(p, u, DemonicSiphon, SPELL_SCHOOL_MASK_SHADOW);
+            p->CalculateSpellDamageTaken(&dmg, std::max(1, perTarget), info);
+            p->DealDamageMods(dmg.target, dmg.damage, &dmg.absorb);
+            p->SendSpellNonMeleeDamageLog(&dmg);
+            total += dmg.damage + dmg.absorb;
+            p->DealSpellDamage(&dmg, true);
+            ++n;
+            // A ray from the enemy to the warlock: an invisible helper on the enemy throws it (not triggered, so it shows).
+            if (m.siphonRay && sSpellMgr->GetSpellInfo(m.siphonRay))
+                if (TempSummon* h = p->SummonCreature(WORLD_TRIGGER, u->GetPositionX(), u->GetPositionY(), u->GetPositionZ() + 1.0f,
+                        0.0f, TEMPSUMMON_TIMED_DESPAWN, Milliseconds(2000)))
+                {
+                    h->SetFaction(35);
+                    h->CastSpell(p, m.siphonRay, TRIGGERED_NONE);
+                }
+        }
+        uint32 const heal = uint32(uint64(total) * uint64(m.siphonHealPct) / 100u);
+        if (heal)
+            p->HealBySpell(p, info, heal);
+        out = "targets=" + std::to_string(n) + " damage=" + std::to_string(total) + " heal=" + std::to_string(heal) +
+            " per_target=" + std::to_string(perTarget);
+        Rec(p, "warlock tank siphon " + out);
+        return true;
     }
 }

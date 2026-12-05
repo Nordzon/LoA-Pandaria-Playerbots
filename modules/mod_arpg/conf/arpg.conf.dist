@@ -376,6 +376,20 @@ Arpg.Warlock.TankAoeTauntCdMs = 8000
 #    Client patch only (build-client-patch.py): 1 = Demonology has the tank role in the client, so every warlock can queue as
 #    Tank in the Dungeon Finder (the server accepts any role; bots keep their own roles). 0 = stock.
 Arpg.Warlock.TankRole = 1
+#    Demonic Siphon (910173, owner 2026-12-05): Drain Life's button in Dark Apotheosis. Instant, costs SiphonFuryCost Fury,
+#    SiphonCooldownMs between uses; every enemy within SiphonRange yd takes BasePerLevel x level + SpellPowerPct % of spell
+#    power Shadow damage, the warlock heals SiphonHealPct % of the total. Look: SiphonArt (ground art, ArtRadius yd at scale 1)
+#    for SiphonArtMs around the warlock, SiphonRay thrown from each enemy hit to the warlock (looks: 910180-910185).
+Arpg.Warlock.SiphonFuryCost = 30
+Arpg.Warlock.SiphonRange = 8
+Arpg.Warlock.SiphonSpellPowerPct = 60
+Arpg.Warlock.SiphonBasePerLevel = 8
+Arpg.Warlock.SiphonHealPct = 30
+Arpg.Warlock.SiphonCooldownMs = 1500
+Arpg.Warlock.SiphonArt = 109198
+Arpg.Warlock.SiphonArtRadius = 10
+Arpg.Warlock.SiphonArtMs = 1000
+Arpg.Warlock.SiphonRay = 910180
 
 # --- Superunique Lob (change m19-superunique-lob, owner 2026-12-04) -----------------------------------------------
 #    On its own timer (EveryMinMs-EveryMaxMs, the first one too) a fighting Superunique throws a missile at the player's
