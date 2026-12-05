@@ -39,6 +39,7 @@
 #include "GridNotifiersImpl.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <list>
 #include <deque>
@@ -113,9 +114,12 @@ namespace
             c->DespawnOrUnsummon();
     }
 
+    // Follow distance behind the player (owner 2026-12-06: trails a little, like a Voidwalker; was 2 yd).
+    float const FollowDist = 3.0f;
+
     Creature* Summon(Player* p)
     {
-        Position pos = p->GetNearPosition(2.0f, float(M_PI) * 0.75f);
+        Position pos = p->GetNearPosition(FollowDist, float(M_PI) * 0.75f);
         TempSummon* c = p->SummonCreature(PetEntry, pos, TEMPSUMMON_MANUAL_DESPAWN);
         if (!c)
             return nullptr;
@@ -130,7 +134,7 @@ namespace
             c->SetDisplayId(display);
             c->SetNativeDisplayId(display);
         }
-        c->GetMotionMaster()->MoveFollow(p, 2.0f, float(M_PI) * 0.75f);
+        c->GetMotionMaster()->MoveFollow(p, FollowDist, float(M_PI) * 0.75f);
         return c;
     }
 
@@ -306,11 +310,20 @@ namespace
             if (pet->GetUInt32Value(UNIT_FIELD_NPC_FLAGS) != want)
                 pet->SetUInt32Value(UNIT_FIELD_NPC_FLAGS, want);
         }
+        // Speed (owner 2026-12-06: "zooming - it catches up, stops, advances again; very choppy"): following the player it
+        // runs at the player's own speed (mounted too) like a real pet, so it trails smoothly; on its way to a corpse or back
+        // it uses its own fast loot speed (or the player's, when faster).
+        {
+            float const playerRate = p->GetSpeedRate(MOVE_RUN);
+            float const want = (target || returnStart) ? std::max(pet->GetCreatureTemplate()->speed_run, playerRate) : playerRate;
+            if (std::fabs(pet->GetSpeedRate(MOVE_RUN) - want) > 0.01f)
+                pet->SetSpeed(MOVE_RUN, want);
+        }
         // Back beside the player (owner 2026-12-01: it sat on corpses and blocked clicking the quest loot left there for
         // the player): a follow does not move a pet that is already in range, so it walks to its follow spot first.
         if (returnStart && !target && (pet->IsWithinDist2d(p, 3.0f) || getMSTimeDiff(returnStart, now) > s.lootPetReachTimeoutMs))
         {
-            pet->GetMotionMaster()->MoveFollow(p, 2.0f, float(M_PI) * 0.75f);
+            pet->GetMotionMaster()->MoveFollow(p, FollowDist, float(M_PI) * 0.75f);
             std::lock_guard<std::mutex> l(g_lock);
             State(key).returnStart = 0;
             returnStart = 0;
@@ -371,7 +384,7 @@ namespace
             }
             if (!more)
             {
-                Position spot = p->GetNearPosition(2.0f, float(M_PI) * 0.75f);
+                Position spot = p->GetNearPosition(FollowDist, float(M_PI) * 0.75f);
                 pet->GetMotionMaster()->MovePoint(2, spot);
                 std::lock_guard<std::mutex> l(g_lock);
                 State(key).returnStart = now;

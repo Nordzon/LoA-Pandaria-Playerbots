@@ -49,17 +49,20 @@ namespace Arpg::Core
                     out.push_back({ std::cos(a) * 0.3f * s, std::sin(a) * 0.3f * s, 0.34f * s });   // 95% still overlaps the middle
                 }
                 break;
-            case GroundShape::Nova:   // a centre circle (catches melee) and two rings of small circles; safe bands between
+            case GroundShape::Nova:   // a centre circle (catches melee) and four rings of circles; safe bands between
             {
                 float const rs = s * 0.08f;
                 out.push_back({ 0, 0, s * 0.22f });   // owner 2026-11-30: radius 4 at size 18
-                for (float R : { s * 0.45f, s * 0.9f })
+                // Owner 2026-12-06: two more rings outside (gaps between), so standing back (ranged) is not safe either. The
+                // outer rings use 1.5x bigger circles: fewer markers, a slightly wider band.
+                for (float R : { s * 0.45f, s * 0.9f, s * 1.35f, s * 1.8f })
                 {
-                    int const n = int(std::ceil(2.0f * pi * R / (1.5f * rs)));
+                    float const r = R > s ? rs * 1.5f : rs;
+                    int const n = int(std::ceil(2.0f * pi * R / (1.5f * r)));
                     for (int i = 0; i < n; ++i)
                     {
                         float const a = 2.0f * pi * float(i) / float(n);
-                        out.push_back({ std::cos(a) * R, std::sin(a) * R, rs });
+                        out.push_back({ std::cos(a) * R, std::sin(a) * R, r });
                     }
                 }
                 break;
@@ -73,16 +76,19 @@ namespace Arpg::Core
                             out.push_back({ (float(i) - 2.0f) * cell, (float(j) - 2.0f) * cell, 0.6f * cell });
                 break;
             }
-            case GroundShape::Cross:   // an X through (0,0): two diagonals of small overlapping circles
-            {
-                float const rs = s * 0.06f, half = s * 0.5f, step = 1.5f * rs;
-                for (float d = -half; d <= half + 0.001f; d += step)
-                {
-                    float const k = d * 0.70710678f;
-                    out.push_back({ k, k, rs });
-                    if (std::fabs(d) > 0.001f)
-                        out.push_back({ k, -k, rs });
-                }
+            case GroundShape::Cross:   // five X's in an X (owner 2026-12-06: "X X / X / X X", twice as long): one through (0,0),
+            {                          // one on each corner (+-s/2, +-s/2); each X = two diagonals of small overlapping circles
+                float const rs = s * 0.06f, half = s * 0.35f, step = 1.5f * rs;
+                float const corner = s * 0.5f;
+                float const centres[5][2] = { { 0, 0 }, { corner, corner }, { corner, -corner }, { -corner, corner }, { -corner, -corner } };
+                for (auto const& c : centres)
+                    for (float d = -half; d <= half + 0.001f; d += step)
+                    {
+                        float const k = d * 0.70710678f;
+                        out.push_back({ c[0] + k, c[1] + k, rs });
+                        if (std::fabs(d) > 0.001f)
+                            out.push_back({ c[0] + k, c[1] - k, rs });
+                    }
                 break;
             }
             case GroundShape::Spiral:   // 3 arms; each turns ~120 degrees from the centre to the edge

@@ -16,8 +16,8 @@ namespace Arpg::Core
                 return ShapeAnchor::MobToPlayer;
             case GroundShape::Nova:
             case GroundShape::Cross:
-            case GroundShape::Spiral:
                 return ShapeAnchor::OnMob;
+            // Spiral: on the player (owner 2026-12-06: "the crossed S shape appears on the Superunique, not the player").
             default:
                 return ShapeAnchor::OnPlayer;
         }

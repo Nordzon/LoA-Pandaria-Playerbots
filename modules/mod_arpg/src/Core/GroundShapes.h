@@ -14,7 +14,8 @@ namespace Arpg::Core
 
     bool GroundShapeFromName(std::string const& name, GroundShape& out);
     // size: circle / square / triangle / checkers = width, cone = length, nova = outer ring radius, cross = arm length
-    // (tip to tip). Checkers: 5x5 board, the 13 dark cells hit, the light cells are safe. Cross: an X of small circles.
+    // (tip to tip of the middle X). Checkers: 5x5 board, the 13 dark cells hit, the light cells are safe. Cross: five X's of small
+    // circles in an X (middle + corners at +-size/2), reaching ~size. Nova: centre circle + rings at 0.45/0.9/1.35/1.8 x size.
     // Spiral: 3 curved arms from (0,0) out to size/2. Lane: a band ~6 yd wide from (0,0) along +x for size. HalfMoon: the
     // half disc of radius size/2 in front (+x). Meteors: 7 circles of ~size/8 scattered within size/2, one on (0,0).
     // Circle, square, triangle are centred on (0,0); cone starts at (0,0) and points along +x; nova rings around (0,0).

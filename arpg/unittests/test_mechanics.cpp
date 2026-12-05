@@ -56,6 +56,7 @@ TEST(mechanics_anchor_and_cone_length)
     CHECK(AnchorOf(GroundShape::Cone) == ShapeAnchor::MobToPlayer);
     CHECK(AnchorOf(GroundShape::Nova) == ShapeAnchor::OnMob);
     CHECK(AnchorOf(GroundShape::Checkers) == ShapeAnchor::OnPlayer);
+    CHECK(AnchorOf(GroundShape::Spiral) == ShapeAnchor::OnPlayer);   // owner 2026-12-06
     float L = ConeLengthFor(18.4f, 8, 40);
     CHECK(std::fabs(L * 0.92f - 18.4f) < 1e-3f);   // the largest circle sits on the player
     CHECK(ConeLengthFor(2, 8, 40) == 8);

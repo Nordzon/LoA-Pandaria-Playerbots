@@ -57,7 +57,7 @@ SHALL be no bad-luck counter for these kills.
 
 ### Requirement: Superuniques cast telegraphed ground mechanics
 Every Superunique SHALL have two ground mechanics picked by its id from the enabled shapes (circle, cone, square, triangle,
-nova, checkers, X, spiral, lane, half-moon, meteors): one interruptible, one not, alternating in a fight. A mechanic SHALL
+nova, checkers, X, spiral, lane, half-moon, meteors): one interruptible, one not, alternating in a fight. Nova and X SHALL centre on the Superunique; the spiral (owner 2026-12-06) and the other centred shapes on the player. (Owner 2026-12-06: the nova has four rings - 0.45/0.9/1.35/1.8 x size, safe gaps between - and the X is five X's in an X, reaching about twice as far.) A mechanic SHALL
 be a cast of `Arpg.Mechanic.CastMs` (5 s) on the Superunique, rooted, aimed at the real player even when a pet holds
 aggro, with Earthquake markers built only from circles that stay where they were cast. An interrupted interruptible
 mechanic SHALL do nothing; otherwise every circle SHALL explode and everyone inside circles `HitZonePct` (95%) of the drawn

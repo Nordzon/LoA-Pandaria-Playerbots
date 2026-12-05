@@ -45,6 +45,11 @@ TEST(groundshapes_nova_safe_centre_and_gap_rings_closed)
     CHECK(!InsideCircles(c, 5.5f, 0));    // safe band between the centre and the inner ring
     CHECK(!InsideCircles(c, 13.5f, 0));   // between the rings (9 and 18) safe
     CHECK(InsideCircles(c, 9, 0));
+    // owner 2026-12-06: two more rings (27, 36) with safe gaps - ranged is not safe standing back
+    CHECK(InsideCircles(c, 27, 0));
+    CHECK(InsideCircles(c, 0, 36));
+    CHECK(!InsideCircles(c, 22.5f, 0));
+    CHECK(!InsideCircles(c, 31.5f, 0));
     // no gap to slip through the inner ring: sample its whole circumference
     bool closed = true;
     for (int i = 0; i < 360; ++i)
@@ -72,6 +77,12 @@ TEST(groundshapes_cross_hits_diagonals_not_the_sides)
     CHECK(InsideCircles(c, 7, -7));
     CHECK(!InsideCircles(c, 10, 0));    // between the arms is safe
     CHECK(!InsideCircles(c, 0, -10));
+    // owner 2026-12-06: X's on the corners too, reaching about twice as far (~31 yd at size 30)
+    CHECK(InsideCircles(c, 15, 15));    // corner X centre
+    CHECK(InsideCircles(c, 15 + 7, 15 - 7));   // its other arm
+    CHECK(InsideCircles(c, 21, 21));    // the long diagonal out to the corner X's tip
+    CHECK(!InsideCircles(c, 15, 0));    // between the corner X's
+    CHECK(!InsideCircles(c, 0, 15));
 }
 
 TEST(groundshapes_fill_covers_the_circle_with_fixed_bursts)
