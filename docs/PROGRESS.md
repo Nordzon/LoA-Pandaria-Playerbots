@@ -195,6 +195,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-05 11:25 owner picked missile looks in game (embers Fire Bomb 66313, frost Icebolt 28522, shadow Shadow Rain 37395, radiance Holy Vision 37959); candidates removed; servers now UseProcessors 0x3FC3FC (E-cores, write-confs -ServerCpuMask); patch installed, restarted 11:23; committed bd74e081.
 - 2026-12-05 01:59 Lob missile cast not triggered (client showed none), Hearthstone cooldown 1 min (m21), 23 missile look candidates; full run + reruns green; committed.
 - 2026-12-05 01:04 client patch + add-ons installed (68 custom spells); owner picked pool art in game (shadow Consuming Darkness 109198, radiance Holy Word: Sanctuary 88685; rest as first picks) - live via config set, code default/conf.dist/generator icons updated, NOT committed (needs the next green run).
 - 2026-12-04 23:57 m19/m19b/m20 live: full run + reruns green (78-lob: throw 2.5 s, shadow debuff tick 10%); fixed config key whitelist (Lob/Warlock/Cc keys were refused by .arpg config set); committed.
