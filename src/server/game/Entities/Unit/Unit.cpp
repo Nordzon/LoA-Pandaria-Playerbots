@@ -16461,6 +16461,11 @@ void Unit::Kill(Unit* victim, bool durabilityLoss, SpellInfo const* spellInfo)
     {
         if (Player* killed = victim->ToPlayer())
             sScriptMgr->OnPlayerKilledByCreature(killerCre, killed);
+        // ARPG: a player's pet / guardian killed a creature -> the owner's creature kill (loot filter, affix plans, Champion
+        // and Superunique loot, unique pity all hang on OnCreatureKill; owner 2026-12-05: greys from Imp kills got past the filter).
+        else if (Creature* killedCre = victim->ToCreature())
+            if (Player* owner = killerCre->GetCharmerOrOwnerPlayerOrPlayerItself())
+                sScriptMgr->OnCreatureKill(owner, killedCre);
     }
 }
 

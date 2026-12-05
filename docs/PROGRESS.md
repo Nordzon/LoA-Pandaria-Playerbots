@@ -195,6 +195,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-05 22:38 Pet kills now call OnCreatureKill(owner) (Unit::Kill ARPG patch): loot filter / affix plans / Champion+Superunique loot / pity skipped Imp kills (owner: greys in bags on Ranira); full run 52/53, 78-lob flaked (extra natural pool, SU out of combat) and passed on rerun - TODO make 78 pause the SU Lob timer.
 - 2026-12-05 21:10 Siphon ray = Soul Siphon 910182 (owner pick; other candidates deleted server side, still in the installed client patch until the next install); quest 743 Dangers of the Windfury: 10 harpies added to the empty northern quest area (2026_12_05_01, guids 9200001-10); Vengeance recorded with decimals (79 robust); full run 52/53, 77-vows flaky with bots on (its header: run bots off) - passed on rerun.
 - 2026-12-05 20:08 m20b Demonic Siphon 910173 (Drain Life in Dark Apotheosis: 30 Fury AoE drain + 30% heal, circle + rays, candidates 910180-910185; override via aura 332 on Demonic Hide); full run 52/53 + 77 rerun OK (flake); client patch installed.
 - 2026-12-05 19:35 m19 Lob X marker (Raid Marker 84999) + launch 8 yd above; m20b warlock tank phase 1+2 (Vengeance SP from unmitigated hits via ArpgHooks::HitTaken, stamina +25%, Fury from hits, Slash heal, Resolve 2 min, Bulwark 910172, Hellfire AoE taunt, Demonology = tank role in client); ALL OK; Nordrak (lvl 25 Orc lock) made for the owner on NORDON.
