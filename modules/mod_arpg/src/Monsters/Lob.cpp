@@ -224,7 +224,23 @@ namespace
         float const dist = c->GetExactDist2d(p);
         // A normal (not triggered) instant cast: the client draws no missile for a triggered one (the go packet is either not
         // sent - our spells have no visual in the server's tables - or flagged "pending"). Owner 2026-12-05: "no missiles at all".
-        c->CastSpell(Position(x, y, z), missile, TRIGGERED_NONE);
+        // Owner 2026-12-05: in melee range the missile hardly moved or arced and hid between the models. It now starts
+        // Arpg.Lob.LaunchHeight yd above the Superunique (an invisible thrower; the Superunique itself when 0 or no thrower).
+        bool fromAbove = false;
+        if (m.lobLaunchHeight > 0.0f)
+            if (TempSummon* t = c->SummonCreature(WORLD_TRIGGER, c->GetPositionX(), c->GetPositionY(),
+                    c->GetPositionZ() + m.lobLaunchHeight, c->GetOrientation(), TEMPSUMMON_TIMED_DESPAWN, Milliseconds(m.lobFlightMs + 1500)))
+            {
+                t->SetFaction(35);
+                t->SetDisableGravity(true);
+                t->CastSpell(Position(x, y, z), missile, TRIGGERED_NONE);
+                fromAbove = true;
+            }
+        if (!fromAbove)
+            c->CastSpell(Position(x, y, z), missile, TRIGGERED_NONE);
+        // "X marks the spot" until the pool appears (Arpg.Lob.MarkerArt).
+        bool const marked = m.lobMarkerArt && sSpellMgr->GetSpellInfo(m.lobMarkerArt) &&
+            !DrawArt(c, m.lobMarkerArt, m.lobMarkerArtRadius, m.lobMarkerRadius, x, y, z, int32(m.lobFlightMs)).IsEmpty();
         uint64 const suRaw = c->GetGUID().GetRawValue();
         {
             std::lock_guard<std::mutex> l(g_lock);
@@ -259,7 +275,8 @@ namespace
         });
         out = "lob colour=" + std::string(Arpg::Core::LobColourName(colour)) + " missile=" + std::to_string(missile) +
             " debuff=" + std::to_string(debuff) + " art=" + std::to_string(art) + " dist=" + std::to_string(int(dist)) +
-            " flight_ms=" + std::to_string(flight) + " spell_delay_ms=" + std::to_string(SpellDelayMs(sSpellMgr->GetSpellInfo(missile), dist));
+            " flight_ms=" + std::to_string(flight) + " launch=" + (fromAbove ? "above" : "self") +
+            " marker=" + (marked ? std::to_string(m.lobMarkerArt) : "0") + " spell_delay_ms=" + std::to_string(SpellDelayMs(sSpellMgr->GetSpellInfo(missile), dist));
         SendLine(p, "ARPGM|lob|throw|" + std::string(Arpg::Core::LobColourName(colour)) + "|" + std::to_string(flight) + "|" +
             std::to_string(m.lobPoolMs) + "|" + c->GetName());
         Rec(p, "lob throw " + out);

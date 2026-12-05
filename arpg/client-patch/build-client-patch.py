@@ -693,6 +693,27 @@ def build_dk_spell_levels(path_out):
     return changed
 
 
+def build_warlock_tank_role(path_out):
+    """ChrSpecialization.dbc: Demonology (266) gets the tank role (owner 2026-12-05, m20b-warlock-tank: "allow ALL warlocks to
+    queue as tanks") - the Dungeon Finder role check then offers Tank to warlocks. Fields: ID, BackgroundFile, ClassID,
+    MasterySpellID, ?, OrderIndex, PetTalentType, Role (0 tank, 1 healer, 2 damage), ... The server keeps its own spec roles
+    (bots unchanged); it accepts any role the client sends."""
+    if not conf_int('Arpg.Warlock.TankRole', 1):
+        return 0
+    d, n, f, sz = read_dbc('ChrSpecialization.dbc')
+    out = bytearray(d)
+    changed = 0
+    for i in range(n):
+        off = 20 + i * sz
+        row = list(struct.unpack_from('<%dI' % f, out, off))
+        if row[0] == 266 and row[7] != 0:
+            row[7] = 0
+            struct.pack_into('<%dI' % f, out, off, *row)
+            changed += 1
+    open(path_out, 'wb').write(out)
+    return changed
+
+
 def build_dk_outfits(path_out):
     """CharStartOutfit.dbc: Death Knight rows show the race's Warrior outfit at character creation (the server gives the
     same items, m15); a race without a DK row (Pandaren) gets one. 304-byte records: ID, race/class/sex/outfit bytes,
@@ -768,6 +789,10 @@ def main():
     dk_outfits = build_dk_outfits(dk_outfit)
     if dk_outfits:
         files[b'DBFilesClient\\CharStartOutfit.dbc'] = dk_outfit
+    wl_spec = os.path.join(OUT_DIR, 'ChrSpecialization.client.dbc')
+    wl_tank = build_warlock_tank_role(wl_spec)
+    if wl_tank:
+        files[b'DBFilesClient\\ChrSpecialization.dbc'] = wl_spec
     levelup = build_levelup_mute(files)
     unbound = build_no_binding(files)
     spells = 0
@@ -794,6 +819,7 @@ def main():
     print(f'  + level-up glow hidden, {levelup} level-up sounds muted' if levelup else '  + level-up effect: stock')
     print(f'  + Lock: {locks} herb / ore / fishing skill requirements lifted (gather anywhere)')
     print(f'  + Death Knights: {dk_spells} spell levels, {dk_outfits} start outfits (m15)')
+    print(f'  + Warlock tank role: Demonology = tank ({wl_tank} row, m20b)' if wl_tank else '  + Warlock tank role: stock')
     print(f'  + weapon skills: widened={wskills[0]} mainhand={wskills[1]} (server prints the same on startup)' if wskills
           else '  + weapon skills: off (Arpg.AnyWeapon.Skills 0)')
     if '--install' in sys.argv:

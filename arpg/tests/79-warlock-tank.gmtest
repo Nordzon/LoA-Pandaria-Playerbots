@@ -1,6 +1,6 @@
 # m20-warlock-tank (owner 2026-12-04): Dark Apotheosis (114168) brings Demonic Hide (910170): 6% less chance to be crit,
 # gone when Dark Apotheosis goes. The aura is put on directly (any class: the hook only looks at the aura). Needs Arpgtest online.
-> .arpg test setup Arpgtest 30 elwynn-wilds
+> .arpg test setup Arpgtest 30 elwynn-northshire
 ? ok .*\(online\)
 > .arpg config set Arpg.Test.RecordEvents 1
 ? ok
@@ -9,10 +9,21 @@
 > .arpg test aura Arpgtest 114168
 ? ok aura spell=114168
 > .arpg test events Arpgtest
-? warlock tank hide=6
+? warlock tank hide=6 stamina=25 armor=0
+? warlock tank bulwark (known|learned)
+> .arpg test events Arpgtest clear
+? ok
+# m20b-warlock-tank: hits taken in the stance build Demonic Fury and spell-power Vengeance (910171).
+> .arpg test pack Arpgtest 49871 2
+? spawned=2
+> .arpg test struck Arpgtest 8
+? ok struck
+> .arpg test events Arpgtest
+? warlock tank hit=\d+ fury=\d+
+? warlock tank unmitigated=[1-9]\d* vengeance=[1-9]\d*
 > .arpg test events Arpgtest clear
 ? ok
 > .arpg test aura Arpgtest 114168 remove
 ? ok aura removed
 > .arpg test events Arpgtest
-? warlock tank hide=0
+? warlock tank hide=0 vengeance=0

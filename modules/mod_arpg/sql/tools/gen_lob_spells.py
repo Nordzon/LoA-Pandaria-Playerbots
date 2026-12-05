@@ -98,14 +98,15 @@ def emit(sid, name, desc, tooltip, misc_changes, effects, comment):
     for k, v in misc_changes.items():
         mrow[k] = v
     client['misc'].append({'row': mrow})
-    for idx, (effect, aura, amount, amplitude, target) in enumerate(effects):
+    effects = [tuple(e) + (0,) * (6 - len(e)) for e in effects]   # (effect, aura, amount, amplitude, target, misc)
+    for idx, (effect, aura, amount, amplitude, target, misc) in enumerate(effects):
         erow = list(tpl_eff)
         erow[0] = sid * 10 + idx
         erow[2] = effect
         erow[4] = aura
         erow[5] = amplitude
         erow[6] = amount & 0xFFFFFFFF
-        erow[13] = 0
+        erow[13] = misc & 0xFFFFFFFF
         erow[14] = 0
         for k in (19, 20, 21, 22):
             erow[k] = 0
@@ -125,14 +126,14 @@ def emit(sid, name, desc, tooltip, misc_changes, effects, comment):
                "(%d, %s, %d, %d, %d, %d, %s);" % (sid, ', '.join(str(x) for x in mrow[3:17]), mrow[17], mrow[18], mrow[19], mrow[25],
                                                   sql_str('mod_arpg Lob: ' + comment)))
     sql.append("DELETE FROM `spelleffect_dbc` WHERE `EffectSpellId` = %d;" % sid)
-    for idx, (effect, aura, amount, amplitude, target) in enumerate(effects):
+    for idx, (effect, aura, amount, amplitude, target, misc) in enumerate(effects):
         sql.append("INSERT INTO `spelleffect_dbc` (`Id`, `Effect`, `EffectValueMultiplier`, `EffectApplyAuraName`, `EffectAplitude`, "
                    "`EffectBasePoints`, `EffectBonusMultiplier`, `EffectDamageMultiplier`, `EffectChainTarget`, `EffectDieSides`, "
                    "`EffectMechanic`, `EffectMiscValue`, `EffectMiscValueB`, `EffectRadiusIndex`, `EffectRadiusIndexMax`, "
                    "`EffectRealPointsPerLevel`, `EffectSpellClassMaskA`, `EffectSpellClassMaskB`, `EffectSpellClassMaskC`, "
                    "`EffectSpellClassMaskD`, `EffectTriggerSpell`, `EffectImplicitTargetA`, `EffectImplicitTargetB`, `EffectSpellId`, "
-                   "`EffectIndex`, `EffectAttributes`) VALUES (%d, %d, 0, %d, %d, %d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, %d, 0, %d, %d, 0);"
-                   % (sid * 10 + idx, effect, aura, amplitude, amount, target, sid, idx))
+                   "`EffectIndex`, `EffectAttributes`) VALUES (%d, %d, 0, %d, %d, %d, 0, 0, 0, 0, 0, %d, 0, 0, 0, 0, 0, 0, 0, 0, 0, %d, 0, %d, %d, 0);"
+                   % (sid * 10 + idx, effect, aura, amplitude, amount, misc, target, sid, idx))
 
 
 for i, (colour, look, school, extra, tooltip, icon_spell) in enumerate(COLOURS):
@@ -155,9 +156,38 @@ sql.append("DELETE FROM `spelleffect_dbc` WHERE `EffectSpellId` BETWEEN 910220 A
 # m20-warlock-tank: Demonic Hide 910170 - while Dark Apotheosis is up, less chance to be critically hit (aura 197; the server
 # sets the amount from Arpg.Warlock.TankCritReductionPct). Lives here with the other non-Vow custom spells.
 AURA_ATTACKER_CRIT = 197
-emit(910170, 'Demonic Hide', 'Dark Apotheosis: 6% less chance to be critically hit.', 'Chance to be critically hit reduced by 6%.',
-     {18: 21, 19: 1, 23: misc_of(114168)[23], 25: SHADOW, 3: 0x80000000}, [(EFFECT_APPLY_AURA, AURA_ATTACKER_CRIT, -6, 0, TARGET_UNIT_CASTER)],
-     'Demonic Hide (m20 warlock tank)')
+# m20b-warlock-tank (owner 2026-12-05): Demonic Hide also carries the stance's stamina (aura 137, stat 2) and item armor
+# (aura 142, normal school); the server sets every amount from arpg.conf (Arpg.Warlock.*).
+AURA_STAT_PCT = 137
+AURA_BASE_RESIST_PCT = 142
+emit(910170, 'Demonic Hide', 'Dark Apotheosis: 6% less chance to be critically hit and 25% more Stamina.',
+     'Chance to be critically hit reduced by 6%. Stamina increased by 25%.',
+     {18: 21, 19: 1, 23: misc_of(114168)[23], 25: SHADOW, 3: 0x80000000},
+     [(EFFECT_APPLY_AURA, AURA_ATTACKER_CRIT, -6, 0, TARGET_UNIT_CASTER),
+      (EFFECT_APPLY_AURA, AURA_STAT_PCT, 25, 0, TARGET_UNIT_CASTER, 2),
+      (EFFECT_APPLY_AURA, AURA_BASE_RESIST_PCT, 0, 0, TARGET_UNIT_CASTER, 1)],
+     'Demonic Hide (m20 / m20b warlock tank)')
+
+# m20b: Demonic Vengeance 910171 - spell power from hits taken in Dark Apotheosis (aura 13 magic schools + aura 135 healing),
+# 20 s; the server sets the amount after every hit and removes it when the stance ends.
+AURA_DAMAGE_DONE = 13
+AURA_HEALING_DONE = 135
+emit(910171, 'Demonic Vengeance', 'Hits taken in Dark Apotheosis increase your spell power.', 'Spell power increased.',
+     {18: 18, 19: 1, 23: misc_of(93098)[23], 25: SHADOW},
+     [(EFFECT_APPLY_AURA, AURA_DAMAGE_DONE, 0, 0, TARGET_UNIT_CASTER, 126),
+      (EFFECT_APPLY_AURA, AURA_HEALING_DONE, 0, 0, TARGET_UNIT_CASTER, 127)],
+     'Demonic Vengeance (m20b warlock tank)')
+
+# m20b phase 2: Demonic Bulwark 910172 - the Fury-spend defensive (owner 2026-12-05: 40 Fury, 6 s, -25% physical damage
+# taken; Shuffle / Savage Defense style). Castable from the spellbook (learned with Dark Apotheosis); the server checks the
+# stance, takes the Fury (spell_arpg_warlock_bulwark) and sets amount / time from Arpg.Warlock.Guard*.
+AURA_DAMAGE_PCT_TAKEN = 87
+DURATION_6S = 32
+emit(910172, 'Demonic Bulwark', 'Spend 40 Demonic Fury to reduce physical damage taken by 25% for 6 sec. Dark Apotheosis only.',
+     'Physical damage taken reduced by 25%.',
+     {18: DURATION_6S, 19: 1, 23: misc_of(119839)[23], 25: SHADOW},
+     [(EFFECT_APPLY_AURA, AURA_DAMAGE_PCT_TAKEN, -25, 0, TARGET_UNIT_CASTER, 1)],
+     'Demonic Bulwark (m20b warlock tank)')
 
 open(OUT_SQL, 'w', encoding='utf-8', newline='\n').write('\n'.join(sql) + '\n')
 json.dump(client, open(OUT_JSON, 'w', encoding='utf-8'), indent=1)

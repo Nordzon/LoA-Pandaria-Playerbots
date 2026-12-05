@@ -353,6 +353,29 @@ Arpg.Hearthstone.CooldownSec = 60
 #    While Dark Apotheosis is up the warlock has "Demonic Hide": this many % less chance to be critically hit by any attack
 #    (the passive every other tank spec has: Thick Hide, Sturdy Ox, Unwavering Sentinel, Guarded by the Light, Blood Presence).
 Arpg.Warlock.TankCritReductionPct = 6
+#    m20b-warlock-tank (owner 2026-12-05), all only while Dark Apotheosis is up:
+#    VengeanceSpPct: hits taken build spell power like the plate tanks' Vengeance (1.5% of the hit, spell hits x2.5, fades
+#    over 20 s) at this % of their amount (from the damage that lands; gone the moment Dark Apotheosis ends).
+#    TankStaminaPct: more stamina. TankArmorPct: more armor from items (0 until cloth is measured against a Guardian).
+#    FuryPerPctTaken: Demonic Fury per 1% of maximum health lost. SlashHealPct: Demonic Slash heals this % of its damage.
+#    TankResolveCooldownSec: Unending Resolve's cooldown (stock 180 s; 0 = stock).
+Arpg.Warlock.VengeanceSpPct = 50
+Arpg.Warlock.TankStaminaPct = 25
+Arpg.Warlock.TankArmorPct = 0
+Arpg.Warlock.FuryPerPctTaken = 3
+Arpg.Warlock.SlashHealPct = 15
+Arpg.Warlock.TankResolveCooldownSec = 120
+#    Phase 2: Demonic Bulwark (910172, learned with Dark Apotheosis): spend GuardFuryCost Fury -> GuardPct % less physical
+#    damage taken for GuardMs. Hellfire cast in Dark Apotheosis taunts every enemy within TankAoeTauntRange yd (Provocation on
+#    each), at most once per TankAoeTauntCdMs (0 = off).
+Arpg.Warlock.GuardFuryCost = 40
+Arpg.Warlock.GuardMs = 6000
+Arpg.Warlock.GuardPct = 25
+Arpg.Warlock.TankAoeTauntRange = 10
+Arpg.Warlock.TankAoeTauntCdMs = 8000
+#    Client patch only (build-client-patch.py): 1 = Demonology has the tank role in the client, so every warlock can queue as
+#    Tank in the Dungeon Finder (the server accepts any role; bots keep their own roles). 0 = stock.
+Arpg.Warlock.TankRole = 1
 
 # --- Superunique Lob (change m19-superunique-lob, owner 2026-12-04) -----------------------------------------------
 #    On its own timer (EveryMinMs-EveryMaxMs, the first one too) a fighting Superunique throws a missile at the player's
@@ -379,6 +402,14 @@ Arpg.Lob.Debuff = "910210,910211,910212,910213,910214,910215"
 #    (Death and Decay and Consecration were too hard to see on the ground).
 Arpg.Lob.Art = "37615,30129,72217,109198,88685,6535"
 Arpg.Lob.ArtRadius = "10,10,10,10,10,10"
+#    Owner 2026-12-05: in melee range the missile was hard to see. MarkerArt = an "X marks the spot" ground art drawn where the
+#    Lob lands (MarkerRadius yd; MarkerArtRadius = yd the art covers at scale 1) from the throw until the pool appears; 0 = none.
+#    LaunchHeight = the missile starts this many yd above the Superunique (an invisible thrower), so it falls visibly even up
+#    close; 0 = the Superunique throws it itself.
+Arpg.Lob.MarkerArt = 84999
+Arpg.Lob.MarkerArtRadius = 3
+Arpg.Lob.MarkerRadius = 3
+Arpg.Lob.LaunchHeight = 8
 Arpg.Mechanic.Range = 40
 Arpg.Superunique.Scale = 1.4
 #    Arpg.Superunique.PatrolRadius  yards it roams around its spawn point (0 = stands still)

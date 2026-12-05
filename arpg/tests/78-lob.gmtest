@@ -46,7 +46,7 @@
 ! lob enter
 ~ 1800
 > .arpg test events Arpgtest
-? lob throw lob colour=shadow .* flight_ms=2500
+? lob throw lob colour=shadow .* flight_ms=2500 launch=above marker=84999
 ? lob enter spell=910213 tick=[1-9]\d*
 > .arpg lob info Arpgtest
 ? ok lob colour=\w+ .* pools=1 inside=1 debuff=1

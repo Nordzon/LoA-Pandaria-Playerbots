@@ -12,5 +12,8 @@
 - [x] 7 Tests (78-lob ALL OK 23:56; pet / two pools / other colours left to the owner check BD): unit (colours, due), 78-lob.gmtest (flight 2 s near and far, inside -> debuff + ticks, leave -> gone,
       silence / disarm / slow / miss chance present, pet half, two pools)
 - [x] 7b Alert in ArpgUI Mechanics.lua (owner 2026-12-04): ARPGM|lob|throw/enter/leave, countdown + "leave the pool"; `/arpgmech lob [colour]`
+- [x] 7c Owner 2026-12-05 "can't see the missile in fights" (melee range: 2.5 s over 3 yd barely moves): X marker where it lands
+      until the pool appears (Arpg.Lob.MarkerArt, owner picks the art in game) + missile launched Arpg.Lob.LaunchHeight yd above
+      the Superunique (invisible thrower); 78-lob checks launch=above marker=
 - [ ] 8 Docs: SPEC, CODEMAP, OWNER-CHECKS BD, PROGRESS; rebuild + full run; commit
 - [ ] 9 Merge deltas into openspec/specs, archive

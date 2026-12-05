@@ -124,6 +124,11 @@ namespace ArpgHooks
     using HitDealtFn = void (*)(Unit* attacker, Unit* victim, uint32 damage, bool crit, uint32 blocked, SpellInfo const* spell);
     TC_GAME_API extern HitDealtFn HitDealt;
 
+    // Same two places: a hit that landed, with its damage before armor and absorbs (melee) / before absorbs, resists and
+    // blocks (spells). mod_arpg warlock tank Vengeance (m20b: built from the unmitigated hit, like the other tanks).
+    using HitTakenFn = void (*)(Unit* attacker, Unit* victim, uint32 unmitigated, SpellInfo const* spell);
+    TC_GAME_API extern HitTakenFn HitTaken;
+
     // Item::IsFitToSpellRequirements, when the weapon's subclass is not in the spell's mask: true = it fits anyway
     // (mod_arpg Vow "Gunslinger", m17: abilities that need a bow / gun / crossbow work with a melee weapon).
     using WeaponFitsSpellFn = bool (*)(Player* owner, ItemTemplate const* proto, SpellInfo const* spell);

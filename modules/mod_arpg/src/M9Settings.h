@@ -244,6 +244,18 @@ namespace Arpg
         // venom, embers, frost, shadow, radiance, storm (Core/Lob.h).
         int hearthCooldownSec = 60;         // Arpg.Hearthstone.CooldownSec (m21; 0 = the stock 30 min)
         int warlockTankCritPct = 6;         // Arpg.Warlock.TankCritReductionPct (m20: Dark Apotheosis, less chance to be crit)
+        // m20b-warlock-tank (owner 2026-12-05): Dark Apotheosis as a real tank.
+        int warlockVengeanceSpPct = 50;     // Arpg.Warlock.VengeanceSpPct (spell-power Vengeance, % of the plate tanks' amount)
+        int warlockStaminaPct = 25;         // Arpg.Warlock.TankStaminaPct
+        int warlockArmorPct = 0;            // Arpg.Warlock.TankArmorPct (extra armor from items; set after the cloth measurement)
+        float warlockFuryPerPct = 3.0f;     // Arpg.Warlock.FuryPerPctTaken (Demonic Fury per 1% of maximum health lost)
+        int warlockSlashHealPct = 15;       // Arpg.Warlock.SlashHealPct (Demonic Slash heals this % of its damage)
+        int warlockResolveCdSec = 120;      // Arpg.Warlock.TankResolveCooldownSec (Unending Resolve in Dark Apotheosis; 0 = stock)
+        int warlockGuardFury = 40;          // Arpg.Warlock.GuardFuryCost (Demonic Bulwark 910172)
+        uint32_t warlockGuardMs = 6000;     // Arpg.Warlock.GuardMs
+        int warlockGuardPct = 25;           // Arpg.Warlock.GuardPct (% less physical damage taken)
+        float warlockAoeTauntRange = 10.0f; // Arpg.Warlock.TankAoeTauntRange (Hellfire in Dark Apotheosis taunts within this)
+        uint32_t warlockAoeTauntCdMs = 8000; // Arpg.Warlock.TankAoeTauntCdMs (0 = AoE taunt off)
         bool lobOn = true;                  // Arpg.Lob.Enabled
         uint32_t lobEveryMinMs = 5000;      // Arpg.Lob.EveryMinMs / EveryMaxMs: own timer, the first one too
         uint32_t lobEveryMaxMs = 10000;
@@ -257,6 +269,12 @@ namespace Arpg
         std::string lobDebuffs = "910210,910211,910212,910213,910214,910215";    // Arpg.Lob.Debuff (pool debuffs)
         std::string lobArt = "37615,30129,72217,109198,88685,6535";               // Arpg.Lob.Art (pool art spells)
         std::string lobArtRadius = "10,10,10,10,10,10";                         // Arpg.Lob.ArtRadius (yd of each art at scale 1)
+        // Owner 2026-12-05: the missile was hard to see in melee range (2.5 s over 3 yd barely moves or arcs). An "X marks the
+        // spot" marker lies where it lands until the pool appears, and the missile is launched from above the Superunique.
+        uint32_t lobMarkerArt = 84999;      // Arpg.Lob.MarkerArt (ground art spell; 0 = no marker)
+        float lobMarkerArtRadius = 3.0f;    // Arpg.Lob.MarkerArtRadius (yd the art covers at scale 1)
+        float lobMarkerRadius = 3.0f;       // Arpg.Lob.MarkerRadius (yd it is drawn at)
+        float lobLaunchHeight = 8.0f;       // Arpg.Lob.LaunchHeight (yd above the Superunique; 0 = thrown by the Superunique itself)
         float mechRange = 40.0f;            // Arpg.Mechanic.Range (the player must be this close)
 
         void Load(Core::ConfigFile const& f)
@@ -475,6 +493,17 @@ namespace Arpg
             suCcWindowMs = uint32_t(std::clamp(f.GetInt("Arpg.Superunique.CcWindowMs", 10000), 0, 120000));
             hearthCooldownSec = std::clamp(f.GetInt("Arpg.Hearthstone.CooldownSec", 60), 0, 3600);
             warlockTankCritPct = std::clamp(f.GetInt("Arpg.Warlock.TankCritReductionPct", 6), 0, 100);
+            warlockVengeanceSpPct = std::clamp(f.GetInt("Arpg.Warlock.VengeanceSpPct", 50), 0, 500);
+            warlockStaminaPct = std::clamp(f.GetInt("Arpg.Warlock.TankStaminaPct", 25), 0, 200);
+            warlockArmorPct = std::clamp(f.GetInt("Arpg.Warlock.TankArmorPct", 0), 0, 1000);
+            warlockFuryPerPct = std::clamp(f.GetFloat("Arpg.Warlock.FuryPerPctTaken", 3.0f), 0.0f, 100.0f);
+            warlockSlashHealPct = std::clamp(f.GetInt("Arpg.Warlock.SlashHealPct", 15), 0, 100);
+            warlockResolveCdSec = std::clamp(f.GetInt("Arpg.Warlock.TankResolveCooldownSec", 120), 0, 3600);
+            warlockGuardFury = std::clamp(f.GetInt("Arpg.Warlock.GuardFuryCost", 40), 0, 1000);
+            warlockGuardMs = uint32_t(std::clamp(f.GetInt("Arpg.Warlock.GuardMs", 6000), 1000, 60000));
+            warlockGuardPct = std::clamp(f.GetInt("Arpg.Warlock.GuardPct", 25), 0, 90);
+            warlockAoeTauntRange = std::clamp(f.GetFloat("Arpg.Warlock.TankAoeTauntRange", 10.0f), 0.0f, 40.0f);
+            warlockAoeTauntCdMs = uint32_t(std::clamp(f.GetInt("Arpg.Warlock.TankAoeTauntCdMs", 8000), 0, 600000));
             lobOn = f.GetBool("Arpg.Lob.Enabled", true);
             lobEveryMinMs = uint32_t(std::clamp(f.GetInt("Arpg.Lob.EveryMinMs", 5000), 1000, 600000));
             lobEveryMaxMs = std::max(lobEveryMinMs, uint32_t(std::clamp(f.GetInt("Arpg.Lob.EveryMaxMs", 10000), 1000, 600000)));
@@ -488,6 +517,10 @@ namespace Arpg
             lobDebuffs = f.GetString("Arpg.Lob.Debuff", "910210,910211,910212,910213,910214,910215");
             lobArt = f.GetString("Arpg.Lob.Art", "37615,30129,72217,109198,88685,6535");
             lobArtRadius = f.GetString("Arpg.Lob.ArtRadius", "10,10,10,10,10,10");
+            lobMarkerArt = uint32_t(std::max(0, f.GetInt("Arpg.Lob.MarkerArt", 84999)));
+            lobMarkerArtRadius = std::clamp(f.GetFloat("Arpg.Lob.MarkerArtRadius", 3.0f), 0.5f, 30.0f);
+            lobMarkerRadius = std::clamp(f.GetFloat("Arpg.Lob.MarkerRadius", 3.0f), 0.5f, 30.0f);
+            lobLaunchHeight = std::clamp(f.GetFloat("Arpg.Lob.LaunchHeight", 8.0f), 0.0f, 40.0f);
             mechRange = std::clamp(f.GetFloat("Arpg.Mechanic.Range", 40.0f), 5.0f, 100.0f);
             uniqueAlertRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertRange", 100.0f), 0.0f, 500.0f);
             uniqueLeaveRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertLeaveRange", 350.0f), uniqueAlertRange, 2000.0f);

@@ -14,6 +14,15 @@ it was thrown, and SHALL leave a pool `Arpg.Lob.PoolRadius` yards in radius for 
 - WHEN the character walks 10 yards away during the flight
 - THEN the pool lands where the character was and the character gets no effect
 
+### Requirement: Lob landing marker and launch point
+When a Superunique throws a Lob, a marker (`Arpg.Lob.MarkerArt`, `Arpg.Lob.MarkerRadius` yards) SHALL lie where it will land
+until the pool appears, and the missile SHALL start `Arpg.Lob.LaunchHeight` yards above the Superunique (0 = from the
+Superunique itself), so it can be seen in melee range.
+
+#### Scenario: Marker and high launch
+- WHEN a Superunique throws a Lob with `Arpg.Lob.MarkerArt` 84999 and `Arpg.Lob.LaunchHeight` 8
+- THEN the throw record says `launch=above marker=84999`, and the marker is gone when the pool appears `Arpg.Lob.FlightMs` later
+
 ### Requirement: Lob pools
 A Superunique's Lob SHALL always have the same colour, chosen from its name and creature type. While a player or pet stands
 inside a pool it SHALL carry that colour's debuff: damage over time of `Arpg.Lob.TickPct` percent of maximum health per

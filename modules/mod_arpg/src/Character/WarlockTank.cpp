@@ -1,18 +1,137 @@
 #include "Character/WarlockTank.h"
 
 #include "ArpgConfig.h"
+#include "Core/WarlockTank.h"
 #include "Test/TestEvents.h"
 
+#include "ArpgHooks.h"
 #include "Player.h"
+#include "Pet.h"
+#include "SpellScript.h"
 #include "ScriptMgr.h"
+#include "Spell.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
+#include "SpellHistory.h"
+#include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "World.h"
 
+#include <list>
+#include <map>
+#include <mutex>
+#include <vector>
+
+// m20 (owner 2026-12-04) + m20b-warlock-tank (owner 2026-12-05): while Dark Apotheosis is up the warlock carries
+// Demonic Hide (less chance to be crit, more stamina, more item armor), builds spell-power Vengeance and Demonic Fury from
+// hits taken, Demonic Slash heals, Unending Resolve has a shorter cooldown and the pet's auto-cast taunts are off.
+// Everything ends with the stance (no Vengeance carried into Metamorphosis). Numbers: arpg.conf Arpg.Warlock.*.
 namespace
 {
     uint32 const DarkApotheosis = 114168;
     uint32 const DemonicHide = 910170;
+    uint32 const DemonicVengeance = 910171;
+    uint32 const DemonicSlash = 114175;
+    uint32 const UnendingResolve = 104773;
+    uint32 const DemonicBulwark = 910172;
+    uint32 const Hellfire = 1949;
+    uint32 const Provocation = 97827;
+
+    std::mutex g_lock;
+    std::map<uint64, std::vector<uint32>> g_petTaunts;   // warlock guid -> pet auto-cast taunts we switched off
+    std::map<uint64, uint32> g_aoeTauntAt;               // warlock guid -> getMSTime() of the last Hellfire taunt
+
+    // By value: ArpgConfig::Get() returns a copy, a reference into it would dangle.
+    Arpg::M9Settings M() { return sArpgConfig.Get().m9; }
+
+    void Rec(Unit* u, std::string const& text)
+    {
+        Arpg::TestEvents::Record(u->GetGUID().GetCounter(), text);
+    }
+
+    void PetTaunts(Player* p, bool stanceOn)
+    {
+        Pet* pet = p->GetPet();
+        uint64 const key = p->GetGUID().GetRawValue();
+        std::vector<uint32> changed;
+        if (stanceOn)
+        {
+            if (pet)
+                for (uint32 id : std::vector<uint32>(pet->m_autospells))
+                    if (SpellInfo const* si = sSpellMgr->GetSpellInfo(id))
+                        if (si->HasEffect(SPELL_EFFECT_ATTACK_ME))
+                        {
+                            pet->ToggleAutocast(si, false);
+                            changed.push_back(id);
+                        }
+            std::lock_guard<std::mutex> l(g_lock);
+            g_petTaunts[key] = changed;
+        }
+        else
+        {
+            {
+                std::lock_guard<std::mutex> l(g_lock);
+                auto it = g_petTaunts.find(key);
+                if (it != g_petTaunts.end())
+                {
+                    changed = it->second;
+                    g_petTaunts.erase(it);
+                }
+            }
+            if (pet)
+                for (uint32 id : changed)
+                    if (SpellInfo const* si = sSpellMgr->GetSpellInfo(id))
+                        if (pet->HasSpell(id))
+                            pet->ToggleAutocast(si, true);
+        }
+        if (pet && !changed.empty())
+            p->PetSpellInitialize();
+        if (!changed.empty())
+            Rec(p, std::string("warlock tank pet_taunt=") + (stanceOn ? "off" : "on") + " spells=" + std::to_string(changed.size()));
+    }
+
+    bool InStanceVictim(Unit* attacker, Unit* victim)
+    {
+        return attacker && victim && victim->GetTypeId() == TYPEID_PLAYER && attacker != victim &&
+            !attacker->GetCharmerOrOwnerPlayerOrPlayerItself() && victim->IsAlive() && victim->HasAura(DarkApotheosis);
+    }
+
+    // ArpgHooks::HitTaken: a landed hit before armor / absorbs -> spell-power Vengeance (owner 2026-12-05: from the
+    // unmitigated hit like the other tanks, so hits soaked by Fury Ward count too).
+    void HitTakenHook(Unit* attacker, Unit* victim, uint32 unmitigated, SpellInfo const* spell)
+    {
+        if (!unmitigated || !InStanceVictim(attacker, victim))
+            return;
+        Arpg::M9Settings const m = M();
+        if (m.warlockVengeanceSpPct <= 0 || !sSpellMgr->GetSpellInfo(DemonicVengeance))
+            return;
+        float old = 0.0f;
+        uint32 remain = 0, full = 20000;
+        if (Aura* v = victim->GetAura(DemonicVengeance))
+        {
+            if (AuraEffect* e = v->GetEffect(0))
+                old = e->GetFloatAmount();
+            remain = uint32(std::max(0, v->GetDuration()));
+            full = uint32(std::max(1, v->GetMaxDuration()));
+        }
+        float const amount = Arpg::Core::VengeanceSpAfterHit(old, remain, full, unmitigated, spell != nullptr,
+            attacker->GetFloatValue(UNIT_FIELD_ATTACK_ROUND_BASE_TIME), sWorld->getFloatConfig(CONFIG_VENGEANCE_MULTIPLIER),
+            m.warlockVengeanceSpPct, victim->GetMaxHealth());
+        Aura* v = victim->GetAura(DemonicVengeance);
+        if (!v)
+            v = victim->AddAura(DemonicVengeance, victim);
+        if (!v)
+            return;
+        // The float amount is kept (small hits add fractions; the aura shows the whole part).
+        int32 const sp = int32(amount);
+        if (AuraEffect* e = v->GetEffect(0))
+            e->ChangeAmount(amount);
+        if (AuraEffect* e = v->GetEffect(1))
+            e->ChangeAmount(amount);
+        v->RefreshDuration();
+        if (Arpg::TestEvents::Enabled())
+            Rec(victim, "warlock tank unmitigated=" + std::to_string(unmitigated) + " vengeance=" + std::to_string(sp));
+    }
 
     class ArpgWarlockTankScript : public UnitScript
     {
@@ -23,27 +142,175 @@ namespace
         {
             if (!unit || !aura || aura->GetId() != DarkApotheosis || unit->GetTypeId() != TYPEID_PLAYER)
                 return;
-            int const pct = sArpgConfig.Get().m9.warlockTankCritPct;
-            if (pct <= 0 || !sSpellMgr->GetSpellInfo(DemonicHide))
-                return;
-            unit->RemoveAurasDueToSpell(DemonicHide);
-            if (Aura* hide = unit->AddAura(DemonicHide, unit))
+            Arpg::M9Settings const m = M();
+            if (sSpellMgr->GetSpellInfo(DemonicHide))
             {
-                if (AuraEffect* e = hide->GetEffect(0))
-                    e->ChangeAmount(float(-pct));
-                Arpg::TestEvents::Record(unit->GetGUID().GetCounter(), "warlock tank hide=" + std::to_string(pct));
+                unit->RemoveAurasDueToSpell(DemonicHide);
+                if (Aura* hide = unit->AddAura(DemonicHide, unit))
+                {
+                    if (AuraEffect* e = hide->GetEffect(0))
+                        e->ChangeAmount(float(-m.warlockTankCritPct));
+                    if (AuraEffect* e = hide->GetEffect(1))
+                        e->ChangeAmount(float(m.warlockStaminaPct));
+                    if (AuraEffect* e = hide->GetEffect(2))
+                        e->ChangeAmount(float(m.warlockArmorPct));
+                    Rec(unit, "warlock tank hide=" + std::to_string(m.warlockTankCritPct) + " stamina=" +
+                        std::to_string(m.warlockStaminaPct) + " armor=" + std::to_string(m.warlockArmorPct));
+                }
             }
+            Player* p = unit->ToPlayer();
+            if (sSpellMgr->GetSpellInfo(DemonicBulwark))
+            {
+                bool const known = p->HasSpell(DemonicBulwark);
+                if (!known)
+                    p->LearnSpell(DemonicBulwark, false);
+                Rec(p, std::string("warlock tank bulwark ") + (known ? "known" : "learned"));
+            }
+            PetTaunts(p, true);
         }
 
         void OnAuraRemove(Unit* unit, AuraApplication* aurApp, AuraRemoveMode /*mode*/) override
         {
-            if (!unit || !aurApp || aurApp->GetBase()->GetId() != DarkApotheosis)
+            if (!unit || !aurApp || aurApp->GetBase()->GetId() != DarkApotheosis || unit->GetTypeId() != TYPEID_PLAYER)
                 return;
-            if (unit->HasAura(DemonicHide))
+            bool const had = unit->HasAura(DemonicHide) || unit->HasAura(DemonicVengeance);
+            unit->RemoveAurasDueToSpell(DemonicHide);
+            unit->RemoveAurasDueToSpell(DemonicVengeance);
+            if (had)
+                Rec(unit, "warlock tank hide=0 vengeance=0");
+            PetTaunts(unit->ToPlayer(), false);
+        }
+
+        // Health lost by a warlock in the stance: Demonic Fury.
+        void OnDamage(Unit* attacker, Unit* victim, uint32& damage) override
+        {
+            if (!damage || !InStanceVictim(attacker, victim))
+                return;
+            Arpg::M9Settings const m = M();
+            uint32 const maxHealth = victim->GetMaxHealth();
+            int32 const fury = Arpg::Core::FuryFromHit(damage, maxHealth, m.warlockFuryPerPct);
+            if (fury > 0)
+                victim->ModifyPower(POWER_DEMONIC_FURY, fury);
+            if (Arpg::TestEvents::Enabled())
+                Rec(victim, "warlock tank hit=" + std::to_string(damage) + " fury=" + std::to_string(fury) +
+                    " armor=" + std::to_string(victim->GetArmor()) + " max_hp=" + std::to_string(maxHealth));
+        }
+
+        // Demonic Slash heals the warlock for a share of its damage.
+        void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+        {
+            if (!spellInfo || spellInfo->Id != DemonicSlash || !attacker || attacker == target || damage <= 0 ||
+                attacker->GetTypeId() != TYPEID_PLAYER || !attacker->HasAura(DarkApotheosis) || !attacker->IsAlive())
+                return;
+            uint32 const heal = Arpg::Core::SlashHeal(uint32(damage), M().warlockSlashHealPct);
+            if (!heal)
+                return;
+            attacker->HealBySpell(attacker, spellInfo, heal);
+            Rec(attacker, "warlock tank slash=" + std::to_string(damage) + " heal=" + std::to_string(heal));
+        }
+    };
+
+    // Demonic Bulwark 910172: only in the stance, costs Arpg.Warlock.GuardFuryCost Demonic Fury (checked and taken here; the
+    // spell data has no power cost), Arpg.Warlock.GuardPct % less physical damage taken for Arpg.Warlock.GuardMs.
+    class spell_arpg_warlock_bulwark : public SpellScript
+    {
+        PrepareSpellScript(spell_arpg_warlock_bulwark);
+
+        SpellCastResult CheckStance()
+        {
+            Unit* c = GetCaster();
+            if (!c || !c->HasAura(DarkApotheosis))
+                return SPELL_FAILED_ONLY_SHAPESHIFT;
+            if (c->GetPower(POWER_DEMONIC_FURY) < M().warlockGuardFury)
+                return SPELL_FAILED_NO_POWER;
+            return SPELL_CAST_OK;
+        }
+
+        void HandleAfterCast()
+        {
+            Unit* c = GetCaster();
+            if (!c)
+                return;
+            Arpg::M9Settings const m = M();
+            c->ModifyPower(POWER_DEMONIC_FURY, -m.warlockGuardFury);
+            if (Aura* a = c->GetAura(DemonicBulwark))
             {
-                unit->RemoveAurasDueToSpell(DemonicHide);
-                Arpg::TestEvents::Record(unit->GetGUID().GetCounter(), "warlock tank hide=0");
+                if (AuraEffect* e = a->GetEffect(0))
+                    e->ChangeAmount(float(-m.warlockGuardPct));
+                a->SetMaxDuration(int32(m.warlockGuardMs));
+                a->SetDuration(int32(m.warlockGuardMs));
             }
+            Rec(c, "warlock tank bulwark pct=" + std::to_string(m.warlockGuardPct) + " fury_left=" +
+                std::to_string(c->GetPower(POWER_DEMONIC_FURY)));
+        }
+
+        void Register() override
+        {
+            OnCheckCast += SpellCheckCastFn(spell_arpg_warlock_bulwark::CheckStance);
+            AfterCast += SpellCastFn(spell_arpg_warlock_bulwark::HandleAfterCast);
+        }
+    };
+
+    // Hellfire in the stance taunts every enemy around (Provocation on each; owner: AoE taunt on an existing warlock AoE).
+    void HellfireTaunt(Player* p)
+    {
+        Arpg::M9Settings const m = M();
+        if (!m.warlockAoeTauntCdMs || m.warlockAoeTauntRange <= 0.0f)
+            return;
+        uint32 const now = getMSTime();
+        uint64 const key = p->GetGUID().GetRawValue();
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = g_aoeTauntAt.find(key);
+            if (it != g_aoeTauntAt.end() && getMSTimeDiff(it->second, now) < m.warlockAoeTauntCdMs)
+                return;
+            g_aoeTauntAt[key] = now;
+        }
+        std::list<Unit*> units;
+        p->GetAttackableUnitListInRange(units, m.warlockAoeTauntRange);
+        int n = 0;
+        for (Unit* u : units)
+            if (u->GetTypeId() == TYPEID_UNIT && u->IsAlive() && p->IsValidAttackTarget(u) && !u->IsCharmedOwnedByPlayerOrPlayer())
+            {
+                p->CastSpell(u, Provocation, true);
+                ++n;
+            }
+        Rec(p, "warlock tank aoe_taunt targets=" + std::to_string(n));
+    }
+
+    // Unending Resolve: shorter cooldown while in the stance.
+    class ArpgWarlockResolveScript : public PlayerScript
+    {
+    public:
+        ArpgWarlockResolveScript() : PlayerScript("arpg_warlock_resolve") { }
+
+        void OnSpellCast(Player* p, Spell* spell, bool /*skipCheck*/) override
+        {
+            if (!p || !spell || !p->HasAura(DarkApotheosis))
+                return;
+            if (spell->GetSpellInfo()->Id == Hellfire)
+            {
+                HellfireTaunt(p);
+                return;
+            }
+            if (spell->GetSpellInfo()->Id != UnendingResolve)
+                return;
+            int const secs = M().warlockResolveCdSec;
+            if (secs <= 0)
+                return;
+            uint32 const category = spell->GetSpellInfo()->GetCategory();
+            p->Schedule(Milliseconds(500), [secs, category](Unit* u)
+            {
+                Player* pl = u ? u->ToPlayer() : nullptr;
+                if (!pl)
+                    return;
+                SpellHistory* h = pl->GetSpellHistory();
+                h->RemoveCooldown(UnendingResolve, true);
+                h->AddCooldown(UnendingResolve, 0, int64(secs) * IN_MILLISECONDS, category, int64(secs) * IN_MILLISECONDS);
+                h->SendCooldown(UnendingResolve, secs * IN_MILLISECONDS);
+                Rec(pl, "warlock tank resolve_cooldown=" + std::to_string(secs) + " delay=" +
+                    std::to_string(h->GetCooldownDelay(UnendingResolve, 0)));
+            });
         }
     };
 }
@@ -53,5 +320,8 @@ namespace Arpg::Character
     void InstallWarlockTank()
     {
         new ArpgWarlockTankScript();
+        new ArpgWarlockResolveScript();
+        ArpgHooks::HitTaken = &HitTakenHook;
+        RegisterSpellScript(spell_arpg_warlock_bulwark);
     }
 }

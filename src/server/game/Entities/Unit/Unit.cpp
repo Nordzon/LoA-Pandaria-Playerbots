@@ -81,6 +81,7 @@
 ArpgHooks::SpeedMultiplierFn ArpgHooks::SpeedMultiplier = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::SwingWhileCastingFn ArpgHooks::SwingWhileCasting = nullptr; // ARPG: set by mod_arpg (m17 Battle Caster)
 ArpgHooks::HitDealtFn ArpgHooks::HitDealt = nullptr; // ARPG: set by mod_arpg (m17 Pyre / Phalanx)
+ArpgHooks::HitTakenFn ArpgHooks::HitTaken = nullptr; // ARPG: set by mod_arpg (m20b warlock tank Vengeance)
 ArpgHooks::PowerGainFn ArpgHooks::PowerGain = nullptr; // ARPG: set by mod_arpg (m17b Overdrive)
 
 float baseMoveSpeed [MAX_MOVE_TYPE] =
@@ -1575,6 +1576,8 @@ void Unit::DealSpellDamage(SpellNonMeleeDamage* damageInfo, bool durabilityLoss)
 
     if (ArpgHooks::HitDealt)   // ARPG: m17 Pyre / Phalanx
         ArpgHooks::HitDealt(this, victim, damageInfo->damage, (damageInfo->HitInfo & SPELL_HIT_TYPE_CRIT) != 0, damageInfo->blocked, spellProto);
+    if (ArpgHooks::HitTaken)   // ARPG: m20b warlock tank Vengeance
+        ArpgHooks::HitTaken(this, victim, damageInfo->damage + damageInfo->absorb + damageInfo->resist + damageInfo->blocked, spellProto);
 
     // Call default DealDamage
     CleanDamage cleanDamage(damageInfo->cleanDamage, damageInfo->absorb, BASE_ATTACK, MELEE_HIT_NORMAL);
@@ -1809,6 +1812,9 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
 
     if (ArpgHooks::HitDealt)   // ARPG: m17 Pyre / Phalanx
         ArpgHooks::HitDealt(this, victim, damageInfo->damage, (damageInfo->HitInfo & HITINFO_CRITICALHIT) != 0, damageInfo->blocked_amount, nullptr);
+    if (ArpgHooks::HitTaken && damageInfo->hitOutCome != MELEE_HIT_MISS && damageInfo->hitOutCome != MELEE_HIT_DODGE &&
+        damageInfo->hitOutCome != MELEE_HIT_PARRY && damageInfo->hitOutCome != MELEE_HIT_EVADE)   // ARPG: m20b warlock tank Vengeance
+        ArpgHooks::HitTaken(this, victim, damageInfo->unmitigatedDamage, nullptr);
 
     // Hmmmm dont like this emotes client must by self do all animations
     if (damageInfo->HitInfo & HITINFO_CRITICALHIT)
