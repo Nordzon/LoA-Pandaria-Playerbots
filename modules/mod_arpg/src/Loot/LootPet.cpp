@@ -329,7 +329,9 @@ namespace
         }
         // Back beside the player (owner 2026-12-01: it sat on corpses and blocked clicking the quest loot left there for
         // the player): a follow does not move a pet that is already in range, so it walks to its follow spot first.
-        if (returnStart && !target && (pet->IsWithinDist2d(p, 3.0f) || getMSTimeDiff(returnStart, now) > s.lootPetReachTimeoutMs))
+        // Owner 2026-12-06: with the follow spot at 3 yd a "within 3 yd" check often missed by a hair, so it stood at the spot until
+        // the reach timeout - it lingered. Follow distance + 1.5 yd.
+        if (returnStart && !target && (pet->IsWithinDist2d(p, FollowDist + 1.5f) || getMSTimeDiff(returnStart, now) > s.lootPetReachTimeoutMs))
         {
             pet->GetMotionMaster()->MoveFollow(p, FollowDist, float(M_PI) * 0.75f);
             std::lock_guard<std::mutex> l(g_lock);
