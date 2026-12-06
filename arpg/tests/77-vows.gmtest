@@ -4,8 +4,18 @@
 # the effect lines, max health, movement speed, and what heals and leech actually do.
 
 # Start clean: a run that stopped half way may have left Vows in both slots.
+# Owner 2026-12-06: no Superunique spawns around the test characters at the quiet spot (a square's spawn attacked them);
+# one left from an earlier test is killed (twice: a zone can hold more than one).
+> .arpg config set Arpg.Superunique.TestNoSpawn 1
+? ok
 > .arpg test setup Arpgtest 80 mulgore-quiet
 ? ok .*\(online\)
+# (the setup may be a continent change: let the loading screen finish)
+~ 5000
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
 > .arpg vow set Arpgtest 2 0 force
 ? (ok|refused)
 > .arpg vow set Arpgtest 1 0 force
@@ -469,4 +479,8 @@
 > .arpg vow info Arpgtest
 ? lines= \| auras= \| ext_heal=0
 > .arpg test setup Arpgtest 20 mulgore-quiet
+? ok
+
+# Superuniques back to normal for the test characters.
+> .arpg config set Arpg.Superunique.TestNoSpawn 0
 ? ok

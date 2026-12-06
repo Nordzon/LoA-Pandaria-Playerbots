@@ -2,8 +2,18 @@
 # same code the 2% first-sight roll calls); the drop table is forced to one blue (m12-drop-tables) so the drop is checked.
 # Level 20 in Northshire: band 15 (+1 level, 2.5x health, 1.3x damage, 1-2 affixes, 2-3 minions); zone cap 20 -> level 21.
 
+# Owner 2026-12-06: no Superunique spawns around the test characters at the quiet spot (a square's spawn attacked them);
+# one left from an earlier test is killed (twice: a zone can hold more than one).
+> .arpg config set Arpg.Superunique.TestNoSpawn 1
+? ok
 > .arpg test setup Arpgtest 20 mulgore-quiet
 ? ok .*\(online\)
+# (the setup may be a continent change: let the loading screen finish)
+~ 5000
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
 > .arpg test clearbags Arpgtest
 ? ok
 > .arpg config set Arpg.Test.RecordEvents 1
@@ -156,4 +166,8 @@
 > .arpg test events Arpgtest
 ? champion killed entry=49871 .*drop=unique item=[1-9]\d*
 > .arpg config set Arpg.Champion.DropTable 1:95/5/0,50:90/9/1,90:80/15/5
+? ok
+
+# Superuniques back to normal for the test characters.
+> .arpg config set Arpg.Superunique.TestNoSpawn 0
 ? ok

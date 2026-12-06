@@ -337,12 +337,16 @@ namespace
             if (pet->GetUInt32Value(UNIT_FIELD_NPC_FLAGS) != want)
                 pet->SetUInt32Value(UNIT_FIELD_NPC_FLAGS, want);
         }
+        // Always running (owner 2026-12-06: "lagging a LOT", slow to corpses - a walking companion ignores the run speed).
+        if (pet->IsWalking())
+            pet->SetWalk(false);
         // Speed (owner 2026-12-06: "zooming - it catches up, stops, advances again; very choppy"): following the player it
         // runs at the player's own speed (mounted too) like a real pet, so it trails smoothly; on its way to a corpse or back
         // it uses its own fast loot speed (or the player's, when faster).
         {
             float const playerRate = p->GetSpeedRate(MOVE_RUN);
-            float const want = (target || returnStart) ? std::max(pet->GetCreatureTemplate()->speed_run, playerRate) : playerRate;
+            float const follow = playerRate * float(s.lootPetFollowSpeedPct) / 100.0f;   // a bit faster than the player
+            float const want = (target || returnStart) ? std::max(pet->GetCreatureTemplate()->speed_run, playerRate) : follow;
             if (std::fabs(pet->GetSpeedRate(MOVE_RUN) - want) > 0.01f)
                 pet->SetSpeed(MOVE_RUN, want);
         }
@@ -356,6 +360,24 @@ namespace
             std::lock_guard<std::mutex> l(g_lock);
             State(key).returnStart = 0;
             returnStart = 0;
+        }
+        // Unstick (owner 2026-12-06: "got stuck near a Webbed Victim, came free when I killed something else"): following,
+        // standing still well behind the player -> follow again; very far behind -> next to the player.
+        if (!target && !returnStart && pet->movespline->Finalized())
+        {
+            float const d = pet->GetDistance(p);
+            if (d > 30.0f)
+            {
+                Position beside = p->GetNearPosition(FollowDist, float(M_PI) * 0.75f);
+                pet->NearTeleportTo(beside.GetPositionX(), beside.GetPositionY(), beside.GetPositionZ(), p->GetOrientation());
+                pet->GetMotionMaster()->MoveFollow(p, FollowDist, float(M_PI) * 0.75f);
+                Arpg::TestEvents::Record(key, "lootpet unstuck teleport dist=" + std::to_string(int(d)));
+            }
+            else if (d > FollowDist + 5.0f)
+            {
+                pet->GetMotionMaster()->MoveFollow(p, FollowDist, float(M_PI) * 0.75f);
+                Arpg::TestEvents::Record(key, "lootpet unstuck follow dist=" + std::to_string(int(d)));
+            }
         }
         ScanCorpses(p, s, now);
         if (s.lootPetWaitForCombatEnd && p->IsInCombat())
@@ -1016,13 +1038,18 @@ namespace Arpg::Loot
         std::snprintf(flags, sizeof(flags), "0x%X", f);
         uint32 display = 0;
         int dist = -1;   // pet to player, yards
+        std::string extra;
         if (Creature* c = st.pet ? ObjectAccessor::GetCreature(*player, ObjectGuid(st.pet)) : nullptr)
         {
             display = c->GetDisplayId();
             dist = int(c->GetDistance(player) + 0.5f);
+            char buf[96];
+            std::snprintf(buf, sizeof(buf), " walking=%d run=%.2f player_run=%.2f moving=%d", c->IsWalking() ? 1 : 0,
+                c->GetSpeedRate(MOVE_RUN), player->GetSpeedRate(MOVE_RUN), c->movespline->Finalized() ? 0 : 1);
+            extra = buf;
         }
         return std::string("lootpet ") + (st.on ? "on" : "off") + " display=" + std::to_string(display) + " model=" +
             std::to_string(ChosenModel(player->GetGUID().GetCounter())) + " pet=" + std::to_string(uint32(ObjectGuid(st.pet).GetCounter())) +
-            " queue=" + std::to_string(st.queue.size() + (st.target ? 1 : 0)) + " looted=" + std::to_string(st.looted) + " npcflags=" + flags + " dist=" + std::to_string(dist);
+            " queue=" + std::to_string(st.queue.size() + (st.target ? 1 : 0)) + " looted=" + std::to_string(st.looted) + " npcflags=" + flags + " dist=" + std::to_string(dist) + extra;
     }
 }

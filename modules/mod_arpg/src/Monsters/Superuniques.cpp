@@ -396,7 +396,9 @@ namespace
             std::lock_guard<std::mutex> l(g_lock);
             aliveCount = int(g_zones[zone].alive.size());
         }
-        if (target > 0 && aliveCount < target && due)
+        // Test characters pull in no Superuniques while a test asks for it (Arpg.Superunique.TestNoSpawn).
+        bool const quiet = s.m9.suTestNoSpawn && p->GetName().rfind("Arpgtest", 0) == 0;
+        if (target > 0 && aliveCount < target && due && !quiet)
             if (uint32 id = PickNext(zone))
             {
                 Position pos;
@@ -408,7 +410,7 @@ namespace
                 }
             }
         // Squares (m10-superunique-squares): the square the player stands in holds one of the zone's Superuniques.
-        if (sqSize > 0.0f && target > 0)
+        if (sqSize > 0.0f && target > 0 && !quiet)
         {
             uint64 const square = Arpg::Core::CampKey(p->GetMapId(), p->GetPositionX(), p->GetPositionY(), sqSize);
             bool want;

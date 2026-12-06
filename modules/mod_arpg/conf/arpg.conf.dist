@@ -225,6 +225,9 @@ Arpg.Salvage.IncludeUniques = 0
 Arpg.LootPet.Enabled = 1
 Arpg.LootPet.WaitForCombatEnd = 0
 Arpg.LootPet.ReachTimeoutMs = 3000
+#    Following the player it runs at this % of the player's speed (owner 2026-12-06: at 100% it lagged a lot - it never
+#    closes the gap it starts with). Its loot runs use its own fast speed.
+Arpg.LootPet.FollowSpeedPct = 115
 #    ScanRadius: every 2 s, corpses within this many yards that the player may loot are queued too (kills by a pet or
 #    party member; owner 2026-12-01). 0 = only the player's own killing blows.
 Arpg.LootPet.ScanRadius = 40

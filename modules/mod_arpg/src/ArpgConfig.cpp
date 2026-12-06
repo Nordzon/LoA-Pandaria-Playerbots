@@ -19,7 +19,7 @@ namespace
         "Arpg.Craft.MaxSkill", "Arpg.Craft.UniqueChance", "Arpg.Craft.UniquePityStep", "Arpg.Potion.DropMult",
         "Arpg.Companion.Vendor", "Arpg.Companion.Repair", "Arpg.Companion.Bank", "Arpg.Companion.Mail",
         "Arpg.Companion.Reforge", "Arpg.Companion.Transmog", "Arpg.Companion.VoidStorage", "Arpg.Companion.InCombat",
-        "Arpg.LootPet.Enabled", "Arpg.LootPet.WaitForCombatEnd", "Arpg.LootPet.ReachTimeoutMs",
+        "Arpg.LootPet.Enabled", "Arpg.LootPet.WaitForCombatEnd", "Arpg.LootPet.ReachTimeoutMs", "Arpg.LootPet.FollowSpeedPct",
         "Arpg.AnyWeapon.Enabled", "Arpg.AnyWeapon.Bots", "Arpg.AnyWeapon.DualWield", "Arpg.AnyWeapon.Skills", "Arpg.AnyWeapon.MainHandSpells", "Arpg.StartQuests.Enabled",
         "Arpg.MountShop.Enabled", "Arpg.MountShop.Price", "Arpg.Blank.Enabled", "Arpg.Blank.DropChance", "Arpg.Blank.Crafted", "Arpg.Blank.EssenceCost.Green", "Arpg.Blank.EssenceCost.Blue", "Arpg.Blank.EssenceCost.Epic", "Arpg.Bots.AffixScoring", "Arpg.Bots.PartyGear", "Arpg.Bots.PartyAffixTierOffset", "Arpg.AH.AffixShare", "Arpg.AH.TierOffset", "Arpg.AH.AffixMarkup",
         "Arpg.Catalyst.ChampionChance", "Arpg.Catalyst.SuperuniqueChance", "Arpg.Catalyst.AutoUse", "Arpg.Catalyst.EssenceCostLesser",
@@ -137,6 +137,7 @@ namespace Arpg
         s.lootPetEnabled = file.GetBool("Arpg.LootPet.Enabled", true);
         s.lootPetWaitForCombatEnd = file.GetBool("Arpg.LootPet.WaitForCombatEnd", false);   // owner 2026-11-30: loot in combat too
         s.lootPetReachTimeoutMs = uint32_t(std::max(500, file.GetInt("Arpg.LootPet.ReachTimeoutMs", 3000)));
+        s.lootPetFollowSpeedPct = std::clamp(file.GetInt("Arpg.LootPet.FollowSpeedPct", 115), 50, 300);
         s.lootPetScanRadius = std::max(0.0f, file.GetFloat("Arpg.LootPet.ScanRadius", 40.0f));   // owner 2026-12-01: pet/party kills
         s.dungeonEnabled = file.GetBool("Arpg.Dungeon.Enabled", true);
         s.dungeonSoloNonTankDamage = std::max(0.0f, file.GetFloat("Arpg.Dungeon.SoloNonTankDamage", 0.75f));

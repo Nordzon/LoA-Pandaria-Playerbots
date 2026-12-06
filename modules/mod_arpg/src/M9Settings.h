@@ -240,6 +240,8 @@ namespace Arpg
         bool mechReductionOn = true;        // Arpg.Mechanic.Reduction (m19b: "damage taken %" cooldowns / passives reduce the hits)
         std::string suCcTiers = "70,90,99"; // Arpg.Superunique.CcReduction (m18: % shorter crowd control, 1st / 2nd / 3rd+ in a row)
         uint32_t suCcWindowMs = 10000;      // Arpg.Superunique.CcWindowMs (no crowd control this long -> back to the first step)
+        bool suTestNoSpawn = false;         // Arpg.Superunique.TestNoSpawn (owner 2026-12-06: the test characters Arpgtest* pull in
+                                            // no Superuniques - fight tests at the quiet spot got attacked by a square's spawn)
         // m19-superunique-lob: a thrown missile (fixed flight) leaving a coloured pool; lists are in colour order
         // venom, embers, frost, shadow, radiance, storm (Core/Lob.h).
         int hearthCooldownSec = 120;         // Arpg.Hearthstone.CooldownSec (m21; 0 = the stock 30 min)
@@ -503,6 +505,7 @@ namespace Arpg
             mechReductionOn = f.GetBool("Arpg.Mechanic.Reduction", true);
             suCcTiers = f.GetString("Arpg.Superunique.CcReduction", "70,90,99");
             suCcWindowMs = uint32_t(std::clamp(f.GetInt("Arpg.Superunique.CcWindowMs", 10000), 0, 120000));
+            suTestNoSpawn = f.GetBool("Arpg.Superunique.TestNoSpawn", false);
             hearthCooldownSec = std::clamp(f.GetInt("Arpg.Hearthstone.CooldownSec", 120), 0, 3600);
             warlockTankCritPct = std::clamp(f.GetInt("Arpg.Warlock.TankCritReductionPct", 6), 0, 100);
             warlockVengeanceSpPct = std::clamp(f.GetInt("Arpg.Warlock.VengeanceSpPct", 50), 0, 500);
@@ -561,7 +564,7 @@ namespace Arpg
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
                                   "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",
-                                  "Arpg.Superunique.Cc", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone." })
+                                  "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone." })
                 if (key.rfind(p, 0) == 0)
                     return true;
             return false;

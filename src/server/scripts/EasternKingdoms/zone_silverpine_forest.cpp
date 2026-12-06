@@ -3966,6 +3966,7 @@ enum FenrisKeepCamera
     EVENT_SCENE_FENRIS_MORPH                    = 14,
     EVENT_SCENE_FENRIS_AGATHA_TALK              = 16,
     EVENT_SCENE_FENRIS_FINISH                   = 18,
+    EVENT_SCENE_FENRIS_ARRIVE_FALLBACK          = 50,   // ARPG: the camera's arrival never reported
 
     TALK_CROWLEY_NO_ESCAPE_0                    = 0,
     TALK_CROWLEY_NO_ESCAPE_1                    = 1,
@@ -4016,7 +4017,8 @@ enum FenrisActorIndex
 // Trigger and Armoire Camera spells; the camera runs them itself here, as all of the actors are the player's personal summons.
 struct npc_silverpine_fenris_keep_camera : public VehicleAI
 {
-    npc_silverpine_fenris_keep_camera(Creature* creature) : VehicleAI(creature), _sceneStarted(false), _agathaTookOver(false) { }
+    npc_silverpine_fenris_keep_camera(Creature* creature) : VehicleAI(creature), _sceneStarted(false), _agathaTookOver(false),
+        _seatChangeScheduled(false) { }
 
     void IsSummonedBy(Unit* summoner) override
     {
@@ -4036,8 +4038,11 @@ struct npc_silverpine_fenris_keep_camera : public VehicleAI
 
     void MovementInform(uint32 type, uint32 pointId) override
     {
-        if (type == POINT_MOTION_TYPE && pointId == POINT_CAMERA_FRONTYARD)
+        if (type == POINT_MOTION_TYPE && pointId == POINT_CAMERA_FRONTYARD && !_seatChangeScheduled)
+        {
+            _seatChangeScheduled = true;   // ARPG: once (the fallback below may already have done it)
             _events.ScheduleEvent(EVENT_SCENE_FENRIS_CHANGE_SEAT, 500ms);
+        }
     }
 
     void UpdateAI(uint32 diff) override
@@ -4074,6 +4079,18 @@ struct npc_silverpine_fenris_keep_camera : public VehicleAI
                 }
 
                 me->GetMotionMaster()->MovePoint(POINT_CAMERA_FRONTYARD, CameraFrontyardPos, false);
+                // ARPG (owner 2026-12-06, No Escape): with the player in the camera's first seat the move may never report its
+                // arrival - the scene sat in the camera forever. Go on after 6 s anyway.
+                _events.ScheduleEvent(EVENT_SCENE_FENRIS_ARRIVE_FALLBACK, 6s);
+                continue;
+            }
+            if (eventId == EVENT_SCENE_FENRIS_ARRIVE_FALLBACK)   // ARPG
+            {
+                if (!_seatChangeScheduled)
+                {
+                    _seatChangeScheduled = true;
+                    _events.ScheduleEvent(EVENT_SCENE_FENRIS_CHANGE_SEAT, 10ms);
+                }
                 continue;
             }
 
@@ -4202,6 +4219,7 @@ private:
     ObjectGuid _actorGUIDs[FENRIS_ACTOR_COUNT];
     bool _sceneStarted;
     bool _agathaTookOver;
+    bool _seatChangeScheduled;   // ARPG
 };
 
 // 44989 - Lord Darius Crowley, 44990 - Packleader Ivar Bloodfang, 44993 - Phin Odelic, 44994 - Bartolo Ginsetti,

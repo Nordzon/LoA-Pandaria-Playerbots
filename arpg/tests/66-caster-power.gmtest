@@ -2,8 +2,18 @@
 # chance proc; ".arpg test effect" gives the totals without items; ".arpg test heal" heals through the core's heal path.
 # Monsters: Blackrock Battle Worgs (Northshire), as in 23-affix-effects. Needs Arpgtest online.
 
+# Owner 2026-12-06: no Superunique spawns around the test characters at the quiet spot (a square's spawn attacked them);
+# one left from an earlier test is killed (twice: a zone can hold more than one).
+> .arpg config set Arpg.Superunique.TestNoSpawn 1
+? ok
 > .arpg test setup Arpgtest 20 mulgore-quiet
 ? ok .*\(online\)
+# (the setup may be a continent change: let the loading screen finish)
+~ 5000
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
 > .arpg test clearbags Arpgtest
 ? ok
 > .arpg config set Arpg.Test.RecordEvents 1
@@ -62,4 +72,8 @@
 > .arpg config set Arpg.Test.ForceProcs 0
 ? ok
 > .arpg config set Arpg.Test.RecordEvents 0
+? ok
+
+# Superuniques back to normal for the test characters.
+> .arpg config set Arpg.Superunique.TestNoSpawn 0
 ? ok

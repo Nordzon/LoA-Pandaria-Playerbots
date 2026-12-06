@@ -75,6 +75,7 @@ namespace Arpg
         bool lootPetEnabled = true;            // Arpg.LootPet.Enabled (players may turn their companion on)
         bool lootPetWaitForCombatEnd = false;  // Arpg.LootPet.WaitForCombatEnd (owner 2026-11-30: also in combat)
         uint32_t lootPetReachTimeoutMs = 3000; // Arpg.LootPet.ReachTimeoutMs (then loots from where it is)
+        int lootPetFollowSpeedPct = 115;      // Arpg.LootPet.FollowSpeedPct (following: % of the player's speed; owner 2026-12-06)
         float lootPetScanRadius = 40.0f;      // Arpg.LootPet.ScanRadius: lootable corpses this close are queued (0 = kills only)
         bool dungeonEnabled = true;            // Arpg.Dungeon.Enabled (m5 party table / raid tiers / solo roles / level selector)
         float dungeonSoloNonTankDamage = 0.75f;   // Arpg.Dungeon.SoloNonTankDamage (creature damage, alone and not a tank)
