@@ -1993,5 +1993,13 @@
     0
    ]
   }
+ ],
+ "spell_text": [
+  {
+   "id": 108371,
+   "fields": {
+    "3": "Increases the damage of your Drain Life spell by $s1% and the healing of your Drain Life spell by $s2%.\n\nIn Dark Apotheosis, also increases the damage and healing of Demonic Siphon by 25%."
+   }
+  }
  ]
 }

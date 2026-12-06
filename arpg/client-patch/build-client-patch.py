@@ -596,14 +596,20 @@ def build_no_binding(files):
 VOW_SPELLS_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vow_spells.json')
 
 
-def append_dbc_records(src_path, out_path, records):
+def append_dbc_records(src_path, out_path, records, overrides=None):
     """Copies a WDBC file and appends whole records. records: [(row as uint32 list, {field index: text})]; texts are added
-    to the string block. Ids already in the file are skipped (ids must be new and above the file's own ids)."""
+    to the string block. Ids already in the file are skipped (ids must be new and above the file's own ids).
+    overrides: {existing id: {field index: text}} - new text for rows already in the file (m20b: Harvest Life tooltip)."""
     d = open(src_path, 'rb').read()
     magic, n, f, sz, ssz = struct.unpack('<4s4I', d[:20])
     recs = bytearray(d[20:20 + n * sz])
     strings = bytearray(d[20 + n * sz:])
     existing = {struct.unpack_from('<I', recs, i * sz)[0] for i in range(n)}
+    for i in range(n):
+        rid = struct.unpack_from('<I', recs, i * sz)[0]
+        for idx, text in (overrides or {}).get(rid, {}).items():
+            struct.pack_into('<I', recs, i * sz + idx * 4, len(strings))
+            strings += text.encode('utf-8') + b'\0'
     added = 0
     # Sorted by id: the client looks DBC rows up by binary search, so a row out of order makes every later id resolve to a
     # neighbour (2026-12-04: Tumbler's Burst 910120 after 910144 shifted Flanker's name and tooltip to Overdrive's).
@@ -627,16 +633,19 @@ def build_vow_spells(files, spell_src):
     # m19: every *_spells.json next to this script (vow_spells.json, lob_spells.json, ...) goes in together.
     here = os.path.dirname(os.path.abspath(__file__))
     data = {'spell': [], 'misc': [], 'effect': []}
+    texts = {}   # existing spells with new text: {id: {field: text}} ("spell_text" in the json)
     for fn in sorted(os.listdir(here)):
         if fn.endswith('_spells.json'):
             part = json.load(open(os.path.join(here, fn), encoding='utf-8'))
             for k in data:
                 data[k] += part.get(k, [])
+            for t in part.get('spell_text', []):
+                texts.setdefault(int(t['id']), {}).update({int(f): v for f, v in t['fields'].items()})
     if not data['spell']:
         return 0
     spell_out = os.path.join(OUT_DIR, 'Spell.vows.client.dbc')
     n = append_dbc_records(spell_src, spell_out, [(r['row'], {1: r['name'], 2: r['rank'], 3: r['desc'], 4: r['tooltip']})
-                                                  for r in data['spell']])
+                                                  for r in data['spell']], texts)
     files[b'DBFilesClient\\Spell.dbc'] = spell_out
     misc_src = files.get(b'DBFilesClient\\SpellMisc.dbc', os.path.join(SERVER_DBC_DIR, 'SpellMisc.dbc'))
     misc_out = os.path.join(OUT_DIR, 'SpellMisc.vows.client.dbc')

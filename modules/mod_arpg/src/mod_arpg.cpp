@@ -83,6 +83,7 @@ namespace
             Arpg::Monsters::LoadChampionData();
             Arpg::Monsters::LoadSuperuniqueData();
             Arpg::Monsters::LoadMechanicData();
+            Arpg::Character::LoadWarlockData();
             Arpg::Loot::LoadPotionData();
             Arpg::Dungeons::LoadInstanceData();
             Arpg::Loot::LoadCompanionModels();

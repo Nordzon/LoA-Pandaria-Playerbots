@@ -18,6 +18,7 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "World.h"
+#include "DatabaseEnv.h"
 
 #include <list>
 #include <map>
@@ -46,6 +47,32 @@ namespace
 
     // By value: ArpgConfig::Get() returns a copy, a reference into it would dangle.
     Arpg::M9Settings M() { return sArpgConfig.Get().m9; }
+
+    // Demonic Siphon numbers (owner 2026-12-06: tuned in the DB, arpg_warlock_siphon; a row wins over arpg.conf).
+    uint32 const HarvestLife = 108371;
+    std::map<std::string, float> g_siphonDb;   // under g_lock
+
+    struct SiphonTuning
+    {
+        int fury; float range; int spPct; int basePerLevel; float healPct; uint32 cdMs;
+        float harvestDamagePct; float harvestHealPct; bool canCrit; bool doneBonuses;
+    };
+
+    SiphonTuning Siphon()
+    {
+        Arpg::M9Settings const m = M();
+        SiphonTuning t{ m.siphonFury, m.siphonRange, m.siphonSpPct, m.siphonBasePerLevel, float(m.siphonHealPct), m.siphonCdMs,
+                        25.0f, 25.0f, true, true };
+        std::lock_guard<std::mutex> l(g_lock);
+        auto get = [](char const* k, float& v) { auto it = g_siphonDb.find(k); if (it != g_siphonDb.end()) v = it->second; };
+        float f = float(t.fury), sp = float(t.spPct), bl = float(t.basePerLevel), cd = float(t.cdMs), cc = 1.0f, db = 1.0f;
+        get("fury_cost", f); get("range", t.range); get("spell_power_pct", sp); get("base_per_level", bl); get("heal_pct", t.healPct);
+        get("cooldown_ms", cd); get("harvest_damage_pct", t.harvestDamagePct); get("harvest_heal_pct", t.harvestHealPct);
+        get("can_crit", cc); get("done_bonuses", db);
+        t.fury = std::max(0, int(f)); t.spPct = std::max(0, int(sp)); t.basePerLevel = std::max(0, int(bl));
+        t.cdMs = uint32(std::max(0.0f, cd)); t.range = std::clamp(t.range, 1.0f, 40.0f); t.canCrit = cc != 0.0f; t.doneBonuses = db != 0.0f;
+        return t;
+    }
 
     void Rec(Unit* u, std::string const& text)
     {
@@ -263,7 +290,7 @@ namespace
             Unit* c = GetCaster();
             if (!c || !c->HasAura(DarkApotheosis))
                 return SPELL_FAILED_ONLY_SHAPESHIFT;
-            if (c->GetPower(POWER_DEMONIC_FURY) < M().siphonFury)
+            if (c->GetPower(POWER_DEMONIC_FURY) < Siphon().fury)
                 return SPELL_FAILED_NO_POWER;
             return SPELL_CAST_OK;
         }
@@ -365,6 +392,7 @@ namespace Arpg::Character
     bool DoSiphon(Player* p, bool free, std::string& out)
     {
         Arpg::M9Settings const m = M();
+        SiphonTuning const t = Siphon();
         SpellInfo const* info = sSpellMgr->GetSpellInfo(DemonicSiphon);
         if (!p || !info || !p->IsAlive())
         {
@@ -373,11 +401,11 @@ namespace Arpg::Character
         }
         if (!free)
         {
-            p->ModifyPower(POWER_DEMONIC_FURY, -m.siphonFury);
-            if (m.siphonCdMs)
+            p->ModifyPower(POWER_DEMONIC_FURY, -t.fury);
+            if (t.cdMs)
             {
-                p->GetSpellHistory()->AddCooldown(DemonicSiphon, 0, m.siphonCdMs, 0, 0);
-                p->GetSpellHistory()->SendCooldown(DemonicSiphon, m.siphonCdMs);
+                p->GetSpellHistory()->AddCooldown(DemonicSiphon, 0, t.cdMs, 0, 0);
+                p->GetSpellHistory()->SendCooldown(DemonicSiphon, t.cdMs);
             }
         }
         // Ground circle around the warlock for a moment.
@@ -385,28 +413,39 @@ namespace Arpg::Character
             if (SpellInfo const* art = sSpellMgr->GetSpellInfo(m.siphonArt))
             {
                 AreaTrigger* at = new AreaTrigger;
-                at->SetArpgOverrides(m.siphonRange / m.siphonArtRadius, int32(m.siphonArtMs));
+                at->SetArpgOverrides(t.range / m.siphonArtRadius, int32(m.siphonArtMs));
                 if (!at->CreateAreaTrigger(p->GetMap()->GenerateLowGuid<HighGuid::AreaTrigger>(), 0, p, art, p->GetPosition()))
                     delete at;
             }
+        // Harvest Life talent: more Siphon damage and healing (owner 2026-12-06: +25% each, arpg_warlock_siphon).
+        bool const harvest = p->HasAura(HarvestLife);
+        float const dmgMult = harvest ? 1.0f + t.harvestDamagePct / 100.0f : 1.0f;
+        float const healPct = t.healPct * (harvest ? 1.0f + t.harvestHealPct / 100.0f : 1.0f);
         std::list<Unit*> units;
-        p->GetAttackableUnitListInRange(units, m.siphonRange);
-        int32 const perTarget = int32(m.siphonBasePerLevel) * int32(p->GetLevel()) +
-            p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW) * m.siphonSpPct / 100;
+        p->GetAttackableUnitListInRange(units, t.range);
+        int32 const perTarget = int32(float(t.basePerLevel * int32(p->GetLevel()) +
+            p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW) * t.spPct / 100) * dmgMult);
         uint32 total = 0;
-        int n = 0;
+        int n = 0, crits = 0;
         for (Unit* u : units)
         {
             if (!u->IsAlive() || u == p || !p->IsValidAttackTarget(u) || u->IsCharmedOwnedByPlayerOrPlayer())
                 continue;
+            // Like any spell (owner 2026-12-06): the warlock's damage-done bonuses, then a crit roll, then the target's side.
+            int32 hit = std::max(1, perTarget);
+            if (t.doneBonuses)
+                hit = std::max(1, p->SpellDamageBonusDone(u, info, 0, hit, SPELL_DIRECT_DAMAGE));
+            bool const crit = t.canCrit && p->isSpellCrit(u, info, SPELL_SCHOOL_MASK_SHADOW);
+            if (crit)
+                ++crits;
             SpellNonMeleeDamage dmg(p, u, DemonicSiphon, SPELL_SCHOOL_MASK_SHADOW);
-            p->CalculateSpellDamageTaken(&dmg, std::max(1, perTarget), info);
+            p->CalculateSpellDamageTaken(&dmg, hit, info, BASE_ATTACK, crit);
             p->DealDamageMods(dmg.target, dmg.damage, &dmg.absorb);
             p->SendSpellNonMeleeDamageLog(&dmg);
             total += dmg.damage + dmg.absorb;
             p->DealSpellDamage(&dmg, true);
             ++n;
-            // A ray from the enemy to the warlock: an invisible helper on the enemy throws it (not triggered, so it shows).
+        // A ray from the enemy to the warlock: an invisible helper on the enemy throws it (not triggered, so it shows).
             if (m.siphonRay && sSpellMgr->GetSpellInfo(m.siphonRay))
                 if (TempSummon* h = p->SummonCreature(WORLD_TRIGGER, u->GetPositionX(), u->GetPositionY(), u->GetPositionZ() + 1.0f,
                         0.0f, TEMPSUMMON_TIMED_DESPAWN, Milliseconds(2000)))
@@ -415,12 +454,32 @@ namespace Arpg::Character
                     h->CastSpell(p, m.siphonRay, TRIGGERED_NONE);
                 }
         }
-        uint32 const heal = uint32(uint64(total) * uint64(m.siphonHealPct) / 100u);
+        uint32 const heal = uint32(double(total) * healPct / 100.0);
         if (heal)
             p->HealBySpell(p, info, heal);
         out = "targets=" + std::to_string(n) + " damage=" + std::to_string(total) + " heal=" + std::to_string(heal) +
-            " per_target=" + std::to_string(perTarget);
+            " per_target=" + std::to_string(perTarget) + " crits=" + std::to_string(crits) + " harvest=" + (harvest ? "1" : "0");
         Rec(p, "warlock tank siphon " + out);
         return true;
+    }
+}
+
+namespace Arpg::Character
+{
+    std::string LoadWarlockData()
+    {
+        std::map<std::string, float> rows;
+        if (QueryResult r = WorldDatabase.Query("SELECT name, value FROM arpg_warlock_siphon"))
+            do
+            {
+                Field* f = r->Fetch();
+                rows[f[0].GetString()] = f[1].GetFloat();
+            } while (r->NextRow());
+        size_t const n = rows.size();
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            g_siphonDb.swap(rows);
+        }
+        return std::to_string(n) + " siphon values";
     }
 }

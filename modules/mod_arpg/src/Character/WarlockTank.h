@@ -14,6 +14,9 @@ namespace Arpg::Character
     // Demonic Siphon (m20b): drains every enemy around, heals, draws the circle and rays. free = no stance / Fury needed
     // (tests: `.arpg warlock siphon <char>`). out = "targets=N damage=N heal=N".
     bool DoSiphon(Player* player, bool free, std::string& out);
+
+    // arpg_warlock_siphon (Demonic Siphon numbers, owner 2026-12-06) - startup and .arpg reload.
+    std::string LoadWarlockData();
 }
 
 #endif

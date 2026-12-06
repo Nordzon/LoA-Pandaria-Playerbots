@@ -23,3 +23,5 @@
       8 yd, 8 x level + 60% SP per enemy, heals 30%, 1.5 s cooldown, Consuming Darkness circle 1 s, ray from each enemy
       (candidates 910180-910185); `.arpg warlock siphon <char>`; test 79
 - [x] 15 (2026-12-05: Soul Siphon 910182) Owner picks the ray look (Arpg.Warlock.SiphonRay), then drop the other candidates
+- [x] 16 Owner 2026-12-06: Siphon like any spell (damage-done bonuses + crit roll), Harvest Life +25% Siphon damage and healing;
+      numbers in arpg_warlock_siphon (DB, .arpg reload; wins over arpg.conf); Harvest Life tooltip via client patch spell_text

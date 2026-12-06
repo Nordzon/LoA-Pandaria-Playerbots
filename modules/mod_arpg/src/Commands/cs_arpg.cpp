@@ -557,7 +557,7 @@ public:
         std::string subst = Arpg::Loot::LoadSubstitutionIndex();
         std::string uniq = Arpg::Loot::LoadUniques();
         std::string champ = Arpg::Monsters::LoadChampionData();
-        std::string su = Arpg::Monsters::LoadSuperuniqueData() + ", " + Arpg::Monsters::LoadMechanicData();
+        std::string su = Arpg::Monsters::LoadSuperuniqueData() + ", " + Arpg::Monsters::LoadMechanicData() + ", " + Arpg::Character::LoadWarlockData();
         std::string pot = Arpg::Loot::LoadPotionData();
         std::string dun = Arpg::Dungeons::LoadInstanceData();
         std::string comp = Arpg::Loot::LoadCompanionModels();

@@ -380,6 +380,8 @@ Arpg.Warlock.TankRole = 1
 #    SiphonCooldownMs between uses; every enemy within SiphonRange yd takes BasePerLevel x level + SpellPowerPct % of spell
 #    power Shadow damage, the warlock heals SiphonHealPct % of the total. Look: SiphonArt (ground art, ArtRadius yd at scale 1)
 #    for SiphonArtMs around the warlock, SiphonRay thrown from each enemy hit to the warlock (owner 2026-12-05: Soul Siphon look).
+#    Owner 2026-12-06: the DB table arpg_warlock_siphon (sql/world/2026_12_06_02) holds these numbers and wins over the
+#    lines below (fury_cost, range, spell_power_pct, base_per_level, heal_pct, cooldown_ms, harvest_*, can_crit, done_bonuses).
 Arpg.Warlock.SiphonFuryCost = 30
 Arpg.Warlock.SiphonRange = 8
 Arpg.Warlock.SiphonSpellPowerPct = 60
