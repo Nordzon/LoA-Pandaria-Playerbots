@@ -2,7 +2,7 @@
 # chance proc; ".arpg test effect" gives the totals without items; ".arpg test heal" heals through the core's heal path.
 # Monsters: Blackrock Battle Worgs (Northshire), as in 23-affix-effects. Needs Arpgtest online.
 
-> .arpg test setup Arpgtest 20 elwynn-northshire
+> .arpg test setup Arpgtest 20 mulgore-quiet
 ? ok .*\(online\)
 > .arpg test clearbags Arpgtest
 ? ok

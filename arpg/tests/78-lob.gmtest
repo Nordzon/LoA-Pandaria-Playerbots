@@ -1,7 +1,7 @@
 # Superunique Lob (change m19-superunique-lob, owner 2026-12-04). Needs Arpgtest online. A Lob is forced on the
 # Superunique next to the character (.arpg lob throw); the pool lands 2.5 s later on the spot, the colour's debuff comes on
 # inside and goes when the character steps out; a throw at a character who walks away lands empty.
-> .arpg test setup Arpgtest 30 elwynn-wilds
+> .arpg test setup Arpgtest 30 mulgore-quiet
 ? ok .*\(online\)
 > .arpg test clearbags Arpgtest
 ? ok
@@ -24,8 +24,8 @@
 > .arpg superunique next Arpgtest
 ? ok
 ~ 2500
-> .arpg superunique spawn Arpgtest 1
-? ok Arpgtest superunique id=1
+> .arpg superunique spawn Arpgtest 1184
+? ok Arpgtest superunique id=1184
 ~ 1500
 # A Lob is only thrown in a fight: the character holds its aggro.
 > .arpg superunique fight Arpgtest

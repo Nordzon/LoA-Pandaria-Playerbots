@@ -38,7 +38,10 @@
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 
+#include "MoveSpline.h"
+
 #include <algorithm>
+#include <set>
 #include <cmath>
 #include <cstdio>
 #include <list>
@@ -312,6 +315,22 @@ namespace
                 return;
             target = 0;
         }
+        // Same phase as the player (owner 2026-12-06: phased zones like Silverpine - summoned before a quest step changed the
+        // player's phase, it stayed in the old one: corpses "out of reach", and it could vanish for the player).
+        if (pet->GetPhaseMask() != p->GetPhaseMask() || pet->GetPhases() != p->GetPhases())
+        {
+            std::set<uint32> const want = p->GetPhases();
+            std::set<uint32> const have = pet->GetPhases();
+            for (uint32 id : have)
+                if (!want.count(id))
+                    pet->SetPhased(id, false, false);
+            for (uint32 id : want)
+                if (!have.count(id))
+                    pet->SetPhased(id, false, true);
+            pet->SetPhaseMask(p->GetPhaseMask(), true);   // also refreshes who can see it
+            Arpg::TestEvents::Record(key, "lootpet phase synced mask=" + std::to_string(p->GetPhaseMask()) + " ids=" +
+                std::to_string(want.size()));
+        }
         // Companion roles (vendor, repair, bank, mail, reforge, transmog, void): native NPC flags, cleared in combat.
         {
             uint32 want = (p->IsInCombat() && !s.companionInCombat) ? 0u : s.companionNpcFlags;
@@ -378,8 +397,16 @@ namespace
         bool done = !corpse || corpse->IsAlive() || corpse->loot.isLooted();
         // Pet range affix (hundredths of %): the companion reaches corpses from further away.
         float reach = 3.0f * (1.0f + float(Arpg::Loot::EffectTotal(p, Arpg::Core::Effect::PetRangePct)) / 10000.0f);
-        if (!done && (pet->IsWithinDistInMap(corpse, reach) || getMSTimeDiff(moveStart, now) > s.lootPetReachTimeoutMs))
+        // Owner 2026-12-06: it sat on the corpse and only looted after a pause - the path can end just outside the 3 yd reach,
+        // so it waited for the reach timeout. Arrived (not moving any more) within reach + 2 yd counts too.
+        // Plain distance (owner 2026-12-06, Silverpine): IsWithinDistInMap also compares phases, and in a phased zone the
+        // companion stood ON the corpse (dist 0) yet counted as out of reach until the 3 s timeout.
+        float const dist = pet->GetDistance(corpse);
+        bool const arrived = !done && pet->movespline->Finalized() && dist <= reach + 2.0f;
+        if (!done && (arrived || dist <= reach || getMSTimeDiff(moveStart, now) > s.lootPetReachTimeoutMs))
         {
+            Arpg::TestEvents::Record(key, "lootpet reach ms=" + std::to_string(getMSTimeDiff(moveStart, now)) + " dist=" +
+                std::to_string(int(pet->GetDistance(corpse) * 10.0f) / 10.0f).substr(0, 4) + " arrived=" + (arrived ? "1" : "0"));
             Transfer(p, corpse);   // reached it, or unreachable: loot from where it is
             done = true;
             std::lock_guard<std::mutex> l(g_lock);

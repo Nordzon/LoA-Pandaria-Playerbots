@@ -2,7 +2,7 @@
 # Rules, not rates: a mechanic is forced on the Superunique next to the character (.arpg superunique mechanic), the result
 # read from the events after the 5 s cast. Hit = 90% of current health; the companion half; interrupted = no hit.
 # m18: small skills (2 s, interruptible, 50% of max health) and the Superunique's crowd-control resistance.
-> .arpg test setup Arpgtest 30 elwynn-wilds
+> .arpg test setup Arpgtest 30 mulgore-quiet
 ? ok .*\(online\)
 # m19: no Lobs here (their pools would add damage to the health checks); 78-lob tests them.
 > .arpg config set Arpg.Lob.Enabled 0
@@ -27,8 +27,8 @@
 ~ 2500
 
 # Spawn: two pool skills below level 60, and its two ground mechanics (one interruptible, one not).
-> .arpg superunique spawn Arpgtest 1
-? ok Arpgtest superunique id=1 .* abilities=2 interruptible=\w+ solid=\w+
+> .arpg superunique spawn Arpgtest 1184
+? ok Arpgtest superunique id=1184 .* abilities=2 interruptible=\w+ solid=\w+
 
 # Not interruptible, on the character: the cast bar runs 5 s at level 30 -> 4.6 s (shield), then the hit lands.
 > .arpg test heal Arpgtest 9999999
@@ -72,24 +72,25 @@
 > .arpg test events Arpgtest
 ? mechanic end shape=triangle result=hit hits=[1-9]\d* completed=1
 
-# Dodged: the character leaves before the end (teleport) -> no hit, "dodged".
+# Dodged: the character leaves before the end (a 40 yd step) -> no hit, "dodged".
 > .arpg test events Arpgtest clear
 ? ok
 > .arpg superunique mechanic Arpgtest checkers 0
 ? ok mechanic shape=checkers
-> .arpg test setup Arpgtest 30 elwynn-northshire
-? ok .*\(online\)
+# (2026-12-06: the tests moved to one quiet spot - a teleport there no longer leaves the board; a 40 yd step does.)
+> .arpg test step Arpgtest 40
+? ok step
 ~ 5800
 > .arpg test events Arpgtest
 ? mechanic end shape=checkers result=dodged
 ! mechanic hit
 
 # Back next to a Superunique (the dodge teleported the character away; it may not follow): a fresh one, surely in reach.
-> .arpg test setup Arpgtest 30 elwynn-wilds
+> .arpg test setup Arpgtest 30 mulgore-quiet
 ? ok .*\(online\)
 ~ 2500
-> .arpg superunique spawn Arpgtest 1
-? ok Arpgtest superunique id=1
+> .arpg superunique spawn Arpgtest 1184
+? ok Arpgtest superunique id=1184
 ~ 1500
 
 # m18 (owner 2026-12-04): small skills - a 2.5 s cast (was 2 s), always interruptible, a hit of 50% of MAXIMUM health.
@@ -144,11 +145,11 @@
 ? ok cc spell=853 base=6000 duration=1800\b
 
 # Level 60+: the fifth skill, a stun of at most 2 s, joins the two pool skills.
-> .arpg test setup Arpgtest 65 elwynn-wilds
+> .arpg test setup Arpgtest 65 mulgore-quiet
 ? ok .*\(online\)
 ~ 2500
-> .arpg superunique spawn Arpgtest 2
-? ok Arpgtest superunique id=2 .* abilities=3 interruptible=\w+ solid=\w+
+> .arpg superunique spawn Arpgtest 1183
+? ok Arpgtest superunique id=1183 .* abilities=3 interruptible=\w+ solid=\w+
 
 > .arpg test heal Arpgtest 9999999
 ? ok

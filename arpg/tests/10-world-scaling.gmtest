@@ -31,18 +31,24 @@
 > .arpg champion clear Arpgtest 178359
 *75 ok
 ~ 3000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
 *75 scaled=85\b
 
 > .arpg test setup Arpgtest 30 elwynn-northshire
 ? ok .*\(online\)
 ~ 4000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
 *75 scaled=30\b
 
 > .arpg test setup Arpgtest 60 elwynn-northshire
 ? ok .*\(online\)
 ~ 4000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
 *75 scaled=60\b
 
@@ -50,11 +56,15 @@
 > .arpg config set Arpg.Scale.LevelOffset 2
 ? ok
 ~ 4000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
 *75 scaled=62\b
 > .arpg config set Arpg.Scale.LevelOffset -2
 ? ok
 ~ 4000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
 *75 scaled=58\b
 
@@ -64,6 +74,8 @@
 > .arpg test setup Arpgtest 90 elwynn-northshire
 ? ok .*\(online\)
 ~ 4000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
 *75 scaled=90\b
 > .arpg config set Arpg.Scale.LevelOffset 0
@@ -74,6 +86,8 @@
 > .arpg test setup Arpgtest 5 westfall-sentinelhill
 ? ok .*\(online\)
 ~ 8000
+> .arpg test respawn Arpgtest 308244
+? ok respawn spawn=308244
 > .arpg scale probe Arpgtest 308244
 ? scaled=none
 
@@ -82,6 +96,8 @@
 > .arpg test setup Arpgtest 30 elwynn-northshire
 ? ok .*\(online\)
 ~ 6000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
 *75 scaled=30\b
 > .arpg scale combat Arpgtest 178359 on
@@ -91,10 +107,14 @@
 ~ 6000
 > .arpg scale combat Arpgtest 178359 status
 ? incombat=1 victim=299\b
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
 *75 scaled=30\b
 > .arpg scale combat Arpgtest 178359 off
 ? ok combat off
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
 * scaled=60\b
 
@@ -104,6 +124,8 @@
 > .arpg test setup Arpgtest 85 elwynn-northshire
 ? ok .*\(online\)
 ~ 15000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
 ? scaled=none
 > .arpg config set Arpg.Scale.Enabled 1
@@ -116,6 +138,8 @@
 > .arpg test setup Arpgtest 60 elwynn-northshire
 ? ok .*\(online\)
 ~ 10000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
 *75 scaled=20\b
 
@@ -123,6 +147,8 @@
 > .arpg config set Arpg.Scale.UncappedZones 5840,6170,9
 ? ok
 ~ 3000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
 *75 scaled=60\b
 > .arpg config set Arpg.Scale.UncappedZones 5840

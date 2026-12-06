@@ -292,6 +292,7 @@ public:
             { "probeitem", &HandleTestProbeItem, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "strike",   &HandleTestStrike,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "struck",   &HandleTestStruck,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "respawn",  &HandleTestRespawn,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "effect",   &HandleTestEffect,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "xp",       &HandleTestXp,       rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "suffixprobe", &HandleTestSuffixProbe, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -2529,6 +2530,37 @@ public:
         for (int i = 0; i < n && p->IsAlive() && c->IsAlive() && p->GetHealthPct() > 30.0f; ++i)
             c->AttackerStateUpdate(p, true);
         handler->PSendSysMessage("ok struck entry=%u char hp %u -> %u creature alive=%s", c->GetEntry(), before, p->GetHealth(), c->IsAlive() ? "yes" : "no");
+        return true;
+    }
+
+    // .arpg test respawn <char> <spawnId>   brings that spawn on the character's map back alive and to its spawn point
+    // (owner 2026-12-06: with the random bots on, test 10's probed Northshire worg was often just killed by a bot).
+    static bool HandleTestRespawn(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test respawn <char> <spawnId>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        uint32 const spawnId = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
+        auto range = p->GetMap()->GetCreatureBySpawnIdStore().equal_range(spawnId);
+        int n = 0, revived = 0;
+        for (auto it = range.first; it != range.second; ++it)
+        {
+            Creature* c = it->second;
+            ++n;
+            if (!c->IsAlive())
+            {
+                c->Respawn(true);
+                ++revived;
+            }
+            else if (c->IsInCombat())
+                c->AI()->EnterEvadeMode();
+        }
+        if (!n)
+            return Fail(handler, "spawn not loaded on this map");
+        handler->PSendSysMessage("ok respawn spawn=%u found=%d revived=%d", spawnId, n, revived);
         return true;
     }
 

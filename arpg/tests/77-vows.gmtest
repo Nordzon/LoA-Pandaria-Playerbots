@@ -4,7 +4,7 @@
 # the effect lines, max health, movement speed, and what heals and leech actually do.
 
 # Start clean: a run that stopped half way may have left Vows in both slots.
-> .arpg test setup Arpgtest 80 elwynn-northshire
+> .arpg test setup Arpgtest 80 mulgore-quiet
 ? ok .*\(online\)
 > .arpg vow set Arpgtest 2 0 force
 ? (ok|refused)
@@ -12,7 +12,7 @@
 ? (ok|refused)
 > .arpg config set Arpg.Vow.SwitchCooldown 0
 ? ok
-> .arpg test setup Arpgtest 19 elwynn-northshire
+> .arpg test setup Arpgtest 19 mulgore-quiet
 ? ok
 > .arpg test clearbags Arpgtest
 ? ok
@@ -25,7 +25,7 @@
 ? 7 Bloodbound
 
 # --- Reminder: with an empty open slot the companion says so (chat bubble), every Arpg.Vow.ReminderSeconds out of combat.
-> .arpg test setup Arpgtest 25 elwynn-northshire
+> .arpg test setup Arpgtest 25 mulgore-quiet
 ? ok
 > .arpg lootpet on Arpgtest
 ? ok
@@ -38,13 +38,13 @@
 ? vow reminder slot=1
 > .arpg config set Arpg.Vow.ReminderSeconds 60
 ? ok
-> .arpg test setup Arpgtest 19 elwynn-northshire
+> .arpg test setup Arpgtest 19 mulgore-quiet
 ? ok
 
 # --- Level 19: no slot yet. Level 20: one slot, the second stays closed (opens at 80).
 > .arpg vow set Arpgtest 1 2
 ? refused Vows open at level 20
-> .arpg test setup Arpgtest 25 elwynn-northshire
+> .arpg test setup Arpgtest 25 mulgore-quiet
 ? ok
 > .arpg vow info Arpgtest
 ? slots=1 \| slot1=0:none \| slot2=0:none \(closed\) \| lines= \| auras= \| ext_heal=0 \| battle_caster=0 \| mech=- \| tumbler=0 \| warden=0 \| taught=- \| maxhp=(\d+)
@@ -97,7 +97,7 @@
 
 # --- Level 80: two slots, same pool, each Vow its own buff (Glass Cannon 910102, Juggernaut 910103 - both on at once;
 # their own buffs), the same Vow cannot be sworn twice.
-> .arpg test setup Arpgtest 80 elwynn-northshire
+> .arpg test setup Arpgtest 80 mulgore-quiet
 ? ok
 > .arpg vow set Arpgtest 1 2
 ? ok Arpgtest slot=1 vow=2
@@ -468,5 +468,5 @@
 ? ok Arpgtest slot=1 vow=0 name=none
 > .arpg vow info Arpgtest
 ? lines= \| auras= \| ext_heal=0
-> .arpg test setup Arpgtest 20 elwynn-northshire
+> .arpg test setup Arpgtest 20 mulgore-quiet
 ? ok
