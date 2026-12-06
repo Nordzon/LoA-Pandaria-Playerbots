@@ -117,6 +117,14 @@ namespace
     // Follow distance behind the player (owner 2026-12-06: trails a little, like a Voidwalker; was 2 yd).
     float const FollowDist = 3.0f;
 
+    // To a corpse and back: its own fast loot speed (or the player's, when faster).
+    void LootSpeed(Player* p, Creature* pet)
+    {
+        float const want = std::max(pet->GetCreatureTemplate()->speed_run, p->GetSpeedRate(MOVE_RUN));
+        if (std::fabs(pet->GetSpeedRate(MOVE_RUN) - want) > 0.01f)
+            pet->SetSpeed(MOVE_RUN, want);
+    }
+
     Creature* Summon(Player* p)
     {
         Position pos = p->GetNearPosition(FollowDist, float(M_PI) * 0.75f);
@@ -355,7 +363,12 @@ namespace
             moveStart = now;
             if (target)
                 if (Creature* c = ObjectAccessor::GetCreature(*p, ObjectGuid(target)))
+                {
+                    // Loot speed BEFORE the move (owner 2026-12-06: picked while following, it set off at the player's slow
+                    // follow pace - the path keeps the speed it starts with - and looked like it ignored the corpse).
+                    LootSpeed(p, pet);
                     pet->GetMotionMaster()->MovePoint(1, c->GetPositionX(), c->GetPositionY(), c->GetPositionZ());
+                }
         }
         if (!target)
             return;
@@ -385,6 +398,7 @@ namespace
             if (!more)
             {
                 Position spot = p->GetNearPosition(FollowDist, float(M_PI) * 0.75f);
+                LootSpeed(p, pet);
                 pet->GetMotionMaster()->MovePoint(2, spot);
                 std::lock_guard<std::mutex> l(g_lock);
                 State(key).returnStart = now;
