@@ -37,3 +37,36 @@ TEST(warlock_slash_heal_pct)
     CHECK(SlashHeal(1000, 15) == 150);
     CHECK(SlashHeal(1000, 0) == 0);
 }
+
+TEST(warlock_siphon_split_upfront_and_ticks)
+{
+    uint32_t up = 0, tick = 0;
+    SplitSiphon(1000, 20, 6, up, tick);     // 200 now, 800 over 6 ticks = 133 each
+    CHECK(up == 200);
+    CHECK(tick == 133);
+    SplitSiphon(3, 20, 6, up, tick);        // tiny hits still tick
+    CHECK(up == 0);
+    CHECK(tick == 1);
+}
+
+TEST(warlock_siphon_stacks_cap_and_replace_oldest)
+{
+    std::vector<SiphonStack> v;
+    for (uint64_t i = 1; i <= 5; ++i)
+    {
+        SiphonStack s; s.perTick = uint32_t(i * 10); s.order = i; s.ticksLeft = 6;
+        AddSiphonStack(v, s, 5);
+    }
+    CHECK(v.size() == 5u);
+    SiphonStack fresh; fresh.perTick = 999; fresh.order = 6; fresh.ticksLeft = 6;
+    AddSiphonStack(v, fresh, 5);             // the 6th replaces the oldest (order 1, 10 per tick)
+    CHECK(v.size() == 5u);
+    bool hasOld = false, hasNew = false;
+    for (auto const& s : v)
+    {
+        hasOld = hasOld || s.perTick == 10;
+        hasNew = hasNew || s.perTick == 999;
+    }
+    CHECK(!hasOld);
+    CHECK(hasNew);
+}

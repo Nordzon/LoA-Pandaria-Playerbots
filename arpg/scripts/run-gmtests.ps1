@@ -43,6 +43,12 @@ foreach ($file in $files) {
         # A command that throws (bad reply, SOAP down) is a failed check, not the end of the whole run.
         $lastCmd = $arg
         try { $last = (& $gm $arg 2>&1 | Out-String) } catch { $last = "EXCEPTION: $($_.Exception.Message)"; $fails += "line ${n}: $last" }
+        # 2026-12-07: a continent change (the tests switch between Mulgore and Elwynn) leaves the test character on a loading
+        # screen for a few seconds - "character not online" then is a wait, not a failure: retry up to 3 times, 3 s apart.
+        for ($retry = 0; $retry -lt 3 -and $last -match 'character not online' -and $arg -notmatch 'not online'; $retry++) {
+          Start-Sleep -Seconds 3
+          try { $last = (& $gm $arg 2>&1 | Out-String) } catch { $last = "EXCEPTION: $($_.Exception.Message)" }
+        }
       }
       '*' {
         # Like '?', but re-runs the last command every 2 s until it matches (up to 20 s, or "*<seconds> regex"): for events

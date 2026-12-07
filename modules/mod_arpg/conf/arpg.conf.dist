@@ -385,7 +385,7 @@ Arpg.Warlock.TankRole = 1
 #    for SiphonArtMs around the warlock, SiphonRay thrown from each enemy hit to the warlock (owner 2026-12-05: Soul Siphon look).
 #    Owner 2026-12-06: the DB table arpg_warlock_siphon (sql/world/2026_12_06_02) holds these numbers and wins over the
 #    lines below (fury_cost, range, spell_power_pct, base_per_level, heal_pct, cooldown_ms, harvest_*, can_crit, done_bonuses).
-Arpg.Warlock.SiphonFuryCost = 30
+Arpg.Warlock.SiphonFuryCost = 60
 Arpg.Warlock.SiphonRange = 8
 Arpg.Warlock.SiphonSpellPowerPct = 60
 Arpg.Warlock.SiphonBasePerLevel = 8
@@ -809,6 +809,26 @@ Arpg.Vow.ChainReactionPct = 20
 Arpg.Vow.ChainReactionRadius = 10
 Arpg.Vow.ChainReactionElitePct = -10
 Arpg.Vow.PurifierMs = 8000
+#    Bodyguard Vow (owner 2026-12-06): a Voidwalker-like follower at the owner's level. Health = HealthPct % of the owner's
+#    maximum health, melee = DamagePct % and armor = ArmorPct % of a normal creature of that level. It taunts (TauntSpell)
+#    an enemy attacking the owner, the group or their pets within TauntRange every TauntCdMs, strikes (StrikeSpell, StrikePct
+#    % of its melee hit) for StrikeEnergy energy every StrikeCdMs, regains EnergyPerSec, comes back by Summon Bodyguard (see below).
+Arpg.Vow.BodyguardEntry = 1000011
+Arpg.Vow.BodyguardHealthPct = 100
+Arpg.Vow.BodyguardDamagePct = 100
+Arpg.Vow.BodyguardArmorPct = 200
+Arpg.Vow.BodyguardTauntSpell = 17735
+Arpg.Vow.BodyguardTauntCdMs = 8000
+Arpg.Vow.BodyguardTauntRange = 30
+Arpg.Vow.BodyguardStrikeSpell = 3716
+Arpg.Vow.BodyguardStrikeCdMs = 3000
+Arpg.Vow.BodyguardStrikeEnergy = 40
+Arpg.Vow.BodyguardStrikePct = 200
+Arpg.Vow.BodyguardEnergyPerSec = 10
+#    Owner 2026-12-07: after it dies it does NOT come back by itself (RespawnMs 0); the Vow teaches Summon Bodyguard (910146,
+#    an 8 s cast) costing SummonCostPct % of the main resource. RespawnMs > 0 = back by itself after that long.
+Arpg.Vow.BodyguardRespawnMs = 0
+Arpg.Vow.BodyguardSummonCostPct = 30
 Arpg.Vow.BloodMagicPct = 50
 Arpg.Vow.BloodMagicHealthPerMana = 2
 Arpg.Loot.MaterialMultMin = 2

@@ -481,6 +481,33 @@
 > .arpg test setup Arpgtest 20 mulgore-quiet
 ? ok
 
+# --- Bodyguard (43, owner 2026-12-06): a Voidwalker-like follower at the character's level that taunts what attacks it;
+# price -25% maximum health. Removing the Vow dismisses it.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg vow set Arpgtest 1 43 force
+? ok Arpgtest slot=1 vow=43 name=Bodyguard
+~ 2500
+> .arpg test events Arpgtest
+? bodyguard summoned level=20 hp=[1-9]\d*
+> .arpg vow info Arpgtest
+? auras=910145:-25
+? taught=910146
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 2 aggro
+? spawned=2
+~ 3000
+> .arpg test events Arpgtest
+? bodyguard taunt entry=49871
+> .arpg test events Arpgtest clear
+? ok
+> .arpg vow set Arpgtest 1 0 force
+? ok Arpgtest slot=1 vow=0 name=none
+~ 2000
+> .arpg test events Arpgtest
+? bodyguard dismissed
+
 # Superuniques back to normal for the test characters.
 > .arpg config set Arpg.Superunique.TestNoSpawn 0
 ? ok

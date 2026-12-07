@@ -143,6 +143,21 @@ namespace Arpg
         float vowChainReactionRadius = 10.0f; // Arpg.Vow.ChainReactionRadius
         int32_t vowChainReactionElitePct = -10; // Arpg.Vow.ChainReactionElitePct (damage change against elites and bosses)
         uint32_t vowPurifierMs = 8000;      // Arpg.Vow.PurifierMs (one harmful effect removed this often)
+        // Bodyguard Vow (owner 2026-12-06): a Voidwalker-like follower, Arpg.Vow.Bodyguard*
+        uint32_t vowBodyguardEntry = 1000011;   // BodyguardEntry (creature)
+        int vowBodyguardHealthPct = 100;        // BodyguardHealthPct (% of the owner's maximum health)
+        int vowBodyguardDamagePct = 100;        // BodyguardDamagePct (% of a normal creature's melee damage at the owner's level)
+        int vowBodyguardArmorPct = 200;         // BodyguardArmorPct (% of a normal creature's armor at that level)
+        uint32_t vowBodyguardTauntSpell = 17735;  // BodyguardTauntSpell (Suffering)
+        uint32_t vowBodyguardTauntCdMs = 8000;    // BodyguardTauntCdMs
+        float vowBodyguardTauntRange = 30.0f;     // BodyguardTauntRange (enemies on the owner / group within this of it)
+        uint32_t vowBodyguardStrikeSpell = 3716;  // BodyguardStrikeSpell (Torment)
+        uint32_t vowBodyguardStrikeCdMs = 3000;   // BodyguardStrikeCdMs
+        int vowBodyguardStrikeEnergy = 40;        // BodyguardStrikeEnergy (energy per strike, 100 max)
+        int vowBodyguardStrikePct = 200;          // BodyguardStrikePct (strike damage, % of its melee hit)
+        int vowBodyguardEnergyPerSec = 10;        // BodyguardEnergyPerSec
+        uint32_t vowBodyguardRespawnMs = 0;       // BodyguardRespawnMs (back by itself after dying; 0 = only Summon Bodyguard, owner 2026-12-07)
+        int vowBodyguardSummonCostPct = 30;       // BodyguardSummonCostPct (Summon Bodyguard costs this % of the main resource)
         int32_t vowBloodMagicPct = 50;      // Arpg.Vow.BloodMagicPct (share of a mana cost paid with health)
         int32_t vowBloodMagicHealth = 2;    // Arpg.Vow.BloodMagicHealthPerMana
         uint32_t vowFesterChance = 15;      // Arpg.Vow.FesterChance (percent per tick)
@@ -259,7 +274,7 @@ namespace Arpg
         float warlockAoeTauntRange = 10.0f; // Arpg.Warlock.TankAoeTauntRange (Hellfire in Dark Apotheosis taunts within this)
         uint32_t warlockAoeTauntCdMs = 8000; // Arpg.Warlock.TankAoeTauntCdMs (0 = AoE taunt off)
         // Demonic Siphon 910173 (Drain Life in Dark Apotheosis): Arpg.Warlock.Siphon*
-        int siphonFury = 30;                // FuryCost
+        int siphonFury = 60;                // FuryCost (owner 2026-12-06: was 30)
         float siphonRange = 8.0f;           // Range (yd around the warlock)
         int siphonSpPct = 60;               // SpellPowerPct (damage = BasePerLevel x level + this % of spell power, per enemy)
         int siphonBasePerLevel = 8;         // BasePerLevel
@@ -416,6 +431,20 @@ namespace Arpg
             vowChainReactionRadius = std::clamp(f.GetFloat("Arpg.Vow.ChainReactionRadius", 10.0f), 1.0f, 40.0f);
             vowChainReactionElitePct = std::clamp(f.GetInt("Arpg.Vow.ChainReactionElitePct", -10), -90, 0);
             vowPurifierMs = uint32_t(std::clamp(f.GetInt("Arpg.Vow.PurifierMs", 8000), 1000, 600000));
+            vowBodyguardEntry = uint32_t(std::max(0, f.GetInt("Arpg.Vow.BodyguardEntry", 1000011)));
+            vowBodyguardHealthPct = std::clamp(f.GetInt("Arpg.Vow.BodyguardHealthPct", 100), 1, 1000);
+            vowBodyguardDamagePct = std::clamp(f.GetInt("Arpg.Vow.BodyguardDamagePct", 100), 0, 1000);
+            vowBodyguardArmorPct = std::clamp(f.GetInt("Arpg.Vow.BodyguardArmorPct", 200), 0, 2000);
+            vowBodyguardTauntSpell = uint32_t(std::max(0, f.GetInt("Arpg.Vow.BodyguardTauntSpell", 17735)));
+            vowBodyguardTauntCdMs = uint32_t(std::clamp(f.GetInt("Arpg.Vow.BodyguardTauntCdMs", 8000), 500, 600000));
+            vowBodyguardTauntRange = std::clamp(f.GetFloat("Arpg.Vow.BodyguardTauntRange", 30.0f), 5.0f, 60.0f);
+            vowBodyguardStrikeSpell = uint32_t(std::max(0, f.GetInt("Arpg.Vow.BodyguardStrikeSpell", 3716)));
+            vowBodyguardStrikeCdMs = uint32_t(std::clamp(f.GetInt("Arpg.Vow.BodyguardStrikeCdMs", 3000), 500, 600000));
+            vowBodyguardStrikeEnergy = std::clamp(f.GetInt("Arpg.Vow.BodyguardStrikeEnergy", 40), 0, 100);
+            vowBodyguardStrikePct = std::clamp(f.GetInt("Arpg.Vow.BodyguardStrikePct", 200), 0, 5000);
+            vowBodyguardEnergyPerSec = std::clamp(f.GetInt("Arpg.Vow.BodyguardEnergyPerSec", 10), 0, 100);
+            vowBodyguardRespawnMs = uint32_t(std::clamp(f.GetInt("Arpg.Vow.BodyguardRespawnMs", 0), 0, 3600000));
+            vowBodyguardSummonCostPct = std::clamp(f.GetInt("Arpg.Vow.BodyguardSummonCostPct", 30), 0, 100);
             vowBloodMagicPct = std::clamp(f.GetInt("Arpg.Vow.BloodMagicPct", 50), 0, 100);
             vowBloodMagicHealth = std::clamp(f.GetInt("Arpg.Vow.BloodMagicHealthPerMana", 2), 0, 20);
             vowContagionPct = std::clamp(f.GetInt("Arpg.Vow.ContagionPct", 20), 0, 200);
@@ -519,7 +548,7 @@ namespace Arpg
             warlockGuardPct = std::clamp(f.GetInt("Arpg.Warlock.GuardPct", 25), 0, 90);
             warlockAoeTauntRange = std::clamp(f.GetFloat("Arpg.Warlock.TankAoeTauntRange", 10.0f), 0.0f, 40.0f);
             warlockAoeTauntCdMs = uint32_t(std::clamp(f.GetInt("Arpg.Warlock.TankAoeTauntCdMs", 8000), 0, 600000));
-            siphonFury = std::clamp(f.GetInt("Arpg.Warlock.SiphonFuryCost", 30), 0, 1000);
+            siphonFury = std::clamp(f.GetInt("Arpg.Warlock.SiphonFuryCost", 60), 0, 1000);
             siphonRange = std::clamp(f.GetFloat("Arpg.Warlock.SiphonRange", 8.0f), 1.0f, 40.0f);
             siphonSpPct = std::clamp(f.GetInt("Arpg.Warlock.SiphonSpellPowerPct", 60), 0, 1000);
             siphonBasePerLevel = std::clamp(f.GetInt("Arpg.Warlock.SiphonBasePerLevel", 8), 0, 1000);

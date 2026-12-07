@@ -25,3 +25,6 @@
 - [x] 15 (2026-12-05: Soul Siphon 910182) Owner picks the ray look (Arpg.Warlock.SiphonRay), then drop the other candidates
 - [x] 16 Owner 2026-12-06: Siphon like any spell (damage-done bonuses + crit roll), Harvest Life +25% Siphon damage and healing;
       numbers in arpg_warlock_siphon (DB, .arpg reload; wins over arpg.conf); Harvest Life tooltip via client patch spell_text
+- [x] 17 Owner 2026-12-07: Siphon 60 Fury, 20% upfront + 18 s DoT (3 s ticks, snapshot per stack, 5 stacks, a new one replaces
+      the oldest, ticks lifesteal); debuff 910174; arpg_warlock_siphon upfront_pct / dot_ms / dot_tick_ms / dot_max_stacks;
+      Core SplitSiphon / AddSiphonStack + unit tests

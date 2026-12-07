@@ -1,4 +1,5 @@
 #include "Character/Vows.h"
+#include "Character/Bodyguard.h"
 
 #include "ArpgConfig.h"
 #include "Core/AffixEffects.h"
@@ -491,6 +492,16 @@ namespace
         void OnUpdate(Player* player, uint32 diff) override
         {
             Remind(player);
+            // Bodyguard Vow: keep its follower (or dismiss it once the Vow is gone); throttled to once a second inside.
+            {
+                bool bodyguard = false;
+                {
+                    std::lock_guard<std::mutex> l(g_lock);
+                    auto it = g_applied.find(Key(player));
+                    bodyguard = it != g_applied.end() && it->second.mech.count("bodyguard") > 0;
+                }
+                Arpg::Character::BodyguardTick(player, bodyguard);
+            }
             if (g_damageVows.load())
             {
                 std::lock_guard<std::mutex> l(g_lock);

@@ -80,7 +80,7 @@ def misc_of(spell_id):
     return misc_by_id[spell_by_id[spell_id][24]]
 
 
-def emit(sid, name, desc, tooltip, misc_changes, effects, comment, class_options=0):
+def emit(sid, name, desc, tooltip, misc_changes, effects, comment, class_options=0, interrupts=0):
     """misc_changes: {field: value} on the template SpellMisc row; effects: [(effect, aura, amount, amplitude, target)]."""
     ids.append(sid)
     srow = list(tpl_spell)
@@ -89,6 +89,7 @@ def emit(sid, name, desc, tooltip, misc_changes, effects, comment, class_options
     for k in (5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23):
         srow[k] = 0
     srow[14] = class_options          # SpellClassOptions row: spell family (+ masks) - m20b override of Drain Life
+    srow[17] = interrupts             # SpellInterrupts row (moving / damage cancel a cast) - Summon Bodyguard
     client['spell'].append({'row': srow, 'name': name, 'rank': '', 'desc': desc, 'tooltip': tooltip})
     mrow = list(tpl_misc)
     mrow[0] = sid
@@ -120,7 +121,7 @@ def emit(sid, name, desc, tooltip, misc_changes, effects, comment, class_options
     sql.append("DELETE FROM `spell_dbc` WHERE `Id` = %d;" % sid)
     sql.append("INSERT INTO `spell_dbc` (`Id`, `SpellAuraOptionsId`, `SpellCastingRequirementsId`, `SpellCategoriesId`, "
                "`SpellClassOptionsId`, `SpellEquippedItemsId`, `SpellLevelsId`, `SpellTargetRestrictionsId`, `SpellInterruptsId`, "
-               "`SpellMiscId`, `Comment`) VALUES (%d, 0, 0, 0, %d, 0, 0, 0, 0, %d, %s);" % (sid, class_options, sid, sql_str('mod_arpg Lob: ' + comment)))
+               "`SpellMiscId`, `Comment`) VALUES (%d, 0, 0, 0, %d, 0, 0, 0, %d, %d, %s);" % (sid, class_options, interrupts, sid, sql_str('mod_arpg Lob: ' + comment)))
     sql.append("DELETE FROM `spellmisc_dbc` WHERE `Id` = %d;" % sid)
     sql.append("INSERT INTO `spellmisc_dbc` (`Id`, `Attributes`, `AttributesEx`, `AttributesEx2`, `AttributesEx3`, `AttributesEx4`, "
                "`AttributesEx5`, `AttributesEx6`, `AttributesEx7`, `AttributesEx8`, `AttributesEx9`, `AttributesEx10`, `AttributesEx11`, "
@@ -200,8 +201,25 @@ emit(910172, 'Demonic Bulwark', 'Spend 40 Demonic Fury to reduce physical damage
 
 # Demonic Siphon 910173 (owner 2026-12-05): Drain Life in Dark Apotheosis - instant Fury spender, shadow damage to every
 # enemy around, heals for a share (spell_arpg_warlock_siphon does all of it; the spell is a self dummy). Icon of Drain Life.
-emit(910173, 'Demonic Siphon', 'Spend 30 Demonic Fury to drain every enemy within 8 yards for Shadow damage, healing you for 30% of the damage dealt. Dark Apotheosis only.',
+emit(910173, 'Demonic Siphon', 'Spend 60 Demonic Fury to drain every enemy within 8 yards: 20% of the Shadow damage at once, the rest over 18 sec. The drain stacks up to 5 times on each enemy; a new one replaces the oldest. Heals you for 30% of all damage it deals. Dark Apotheosis only.',
      '', {19: 1, 23: misc_of(689)[23], 25: SHADOW}, [(EFFECT_DUMMY, 0, 0, 0, TARGET_UNIT_CASTER)], 'Demonic Siphon (m20b warlock tank)')
+
+# Demonic Siphon's damage over time 910174 (owner 2026-12-06): the debuff on the enemy (18 s, the server keeps the stacks,
+# ticks and lifesteal itself; this only shows it). Dummy aura on an enemy target, icon of Drain Life.
+TARGET_UNIT_TARGET_ENEMY = 6
+DUMMY_AURA_ID = 4
+DURATION_18S = 85
+emit(910174, 'Demonic Siphon', 'Drained by Demonic Siphon.', 'Taking Shadow damage every 3 sec.',
+     {18: DURATION_18S, 19: RANGE_ANYWHERE, 23: misc_of(689)[23], 25: SHADOW},
+     [(EFFECT_APPLY_AURA, DUMMY_AURA_ID, 0, 0, TARGET_UNIT_TARGET_ENEMY)], 'Demonic Siphon damage over time (m20b)')
+
+# Summon Bodyguard 910146 (m17-vows Bodyguard, owner 2026-12-06): the Vow's skill to bring a dead Bodyguard back - an 8 s cast
+# (moving / damage cancel it like Shadow Bolt: its SpellInterrupts row 90), no cost; the server checks the Vow and does the
+# summon (spell_arpg_bodyguard_summon). Icon of Summon Voidwalker.
+CAST_8S = 170
+emit(910146, 'Summon Bodyguard', 'Calls your Bodyguard back after it died. Bodyguard Vow.', '',
+     {17: CAST_8S, 19: 1, 23: misc_of(697)[23], 25: SHADOW}, [(EFFECT_DUMMY, 0, 0, 0, TARGET_UNIT_CASTER)],
+     'Summon Bodyguard (m17 Bodyguard Vow)', interrupts=90)
 
 # Siphon Ray 910182: thrown from each enemy Demonic Siphon hits to the warlock, fixed flight SIPHON_RAY_S. Owner picked the
 # look in game 2026-12-05: Soul Siphon (43591) from 6 candidates (910180-910185; the others are deleted below).

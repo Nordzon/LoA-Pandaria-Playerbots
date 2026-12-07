@@ -164,10 +164,13 @@ INSERT INTO `arpg_vow` (`id`, `name`, `boon`, `price`, `sort`,
     7041, -10, 0, 0, 0, 0, 0, 300, 910143, 'purifier', 0),
 (42, 'Blood Magic', 'your spells cost half the mana', 'the other half is paid with health (2 health per mana)', 420,
     '', 0, '', 0, '', 0, '', 0,
-    0, 0, 0, 0, 0, 0, 0, 208, 910144, 'bloodmagic', 0);
+    0, 0, 0, 0, 0, 0, 0, 208, 910144, 'bloodmagic', 0),
+(43, 'Bodyguard', 'a Voidwalker-like Bodyguard fights at your side: it levels with you, taunts what attacks you or your group and hits back with Torment (energy)', '-25% maximum health; after it dies only Summon Bodyguard brings it back (8 sec cast, 30% of your resource)', 430,
+    '', 0, '', 0, '', 0, '', 0,
+    43833, -25, 0, 0, 0, 0, 0, 217, 910145, 'bodyguard', 910146);
 
 UPDATE `arpg_vow` SET `category` = 'healer' WHERE `id` BETWEEN 18 AND 23;
 UPDATE `arpg_vow` SET `category` = 'dot' WHERE `id` BETWEEN 24 AND 28;
 UPDATE `arpg_vow` SET `category` = 'mana', `requires` = 'mana' WHERE `id` IN (30, 31, 42);
-UPDATE `arpg_vow` SET `category` = 'mechanic' WHERE `id` BETWEEN 32 AND 41;
+UPDATE `arpg_vow` SET `category` = 'mechanic' WHERE `id` BETWEEN 32 AND 41 OR `id` = 43;
 UPDATE `arpg_vow` SET `requires` = 'no_mana' WHERE `id` = 35;

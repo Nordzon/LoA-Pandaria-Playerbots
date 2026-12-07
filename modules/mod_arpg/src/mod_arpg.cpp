@@ -1,5 +1,6 @@
 // mod_arpg entry point: Pandaria ARPG layer (see docs/SPEC.md). Called by the generated modules/ModulesLoader.cpp.
 #include "Character/WarlockTank.h"
+#include "Character/Bodyguard.h"
 #include "Character/Hearthstone.h"
 #include "Items/Stacks.h"
 #include "Items/Binding.h"
@@ -147,6 +148,7 @@ void AddSC_mod_arpg()
     Arpg::Loot::InstallStations();
     Arpg::Items::InstallHotfixFresh();
     Arpg::Character::InstallVows();
+    Arpg::Character::InstallBodyguard();
     Arpg::Monsters::InstallTreasureGoblins();
     Arpg::Dungeons::InstallRifts();
     Arpg::Loot::InstallLootPlanner();   // plans corpse loot after the others added items and pity

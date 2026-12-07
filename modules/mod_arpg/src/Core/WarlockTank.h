@@ -3,6 +3,7 @@
 #define ARPG_CORE_WARLOCK_TANK_H
 
 #include <cstdint>
+#include <vector>
 
 namespace Arpg::Core
 {
@@ -18,6 +19,21 @@ namespace Arpg::Core
 
     // Demonic Slash heal: `pct`% of the damage it dealt.
     uint32_t SlashHeal(uint32_t damage, int pct);
+
+    // Demonic Siphon damage over time (owner 2026-12-06): every application is its own stack with the tick damage it had
+    // when applied (snapshot). At most `maxStacks` per enemy; a new one beyond that replaces the oldest.
+    struct SiphonStack
+    {
+        uint32_t perTick = 0;     // damage per tick, fixed at application
+        int ticksLeft = 0;
+        uint32_t nextAtMs = 0;    // getMSTime of the next tick
+        uint64_t order = 0;       // application order (lower = older)
+        float healPct = 0.0f;     // lifesteal of this stack's ticks
+    };
+    void AddSiphonStack(std::vector<SiphonStack>& stacks, SiphonStack const& add, size_t maxStacks);
+
+    // Damage split: `upfrontPct`% at once, the rest as `ticks` equal ticks (rounded down, at least 1 each when there is any).
+    void SplitSiphon(uint32_t damage, int upfrontPct, int ticks, uint32_t& upfront, uint32_t& perTick);
 }
 
 #endif

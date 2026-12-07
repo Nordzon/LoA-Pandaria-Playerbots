@@ -44,6 +44,10 @@ namespace
     std::mutex g_lock;
     std::map<uint64, std::vector<uint32>> g_petTaunts;   // warlock guid -> pet auto-cast taunts we switched off
     std::map<uint64, uint32> g_aoeTauntAt;               // warlock guid -> getMSTime() of the last Hellfire taunt
+    uint32 const SiphonDot = 910174;                     // the debuff that shows the Siphon stacks on the enemy
+    // Siphon damage over time: warlock -> enemy -> stacks (under g_lock).
+    std::map<uint64, std::map<uint64, std::vector<Arpg::Core::SiphonStack>>> g_siphonDots;
+    uint64 g_siphonOrder = 0;
 
     // By value: ArpgConfig::Get() returns a copy, a reference into it would dangle.
     Arpg::M9Settings M() { return sArpgConfig.Get().m9; }
@@ -56,19 +60,24 @@ namespace
     {
         int fury; float range; int spPct; int basePerLevel; float healPct; uint32 cdMs;
         float harvestDamagePct; float harvestHealPct; bool canCrit; bool doneBonuses;
+        int upfrontPct; uint32 dotMs; uint32 dotTickMs; int dotMaxStacks;   // owner 2026-12-06: 20% now, the rest as a DoT
     };
 
     SiphonTuning Siphon()
     {
         Arpg::M9Settings const m = M();
         SiphonTuning t{ m.siphonFury, m.siphonRange, m.siphonSpPct, m.siphonBasePerLevel, float(m.siphonHealPct), m.siphonCdMs,
-                        25.0f, 25.0f, true, true };
+                        25.0f, 25.0f, true, true, 20, 18000, 3000, 5 };
         std::lock_guard<std::mutex> l(g_lock);
         auto get = [](char const* k, float& v) { auto it = g_siphonDb.find(k); if (it != g_siphonDb.end()) v = it->second; };
         float f = float(t.fury), sp = float(t.spPct), bl = float(t.basePerLevel), cd = float(t.cdMs), cc = 1.0f, db = 1.0f;
         get("fury_cost", f); get("range", t.range); get("spell_power_pct", sp); get("base_per_level", bl); get("heal_pct", t.healPct);
         get("cooldown_ms", cd); get("harvest_damage_pct", t.harvestDamagePct); get("harvest_heal_pct", t.harvestHealPct);
         get("can_crit", cc); get("done_bonuses", db);
+        float up = float(t.upfrontPct), dms = float(t.dotMs), dtick = float(t.dotTickMs), dmax = float(t.dotMaxStacks);
+        get("upfront_pct", up); get("dot_ms", dms); get("dot_tick_ms", dtick); get("dot_max_stacks", dmax);
+        t.upfrontPct = std::clamp(int(up), 0, 100); t.dotMs = uint32(std::clamp(dms, 0.0f, 120000.0f));
+        t.dotTickMs = uint32(std::clamp(dtick, 250.0f, 30000.0f)); t.dotMaxStacks = std::clamp(int(dmax), 0, 50);
         t.fury = std::max(0, int(f)); t.spPct = std::max(0, int(sp)); t.basePerLevel = std::max(0, int(bl));
         t.cdMs = uint32(std::max(0.0f, cd)); t.range = std::clamp(t.range, 1.0f, 40.0f); t.canCrit = cc != 0.0f; t.doneBonuses = db != 0.0f;
         return t;
@@ -338,11 +347,90 @@ namespace
         Rec(p, "warlock tank aoe_taunt targets=" + std::to_string(n));
     }
 
+    // Demonic Siphon damage over time: every stack ticks on its own (snapshot damage, can crit), the warlock heals its share.
+    void SiphonDotTick(Player* p)
+    {
+        uint64 const key = p->GetGUID().GetRawValue();
+        uint32 const now = getMSTime();
+        std::map<uint64, std::vector<Arpg::Core::SiphonStack>> dots;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = g_siphonDots.find(key);
+            if (it == g_siphonDots.end())
+                return;
+            bool due = false;
+            for (auto const& kv : it->second)
+                for (auto const& st : kv.second)
+                    due = due || int32(now - st.nextAtMs) >= 0;
+            if (!due)
+                return;
+            dots = it->second;
+        }
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(SiphonDot);
+        if (!info)
+            info = sSpellMgr->GetSpellInfo(DemonicSiphon);
+        uint32 const tickMs = Siphon().dotTickMs;
+        uint32 healTotal = 0;
+        for (auto& kv : dots)
+        {
+            Unit* t = ObjectAccessor::GetUnit(*p, ObjectGuid(kv.first));
+            for (auto& st : kv.second)
+            {
+                if (!t || !t->IsAlive() || !p->IsInWorld() || t->GetMapId() != p->GetMapId())
+                {
+                    st.ticksLeft = 0;
+                    continue;
+                }
+                while (st.ticksLeft > 0 && int32(now - st.nextAtMs) >= 0 && t->IsAlive())
+                {
+                    bool const crit = info && p->isSpellCrit(t, info, SPELL_SCHOOL_MASK_SHADOW);
+                    SpellNonMeleeDamage dmg(p, t, SiphonDot, SPELL_SCHOOL_MASK_SHADOW);
+                    p->CalculateSpellDamageTaken(&dmg, int32(st.perTick), info, BASE_ATTACK, crit);
+                    p->DealDamageMods(dmg.target, dmg.damage, &dmg.absorb);
+                    p->SendSpellNonMeleeDamageLog(&dmg);
+                    uint32 const done = dmg.damage + dmg.absorb;
+                    p->DealSpellDamage(&dmg, true);
+                    healTotal += uint32(double(done) * st.healPct / 100.0);
+                    --st.ticksLeft;
+                    st.nextAtMs += tickMs;
+                }
+            }
+            kv.second.erase(std::remove_if(kv.second.begin(), kv.second.end(),
+                [](Arpg::Core::SiphonStack const& x) { return x.ticksLeft <= 0; }), kv.second.end());
+            if (t)
+            {
+                if (kv.second.empty())
+                    t->RemoveAurasDueToSpell(SiphonDot, p->GetGUID());
+                else if (Aura* a = t->GetAura(SiphonDot, p->GetGUID()))
+                    a->SetStackAmount(uint8(kv.second.size()));
+            }
+        }
+        if (healTotal && p->IsAlive())
+            p->HealBySpell(p, info ? info : sSpellMgr->GetSpellInfo(DemonicSiphon), healTotal);
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            // The Siphon and its ticks both run in the warlock's own map update: write the ticked copy back.
+            for (auto it = dots.begin(); it != dots.end();)
+                it = it->second.empty() ? dots.erase(it) : std::next(it);
+            if (dots.empty())
+                g_siphonDots.erase(key);
+            else
+                g_siphonDots[key] = dots;
+        }
+        if (healTotal)
+            Rec(p, "warlock tank siphon dot heal=" + std::to_string(healTotal));
+    }
+
     // Unending Resolve: shorter cooldown while in the stance.
     class ArpgWarlockResolveScript : public PlayerScript
     {
     public:
         ArpgWarlockResolveScript() : PlayerScript("arpg_warlock_resolve") { }
+
+        void OnUpdate(Player* p, uint32 /*diff*/) override
+        {
+            SiphonDotTick(p);
+        }
 
         void OnSpellCast(Player* p, Spell* spell, bool /*skipCheck*/) override
         {
@@ -438,8 +526,40 @@ namespace Arpg::Character
             bool const crit = t.canCrit && p->isSpellCrit(u, info, SPELL_SCHOOL_MASK_SHADOW);
             if (crit)
                 ++crits;
+            // Owner 2026-12-06: upfront_pct % now (this hit, can crit), the rest as stacking damage over time (snapshot).
+            uint32 upfront = 0, perTick = 0;
+            int const ticks = t.dotTickMs ? int(t.dotMs / t.dotTickMs) : 0;
+            Arpg::Core::SplitSiphon(uint32(hit), t.upfrontPct, ticks, upfront, perTick);
+            if (perTick && ticks > 0 && t.dotMaxStacks > 0)
+            {
+                Arpg::Core::SiphonStack st;
+                st.perTick = perTick;
+                st.ticksLeft = ticks;
+                st.nextAtMs = getMSTime() + t.dotTickMs;
+                st.healPct = healPct;
+                size_t stacks;
+                {
+                    std::lock_guard<std::mutex> l(g_lock);
+                    st.order = ++g_siphonOrder;
+                    auto& v = g_siphonDots[p->GetGUID().GetRawValue()][u->GetGUID().GetRawValue()];
+                    Arpg::Core::AddSiphonStack(v, st, size_t(t.dotMaxStacks));
+                    stacks = v.size();
+                }
+                if (sSpellMgr->GetSpellInfo(SiphonDot))
+                {
+                    Aura* a = u->GetAura(SiphonDot, p->GetGUID());
+                    if (!a)
+                        a = p->AddAura(SiphonDot, u);
+                    if (a)
+                    {
+                        a->SetMaxDuration(int32(t.dotMs));
+                        a->SetDuration(int32(t.dotMs));
+                        a->SetStackAmount(uint8(stacks));
+                    }
+                }
+            }
             SpellNonMeleeDamage dmg(p, u, DemonicSiphon, SPELL_SCHOOL_MASK_SHADOW);
-            p->CalculateSpellDamageTaken(&dmg, hit, info, BASE_ATTACK, crit);
+            p->CalculateSpellDamageTaken(&dmg, int32(std::max<uint32>(1, upfront)), info, BASE_ATTACK, crit);
             p->DealDamageMods(dmg.target, dmg.damage, &dmg.absorb);
             p->SendSpellNonMeleeDamageLog(&dmg);
             total += dmg.damage + dmg.absorb;

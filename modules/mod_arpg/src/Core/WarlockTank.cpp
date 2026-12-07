@@ -34,4 +34,28 @@ namespace Arpg::Core
             return 0;
         return uint32_t(uint64_t(damage) * uint64_t(pct) / 100u);
     }
+
+    void AddSiphonStack(std::vector<SiphonStack>& stacks, SiphonStack const& add, size_t maxStacks)
+    {
+        if (maxStacks == 0)
+            return;
+        if (stacks.size() < maxStacks)
+        {
+            stacks.push_back(add);
+            return;
+        }
+        auto oldest = std::min_element(stacks.begin(), stacks.end(),
+            [](SiphonStack const& a, SiphonStack const& b) { return a.order < b.order; });
+        *oldest = add;
+    }
+
+    void SplitSiphon(uint32_t damage, int upfrontPct, int ticks, uint32_t& upfront, uint32_t& perTick)
+    {
+        int const pct = std::clamp(upfrontPct, 0, 100);
+        upfront = uint32_t(uint64_t(damage) * uint64_t(pct) / 100u);
+        uint32_t const rest = damage - upfront;
+        perTick = ticks > 0 ? rest / uint32_t(ticks) : 0;
+        if (rest > 0 && ticks > 0 && perTick == 0)
+            perTick = 1;
+    }
 }

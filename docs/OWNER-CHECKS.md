@@ -16,6 +16,18 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BE. New 2026-12-06 - Bodyguard Vow (43)
+Swear **Bodyguard** at the companion's Vows page (any class, slot 1 from level 20).
+- A Voidwalker-looking Bodyguard appears beside you, at your level; your maximum health drops by 25% (buff tooltip).
+- Pull a few mobs (neutral ones too): it taunts what attacks you or your group (Suffering), hits back with Torment (energy
+  bar), and as a healer you can heal it. If it dies it stays dead: cast **Summon Bodyguard** (taught by the Vow, 8 s cast,
+  30% of your resource; moving cancels it). Give up the Vow: it goes.
+- Warlock tank (Nordrak): **Demonic Siphon** now costs 60 Fury, hits for 20% at once and drains the rest over 18 s (debuff
+  'Demonic Siphon' on the enemy, up to 5 stacks); the ticks heal you. New tooltip.
+- Potions: Super / Runic Healing and Mana Potions (and Discolored) now heal 25% like the rest.
+- Tuning (live, no restart): `.arpg config set Arpg.Vow.BodyguardHealthPct 100` / `BodyguardDamagePct` / `BodyguardTauntCdMs` ...
+> Result:
+
 ## BD. New 2026-12-04 - Lob pools, softer ground skills, warlock tank (m19 / m19b / m20)
 Needs the client patch + add-on (close WoW once, I install them); without it the pools still work but the missile is
 invisible and the Demonic Hide buff shows a blank name.

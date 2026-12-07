@@ -37,6 +37,9 @@ change mechanics, each answering a weakness MoP-era guides and tier lists name f
 | 40 | Charger | skill Charge for any class (8-25 yd, 15 s cooldown) | -10% maximum health | no gap closer (Death Knight, Retribution, Enhancement, casters' pets) |
 | 41 | Purifier | every 8 s one harmful magic / curse / poison / disease on you is removed | -10% healing received | no self-dispel (Warrior, Rogue, Hunter, Death Knight, Warlock) |
 Plus **Blood Magic** (42, mana): spells cost half the mana | the other half is paid with health (2 health per mana).
+Plus **Bodyguard** (43, mechanic, owner 2026-12-06 "something for the healers"): a Voidwalker-like follower (our creature
+1000011, AI npc_arpg_bodyguard, any class next to its own pet) at the character's level, health = 100% of the owner's, taunts
+(Suffering) an enemy on the owner / group / pets every 8 s, Torment for 40 energy | -25% maximum health. Arpg.Vow.Bodyguard*.
 (First idea "out of mana, pay with health" is impossible: the client itself refuses a cast without enough mana.)
 Spellstride: "cast while moving" (aura 330) only affects spells of the aura spell's own class family, so each class gets a
 helper buff (910150 + class id) with that family and an all-ones class mask; the Vow buff carries the price.
