@@ -16,6 +16,11 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BH. New 2026-12-09 - % spell power / % weapon damage on the sheet, Siphon tooltip (after the next rebuild + add-on install)
+- Equip the Energetic Rod "of the Magus" (+6% spell power): Spell Power on the character sheet goes up ~6%; DoTs hit harder too.
+- A "Cruel" weapon (+15% weapon damage): the weapon damage on the sheet goes up 15% (white hits and weapon abilities).
+- Demonic Siphon (in Dark Apotheosis, hover the button that was Drain Life): the tooltip shows the real numbers.
+
 ## BG. New 2026-12-08 - flight paths catch up (m22, after the next rebuild)
 - Log in: a chat line "[ARPG] N more flight paths in lower-level zones learned" (once; your known paths catch up).
 - Talk to a flight master in a new zone: you also get every flight path of your faction on that continent in zones that start

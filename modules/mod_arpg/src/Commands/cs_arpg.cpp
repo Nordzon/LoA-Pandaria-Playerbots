@@ -248,6 +248,7 @@ public:
             { "abandon", &HandleTestAbandon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "gonear",  &HandleTestGoNear,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "taxi",    &HandleTestTaxi,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "sheet",   &HandleTestSheet,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "turnin",  &HandleTestTurnIn,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "profshop", &HandleTestProfShop, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "setskill", &HandleTestSetSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -2290,6 +2291,38 @@ public:
             return Fail(handler, "cannot reward (bags full or wrong choice)");
         p->RewardQuest(quest, reward, p);
         handler->PSendSysMessage("ok turnin %s quest=%u", p->GetName().c_str(), quest->GetQuestId());
+        return true;
+    }
+
+    // .arpg test sheet <char> [mark]   character-sheet numbers: shadow spell power, main-hand min damage, armour; "mark" keeps
+    // them, later calls also print the % change since the mark (owner 2026-12-09: % weapon damage / % spell power on the sheet).
+    static bool HandleTestSheet(ChatHandler* handler, char const* args)
+    {
+        static std::map<uint64, std::array<float, 3>> marks;
+        std::vector<std::string> t = Tokens(args);
+        if (t.empty() || t.size() > 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test sheet <char> [mark]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        std::array<float, 3> now = { float(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW)),
+                                     p->GetFloatValue(UNIT_FIELD_MIN_DAMAGE), float(p->GetArmor()) };
+        uint64 key = p->GetGUID().GetCounter();
+        if (t.size() == 2 && t[1] == "mark")
+            marks[key] = now;
+        std::string pct;
+        auto it = marks.find(key);
+        if (it != marks.end())
+        {
+            char const* names[3] = { "sp_pct", "mh_pct", "armor_pct" };
+            for (int i = 0; i < 3; ++i)
+            {
+                float base = it->second[i];
+                int change = base > 0.0f ? int(std::lround((now[i] - base) * 100.0f / base)) : 0;
+                pct += std::string(" ") + names[i] + "=" + std::to_string(change);
+            }
+        }
+        handler->PSendSysMessage("ok sheet sp=%.0f mh=%.1f armor=%.0f%s", now[0], now[1], now[2], pct.c_str());
         return true;
     }
 

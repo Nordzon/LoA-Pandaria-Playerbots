@@ -1,0 +1,30 @@
+# % spell power and % weapon damage affixes are real stats (owner 2026-12-09: neither showed on the character sheet, armour %
+# did). "of the Magus" = spell power aura 114717 (sheet + DoTs), "Cruel" = weapon damage multiplier like armour %.
+# .arpg test effect feeds the same totals as worn items; .arpg test sheet prints the sheet numbers and the % change since mark.
+
+> .arpg test setup Arpgtest 40 elwynn-northshire
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+# The test character is a warrior (no spell power): stock buff 52281 Flame of the Seer gives flat spell power to take % of.
+> .arpg test aura Arpgtest 52281
+? ok
+> .arpg test sheet Arpgtest mark
+? ok sheet sp=\d+ mh=
+> .arpg test effect Arpgtest spell_power_pct 1000
+? ok effects .*spell_power_pct=1000
+> .arpg test effect Arpgtest weapon_dmg_pct 2000
+? ok effects .*weapon_dmg_pct=2000
+# The spell power aura is set on the character's next update.
+~ 1500
+> .arpg test sheet Arpgtest
+? ok sheet .* sp_pct=(9|10|11) mh_pct=(19|20|21) armor_pct=0
+> .arpg test effect Arpgtest spell_power_pct -1000
+? ok
+> .arpg test effect Arpgtest weapon_dmg_pct -2000
+? ok
+~ 1500
+> .arpg test sheet Arpgtest
+? ok sheet .* sp_pct=0 mh_pct=0 armor_pct=0
+> .arpg test aura Arpgtest 52281 remove
+? ok

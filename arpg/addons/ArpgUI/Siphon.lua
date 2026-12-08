@@ -28,8 +28,15 @@ local function Knows(id)
     return IsSpellKnown(id)
 end
 
-local function Fill(tip, id)
-    if id ~= SIPHON or not data then return end
+local lastAsk = 0
+local function Fill(tip, id, name)
+    -- On the bar Siphon is Drain Life's button swapped by Dark Apotheosis: the tooltip may carry Drain Life's id, so the name
+    -- counts too (owner 2026-12-09: no numbers shown).
+    if id ~= SIPHON and name ~= (GetSpellInfo(SIPHON) or "Demonic Siphon") then return end
+    if not data then
+        if GetTime() - lastAsk > 5 then lastAsk = GetTime(); Ask() end   -- numbers not here yet: ask again
+        return
+    end
     local level = UnitLevel("player") or 1
     local sp = GetSpellBonusDamage(6) or 0   -- 6 = shadow
     local harvest = Knows(HARVEST_LIFE)
@@ -53,13 +60,15 @@ local function Fill(tip, id)
 end
 
 GameTooltip:HookScript("OnTooltipSetSpell", function(self)
-    local _, _, id = self:GetSpell()
-    Fill(self, id)
+    local name, _, id = self:GetSpell()
+    Fill(self, id, name)
 end)
 
 local boot = CreateFrame("Frame")
 boot:RegisterEvent("PLAYER_ENTERING_WORLD")
-boot:SetScript("OnEvent", function()
+boot:RegisterEvent("SPELLS_CHANGED")
+boot:SetScript("OnEvent", function(_, event)
+    if event == "SPELLS_CHANGED" and data then return end
     local _, class = UnitClass("player")
-    if class == "WARLOCK" then Ask() end
+    if class == "WARLOCK" and GetTime() - lastAsk > 5 then lastAsk = GetTime(); Ask() end
 end)

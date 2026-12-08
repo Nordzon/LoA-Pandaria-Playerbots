@@ -475,8 +475,7 @@ namespace
             if (TotalsOf(attacker, t))
             {
                 Player* p = attacker->ToPlayer();
-                if (int32 w = t.Get(Effect::WeaponDmgPct))
-                    damage += PctOf(damage, w);
+                // Weapon damage % is a weapon damage multiplier now (ApplyEffectLines, on the character sheet).
                 LeechFor(p, t, damage, true);
                 if (int32 h = t.Get(Effect::HealOnHitPct))
                 {
@@ -545,9 +544,7 @@ namespace
             if (!TotalsOf(attacker, t))
                 return;
             Player* p = attacker->ToPlayer();
-            if (spellInfo && !(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL))
-                if (int32 sp = t.Get(Effect::SpellPowerPct))
-                    damage += int32(PctOf(uint32(damage), sp));
+            // Spell power % is a spell power aura now (OnUpdate, on the character sheet, DoTs included).
             FireProcs(p, target, uint32(damage), t);
         }
 
@@ -823,7 +820,7 @@ namespace
             TickCooldownsAndSkills(player);
             uint64 key = player->GetGUID().GetCounter();
             bool dirty = false, refill = false, regen = false;
-            int32 move = 0, cast = 0, absorb = 0, regenPct = 0, steady = 0;
+            int32 move = 0, cast = 0, absorb = 0, regenPct = 0, steady = 0, spellPower = 0;
             uint32 now = getMSTime();
             {
                 std::lock_guard<std::mutex> l(g_lock);
@@ -839,6 +836,7 @@ namespace
                         move += a.magnitude * 100;
                 move += fx.paragonMove;                  // Paragon Utility, also above the cap
                 cast = fx.totals.Get(Effect::CastSpeedPct);
+                spellPower = fx.totals.Get(Effect::SpellPowerPct);
                 steady = fx.totals.Get(Effect::SteadyPct);
                 absorb = fx.totals.Get(Effect::CombatAbsorbPct);
                 regenPct = fx.totals.Get(Effect::RegenPct);
@@ -877,6 +875,7 @@ namespace
                         player->UpdateSpeed(t, true);
                 RefreshAura(player, Effect::CastSpeedPct, cast);
                 RefreshAura(player, Effect::SteadyPct, steady);   // Suppression: less spell pushback
+                RefreshAura(player, Effect::SpellPowerPct, spellPower);   // of the Magus: spell power % (sheet, DoTs)
             }
             if (refill)
                 Record(player, "warding pool=" + std::to_string(PctOf(player->GetMaxHealth(), absorb)));
@@ -967,10 +966,18 @@ namespace Arpg::Loot
             }
             fx.aurasDirty = true;
         }
-        // Armour %: a multiplier per line, symmetric with the remove (no game call needs the lock).
+        // Armour % and weapon damage %: a multiplier per line, symmetric with the remove (no game call needs the lock). Both
+        // show on the character sheet (owner 2026-12-09: weapon damage % did not, it only touched white hits).
         for (EffectLine const& el : lines)
-            if (Effect(el.effect) == Effect::ArmorPct && el.value > 0)
+        {
+            if (el.value <= 0)
+                continue;
+            if (Effect(el.effect) == Effect::ArmorPct)
                 player->HandleStatModifier(UNIT_MOD_ARMOR, TOTAL_PCT, float(el.value) / 100.0f, apply);
+            else if (Effect(el.effect) == Effect::WeaponDmgPct)
+                for (UnitMods m : { UNIT_MOD_DAMAGE_MAINHAND, UNIT_MOD_DAMAGE_OFFHAND, UNIT_MOD_DAMAGE_RANGED })
+                    player->HandleStatModifier(m, TOTAL_PCT, float(el.value) / 100.0f, apply);
+        }
     }
 
     void ApplyUniquePower(Player* player, uint32 itemGuid, bool apply)
