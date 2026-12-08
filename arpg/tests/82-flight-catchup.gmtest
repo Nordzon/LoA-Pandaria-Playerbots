@@ -1,0 +1,33 @@
+# m22-flight-catchup (owner 2026-12-08): learning a flight path also learns every flight path of the character's faction on
+# that continent in zones starting at a lower level - and none in zones starting at the same level or higher.
+# learnat picks the not-yet-known path of a zone starting nearest the level (Eastern Kingdoms here) and learns it as a flight
+# master would: lower / higher = known paths in lower / same-or-higher zones afterwards (higher must stay 0). A reset
+# character keeps its starting paths (some in low zones), so "added" comes from the event log.
+
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok Arpg.Test.RecordEvents = 1
+> .arpg test setup Arpgtest 90 elwynn-northshire
+? ok .*\(online\)
+> .arpg config set Arpg.Taxi.CatchUp 1
+? ok Arpg.Taxi.CatchUp = 1
+> .arpg test taxi Arpgtest reset
+? ok taxi reset
+> .arpg test events Arpgtest clear
+> .arpg test taxi Arpgtest learnat 30
+? ok taxi node=\d+ zoneMin=\d+ lower=[1-9]\d* higher=0 known=
+> .arpg test events Arpgtest
+? flight catchup node=\d+ added=[1-9]\d*
+# Off: a new path comes alone (no catch-up event).
+> .arpg test taxi Arpgtest reset
+? ok taxi reset
+> .arpg config set Arpg.Taxi.CatchUp 0
+? ok Arpg.Taxi.CatchUp = 0
+> .arpg test events Arpgtest clear
+> .arpg test taxi Arpgtest learnat 30
+? ok taxi node=\d+ zoneMin=\d+ lower=\d+ higher=0 known=
+> .arpg test events Arpgtest
+? events=0
+> .arpg config set Arpg.Taxi.CatchUp 1
+? ok Arpg.Taxi.CatchUp = 1
+> .arpg test taxi Arpgtest reset
+? ok taxi reset

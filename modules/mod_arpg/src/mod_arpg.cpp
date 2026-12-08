@@ -31,6 +31,7 @@
 #include "Dungeons/InstanceScaling.h"
 #include "Dungeons/LfgSolo.h"
 #include "World/QuestSparkle.h"
+#include "World/FlightCatchUp.h"
 #include "Loot/LootPet.h"
 #include "Character/AnyWeapon.h"
 #include "Character/SwingLog.h"
@@ -129,6 +130,7 @@ void AddSC_mod_arpg()
     Arpg::Dungeons::InstallInstanceScaling();
     Arpg::Dungeons::InstallLfgSolo();          // owner 2026-12-08: Dungeon Finder alone, no travel
     Arpg::World::InstallQuestSparkle();        // owner 2026-12-08: quest summon objects (Bad Corn) sparkle
+    Arpg::World::InstallFlightCatchUp();       // m22: a new flight path brings the lower zones' paths
     Arpg::Loot::InstallLootPet();
     Arpg::Loot::InstallBlanks();
     Arpg::Loot::InstallQuestChainRewards();

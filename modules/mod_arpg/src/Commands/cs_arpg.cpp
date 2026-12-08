@@ -36,6 +36,7 @@
 #include "Paragon/Paragon.h"
 #include "Dungeons/InstanceScaling.h"
 #include "Dungeons/LfgSolo.h"
+#include "World/FlightCatchUp.h"
 #include "Loot/ZoneLevels.h"
 
 #include "Bag.h"
@@ -246,6 +247,7 @@ public:
             { "unlearnskill", &HandleTestUnlearnSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "abandon", &HandleTestAbandon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "gonear",  &HandleTestGoNear,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "taxi",    &HandleTestTaxi,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "turnin",  &HandleTestTurnIn,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "profshop", &HandleTestProfShop, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "setskill", &HandleTestSetSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -2288,6 +2290,27 @@ public:
             return Fail(handler, "cannot reward (bags full or wrong choice)");
         p->RewardQuest(quest, reward, p);
         handler->PSendSysMessage("ok turnin %s quest=%u", p->GetName().c_str(), quest->GetQuestId());
+        return true;
+    }
+
+    // .arpg test taxi <char> reset | learnat <level>   (m22-flight-catchup) forget the flight paths / learn the one of a zone
+    // starting nearest <level> on the character's continent as a flight master would (catch-up included).
+    static bool HandleTestTaxi(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() < 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test taxi <char> reset | learnat <level>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        std::string out;
+        if (t[1] == "reset")
+            out = Arpg::World::TestReset(p);
+        else if (t[1] == "learnat" && t.size() == 3)
+            out = Arpg::World::TestLearnAt(p, std::atoi(t[2].c_str()));
+        else
+            return Fail(handler, "usage: .arpg test taxi <char> reset | learnat <level>");
+        handler->SendSysMessage(out.c_str());
         return true;
     }
 

@@ -142,6 +142,10 @@ namespace ArpgHooks
     // monster an open quest still needs - Bad Corn, Rotten Apple; owner 2026-12-08 "extremely hard to see").
     using GoQuestSparkleFn = bool (*)(GameObject const* go, Player* player);
     TC_GAME_API extern GoQuestSparkleFn GoQuestSparkle;
+    // WorldSession::SendLearnNewTaxiNode, after a flight master taught a new path (m22-flight-catchup: mod_arpg adds the paths of
+    // the lower-level zones on that continent).
+    using TaxiNodeLearnedFn = void (*)(Player* player, uint32 node);
+    TC_GAME_API extern TaxiNodeLearnedFn TaxiNodeLearned;
 
     // Item::IsFitToSpellRequirements, when the weapon's subclass is not in the spell's mask: true = it fits anyway
     // (mod_arpg Vow "Gunslinger", m17: abilities that need a bow / gun / crossbow work with a melee weapon).

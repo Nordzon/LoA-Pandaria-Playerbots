@@ -352,6 +352,11 @@ Arpg.Superunique.CcWindowMs = 10000
 #    Cooldown in seconds after a Hearthstone (6948 / spell 8690) cast; 0 = the stock 30 minutes. The client timer follows.
 Arpg.Hearthstone.CooldownSec = 120
 
+# --- Flight paths (change m22-flight-catchup, owner 2026-12-08) ---------------------------------------------------
+#    1 = learning a flight path also learns every flight path of your faction on that continent in zones that start at a
+#    lower level (zone ranges: arpg_zone_levels); applied at login too. 0 = stock (walk to every flight master).
+Arpg.Taxi.CatchUp = 1
+
 # --- Warlock tank (change m20-warlock-tank, owner 2026-12-04) -----------------------------------------------------
 #    While Dark Apotheosis is up the warlock has "Demonic Hide": this many % less chance to be critically hit by any attack
 #    (the passive every other tank spec has: Thick Hide, Sturdy Ox, Unwavering Sentinel, Guarded by the Light, Blood Presence).

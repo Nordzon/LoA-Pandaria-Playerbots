@@ -1,0 +1,5 @@
+- [x] 1. Hook `ArpgHooks::TaxiNodeLearned` (TaxiHandler.cpp) + CODEMAP row
+- [x] 2. Module `World/FlightCatchUp`: node -> zone (cached), lower zones on the same map, faction mask; login pass
+- [x] 3. `Arpg.Taxi.CatchUp` in arpg.conf + `.arpg reload`
+- [x] 4. GM command `.arpg test taxi <char> [node]` (learn a node the catch-up way, report known count) + GM test 82-flight-catchup
+- [ ] 5. Full run green, owner check (OWNER-CHECKS BG), archive

@@ -260,6 +260,7 @@ namespace Arpg
         // m19-superunique-lob: a thrown missile (fixed flight) leaving a coloured pool; lists are in colour order
         // venom, embers, frost, shadow, radiance, storm (Core/Lob.h).
         int hearthCooldownSec = 120;         // Arpg.Hearthstone.CooldownSec (m21; 0 = the stock 30 min)
+        bool taxiCatchUp = true;             // Arpg.Taxi.CatchUp (m22: a new flight path brings the lower zones' paths)
         int warlockTankCritPct = 6;         // Arpg.Warlock.TankCritReductionPct (m20: Dark Apotheosis, less chance to be crit)
         // m20b-warlock-tank (owner 2026-12-05): Dark Apotheosis as a real tank.
         int warlockVengeanceSpPct = 50;     // Arpg.Warlock.VengeanceSpPct (spell-power Vengeance, % of the plate tanks' amount)
@@ -536,6 +537,7 @@ namespace Arpg
             suCcWindowMs = uint32_t(std::clamp(f.GetInt("Arpg.Superunique.CcWindowMs", 10000), 0, 120000));
             suTestNoSpawn = f.GetBool("Arpg.Superunique.TestNoSpawn", false);
             hearthCooldownSec = std::clamp(f.GetInt("Arpg.Hearthstone.CooldownSec", 120), 0, 3600);
+            taxiCatchUp = f.GetBool("Arpg.Taxi.CatchUp", true);
             warlockTankCritPct = std::clamp(f.GetInt("Arpg.Warlock.TankCritReductionPct", 6), 0, 100);
             warlockVengeanceSpPct = std::clamp(f.GetInt("Arpg.Warlock.VengeanceSpPct", 50), 0, 500);
             warlockStaminaPct = std::clamp(f.GetInt("Arpg.Warlock.TankStaminaPct", 25), 0, 200);
@@ -593,7 +595,7 @@ namespace Arpg
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
                                   "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",
-                                  "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone." })
+                                  "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi." })
                 if (key.rfind(p, 0) == 0)
                     return true;
             return false;

@@ -15,6 +15,7 @@
 * with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "ArpgHooks.h"   // ARPG: TaxiNodeLearned
 #include "WorldPacket.h"
 #include "WorldSession.h"
 #include "Opcodes.h"
@@ -242,6 +243,8 @@ void WorldSession::SendDoFlight(uint32 mountDisplayId, uint32 path, uint32 pathN
     GetPlayer()->GetMotionMaster()->MoveTaxiFlight(path, pathNode);
 }
 
+ArpgHooks::TaxiNodeLearnedFn ArpgHooks::TaxiNodeLearned = nullptr; // ARPG: set by mod_arpg (m22-flight-catchup)
+
 bool WorldSession::SendLearnNewTaxiNode(Creature* unit)
 {
     // find current node
@@ -254,6 +257,9 @@ bool WorldSession::SendLearnNewTaxiNode(Creature* unit)
     {
         WorldPacket msg(SMSG_NEW_TAXI_PATH, 0);
         SendPacket(&msg);
+
+        if (ArpgHooks::TaxiNodeLearned)   // ARPG: m22-flight-catchup (lower zones' paths come with this one)
+            ArpgHooks::TaxiNodeLearned(GetPlayer(), curloc);
 
         ObjectGuid Guid = unit->GetGUID();
         WorldPacket update(SMSG_TAXI_NODE_STATUS, 9);

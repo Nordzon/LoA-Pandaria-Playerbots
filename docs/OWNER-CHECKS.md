@@ -16,6 +16,11 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BG. New 2026-12-08 - flight paths catch up (m22, after the next rebuild)
+- Log in: a chat line "[ARPG] N more flight paths in lower-level zones learned" (once; your known paths catch up).
+- Talk to a flight master in a new zone: you also get every flight path of your faction on that continent in zones that start
+  at a lower level. Open the flight map and check the lower zones are lit; higher zones stay unknown.
+
 ## BF. New 2026-12-08 - solo Dungeon Finder, warlock Tank, Siphon numbers, quest respawns (after this rebuild; start WoW fresh)
 - Dungeon Finder (I): new **"Solo"** box left of Find Group (was above it, covering the list: moved, next add-on install): tick
   it, pick a dungeon (or Random), Find Group -> the "dungeon ready" popup comes at once -> Enter -> you are in, alone. Only when you
