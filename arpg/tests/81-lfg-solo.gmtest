@@ -1,0 +1,20 @@
+# Solo Dungeon Finder (owner 2026-12-08: "queue dungeons solo so I don't have to travel"). With the switch on, a character joining
+# alone gets the proposal at once (state 3), no bots needed; the headless client never accepts, so it expires and drops the queue.
+# Off again afterwards: the switch lives in memory per character. LFG states: 0 none, 1 role check, 2 queued, 3 proposal, 5 dungeon.
+
+> .arpg test setup Arpgtest 90 elwynn-northshire
+? ok .*\(online\)
+> .botscenario Arpgtest lfgleave
+? lfgleave
+> .arpg lfgsolo Arpgtest on
+? ok lfgsolo=1
+> .botscenario Arpgtest lfgjoin 326 2
+? lfgjoin Arpgtest dungeon=326 .*ok state=
+> .botscenario Arpgtest lfgstate
+*10 lfgstate player=3\b
+> .botscenario Arpgtest lfgleave
+? lfgleave
+> .arpg lfgsolo Arpgtest off
+? ok lfgsolo=0
+> .arpg lfgsolo Arpgtest
+? ok lfgsolo=0

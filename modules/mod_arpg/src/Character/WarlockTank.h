@@ -17,6 +17,10 @@ namespace Arpg::Character
 
     // arpg_warlock_siphon (Demonic Siphon numbers, owner 2026-12-06) - startup and .arpg reload.
     std::string LoadWarlockData();
+
+    // ".siphon data" for ArpgUI's Demonic Siphon tooltip (owner 2026-12-08: real numbers, not an explanation):
+    // "ARPGW|siphon|basePerLevel|spellPowerPct|upfrontPct|dotMs|maxStacks|healPct|harvestDamagePct|harvestHealPct|fury|range"
+    std::string SiphonDataLine();
 }
 
 #endif

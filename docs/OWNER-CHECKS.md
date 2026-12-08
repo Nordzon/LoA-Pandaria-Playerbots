@@ -16,6 +16,17 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BF. New 2026-12-08 - solo Dungeon Finder, warlock Tank, Siphon numbers, quest respawns (after this rebuild; start WoW fresh)
+- Dungeon Finder (I): new **"Solo"** box left of Find Group (was above it, covering the list: moved, next add-on install): tick
+  it, pick a dungeon (or Random), Find Group -> the "dungeon ready" popup comes at once -> Enter -> you are in, alone. Only when you
+  are not grouped. **Owner 2026-12-08: works, got in.**
+- Warlock **Tank** box: first try un-ticked itself (the client drops Tank for warlocks). Next build: the add-on keeps the tick and the
+  server joins you as Tank (`.lfgtank`). Check: tick Tank, it stays ticked, the dungeon-ready popup shows the tank icon.
+- Leave via the eye icon "Leave Dungeon" / teleport out: you land back where you joined and the dungeon closes.
+- Demonic Siphon tooltip: real numbers ("X Shadow damage at once and Y more over N sec"), changing with level and spell power.
+- Quest mobs and quest objects (e.g. Bad Corn, the gourd quest) come back after 20 s. **Owner: works** (corn/apples = on the ground).
+- Bad Corn / Rotten Apple **sparkle** while you still need their monster; stop sparkling once that count is full.
+
 ## BE. New 2026-12-06 - Bodyguard Vow (43)
 Swear **Bodyguard** at the companion's Vows page (any class, slot 1 from level 20).
 - A Voidwalker-looking Bodyguard appears beside you, at your level; your maximum health drops by 25% (buff tooltip).

@@ -16,6 +16,7 @@
 */
 
 #include "GameObjectAI.h"
+#include "ArpgHooks.h"   // ARPG: GoQuestSparkle
 #include "Battleground.h"
 #include "CellImpl.h"
 #include "CreatureAISelector.h"
@@ -46,6 +47,8 @@ int32 TransportStopFrameClientEncoding();
 #include <atomic>
 std::atomic<int64_t> g_heapprofLiveGameObjects{0}; // #924 profiling branch: live count for HeapProfiler dumps
 #endif
+
+ArpgHooks::GoQuestSparkleFn ArpgHooks::GoQuestSparkle = nullptr; // ARPG: set by mod_arpg (quest summon objects sparkle)
 
 GameObject::GameObject() : WorldObject(false), MapObject(),
     m_model(NULL), m_goValue(), m_AI(NULL), _animKitId(0)
@@ -2708,11 +2711,17 @@ void GameObject::BuildValuesUpdate(uint8 updateType, ByteBuffer* data, Player* t
                     case GAMEOBJECT_TYPE_GOOBER:
                         if (ActivateToQuest(target))
                             dynFlags |= GO_DYNFLAG_LO_ACTIVATE | GO_DYNFLAG_LO_SPARKLE;
+                        else if (ArpgHooks::GoQuestSparkle && ArpgHooks::GoQuestSparkle(this, target))
+                            dynFlags |= GO_DYNFLAG_LO_ACTIVATE | GO_DYNFLAG_LO_SPARKLE;   // ARPG: feeds an open quest (mod_arpg QuestSparkle)
                         else if (targetIsGM)
                             dynFlags |= GO_DYNFLAG_LO_ACTIVATE;
                         break;
                     case GAMEOBJECT_TYPE_GENERIC:
                         if (ActivateToQuest(target))
+                            dynFlags |= GO_DYNFLAG_LO_SPARKLE;
+                        break;
+                    case GAMEOBJECT_TYPE_SPELLCASTER:   // ARPG: quest summon objects sparkle (mod_arpg QuestSparkle)
+                        if (ArpgHooks::GoQuestSparkle && ArpgHooks::GoQuestSparkle(this, target))
                             dynFlags |= GO_DYNFLAG_LO_SPARKLE;
                         break;
                     case GAMEOBJECT_TYPE_TRANSPORT:

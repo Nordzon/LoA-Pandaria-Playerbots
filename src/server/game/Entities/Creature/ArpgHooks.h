@@ -11,6 +11,7 @@
 class Creature;
 class Item;
 class Player;
+class GameObject;
 struct Loot;
 class Map;
 class Unit;
@@ -128,6 +129,19 @@ namespace ArpgHooks
     // blocks (spells). mod_arpg warlock tank Vengeance (m20b: built from the unmitigated hit, like the other tanks).
     using HitTakenFn = void (*)(Unit* attacker, Unit* victim, uint32 unmitigated, SpellInfo const* spell);
     TC_GAME_API extern HitTakenFn HitTaken;
+
+    // LFGMgr::JoinLfg, a player joining alone: true = solo (owner 2026-12-08: "queue dungeons solo so I don't have to travel"):
+    // an instant proposal for this player alone instead of the queue; teleport in / out and the way back as any LFG group.
+    using LfgSoloFn = bool (*)(Player* player);
+    TC_GAME_API extern LfgSoloFn LfgSolo;
+    // LFGMgr::JoinLfg, first thing: may change the roles a player joins with (the 5.4.8 client strips Tank from a warlock's roles,
+    // so mod_arpg puts it back when ArpgUI's Tank box is ticked; owner 2026-12-08).
+    using LfgRolesFn = void (*)(Player* player, uint8& roles);
+    TC_GAME_API extern LfgRolesFn LfgRoles;
+    // GameObject dynamic flags for a player: true = a spellcaster object (type 22) sparkles for this player (its spell summons a
+    // monster an open quest still needs - Bad Corn, Rotten Apple; owner 2026-12-08 "extremely hard to see").
+    using GoQuestSparkleFn = bool (*)(GameObject const* go, Player* player);
+    TC_GAME_API extern GoQuestSparkleFn GoQuestSparkle;
 
     // Item::IsFitToSpellRequirements, when the weapon's subclass is not in the spell's mask: true = it fits anyway
     // (mod_arpg Vow "Gunslinger", m17: abilities that need a bow / gun / crossbow work with a melee weapon).

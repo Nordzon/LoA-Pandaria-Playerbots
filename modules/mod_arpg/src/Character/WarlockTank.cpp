@@ -20,6 +20,7 @@
 #include "World.h"
 #include "DatabaseEnv.h"
 
+#include <cstdio>
 #include <list>
 #include <map>
 #include <mutex>
@@ -586,6 +587,15 @@ namespace Arpg::Character
 
 namespace Arpg::Character
 {
+    std::string SiphonDataLine()
+    {
+        SiphonTuning const t = Siphon();
+        auto f = [](float v) { char b[32]; std::snprintf(b, sizeof(b), "%g", v); return std::string(b); };
+        return "ARPGW|siphon|" + std::to_string(t.basePerLevel) + "|" + std::to_string(t.spPct) + "|" + std::to_string(t.upfrontPct) +
+            "|" + std::to_string(t.dotMs) + "|" + std::to_string(t.dotMaxStacks) + "|" + f(t.healPct) + "|" + f(t.harvestDamagePct) +
+            "|" + f(t.harvestHealPct) + "|" + std::to_string(t.fury) + "|" + f(t.range);
+    }
+
     std::string LoadWarlockData()
     {
         std::map<std::string, float> rows;

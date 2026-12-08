@@ -23,6 +23,7 @@
 #include "SocialMgr.h"
 #include "Language.h"
 #include "LFGMgr.h"
+#include "ArpgHooks.h"   // ARPG: LfgSolo
 #include "LFGAnyLevel.h"  // #702: LFG.AnyLevel.* (off by default)
 #include "LFGScripts.h"
 #include "LFGGroupData.h"
@@ -53,6 +54,9 @@ static void AlmostAssert(char const* filter, Args... args)
 {
     auto str = Format(filter, args...);
 }
+
+ArpgHooks::LfgSoloFn ArpgHooks::LfgSolo = nullptr; // ARPG: set by mod_arpg (solo dungeon join)
+ArpgHooks::LfgRolesFn ArpgHooks::LfgRoles = nullptr; // ARPG: set by mod_arpg (warlock tank role)
 
 namespace lfg
 {
@@ -611,6 +615,13 @@ void LFGMgr::JoinLfg(Player* player, LfgRoles roles, LfgDungeonSet& dungeons, co
     if (!player || !player->GetSession() || dungeons.empty())
         return;
 
+    if (ArpgHooks::LfgRoles)   // ARPG: warlock tank (the client strips Tank from a warlock's roles)
+    {
+        uint8 arpgRoles = uint8(roles);
+        ArpgHooks::LfgRoles(player, arpgRoles);
+        roles = LfgRoles(arpgRoles);
+    }
+
     if (!roles || roles > (lfg::PLAYER_ROLE_LEADER | lfg::PLAYER_ROLE_TANK | lfg::PLAYER_ROLE_HEALER | lfg::PLAYER_ROLE_DAMAGE)) // All roles
         return;
 
@@ -883,6 +894,7 @@ void LFGMgr::JoinLfg(Player* player, LfgRoles roles, LfgDungeonSet& dungeons, co
     }
     else                                                   // Add player to queue
     {
+        LfgDungeonSet const soloChoices = dungeons;   // ARPG: the real dungeons (a random entry is replaced below)
         AddQueue(guid, queueId);
 
         LfgRolesMap rolesMap;
@@ -916,6 +928,25 @@ void LFGMgr::JoinLfg(Player* player, LfgRoles roles, LfgDungeonSet& dungeons, co
             uint32 dungeon = isRaid ? *dungeons.begin() : rDungeonId;
             if (dungeon)
                 SetRolesForCTAReward(guid, queueId, GetQueueManager(guid).GetRolesForCTAReward(dungeon, LfgRoles(roles & ~PLAYER_ROLE_LEADER)));
+        }
+
+        // ARPG: solo (mod_arpg's per-character switch): no queue, an instant proposal for this player alone - same popup,
+        // teleport in and "Leave Dungeon" back to where they were as any LFG group (owner 2026-12-08).
+        if (ArpgHooks::LfgSolo && ArpgHooks::LfgSolo(player) && !soloChoices.empty())
+        {
+            std::vector<uint32> choice(soloChoices.begin(), soloChoices.end());
+            LfgProposal proposal{};
+            proposal.isNew = true;
+            proposal.dungeonId = choice[urand(0, uint32(choice.size() - 1))];
+            proposal.state = LFG_PROPOSAL_INITIATING;
+            proposal.cancelTime = now + LFG_TIME_PROPOSAL;
+            proposal.raid = isRaid;
+            proposal.leader = guid;
+            auto& member = proposal.players[guid];
+            member.role = roles;
+            member.queueId = queueId;
+            proposal.queuers.push_back(Queuer{ guid, queueId });   // accept / decline take it out of the queue again
+            AddProposal(proposal);
         }
 
         debugNames.append(player->GetName());

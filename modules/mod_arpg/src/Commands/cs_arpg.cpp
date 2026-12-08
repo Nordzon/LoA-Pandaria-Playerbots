@@ -35,6 +35,7 @@
 #include "Loot/Potions.h"
 #include "Paragon/Paragon.h"
 #include "Dungeons/InstanceScaling.h"
+#include "Dungeons/LfgSolo.h"
 #include "Loot/ZoneLevels.h"
 
 #include "Bag.h"
@@ -244,6 +245,8 @@ public:
             { "professions", &HandleTestProfessions, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "unlearnskill", &HandleTestUnlearnSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "abandon", &HandleTestAbandon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "gonear",  &HandleTestGoNear,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "turnin",  &HandleTestTurnIn,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "profshop", &HandleTestProfShop, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "setskill", &HandleTestSetSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "ahpreview", &HandleTestAhPreview, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -443,6 +446,8 @@ public:
         static std::vector<ChatCommand> arpgTable =
         {
             { "blank",   blankTable,      rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "lfgsolo", &HandleArpgLfgSolo, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "lfgtank", &HandleArpgLfgTank, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questchain", questChainTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "dk",      dkTable,         rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "charm",   Arpg::Commands::CharmTable(),  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -480,6 +485,11 @@ public:
         static std::vector<ChatCommand> playerLootInfoTable =
         {
             { "data", &HandleMyLootInfoData, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+        };
+        // .siphon data - Demonic Siphon numbers for ArpgUI's tooltip (m20b, owner 2026-12-08)
+        static std::vector<ChatCommand> playerSiphonTable =
+        {
+            { "data", &HandleMySiphonData, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
         };
         static std::vector<ChatCommand> playerProfessionsTable =
         {
@@ -524,6 +534,9 @@ public:
             { "lootfilter", playerFilterTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "professions", playerProfessionsTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lootinfo", playerLootInfoTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "siphon", playerSiphonTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "lfgsolo", &HandleMyLfgSolo, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "lfgtank", &HandleMyLfgTank, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "ahinfo", playerAhInfoTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
         };
         return commandTable;
@@ -2255,6 +2268,60 @@ public:
         return true;
     }
 
+    // .arpg test turnin <char> <questId> [rewardChoice]   hands in a completed quest as at its quest ender (rewards included),
+    // for quest enders that cannot be reached (owner 2026-12-08: Blades of the Anointed, Scarlet Monastery).
+    static bool HandleTestTurnIn(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() < 2 || t.size() > 3 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test turnin <char> <questId> [rewardChoice]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        Quest const* quest = sObjectMgr->GetQuestTemplate(uint32(std::strtoul(t[1].c_str(), nullptr, 10)));
+        if (!quest)
+            return Fail(handler, "no such quest");
+        uint32 reward = t.size() == 3 ? uint32(std::strtoul(t[2].c_str(), nullptr, 10)) : 0;
+        if (p->GetQuestStatus(quest->GetQuestId()) != QUEST_STATUS_COMPLETE)
+            return Fail(handler, "quest not complete");
+        if (!p->CanRewardQuest(quest, reward, true))
+            return Fail(handler, "cannot reward (bags full or wrong choice)");
+        p->RewardQuest(quest, reward, p);
+        handler->PSendSysMessage("ok turnin %s quest=%u", p->GetName().c_str(), quest->GetQuestId());
+        return true;
+    }
+
+    // .arpg test gonear <char> <entry> [range]   live state of the game objects of one entry around a character (owner
+    // 2026-12-08 "no Bad Corn"): spawned, go state, loot state, respawn in s, can the character see it.
+    static bool HandleTestGoNear(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() < 2 || t.size() > 3 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test gonear <char> <entry> [range]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        uint32 entry = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
+        float range = t.size() == 3 ? float(std::atof(t[2].c_str())) : 100.0f;
+        std::list<GameObject*> list;
+        p->GetGameObjectListWithEntryInGrid(list, entry, range);
+        time_t now = time(nullptr);
+        uint32 spawned = 0, seen = 0;
+        for (GameObject* go : list)
+        {
+            bool sp = go->isSpawned();
+            bool vis = p->CanSeeOrDetect(go);
+            spawned += sp ? 1 : 0;
+            seen += vis ? 1 : 0;
+            long respawnIn = go->GetRespawnTime() > now ? long(go->GetRespawnTime() - now) : 0;
+            handler->PSendSysMessage("go spawn=%u dist=%.1f spawned=%d state=%u loot=%u respawnIn=%ld delay=%u seen=%d",
+                go->GetDBTableGUIDLow(), p->GetDistance(go), sp ? 1 : 0, uint32(go->GetGoState()), uint32(go->getLootState()),
+                respawnIn, go->GetRespawnDelay(), vis ? 1 : 0);
+        }
+        handler->PSendSysMessage("ok gonear entry=%u found=%u spawned=%u seen=%u", entry, uint32(list.size()), spawned, seen);
+        return true;
+    }
+
     // .arpg test abandon <char> <profession>   the ".professions abandon" path for a named character.
     static bool HandleTestAbandon(ChatHandler* handler, char const* args)
     {
@@ -2268,6 +2335,70 @@ public:
         if (!Arpg::Character::AbandonProfession(p, Arpg::Character::ProfessionByName(t[1]), out))
             return Fail(handler, out);
         handler->PSendSysMessage("ok %s %s", out.c_str(), Arpg::Character::DescribeProfessions(p).c_str());
+        return true;
+    }
+
+    // .lfgsolo on|off - ArpgUI's "Solo" box on the Dungeon Finder (owner 2026-12-08). Answers "ARPGS|lfgsolo|0|1" (hidden).
+    static bool HandleMyLfgSolo(ChatHandler* handler, char const* args)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        std::vector<std::string> t = Tokens(args);
+        if (!t.empty())
+            Arpg::Dungeons::SetLfgSolo(p, t[0] == "on" || t[0] == "1");
+        handler->PSendSysMessage("ARPGS|lfgsolo|%d", Arpg::Dungeons::IsLfgSolo(p) ? 1 : 0);
+        return true;
+    }
+
+    // .lfgtank on|off - ArpgUI's Tank box for a warlock (the client never sends Tank for one). Answers "ARPGS|lfgtank|0|1".
+    static bool HandleMyLfgTank(ChatHandler* handler, char const* args)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        std::vector<std::string> t = Tokens(args);
+        if (!t.empty())
+            Arpg::Dungeons::SetLfgTank(p, t[0] == "on" || t[0] == "1");
+        handler->PSendSysMessage("ARPGS|lfgtank|%d", Arpg::Dungeons::IsLfgTank(p) ? 1 : 0);
+        return true;
+    }
+
+    // .arpg lfgsolo <char> [on|off]   the solo Dungeon Finder switch for a named character (tests, SOAP).
+    static bool HandleArpgLfgSolo(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.empty() || t.size() > 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg lfgsolo <char> [on|off]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        if (t.size() == 2)
+            Arpg::Dungeons::SetLfgSolo(p, t[1] == "on" || t[1] == "1");
+        handler->PSendSysMessage("ok lfgsolo=%d", Arpg::Dungeons::IsLfgSolo(p) ? 1 : 0);
+        return true;
+    }
+
+    // .arpg lfgtank <char> [on|off]   the warlock Tank switch for a named character (tests, SOAP).
+    static bool HandleArpgLfgTank(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.empty() || t.size() > 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg lfgtank <char> [on|off]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        if (t.size() == 2)
+            Arpg::Dungeons::SetLfgTank(p, t[1] == "on" || t[1] == "1");
+        handler->PSendSysMessage("ok lfgtank=%d", Arpg::Dungeons::IsLfgTank(p) ? 1 : 0);
+        return true;
+    }
+
+    static bool HandleMySiphonData(ChatHandler* handler, char const* /*args*/)
+    {
+        if (!Me(handler))
+            return false;
+        handler->SendSysMessage(Arpg::Character::SiphonDataLine().c_str());
         return true;
     }
 
