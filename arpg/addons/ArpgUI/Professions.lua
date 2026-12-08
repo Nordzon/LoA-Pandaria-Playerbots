@@ -1,7 +1,8 @@
 -- ArpgUI: professions panel (change m1b task 2.1). A character here can know all 11 primary professions, but the client's own
 -- spellbook tab shows only two, so the server sends the list as a hidden system line (".professions data"):
 --   "ARPGT|skill:value:max:spell;skill:value:max:spell;..."   spell = the spell that opens the profession window, 0 = none
--- Each row is a secure spell button: clicking it opens that profession's window (cannot be changed in combat).
+-- Per profession: a header (name, skill) and secure spell buttons under it - its window plus extras like Disenchant,
+-- Milling, Prospecting, Smelting (owner 2026-12-07). Buttons cannot be rearranged in combat.
 
 ArpgUIDB = ArpgUIDB or {}
 
@@ -10,8 +11,20 @@ local NAMES = {
     [773] = "Inscription", [755] = "Jewelcrafting", [165] = "Leatherworking", [186] = "Mining", [393] = "Skinning",
     [197] = "Tailoring",
 }
-local MAX_ROWS = 11
-local ROW_H = 30
+local MAX_PROFS = 11
+local MAX_ACTIONS = 40
+local HEAD_H = 22
+local ACT_H = 26
+
+-- Owner 2026-12-07: a mini menu per profession - its own window plus the extra skills (Disenchant, Milling, ...).
+-- skill line -> extra spells shown under it when the character knows them (the profession window comes from the server).
+local EXTRAS = {
+    [773] = { 51005 },   -- Inscription: Milling
+    [333] = { 13262 },   -- Enchanting: Disenchant
+    [755] = { 31252 },   -- Jewelcrafting: Prospecting
+    [186] = { 2656 },    -- Mining: Smelting (its window)
+    [185] = { 818 },     -- Cooking: Basic Campfire
+}
 
 local profs = {}
 local pending = false   -- data arrived in combat: apply when combat ends
@@ -20,9 +33,14 @@ local function Send(cmd)
     SendChatMessage(cmd, "SAY")
 end
 
+local function Knows(spellId)
+    if IsPlayerSpell then return IsPlayerSpell(spellId) end
+    return IsSpellKnown(spellId)
+end
+
 -- ---------------------------------------------------------------- window
 local frame = CreateFrame("Frame", "ArpgProfessionsFrame", UIParent)
-frame:SetSize(300, 70 + MAX_ROWS * ROW_H)
+frame:SetSize(300, 120)
 frame:SetPoint("CENTER", 220, 0)
 frame:SetFrameStrata("DIALOG")
 frame:SetBackdrop({
@@ -50,62 +68,87 @@ local empty = frame:CreateFontString(nil, "OVERLAY", "GameFontDisable")
 empty:SetPoint("TOP", 0, -60)
 empty:SetText("No professions learned yet - visit a trainer.")
 
-local rows = {}
-for i = 1, MAX_ROWS do
-    local b = CreateFrame("Button", "ArpgProfessionRow" .. i, frame, "SecureActionButtonTemplate")
-    b:SetSize(256, ROW_H - 2)
-    b:SetPoint("TOPLEFT", 22, -46 - (i - 1) * ROW_H)
+-- Headers: the profession's name and skill (not clickable).
+local heads = {}
+for i = 1, MAX_PROFS do
+    local h = CreateFrame("Frame", nil, frame)
+    h:SetSize(256, HEAD_H)
+    h.name = h:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    h.name:SetPoint("LEFT", 2, 0)
+    h.skill = h:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    h.skill:SetPoint("RIGHT", -4, 0)
+    h:Hide()
+    heads[i] = h
+end
+
+-- Actions: secure spell buttons (one per window / skill), indented under their profession.
+local acts = {}
+for i = 1, MAX_ACTIONS do
+    local b = CreateFrame("Button", "ArpgProfessionAction" .. i, frame, "SecureActionButtonTemplate")
+    b:SetSize(236, ACT_H - 2)
     b:RegisterForClicks("LeftButtonUp")
     b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     b.icon = b:CreateTexture(nil, "ARTWORK")
-    b.icon:SetSize(24, 24)
+    b.icon:SetSize(20, 20)
     b.icon:SetPoint("LEFT", 2, 0)
-    b.name = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    b.name:SetPoint("LEFT", b.icon, "RIGHT", 8, 0)
-    b.skill = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    b.skill:SetPoint("RIGHT", -4, 0)
+    b.name = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    b.name:SetPoint("LEFT", b.icon, "RIGHT", 6, 0)
     b:SetScript("OnEnter", function(self)
-        if not self.skillId then return end
+        if not self.spellName then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(NAMES[self.skillId] or ("Skill " .. self.skillId))
-        if self.spellName then
-            GameTooltip:AddLine("Click: open the profession window", 1, 1, 1)
-        else
-            GameTooltip:AddLine("Gathering: no window to open", 0.7, 0.7, 0.7)
-        end
+        GameTooltip:SetText(self.spellName)
+        GameTooltip:AddLine(self.isWindow and "Click: open the window" or "Click, then click the item", 1, 1, 1)
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     b:Hide()
-    rows[i] = b
+    acts[i] = b
 end
 
 local function Refresh()
     if InCombatLockdown() then pending = true; return end
     pending = false
-    for i = 1, MAX_ROWS do
-        local b, p = rows[i], profs[i]
-        if p then
-            local spellName, _, icon
-            if p.spell > 0 then spellName, _, icon = GetSpellInfo(p.spell) end
-            b.skillId = p.skill
-            b.spellName = spellName
-            b.icon:SetTexture(icon or "Interface\\Icons\\INV_Misc_QuestionMark")
-            b.name:SetText(NAMES[p.skill] or spellName or ("Skill " .. p.skill))
-            b.skill:SetText(p.value .. " / " .. p.max)
-            if spellName then
-                b:SetAttribute("type", "spell")
-                b:SetAttribute("spell", spellName)
-            else
-                b:SetAttribute("type", nil)
-                b:SetAttribute("spell", nil)
-            end
-            b:Show()
-        else
-            b.skillId = nil
-            b:Hide()
+    for _, h in ipairs(heads) do h:Hide() end
+    for _, b in ipairs(acts) do b:Hide(); b:SetAttribute("type", nil); b:SetAttribute("spell", nil); b.spellName = nil end
+    local y, a = -46, 0
+    for i, p in ipairs(profs) do
+        if i > MAX_PROFS then break end
+        local h = heads[i]
+        h:ClearAllPoints()
+        h:SetPoint("TOPLEFT", 22, y)
+        local craftName = p.spell > 0 and GetSpellInfo(p.spell) or nil
+        h.name:SetText(NAMES[p.skill] or craftName or ("Skill " .. p.skill))
+        h.skill:SetText(p.value .. " / " .. p.max)
+        h:Show()
+        y = y - HEAD_H
+        local list = {}
+        if p.spell > 0 then list[#list + 1] = { p.spell, true } end
+        for _, id in ipairs(EXTRAS[p.skill] or {}) do
+            if id ~= p.spell and Knows(id) then list[#list + 1] = { id, id == 2656 } end
         end
+        for _, e in ipairs(list) do
+            local name, _, icon = GetSpellInfo(e[1])
+            if name and a < MAX_ACTIONS then
+                a = a + 1
+                local b = acts[a]
+                b:ClearAllPoints()
+                b:SetPoint("TOPLEFT", 42, y)
+                b.icon:SetTexture(icon or "Interface\\Icons\\INV_Misc_QuestionMark")
+                b.name:SetText(name)
+                b.spellName = name
+                b.isWindow = e[2]
+                b:SetAttribute("type", "spell")
+                b:SetAttribute("spell", name)
+                b:Show()
+                y = y - ACT_H
+            end
+        end
+        if #list == 0 then
+            y = y - 2   -- gathering only: just the header
+        end
+        y = y - 4
     end
+    frame:SetHeight(math.max(120, -y + 24))
     if #profs == 0 then empty:Show() else empty:Hide() end
 end
 
@@ -149,7 +192,7 @@ launcher:SetScript("OnClick", function() if frame:IsShown() then frame:Hide() el
 launcher:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText("Professions")
-    GameTooltip:AddLine("Click: list your professions; click one to open it", 1, 1, 1)
+    GameTooltip:AddLine("Click: your professions with their windows and skills (Disenchant, Milling, ...)", 1, 1, 1)
     GameTooltip:Show()
 end)
 launcher:SetScript("OnLeave", function() GameTooltip:Hide() end)

@@ -27984,6 +27984,14 @@ void Player::StoreLootItem(uint8 lootSlot, Loot* loot, Object* src, AELootResult
         return;
     }
 
+    // ARPG: a quest-only drop is decided when the creature dies, so with 9 of 10 skulls every corpse of a big pull held one
+    // and looting two gave 11 (owner 2026-12-08). Once no quest still needs it, it stays on the corpse.
+    if (item->needs_quest && !HasQuestForItem(item->itemid))
+    {
+        SendEquipError(EQUIP_ERR_ITEM_MAX_COUNT, nullptr, nullptr, item->itemid);
+        return;
+    }
+
     ItemPosCountVec dest;
     InventoryResult msg = CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, item->itemid, item->count);
     if (msg == EQUIP_ERR_OK)

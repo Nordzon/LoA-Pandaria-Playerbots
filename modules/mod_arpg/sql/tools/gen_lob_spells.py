@@ -80,7 +80,7 @@ def misc_of(spell_id):
     return misc_by_id[spell_by_id[spell_id][24]]
 
 
-def emit(sid, name, desc, tooltip, misc_changes, effects, comment, class_options=0, interrupts=0):
+def emit(sid, name, desc, tooltip, misc_changes, effects, comment, class_options=0, interrupts=0, aura_options=0):
     """misc_changes: {field: value} on the template SpellMisc row; effects: [(effect, aura, amount, amplitude, target)]."""
     ids.append(sid)
     srow = list(tpl_spell)
@@ -90,6 +90,7 @@ def emit(sid, name, desc, tooltip, misc_changes, effects, comment, class_options
         srow[k] = 0
     srow[14] = class_options          # SpellClassOptions row: spell family (+ masks) - m20b override of Drain Life
     srow[17] = interrupts             # SpellInterrupts row (moving / damage cancel a cast) - Summon Bodyguard
+    srow[10] = aura_options           # SpellAuraOptions row (stack count shown on the debuff) - Demonic Siphon DoT
     client['spell'].append({'row': srow, 'name': name, 'rank': '', 'desc': desc, 'tooltip': tooltip})
     mrow = list(tpl_misc)
     mrow[0] = sid
@@ -121,7 +122,7 @@ def emit(sid, name, desc, tooltip, misc_changes, effects, comment, class_options
     sql.append("DELETE FROM `spell_dbc` WHERE `Id` = %d;" % sid)
     sql.append("INSERT INTO `spell_dbc` (`Id`, `SpellAuraOptionsId`, `SpellCastingRequirementsId`, `SpellCategoriesId`, "
                "`SpellClassOptionsId`, `SpellEquippedItemsId`, `SpellLevelsId`, `SpellTargetRestrictionsId`, `SpellInterruptsId`, "
-               "`SpellMiscId`, `Comment`) VALUES (%d, 0, 0, 0, %d, 0, 0, 0, %d, %d, %s);" % (sid, class_options, interrupts, sid, sql_str('mod_arpg Lob: ' + comment)))
+               "`SpellMiscId`, `Comment`) VALUES (%d, %d, 0, 0, %d, 0, 0, 0, %d, %d, %s);" % (sid, aura_options, class_options, interrupts, sid, sql_str('mod_arpg Lob: ' + comment)))
     sql.append("DELETE FROM `spellmisc_dbc` WHERE `Id` = %d;" % sid)
     sql.append("INSERT INTO `spellmisc_dbc` (`Id`, `Attributes`, `AttributesEx`, `AttributesEx2`, `AttributesEx3`, `AttributesEx4`, "
                "`AttributesEx5`, `AttributesEx6`, `AttributesEx7`, `AttributesEx8`, `AttributesEx9`, `AttributesEx10`, `AttributesEx11`, "
@@ -211,7 +212,8 @@ DUMMY_AURA_ID = 4
 DURATION_18S = 85
 emit(910174, 'Demonic Siphon', 'Drained by Demonic Siphon.', 'Taking Shadow damage every 3 sec.',
      {18: DURATION_18S, 19: RANGE_ANYWHERE, 23: misc_of(689)[23], 25: SHADOW},
-     [(EFFECT_APPLY_AURA, DUMMY_AURA_ID, 0, 0, TARGET_UNIT_TARGET_ENEMY)], 'Demonic Siphon damage over time (m20b)')
+     [(EFFECT_APPLY_AURA, DUMMY_AURA_ID, 0, 0, TARGET_UNIT_TARGET_ENEMY)], 'Demonic Siphon damage over time (m20b)',
+     aura_options=5961)   # owner 2026-12-07: show the stacks (1-5): a SpellAuraOptions row with 5 stacks, nothing else
 
 # Summon Bodyguard 910146 (m17-vows Bodyguard, owner 2026-12-06): the Vow's skill to bring a dead Bodyguard back - an 8 s cast
 # (moving / damage cancel it like Shadow Bolt: its SpellInterrupts row 90), no cost; the server checks the Vow and does the

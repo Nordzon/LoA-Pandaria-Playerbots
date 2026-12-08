@@ -25,7 +25,7 @@
 > .arpg test potion Arpgtest 6149
 ? drink item=6149 ok=1 heal=0 expect=0 match=yes .* power=[1-9]
 > .arpg test events Arpgtest
-? potion drink item=6149 pct=25 heal=0 power=\d+ amount=[1-9]
+? potion drink item=6149 pct=28 heal=0 power=\d+ amount=[1-9]
 
 # Drops: a Champion (tier 3; its 50% forced to 100) drops a tier-3 potion of some kind.
 > .arpg config set Arpg.Potion.DropMult 100

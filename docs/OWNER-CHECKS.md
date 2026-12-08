@@ -24,7 +24,13 @@ Swear **Bodyguard** at the companion's Vows page (any class, slot 1 from level 2
   30% of your resource; moving cancels it). Give up the Vow: it goes.
 - Warlock tank (Nordrak): **Demonic Siphon** now costs 60 Fury, hits for 20% at once and drains the rest over 18 s (debuff
   'Demonic Siphon' on the enemy, up to 5 stacks); the ticks heal you. New tooltip.
-- Potions: Super / Runic Healing and Mana Potions (and Discolored) now heal 25% like the rest.
+- Potions: a ladder now - Minor 20%, Lesser 22, plain 25, Greater 28, Superior 30, Major 32, Super 35, Runic 36, Mythical 38,
+  Master 40% (healing and mana alike); tooltips say so.
+- Demonic Siphon's debuff shows its stack number (1-5).
+- Professions panel (T button / `/prof`): a section per profession with its window and extras (Milling, Disenchant,
+  Prospecting, Smelting, Basic Campfire).
+- Quest items: with 9 of 10 skulls, loot two corpses of a big pull - you get the 10th, the other skull stays on its corpse
+  ("You can't carry any more of those items"). The loot companion leaves it too.
 - Tuning (live, no restart): `.arpg config set Arpg.Vow.BodyguardHealthPct 100` / `BodyguardDamagePct` / `BodyguardTauntCdMs` ...
 > Result:
 
