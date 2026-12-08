@@ -1,0 +1,228 @@
+"""Quest audit (change q4-pandaria-quests, owner 2026-12-09: "look for quests and scripts we're missing, mostly Pandaria").
+Reads the world DB and the server DBCs; changes nothing. For every quest of the chosen zones (QuestSortID) it checks that
+  - someone can start it: a spawned creature / object starter, or an item that starts it;
+  - someone can end it: a spawned creature / object ender (or auto-complete flags);
+  - every objective can be reached:
+      monster (type 0): the creature, or one giving kill credit for it, is spawned / summoned (spell, SmartAI, summon group,
+                        vehicle accessory) - or a spell gives the credit and that spell has a source;
+      item (type 1):    a loot table, a spell that creates it, a vendor, the quest's own source item, or an item container;
+      object (type 2):  spawned or summoned.
+Writes docs/PANDARIA-QUEST-AUDIT.md (default) - one line per problem, grouped by zone.
+Run: py -I modules/mod_arpg/sql/tools/audit_quests.py [--zones 5785,5805,...] [--out path]
+"""
+import collections
+import os
+import struct
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..', '..'))
+MYSQL = r'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe'
+CNF = os.path.join(ROOT, 'arpg', 'scripts', 'mysql.local.cnf')
+DBC = r'D:\WoWMoPProject\ServerData\data\dbc'
+PANDARIA = {5736: 'The Wandering Isle', 5785: 'The Jade Forest', 5805: 'Valley of the Four Winds', 5840: 'Vale of Eternal Blossoms',
+            5841: 'Kun-Lai Summit', 5842: 'Townlong Steppes', 6134: 'Krasarang Wilds', 6138: 'Dread Wastes',
+            6006: 'The Veiled Stair', 5981: 'Shrine (5981)', 6081: 'Peak of Serenity', 6507: 'Isle of Thunder',
+            6661: 'Isle of Giants', 6757: 'Timeless Isle'}
+
+
+def q(sql):
+    out = subprocess.run([MYSQL, '--defaults-extra-file=' + CNF, '-D', 'world', '-B', '-N', '-e', sql],
+                         capture_output=True, text=True, check=True, encoding='utf-8', errors='replace').stdout
+    return [line.split('\t') for line in out.splitlines() if line]
+
+
+def ints(sql):
+    return {int(r[0]) for r in q(sql) if r[0] not in ('NULL', '')}
+
+
+def read(name):
+    d = open(os.path.join(DBC, name), 'rb').read()
+    magic, n, f, sz, ssz = struct.unpack('<4s4I', d[:20])
+    return [struct.unpack_from('<%dI' % f, d, 20 + i * sz) for i in range(n)]
+
+
+def main():
+    zones = PANDARIA
+    out_path = os.path.join(ROOT, 'docs', 'PANDARIA-QUEST-AUDIT.md')
+    args = sys.argv[1:]
+    if '--zones' in args:
+        ids = [int(x) for x in args[args.index('--zones') + 1].split(',')]
+        zones = {z: PANDARIA.get(z, 'zone %d' % z) for z in ids}
+    if '--out' in args:
+        out_path = args[args.index('--out') + 1]
+
+    # --- spells (SpellEffect: 2 effect, 13 misc, 11 item type, 23 trigger, 27 spell id)
+    summons_creature, summons_go, credit_spells, creates_item, triggers = set(), set(), collections.defaultdict(set), set(), {}
+    quest_start_spells, quest_done_spells = collections.defaultdict(set), collections.defaultdict(set)
+    for e in read('SpellEffect.dbc'):
+        eff, misc, spell = e[2], e[13], e[27]
+        if eff in (28, 56, 41, 42, 112) and misc:
+            summons_creature.add(misc)
+        elif eff in (76, 104, 105, 106, 107, 50) and misc:
+            summons_go.add(misc)
+        elif eff in (90, 134) and misc:
+            credit_spells[misc].add(spell)
+        elif eff in (24, 157, 66) and e[11]:
+            creates_item.add(e[11])
+        if eff == 150 and misc:
+            quest_start_spells[misc].add(spell)
+        if eff == 16 and misc:
+            quest_done_spells[misc].add(spell)
+        if eff in (64, 142) and e[23]:
+            triggers.setdefault(e[23], set()).add(spell)
+
+    # --- what is spawned / summoned
+    spawned_c = ints("SELECT DISTINCT id FROM creature")
+    spawned_g = ints("SELECT DISTINCT id FROM gameobject")
+    smart_summon_c = ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 12")
+    smart_summon_g = ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 50")
+    group_summon = ints("SELECT DISTINCT entry FROM creature_summon_groups WHERE summonType = 0") | \
+        ints("SELECT DISTINCT entry FROM creature_summon_groups WHERE summonType <> 1")
+    accessory = ints("SELECT DISTINCT accessory_entry FROM vehicle_template_accessory") | \
+        ints("SELECT DISTINCT accessory_entry FROM vehicle_accessory")
+    reachable_c = spawned_c | smart_summon_c | group_summon | accessory | summons_creature
+    reachable_g = spawned_g | smart_summon_g | summons_go
+    credit_from = collections.defaultdict(set)   # objective creature -> creatures giving credit for it
+    for r in q("SELECT entry, KillCredit1, KillCredit2 FROM creature_template WHERE KillCredit1 > 0 OR KillCredit2 > 0"):
+        for k in r[1:]:
+            if int(k):
+                credit_from[int(k)].add(int(r[0]))
+    scripted_c = ints("SELECT entry FROM creature_template WHERE ScriptName <> '' OR AIName <> ''")
+
+    # --- spell sources: items, objects, SmartAI casts, spell scripts, creature spells, area triggers, other spells
+    spell_src = ints("SELECT spellid_1 FROM item_template") | ints("SELECT spellid_2 FROM item_template") | \
+        ints("SELECT spellid_3 FROM item_template") | ints("SELECT spellid_4 FROM item_template") | \
+        ints("SELECT spellid_5 FROM item_template") | ints("SELECT action_param1 FROM smart_scripts WHERE action_type IN (11, 85, 86, 134)") | \
+        ints("SELECT ABS(spell_id) FROM spell_script_names") | ints("SELECT data0 FROM gameobject_template WHERE type = 22") | \
+        ints("SELECT data10 FROM gameobject_template WHERE type = 10") | ints("SELECT spell_id FROM npc_spellclick_spells") | \
+        ints("SELECT spell1 FROM creature_template") | ints("SELECT spell2 FROM creature_template") | \
+        ints("SELECT spell3 FROM creature_template") | ints("SELECT spell4 FROM creature_template") | \
+        ints("SELECT RewardSpell FROM quest_template") | ints("SELECT RewardDisplaySpell FROM quest_template")
+    for t, parents in triggers.items():
+        if parents & spell_src:
+            spell_src.add(t)
+
+    # --- item sources
+    item_src = set()
+    for table in ('creature_loot_template', 'gameobject_loot_template', 'item_loot_template', 'reference_loot_template',
+                  'pickpocketing_loot_template', 'skinning_loot_template', 'fishing_loot_template', 'disenchant_loot_template',
+                  'prospecting_loot_template', 'milling_loot_template', 'spell_loot_template'):
+        item_src |= ints("SELECT DISTINCT item FROM %s" % table)
+    item_src |= ints("SELECT DISTINCT item FROM npc_vendor") | ints("SELECT StartItem FROM quest_template") | creates_item
+    item_src |= ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 56")   # ADD_ITEM
+
+    # --- quest ids named in C++ scripts (core + module): a quest started / ended there is "scripted", not missing
+    import re
+    cpp_ids = set()
+    for base in (os.path.join(ROOT, 'src', 'server', 'scripts'), os.path.join(ROOT, 'modules')):
+        for dirpath, _, files in os.walk(base):
+            for fn in files:
+                if fn.endswith(('.cpp', '.h')):
+                    try:
+                        text = open(os.path.join(dirpath, fn), encoding='utf-8', errors='replace').read()
+                    except OSError:
+                        continue
+                    cpp_ids.update(int(x) for x in re.findall(r'(\d{4,6})', text))
+    smart_quest = ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type IN (7, 15, 26)")   # ADD_QUEST, AREAEXPLOREDOREVENTHAPPENS, CALL_GROUPEVENTHAPPENS
+
+    # --- quests
+    zl = ','.join(str(z) for z in zones)
+    quests = {int(r[0]): (int(r[1]), r[2], int(r[3])) for r in
+              q("SELECT ID, QuestSortID, LogTitle, Flags FROM quest_template WHERE QuestSortID IN (%s)" % zl)}
+    # Not real quests: tracking / unavailable flags, Blizzard's placeholder titles.
+    skip_words = ('FLAG', 'NOT USED', '[DNT]', 'Reward Summary', 'Tracking', 'DEPRECATED', 'UNUSED', 'Test ', 'TEST')
+    quests = {k: v for k, v in quests.items() if not (v[2] & 0x400 or v[2] & 0x4000 or any(w in v[1] for w in skip_words))}
+    disabled = ints("SELECT entry FROM disables WHERE sourceType = 1")
+    c_start = collections.defaultdict(set)
+    for r in q("SELECT quest, id FROM creature_queststarter"):
+        c_start[int(r[0])].add(int(r[1]))
+    g_start = collections.defaultdict(set)
+    for r in q("SELECT quest, id FROM gameobject_queststarter"):
+        g_start[int(r[0])].add(int(r[1]))
+    i_start = collections.defaultdict(set)
+    for r in q("SELECT startquest, entry FROM item_template WHERE startquest > 0"):
+        i_start[int(r[0])].add(int(r[1]))
+    c_end = collections.defaultdict(set)
+    for r in q("SELECT quest, id FROM creature_questender"):
+        c_end[int(r[0])].add(int(r[1]))
+    g_end = collections.defaultdict(set)
+    for r in q("SELECT quest, id FROM gameobject_questender"):
+        g_end[int(r[0])].add(int(r[1]))
+    objectives = collections.defaultdict(list)
+    for r in q("SELECT QuestID, type, objectId, amount, description FROM quest_objective"):
+        objectives[int(r[0])].append((int(r[1]), int(r[2]), int(r[3]), r[4] if len(r) > 4 else ''))
+    cname = {int(r[0]): r[1] for r in q("SELECT entry, name FROM creature_template")}
+    gname = {int(r[0]): r[1] for r in q("SELECT entry, name FROM gameobject_template")}
+    iname = {int(r[0]): r[1] for r in q("SELECT entry, name FROM item_template")}
+
+    problems = collections.defaultdict(list)   # zone -> lines
+    counts = collections.Counter()
+    for qid, (zone, title, flags) in sorted(quests.items()):
+        if qid in disabled:
+            continue
+        issues = []
+        starters = c_start[qid] | g_start[qid] | i_start[qid]
+        by_spell = bool(quest_start_spells.get(qid, set()) & spell_src)
+        scripted = qid in cpp_ids or qid in smart_quest
+        if not (c_start[qid] & reachable_c or g_start[qid] & reachable_g or i_start[qid] or by_spell or (scripted and not starters)):
+            issues.append('no starter in the world' + (' (starters %s)' % ', '.join(
+                cname.get(s, gname.get(s, str(s))) + ' %d' % s for s in sorted(starters)) if starters else ' (none listed)'))
+            counts['starter'] += 1
+        enders = c_end[qid] | g_end[qid]
+        if not (c_end[qid] & reachable_c or g_end[qid] & reachable_g) and not (flags & 0x10000) and not (scripted and not enders):   # AUTO_COMPLETE
+            issues.append('no ender in the world' + (' (enders %s)' % ', '.join(
+                cname.get(s, gname.get(s, str(s))) + ' %d' % s for s in sorted(enders)) if enders else ' (none listed)'))
+            counts['ender'] += 1
+        for typ, obj, amount, desc in objectives[qid]:
+            if typ == 0:
+                if obj in reachable_c or credit_from[obj] & reachable_c:
+                    continue
+                spells = credit_spells.get(obj, set())
+                if spells & spell_src:
+                    continue
+                if spells:
+                    issues.append('kill credit %s %d only from spell %s with no source (needs a script)' % (
+                        cname.get(obj, '?'), obj, ', '.join(str(s) for s in sorted(spells))))
+                    counts['credit_spell'] += 1
+                else:
+                    issues.append('monster %s %d: not spawned, no credit source%s' % (
+                        cname.get(obj, '?'), obj, ' (has script)' if obj in scripted_c else ''))
+                    counts['monster'] += 1
+            elif typ == 1:
+                if obj not in item_src:
+                    issues.append('item %s %d: no source (loot / spell / vendor)' % (iname.get(obj, '?'), obj))
+                    counts['item'] += 1
+            elif typ == 2:
+                if obj not in reachable_g:
+                    issues.append('object %s %d: not spawned / summoned' % (gname.get(obj, '?'), obj))
+                    counts['object'] += 1
+        if issues:
+            problems[zone].append((qid, title, issues))
+
+    lines = ['# Pandaria quest audit', '',
+             'Generated by `modules/mod_arpg/sql/tools/audit_quests.py` (change q4-pandaria-quests). Database only: a quest listed '
+             'here cannot be started, finished or handed in with the data as it is (scripts in C++ are not read, so some '
+             '"needs a script" lines may already work in game).', '',
+             '| Problem | Count |', '| --- | --- |']
+    for k, label in (('starter', 'no quest giver in the world'), ('ender', 'no hand-in in the world'),
+                     ('monster', 'objective monster missing'), ('credit_spell', 'credit only from an unsourced spell'),
+                     ('item', 'objective item without source'), ('object', 'objective object missing')):
+        lines.append('| %s | %d |' % (label, counts[k]))
+    total = sum(len(v) for v in problems.values())
+    lines += ['', '%d of %d quests have at least one problem.' % (total, len(quests)), '']
+    for zone in sorted(problems, key=lambda z: zones.get(z, str(z))):
+        lines.append('## %s (%d)' % (zones.get(zone, zone), len(problems[zone])))
+        lines.append('')
+        for qid, title, issues in problems[zone]:
+            lines.append('- **%d %s**: %s' % (qid, title, '; '.join(issues)))
+        lines.append('')
+    open(out_path, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines))
+    print('quests %d, with problems %d -> %s' % (len(quests), total, out_path))
+    for k, v in counts.items():
+        print(' ', k, v)
+
+
+if __name__ == '__main__':
+    main()

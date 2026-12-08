@@ -1,0 +1,7 @@
+- [x] 1. Audit tool + first report (docs/PANDARIA-QUEST-AUDIT.md): 485 of 1633 Pandaria quests with a problem
+- [ ] 2. Upstream merge (update-upstream.ps1), tests green, re-run audit
+- [ ] 3. TDB (TrinityCore retail world DB) as a reference: starters / enders for quests without any here
+- [ ] 4. Spawns of objective creatures / objects missing here (from TDB), Pandaria maps 870 / 860 only
+- [ ] 5. Credit spells without a source: list, script the most common patterns
+- [ ] 6. GM test for a sample of fixed quests (starter present, ender present), full run green, commit
+- [ ] 7. Wrap-up: audit before/after numbers in PROGRESS + OWNER-CHECKS (quests to try)
