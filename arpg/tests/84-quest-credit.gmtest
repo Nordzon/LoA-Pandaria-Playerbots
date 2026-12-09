@@ -52,3 +52,10 @@
 ? ok questcredit spell=125923 credit=0 cast=0 near=0 bound=1 status=3
 > .arpg test questcredit Arpgtest 31319 drop
 ? ok questcredit drop quest=31319 status=0
+# pass 4: Tongue of Ba-Shon (118927) gives the 30795 Staying Connected credit.
+> .arpg test questcredit Arpgtest 30795 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 30795 118927
+? ok questcredit spell=118927 credit=61166 cast=0 bound=1 status=[13]
+> .arpg test questcredit Arpgtest 30795 drop
+? ok questcredit drop quest=30795 status=0

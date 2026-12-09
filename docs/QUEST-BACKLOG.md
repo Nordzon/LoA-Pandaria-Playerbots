@@ -19,21 +19,13 @@ Status: **parked** (not started) · **research** (someone is finding out how it 
 | Quest | Title | Status | Why it is hard / next step |
 | --- | --- | --- | --- |
 | 30800 | Stealing Their Thunder King | parked | object 211968 (Top Fragment of Lei Shen's Tablet) has no spawn. Wowhead only has dungeon-floor pins, which the pin tool can't convert. Next: read the coordinates from a floor map or a TrinityCore spawn. |
-| 31022 | Kypari Zar | parked | credit 63286 / 63287 (altar, defense event) are not spawned. Next: find out what the event is (Wowhead guide) and script it. |
-| 30240, 30242 | Survival Ring: Flame / Blades | parked | credit spells 112877 / 127387 have no source (an arena event). Next: research the event. |
 | 31291 | Uncovering the Past | parked | 36 artifact spells give credit 64198, none with a source. Probably archaeology finds. Next: check whether our archaeology fires those spells. |
 | 30052 | Weed War | parked | pull 100 weeds in Gai Lan's field (57385): "Weed War" summon spells 108158-108205 (Nasty / Ugly weeds 57306-57308, Tiny Weed object 210056), Step on Weed 108197 -> 57358. Next: who casts the summon spells (Weed War aura 108219). |
-| 29725 | SI:7 Report: Fire From the Sky | parked | flashback: the player scouts three shrines as Sully (credit spells 103531-103533, 103722, no caster). Next: find the debriefing mechanics (vehicle / phase / area triggers). |
 | 29898 | Sacred Waters | parked | "collect water from the four Sacred Bowls in the Den of Sorrow": bowl objects not in our DB, no Wowhead pins. Next: find the bowl object ids. |
 | 29930 | What's Mined Is Yours | parked | ride the Jade Cart (56508) with Hao back to Emperor's Omen: vehicle escort with a path. |
-| 29967 | Boom Goes the Doonamite! | parked | Rivett Clutchpop (56525) hands out Methane Grenades to fight a Jinyu wave; credit spell 106482 has no caster, grenade item unknown. |
-| 30921, 30925 | The Motives of the Mantid, Niuzao's Price | parked | Tai Ho (61482) follows and searches mantid bodies for clues / statuette pieces (credits 61400-61403, 61673-61676). Needs a follower script. |
-| 30930 | Pick a Yak | parked | Yak Lasso (120084) on a Wild Townlong Yak (61635), fight it, a "suitable" yak gives 61664. Needs the temperament script. |
 | 30317 | Water, Water Everywhere | parked | borrow a kite from Wing Nga and water 35 Dusty Spots (59574) from the air: vehicle quest. |
-| 30795 | Staying Connected | parked | The Tongue of Ba-Shon (118927) summons Cho's spirit 61297 in the Valley of Emperors; credit 61166 comes from that scene. |
 | 31077 | Evie Stormstout | partly | pass 1: talking to Chen gives both credits. The retail eulogy scene (Evie's spirit 62965) is not played. |
 | 31130 | A Visit with Lorewalker Cho | parked | chores at Cho's house: multi-stage phased scenes (Tree Being Trimmed 123305, 4 painting variants 123348-123352 / 123919-123921, Throw Bird Seed 123949, Ping Cho 123319-123328). Needs a scene script; the finish spells 123307 / 123371 / 123946 give the credits. |
-| 31186 | Dog Food | parked | the Dog (63955) eats Rockshell Snapclaw remains (credit 125022). Needs a pet-follow + eat script. |
 | 31190 | The Mariner's Revenge | parked | Leviathan weak points 64222/64228/64229 not spawned: a vehicle/boss event. |
 | 31211, 31216 | The Poisoned Mind, Dark Skies | parked | Kunchong 63625 kill credit (a vehicle the player drives, about 200 mantid). |
 | 31277 | Surprise Attack! | parked | Shado-Pan finale battle at Niuzao Temple (credits 63911, 63920): a full event. |
@@ -75,6 +67,14 @@ Wowhead: "no longer available within the game". Not worth fixing. The audit stil
 
 | Quest | Title | Fixed | How |
 | --- | --- | --- | --- |
+| 30921, 30925 | The Motives of the Mantid, Niuzao's Price | 2026-12-09 q4 pass 4 (simplified) | no Tai Ho follower: each mantid kill rolls every clue / statuette piece at 35% |
+| 30240, 30242 | Survival Ring: Flame / Blades | 2026-12-09 q4 pass 4 (simplified) | no hazards: entering the ring (near controller 58953) gives the credit |
+| 31022 | Kypari Zar | 2026-12-09 q4 pass 4 (simplified) | using the Sonar Tower gives both credits (no Korven defense event) |
+| 31186 | Dog Food | 2026-12-09 q4 pass 4 (simplified) | killing a Rockshell Snapclaw = Dog Fed; 14 Snapclaws spawned |
+| 29967 | Boom Goes the Doonamite! | 2026-12-09 q4 pass 4 (simplified) | killing Riverstride Jinyu counts as the attackers (no wave event) |
+| 29725 | SI:7 Report: Fire From the Sky | 2026-12-09 q4 pass 4 (simplified) | talking to Sully gives the four credits (no flashback) |
+| 30930 | Pick a Yak | 2026-12-09 q4 pass 4 (simplified) | Yak Lasso within 15 yd of a Wild Townlong Yak gives the credit (no fight) |
+| 30795 | Staying Connected | 2026-12-09 q4 pass 4 (simplified) | using the Tongue of Ba-Shon gives the credit |
 | 31127, 31128, 31220, 31221 | The Challenger's Ring (Chao, Lao-Chin, Nurong, Tenwu) | 2026-12-09 q4 pass 3 | gossip "I challenge you!" on the garrison fighter -> challenge credit, fight, yields at 15% -> defeat credit |
 | 32722, 32724 | Forge Ahead! | 2026-12-09 q4 pass 3 | giver link (Wowhead: Scout Captain Elsia / Daelin) |
 | 33161 | A Timeless Tour | 2026-12-09 q4 pass 2 | entering each of the 6 areas gives its credit (arpg_quest_area_credit) |

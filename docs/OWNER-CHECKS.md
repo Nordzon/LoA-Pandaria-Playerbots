@@ -16,6 +16,17 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BN. New 2026-12-09 evening - quest pass 4: simplified scripted quests (after the 16:31 rebuild)
+These quests needed retail scripts we don't have. Each now has a simpler route. Tell me if one feels too cheap.
+- **30921 The Motives of the Mantid / 30925 Niuzao's Price** (Townlong, Tai Ho / Ogo): kill mantid in Kri'vess / the Sra'thik
+  Incursion. Each kill has a 35% chance per clue or statuette piece, so about 6-8 kills. Tai Ho does not follow you.
+- **30240 / 30242 Survival Ring** (Kun-Lai, Yumi Goldenpaw): step into the ring of posts east of Yumi. That completes it (no
+  flames or blades).
+- **31022 Kypari Zar** (Dread Wastes): click the Sonar Tower. Both objectives complete (no Korven defense event).
+- **31186 Dog Food** (Dread Wastes): kill Rockshell Snapclaws. 14 new ones are spawned under water: check they sit on the seabed.
+- **29967 Boom Goes the Doonamite!**: kill Riverstride Jinyu. **29725 SI:7 Report**: talk to Sully.
+  **30930 Pick a Yak**: lasso a Wild Townlong Yak. **30795 Staying Connected**: use the Tongue of Ba-Shon.
+
 ## BM. New 2026-12-09 afternoon - quest pass 3 (after the 15:06 rebuild)
 - **The Challenger's Ring** (Townlong Steppes, Shado-Pan Garrison, quests from Master Snowdrift, level 90): talk to Chao the
   Voice / Lao-Chin / Hawkmaster Nurong / Tenwu standing in the garrison -> "I challenge you!" -> they attack; at 15% health they

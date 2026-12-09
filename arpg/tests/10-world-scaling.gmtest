@@ -89,7 +89,8 @@
 > .arpg test respawn Arpgtest 308244
 ? ok respawn spawn=308244
 > .arpg scale probe Arpgtest 308244
-? scaled=none
+# template 13-14 rolls its level; the probe may report it "scaled" to its own level - never below it
+? original=(\d+) scaled=(none|\1)\b
 
 # --- Bot lock (task 3.4): a creature fighting someone who is not a real player (a bot; here a summoned stand-in) keeps its
 # level when the player's level changes; once out of combat it scales again.

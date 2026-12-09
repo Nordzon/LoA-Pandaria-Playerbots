@@ -102,6 +102,7 @@ def main():
         ints("SELECT spell1 FROM creature_template") | ints("SELECT spell2 FROM creature_template") | \
         ints("SELECT spell3 FROM creature_template") | ints("SELECT spell4 FROM creature_template") | \
         ints("SELECT RewardSpell FROM quest_template") | ints("SELECT RewardDisplaySpell FROM quest_template")
+    spell_src |= {r[5] for r in read('ResearchProject.dbc')}   # archaeology: solving a project casts its spell (31291)
     for t, parents in triggers.items():
         if parents & spell_src:
             spell_src.add(t)
