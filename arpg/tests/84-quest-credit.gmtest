@@ -21,3 +21,34 @@
 ? error: questcredit no row for spell 133 bound=0
 > .arpg test questcredit Arpgtest 31004 drop
 ? ok questcredit drop quest=31004 status=0
+# pass 2: "explore" area credit (arpg_quest_area_credit) - A Timeless Tour 33161 needs 6 areas: 1 area -> still incomplete.
+> .arpg test questcredit Arpgtest 33161 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 33161 area6773
+? ok questcredit area=6773 given=1 status=3
+> .arpg test questcredit Arpgtest 33161 area1
+? error: questcredit no row for area 1
+> .arpg test questcredit Arpgtest 33161 drop
+? ok questcredit drop quest=33161 status=0
+# pass 2: fly-through credit (arpg_quest_pass_credit) - next to Race Flag 58484: one credit, and only once.
+> .arpg test setup Arpgtest 90 sky-race-flag
+? ok .*\(online\)
+> .arpg test questcredit Arpgtest 30187 drop
+? ok questcredit drop
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test questcredit Arpgtest 30187 pass
+? ok questcredit pass given=[01] status=3
+> .arpg test events Arpgtest
+*20 quest pass credit entry=58484 credit=58438
+> .arpg test questcredit Arpgtest 30187 pass
+? ok questcredit pass given=0 status=3
+> .arpg test questcredit Arpgtest 30187 drop
+? ok questcredit drop quest=30187 status=0
+# pass 2: spell used near NPCs (arpg_quest_spell_near_credit) - Cho's Fireworks far from Taylor / Mishka / Sully: no credit.
+> .arpg test questcredit Arpgtest 31319 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 31319 125923
+? ok questcredit spell=125923 credit=0 cast=0 near=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 31319 drop
+? ok questcredit drop quest=31319 status=0

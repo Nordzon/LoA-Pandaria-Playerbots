@@ -73,6 +73,7 @@
 #include "GameObject.h"
 #include "LootMgr.h"
 #include "Map.h"
+#include "MapManager.h"
 #include <algorithm>
 #include "Chat.h"
 #include "Creature.h"
@@ -253,6 +254,7 @@ public:
             { "sheet",   &HandleTestSheet,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "turnin",  &HandleTestTurnIn,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questcredit", &HandleTestQuestCredit, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "height",   &HandleTestHeight,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "profshop", &HandleTestProfShop, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "setskill", &HandleTestSetSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "ahpreview", &HandleTestAhPreview, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -2320,7 +2322,7 @@ public:
     {
         std::vector<std::string> t = Tokens(args);
         if (t.size() != 3 || !IsNameLike(t[0]))
-            return Fail(handler, "usage: .arpg test questcredit <char> <questId> <spellId>|drop");
+            return Fail(handler, "usage: .arpg test questcredit <char> <questId> <spellId>|area<areaId>|pass|drop");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
@@ -2341,6 +2343,26 @@ public:
             handler->PSendSysMessage("ok questcredit drop quest=%u status=%u", quest->GetQuestId(), uint32(p->GetQuestStatus(quest->GetQuestId())));
             return true;
         }
+        if (t[2] == "pass")
+        {
+            // One pass-by check right now (arpg_quest_pass_credit): spawns in range give their credit once.
+            if (p->GetQuestStatus(quest->GetQuestId()) == QUEST_STATUS_NONE)
+                p->AddQuestAndCheckCompletion(quest, nullptr);
+            unsigned given = Arpg::World::CheckQuestPassCredit(p);
+            handler->PSendSysMessage("ok questcredit pass given=%u status=%u", given, uint32(p->GetQuestStatus(quest->GetQuestId())));
+            return true;
+        }
+        if (t[2].rfind("area", 0) == 0)
+        {
+            // "area<id>": as if the character had just entered that area (arpg_quest_area_credit).
+            if (p->GetQuestStatus(quest->GetQuestId()) == QUEST_STATUS_NONE)
+                p->AddQuestAndCheckCompletion(quest, nullptr);
+            std::string out;
+            bool ok = Arpg::World::ApplyAreaCredit(p, uint32(std::strtoul(t[2].c_str() + 4, nullptr, 10)), out);
+            handler->PSendSysMessage("%s questcredit %s status=%u", ok ? "ok" : "error:", out.c_str(),
+                uint32(p->GetQuestStatus(quest->GetQuestId())));
+            return true;
+        }
         uint32 spellId = uint32(std::strtoul(t[2].c_str(), nullptr, 10));
         bool bound = false;
         SpellScriptsBounds b = sObjectMgr->GetSpellScriptsBounds(spellId);
@@ -2353,6 +2375,27 @@ public:
         bool ok = Arpg::World::ApplyQuestCredit(p, spellId, out);
         handler->PSendSysMessage("%s questcredit %s bound=%d status=%u", ok ? "ok" : "error:", out.c_str(), bound ? 1 : 0,
             uint32(p->GetQuestStatus(quest->GetQuestId())));
+        return true;
+    }
+
+    // .arpg test height <map> <x> <y> [fromZ]   ground height (terrain + buildings) below fromZ (default 1000): z for spawns
+    // placed from Wowhead pins (fix-quests). Loads the grid of the base map if needed.
+    static bool HandleTestHeight(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() < 3 || t.size() > 4)
+            return Fail(handler, "usage: .arpg test height <map> <x> <y> [fromZ]");
+        uint32 mapId = uint32(std::strtoul(t[0].c_str(), nullptr, 10));
+        float x = std::strtof(t[1].c_str(), nullptr), y = std::strtof(t[2].c_str(), nullptr);
+        float from = t.size() == 4 ? std::strtof(t[3].c_str(), nullptr) : 1000.0f;
+        Map* map = sMapMgr->CreateBaseMap(mapId);
+        if (!map || map->Instanceable())
+            return Fail(handler, "not a continent map");
+        map->LoadGrid(x, y);
+        float ground = map->GetHeight(x, y, from, true, from + 1000.0f);
+        float terrain = map->GetHeight(x, y, from, false, from + 1000.0f);
+        handler->PSendSysMessage("ok height map=%u x=%.2f y=%.2f z=%.2f terrain=%.2f area=%u", mapId, x, y, ground, terrain,
+            map->GetAreaId(PHASEMASK_NORMAL, x, y, ground));
         return true;
     }
 

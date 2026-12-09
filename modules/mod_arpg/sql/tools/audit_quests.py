@@ -130,6 +130,9 @@ def main():
     smart_credit = ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 33")   # CALL_KILLEDMONSTER
     smart_credit |= ints("SELECT credit_entry FROM arpg_quest_spell_credit")   # q4: dummy quest spells (World/QuestCredit.cpp)
     smart_credit |= ints("SELECT plant_credit FROM arpg_farm_crop")   # q5: planting a crop (World/Farm.cpp)
+    smart_credit |= ints("SELECT credit_entry FROM arpg_quest_area_credit")   # pass 2: entering an area (World/QuestCredit.cpp)
+    smart_credit |= ints("SELECT credit_entry FROM arpg_quest_pass_credit")   # pass 2: flying through / past a spawn
+    smart_credit |= ints("SELECT credit_entry FROM arpg_quest_spell_near_credit")   # pass 2: a spell used near an NPC
     smart_credit |= {59985}   # q5: Arpg.Farm.TillCredit, Learn and Grow II "Soil Tilled"
     smart_quest = ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type IN (7, 15, 26)")   # ADD_QUEST, AREAEXPLOREDOREVENTHAPPENS, CALL_GROUPEVENTHAPPENS
 
