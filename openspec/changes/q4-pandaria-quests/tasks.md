@@ -1,5 +1,5 @@
 - [x] 1. Audit tool + first report (docs/PANDARIA-QUEST-AUDIT.md): 485 of 1633 Pandaria quests with a problem
-- [ ] 2. Upstream merge (update-upstream.ps1; build needed a reconfigure, script fixed), tests green, re-run audit
+- [x] 2. Upstream merge (update-upstream.ps1; build needed a reconfigure, script fixed), tests green, re-run audit (pushed 2026-12-09 03:50)
 - [x] 3. TDB 12.1 as a reference (tools/tdb_extract.py -> TSV, no import: the DB user may not create schemas): links for quests with no giver / ender here (186, gen_pandaria_quest_givers.py). TDB has ~no Pandaria spawns.
 - [ ] 4. Spawns missing here: from Wowhead map pins (tools/wowhead_spawns.py, z from nearest spawn): 5 givers, Work Orders, Empty Crate, 30 mines, Curious Text. More to come (needs pins; credit bunnies have none)
 - [ ] 5. Credit spells without a source: list, script the most common patterns
