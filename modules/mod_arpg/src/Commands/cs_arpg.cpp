@@ -4458,6 +4458,10 @@ public:
         d->SetMaxHealth(1000000);
         d->SetFullHealth();
         standIns[spawnId] = d->GetGUID();
+        // Hostile for the test, so random bots passing by attack it: they must not kill it (a respawn comes back unlocked).
+        savedHealth.emplace(spawnId, c->GetMaxHealth());   // first value only, as in "bot"; "off" restores it
+        c->SetMaxHealth(200000000);
+        c->SetFullHealth();
         // Neutral world mobs (faction 7) don't fight NPCs of any side; for the test the creature turns Monster (14, hostile to
         // players and so to the stand-in) until "off".
         c->SetFaction(14);

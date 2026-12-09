@@ -108,8 +108,7 @@
 ~ 6000
 > .arpg scale combat Arpgtest 178359 status
 ? incombat=1 victim=299\b
-> .arpg test respawn Arpgtest 178359
-? ok respawn spawn=178359
+# no respawn here: it would evade the Spy and end the fight this checks (it is unkillable while "on")
 > .arpg scale probe Arpgtest 178359
 *75 scaled=30\b
 > .arpg scale combat Arpgtest 178359 off
