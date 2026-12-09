@@ -1,0 +1,80 @@
+# Sunsong Ranch farm (change q5-sunsong-farm). Plots are private per character, saved in character_arpg_farm_plot and shown
+# as private summons while the character is on the ranch (area Arpg.Farm.Area). `.arpg farm <char> cast <plot> <spell>` casts
+# the tool / seed / harvest spell at the plot creature the way a click or the item would. Chances are set to 0 so growth
+# always ends Ripe; restored at the end.
+
+> .arpg config set Arpg.Farm.ProblemChancePct 0
+? ok
+> .arpg config set Arpg.Farm.BurstingChancePct 0
+? ok
+> .arpg config set Arpg.Farm.PlumpChancePct 0
+? ok
+> .arpg config set Arpg.Farm.RuntyChancePct 0
+? ok
+> .arpg test setup Arpgtest 90 sunsong-ranch
+? ok .*\(online\)
+> .arpg farm Arpgtest reset
+? ok farm reset
+> .arpg farm Arpgtest unlock 4
+? ok farm unlock extra=4 plots=4
+> .arpg farm Arpgtest status
+*20 ok farm plots=4 shown=1 onranch=1 \| 0:untilled
+# Untilled -> Till -> Tilled; the creature follows the state.
+> .arpg farm Arpgtest cast 0 111003
+? ok farm cast plot=0 spell=111003 untilled->tilled
+> .arpg farm Arpgtest entry 0
+? ok farm entry plot=0 entry=(\d+) want=\1 private=1
+# Plant Green Cabbage (seed spell) -> Growing with a timer.
+> .arpg farm Arpgtest cast 0 111102
+? ok farm cast plot=0 spell=111102 tilled->growing
+> .arpg farm Arpgtest entry 0
+? ok farm entry plot=0 entry=58566 want=58566 private=1
+> .arpg farm Arpgtest status
+? 0:growing/Green Cabbage/\d+s
+# Time passes -> Ripe; harvest -> back to Tilled.
+> .arpg farm Arpgtest grow 0
+? ok farm grow plot=0 state=ripe
+> .arpg farm Arpgtest entry 0
+? ok farm entry plot=0 entry=58567 want=58567 private=1
+> .arpg farm Arpgtest cast 0 111123
+? ok farm cast plot=0 spell=111123 ripe->tilled
+# Problems and their fixes: Parched -> water, Infested -> spray; both end Ripe.
+> .arpg farm Arpgtest set 1 parched 1
+? ok farm set plot=1 state=parched crop=1
+> .arpg farm Arpgtest cast 1 111108
+? ok farm cast plot=1 spell=111108 parched->ripe
+> .arpg farm Arpgtest set 2 infested 1
+? ok farm set plot=2 state=infested crop=1
+> .arpg farm Arpgtest cast 2 115481
+? ok farm cast plot=2 spell=115481 infested->ripe
+# Learn and Grow tutorial crop (EZ-Gro, crop 11): 15 s grow, always Parched, water -> Ripe, own creatures.
+> .arpg farm Arpgtest cast 0 115347
+? ok farm cast plot=0 spell=115347 tilled->growing
+> .arpg farm Arpgtest entry 0
+? ok farm entry plot=0 entry=59991 want=59991 private=1
+> .arpg farm Arpgtest grow 0
+? ok farm grow plot=0 state=parched
+> .arpg farm Arpgtest entry 0
+? ok farm entry plot=0 entry=59987 want=59987 private=1
+> .arpg farm Arpgtest cast 0 111108
+? ok farm cast plot=0 spell=111108 parched->ripe
+> .arpg farm Arpgtest cast 0 115063
+? ok farm cast plot=0 spell=115063 ripe->tilled
+# Plots survive a relog.
+> .arpg test relog Arpgtest
+? ok relog
+# The GM unlock is not saved (real plots come from quests / Tillers rank); the plot states are.
+> .arpg farm Arpgtest unlock 4
+? ok farm unlock extra=4 plots=4
+> .arpg farm Arpgtest status
+*20 ok farm plots=4 shown=1 .*1:ripe/Green Cabbage .*2:ripe/Green Cabbage
+> .arpg farm Arpgtest reset
+? ok farm reset
+> .arpg config set Arpg.Farm.ProblemChancePct 30
+? ok
+> .arpg config set Arpg.Farm.BurstingChancePct 5
+? ok
+> .arpg config set Arpg.Farm.PlumpChancePct 15
+? ok
+> .arpg config set Arpg.Farm.RuntyChancePct 10
+? ok

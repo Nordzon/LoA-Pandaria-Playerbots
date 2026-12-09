@@ -32,6 +32,7 @@
 #include "Dungeons/LfgSolo.h"
 #include "World/QuestSparkle.h"
 #include "World/FlightCatchUp.h"
+#include "World/Farm.h"
 #include "World/QuestCredit.h"
 #include "Loot/LootPet.h"
 #include "Character/AnyWeapon.h"
@@ -101,6 +102,7 @@ namespace
             Arpg::Charms::LoadCharmData();
             Arpg::World::LoadShrineData();
             Arpg::World::LoadQuestCredit();
+            Arpg::World::LoadFarmData();
             Arpg::Dungeons::LoadRiftData();
             Arpg::Items::ApplyStacks();
             Arpg::Items::ApplyNoBinding();
@@ -134,6 +136,7 @@ void AddSC_mod_arpg()
     Arpg::World::InstallQuestSparkle();        // owner 2026-12-08: quest summon objects (Bad Corn) sparkle
     Arpg::World::InstallFlightCatchUp();       // m22: a new flight path brings the lower zones' paths
     Arpg::World::InstallQuestCredit();         // q4: dummy quest spells give their kill credit
+    Arpg::World::InstallFarm();                // q5: Sunsong Ranch farm
     Arpg::Loot::InstallLootPet();
     Arpg::Loot::InstallBlanks();
     Arpg::Loot::InstallQuestChainRewards();

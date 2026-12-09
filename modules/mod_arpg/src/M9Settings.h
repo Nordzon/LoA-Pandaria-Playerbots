@@ -261,6 +261,29 @@ namespace Arpg
         // venom, embers, frost, shadow, radiance, storm (Core/Lob.h).
         int hearthCooldownSec = 120;         // Arpg.Hearthstone.CooldownSec (m21; 0 = the stock 30 min)
         bool taxiCatchUp = true;             // Arpg.Taxi.CatchUp (m22: a new flight path brings the lower zones' paths)
+        // q5-sunsong-farm: the Sunsong Ranch farm (World/Farm, Core/Farm)
+        bool farmEnabled = true;             // Arpg.Farm.Enable
+        uint32_t farmArea = 6039;            // Arpg.Farm.Area (Sunsong Ranch)
+        uint32_t farmGrowMinutes = 10;       // Arpg.Farm.GrowMinutes (owner 2026-12-09: 10)
+        uint32_t farmProblemPct = 30;        // Arpg.Farm.ProblemChancePct (grown crop has a problem to fix)
+        uint32_t farmBurstingPct = 5;        // Arpg.Farm.BurstingChancePct
+        uint32_t farmPlumpPct = 15;          // Arpg.Farm.PlumpChancePct
+        uint32_t farmRuntyPct = 10;          // Arpg.Farm.RuntyChancePct
+        uint32_t farmStartPlots = 0;         // Arpg.Farm.StartPlots (on top of arpg_farm_unlock)
+        uint32_t farmUpdateSeconds = 2;      // Arpg.Farm.UpdateSeconds (arrival check + growth tick)
+        uint32_t farmUntilledEntry = 58562;  // Arpg.Farm.UntilledEntry
+        uint32_t farmTilledEntry = 58563;    // Arpg.Farm.TilledEntry
+        uint32_t farmOccupiedEntry = 60172;  // Arpg.Farm.OccupiedEntry
+        uint32_t farmTillSpell = 111003;     // Arpg.Farm.TillSpell (click on Untilled Soil)
+        uint32_t farmWaterSpell = 111108;    // Arpg.Farm.WaterSpell (Rusty Watering Can: Parched)
+        uint32_t farmSpraySpell = 115481;    // Arpg.Farm.SpraySpell (Vintage Bug Sprayer: Infested)
+        uint32_t farmGrabSpell = 115503;     // Arpg.Farm.GrabSpell (click: Wiggling / Occupied pest, Smothered / Tangled / Wild pull)
+        uint32_t farmGuardSpell = 115591;    // Arpg.Farm.GuardSpell (click: Alluring hawk)
+        uint32_t farmVirmenEntry = 60039;    // Arpg.Farm.VirmenEntry (Voracious Virmen, Wiggling)
+        uint32_t farmHawkEntry = 60072;      // Arpg.Farm.HawkEntry (Swooping Plainshawk, Alluring)
+        uint32_t farmSquatterEntry = 60174;  // Arpg.Farm.SquatterEntry (Squatting Virmen, Occupied Soil)
+        uint32_t farmTillCredit = 59985;     // Arpg.Farm.TillCredit (Learn and Grow II "Soil Tilled"; 0 = none)
+        float farmBagRange = 8.0f;           // Arpg.Farm.BagRange (yd: a seed bag plants every tilled plot this close)
         int warlockTankCritPct = 6;         // Arpg.Warlock.TankCritReductionPct (m20: Dark Apotheosis, less chance to be crit)
         // m20b-warlock-tank (owner 2026-12-05): Dark Apotheosis as a real tank.
         int warlockVengeanceSpPct = 50;     // Arpg.Warlock.VengeanceSpPct (spell-power Vengeance, % of the plate tanks' amount)
@@ -538,6 +561,28 @@ namespace Arpg
             suTestNoSpawn = f.GetBool("Arpg.Superunique.TestNoSpawn", false);
             hearthCooldownSec = std::clamp(f.GetInt("Arpg.Hearthstone.CooldownSec", 120), 0, 3600);
             taxiCatchUp = f.GetBool("Arpg.Taxi.CatchUp", true);
+            farmEnabled = f.GetBool("Arpg.Farm.Enable", true);
+            farmArea = uint32_t(std::clamp(f.GetInt("Arpg.Farm.Area", 6039), 0, 100000));
+            farmGrowMinutes = uint32_t(std::clamp(f.GetInt("Arpg.Farm.GrowMinutes", 10), 0, 10080));
+            farmProblemPct = uint32_t(std::clamp(f.GetInt("Arpg.Farm.ProblemChancePct", 30), 0, 100));
+            farmBurstingPct = uint32_t(std::clamp(f.GetInt("Arpg.Farm.BurstingChancePct", 5), 0, 100));
+            farmPlumpPct = uint32_t(std::clamp(f.GetInt("Arpg.Farm.PlumpChancePct", 15), 0, 100));
+            farmRuntyPct = uint32_t(std::clamp(f.GetInt("Arpg.Farm.RuntyChancePct", 10), 0, 100));
+            farmStartPlots = uint32_t(std::clamp(f.GetInt("Arpg.Farm.StartPlots", 0), 0, 16));
+            farmUpdateSeconds = uint32_t(std::clamp(f.GetInt("Arpg.Farm.UpdateSeconds", 2), 1, 60));
+            farmUntilledEntry = uint32_t(std::clamp(f.GetInt("Arpg.Farm.UntilledEntry", 58562), 0, 2000000));
+            farmTilledEntry = uint32_t(std::clamp(f.GetInt("Arpg.Farm.TilledEntry", 58563), 0, 2000000));
+            farmOccupiedEntry = uint32_t(std::clamp(f.GetInt("Arpg.Farm.OccupiedEntry", 60172), 0, 2000000));
+            farmTillSpell = uint32_t(std::clamp(f.GetInt("Arpg.Farm.TillSpell", 111003), 0, 2000000));
+            farmWaterSpell = uint32_t(std::clamp(f.GetInt("Arpg.Farm.WaterSpell", 111108), 0, 2000000));
+            farmSpraySpell = uint32_t(std::clamp(f.GetInt("Arpg.Farm.SpraySpell", 115481), 0, 2000000));
+            farmGrabSpell = uint32_t(std::clamp(f.GetInt("Arpg.Farm.GrabSpell", 115503), 0, 2000000));
+            farmGuardSpell = uint32_t(std::clamp(f.GetInt("Arpg.Farm.GuardSpell", 115591), 0, 2000000));
+            farmVirmenEntry = uint32_t(std::clamp(f.GetInt("Arpg.Farm.VirmenEntry", 60039), 0, 2000000));
+            farmHawkEntry = uint32_t(std::clamp(f.GetInt("Arpg.Farm.HawkEntry", 60072), 0, 2000000));
+            farmSquatterEntry = uint32_t(std::clamp(f.GetInt("Arpg.Farm.SquatterEntry", 60174), 0, 2000000));
+            farmTillCredit = uint32_t(std::clamp(f.GetInt("Arpg.Farm.TillCredit", 59985), 0, 2000000));
+            farmBagRange = float(std::clamp(f.GetInt("Arpg.Farm.BagRange", 8), 1, 40));
             warlockTankCritPct = std::clamp(f.GetInt("Arpg.Warlock.TankCritReductionPct", 6), 0, 100);
             warlockVengeanceSpPct = std::clamp(f.GetInt("Arpg.Warlock.VengeanceSpPct", 50), 0, 500);
             warlockStaminaPct = std::clamp(f.GetInt("Arpg.Warlock.TankStaminaPct", 25), 0, 200);
@@ -595,7 +640,7 @@ namespace Arpg
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
                                   "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",
-                                  "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi." })
+                                  "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi.", "Arpg.Farm." })
                 if (key.rfind(p, 0) == 0)
                     return true;
             return false;

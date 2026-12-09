@@ -129,6 +129,8 @@ def main():
                     cpp_ids.update(int(x) for x in re.findall(r'\b(\d{4,6})\b', text))
     smart_credit = ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 33")   # CALL_KILLEDMONSTER
     smart_credit |= ints("SELECT credit_entry FROM arpg_quest_spell_credit")   # q4: dummy quest spells (World/QuestCredit.cpp)
+    smart_credit |= ints("SELECT plant_credit FROM arpg_farm_crop")   # q5: planting a crop (World/Farm.cpp)
+    smart_credit |= {59985}   # q5: Arpg.Farm.TillCredit, Learn and Grow II "Soil Tilled"
     smart_quest = ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type IN (7, 15, 26)")   # ADD_QUEST, AREAEXPLOREDOREVENTHAPPENS, CALL_GROUPEVENTHAPPENS
 
     # --- quests

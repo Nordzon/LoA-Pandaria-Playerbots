@@ -36,6 +36,7 @@
 #include "Paragon/Paragon.h"
 #include "Dungeons/InstanceScaling.h"
 #include "Dungeons/LfgSolo.h"
+#include "World/Farm.h"
 #include "World/QuestCredit.h"
 #include "World/FlightCatchUp.h"
 #include "Loot/ZoneLevels.h"
@@ -477,6 +478,7 @@ public:
             { "version", &HandleVersion,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "progress", &HandleProgress, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "reload",  &HandleReload,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "farm",    &HandleFarm,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "config",  configTable,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "test",    testTable,       rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "scale",   scaleTable,      rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -586,7 +588,7 @@ public:
         std::string squests = Arpg::Character::LoadStartQuests();
         std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " +
             Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Loot::LoadWorkbench() + ", " + Arpg::Loot::LoadStations() + ", " + Arpg::Character::LoadVows() + ", " + Arpg::Character::LoadProfessionShop() +
-            ", " + Arpg::Character::LoadGatherNodes() + ", " + Arpg::World::LoadQuestCredit();
+            ", " + Arpg::Character::LoadGatherNodes() + ", " + Arpg::World::LoadQuestCredit() + ", " + Arpg::World::LoadFarmData();
         handler->PSendSysMessage("%s %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s", ok ? "ok" : "error:", msg.c_str(), loot.c_str(), fx.c_str(), zones.c_str(),
             subst.c_str(), uniq.c_str(), champ.c_str(), su.c_str(), pot.c_str(), dun.c_str(), comp.c_str(), mounts.c_str(), blanks.c_str(), wskills.c_str(), squests.c_str(), m9.c_str());
         return ok;
@@ -2298,6 +2300,22 @@ public:
 
     // .arpg test questcredit <char> <questId> <spellId>|drop   q4: takes the quest if the character lacks it, then runs what
     // spell_arpg_quest_credit does after the character cast spellId; prints the binding and the quest status (1 complete, 3 incomplete).
+    // .arpg farm <char> <op> ...   Sunsong Ranch farm (q5): status | unlock <n> | reset | show | set <plot> <state> [crop] |
+    // grow <plot> [ago_s] | cast <plot> <spell> | entry <plot>
+    static bool HandleFarm(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.empty() || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg farm <char> status|unlock|reset|show|set|grow|cast|entry ...");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        std::string out;
+        bool ok = Arpg::World::FarmCommand(p, std::vector<std::string>(t.begin() + 1, t.end()), out);
+        handler->PSendSysMessage("%s %s", ok ? "ok" : "error:", out.c_str());
+        return true;
+    }
+
     static bool HandleTestQuestCredit(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);

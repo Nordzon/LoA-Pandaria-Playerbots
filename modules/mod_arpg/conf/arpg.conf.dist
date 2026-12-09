@@ -357,6 +357,26 @@ Arpg.Hearthstone.CooldownSec = 120
 #    lower level (zone ranges: arpg_zone_levels); applied at login too. 0 = stock (walk to every flight master).
 Arpg.Taxi.CatchUp = 1
 
+# --- Sunsong Ranch farm (change q5-sunsong-farm, owner 2026-12-09) ------------------------------------------------
+#    Each character farms their own plots at Sunsong Ranch (Valley of the Four Winds). A planted crop is grown after
+#    GrowMinutes; then it is a problem to fix (ProblemChancePct: parched, infested, wiggling, alluring, smothered, wild,
+#    tangled), Bursting / Plump (more produce), Runty or Ripe. Plots: StartPlots + world.arpg_farm_unlock.
+#    The creature entries / spells (Arpg.Farm.*Entry / *Spell) are the retail ones and normally stay as they are.
+Arpg.Farm.Enable = 1
+Arpg.Farm.GrowMinutes = 10
+Arpg.Farm.ProblemChancePct = 30
+Arpg.Farm.BurstingChancePct = 5
+Arpg.Farm.PlumpChancePct = 15
+Arpg.Farm.RuntyChancePct = 10
+Arpg.Farm.StartPlots = 0
+Arpg.Farm.UpdateSeconds = 2
+Arpg.Farm.Area = 6039
+#    Learn and Grow II "Soil Tilled" credit, given on every till (counts only with the quest). The tutorial crop
+#    (EZ-Gro Green Cabbage) has its own short grow time in world.arpg_farm_crop.
+Arpg.Farm.TillCredit = 59985
+#    A seed bag ("Throw ... Seeds") plants every tilled plot within this many yards of where it lands.
+Arpg.Farm.BagRange = 8
+
 # --- Warlock tank (change m20-warlock-tank, owner 2026-12-04) -----------------------------------------------------
 #    While Dark Apotheosis is up the warlock has "Demonic Hide": this many % less chance to be critically hit by any attack
 #    (the passive every other tank spec has: Thick Hide, Sturdy Ox, Unwavering Sentinel, Guarded by the Light, Blood Presence).
