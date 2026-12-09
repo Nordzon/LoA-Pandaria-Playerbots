@@ -1,0 +1,23 @@
+# Quest credit from dummy quest spells (change q4-pandaria-quests). A quest item / clickable object casts a dummy spell on its
+# proper target; spell_arpg_quest_credit (bound in spell_script_names, table arpg_quest_spell_credit) turns the cast into the
+# objective's kill credit. Status: 1 complete, 3 incomplete. 31004 needs 1 credit, 32305 needs 7.
+
+> .arpg test setup Arpgtest 90 elwynn-northshire
+? ok .*\(online\)
+> .arpg test questcredit Arpgtest 31004 drop
+? ok questcredit drop quest=31004 status=0
+> .arpg test questcredit Arpgtest 31004 121527
+? ok questcredit spell=121527 credit=62357 cast=0 bound=1 status=1
+> .arpg test questcredit Arpgtest 31004 drop
+? ok questcredit drop quest=31004 status=0
+> .arpg test questcredit Arpgtest 32305 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 32305 139736
+? ok questcredit spell=139736 credit=70273 cast=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 32305 drop
+? ok questcredit drop quest=32305 status=0
+# A spell with no row gives nothing.
+> .arpg test questcredit Arpgtest 31004 133
+? error: questcredit no row for spell 133 bound=0
+> .arpg test questcredit Arpgtest 31004 drop
+? ok questcredit drop quest=31004 status=0

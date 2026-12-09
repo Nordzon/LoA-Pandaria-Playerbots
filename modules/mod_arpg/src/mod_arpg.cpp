@@ -32,6 +32,7 @@
 #include "Dungeons/LfgSolo.h"
 #include "World/QuestSparkle.h"
 #include "World/FlightCatchUp.h"
+#include "World/QuestCredit.h"
 #include "Loot/LootPet.h"
 #include "Character/AnyWeapon.h"
 #include "Character/SwingLog.h"
@@ -99,6 +100,7 @@ namespace
             Arpg::Character::LoadStartQuests();
             Arpg::Charms::LoadCharmData();
             Arpg::World::LoadShrineData();
+            Arpg::World::LoadQuestCredit();
             Arpg::Dungeons::LoadRiftData();
             Arpg::Items::ApplyStacks();
             Arpg::Items::ApplyNoBinding();
@@ -131,6 +133,7 @@ void AddSC_mod_arpg()
     Arpg::Dungeons::InstallLfgSolo();          // owner 2026-12-08: Dungeon Finder alone, no travel
     Arpg::World::InstallQuestSparkle();        // owner 2026-12-08: quest summon objects (Bad Corn) sparkle
     Arpg::World::InstallFlightCatchUp();       // m22: a new flight path brings the lower zones' paths
+    Arpg::World::InstallQuestCredit();         // q4: dummy quest spells give their kill credit
     Arpg::Loot::InstallLootPet();
     Arpg::Loot::InstallBlanks();
     Arpg::Loot::InstallQuestChainRewards();

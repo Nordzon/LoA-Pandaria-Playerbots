@@ -36,6 +36,7 @@
 #include "Paragon/Paragon.h"
 #include "Dungeons/InstanceScaling.h"
 #include "Dungeons/LfgSolo.h"
+#include "World/QuestCredit.h"
 #include "World/FlightCatchUp.h"
 #include "Loot/ZoneLevels.h"
 
@@ -250,6 +251,7 @@ public:
             { "taxi",    &HandleTestTaxi,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "sheet",   &HandleTestSheet,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "turnin",  &HandleTestTurnIn,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "questcredit", &HandleTestQuestCredit, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "profshop", &HandleTestProfShop, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "setskill", &HandleTestSetSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "ahpreview", &HandleTestAhPreview, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -584,7 +586,7 @@ public:
         std::string squests = Arpg::Character::LoadStartQuests();
         std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " +
             Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Loot::LoadWorkbench() + ", " + Arpg::Loot::LoadStations() + ", " + Arpg::Character::LoadVows() + ", " + Arpg::Character::LoadProfessionShop() +
-            ", " + Arpg::Character::LoadGatherNodes();
+            ", " + Arpg::Character::LoadGatherNodes() + ", " + Arpg::World::LoadQuestCredit();
         handler->PSendSysMessage("%s %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s", ok ? "ok" : "error:", msg.c_str(), loot.c_str(), fx.c_str(), zones.c_str(),
             subst.c_str(), uniq.c_str(), champ.c_str(), su.c_str(), pot.c_str(), dun.c_str(), comp.c_str(), mounts.c_str(), blanks.c_str(), wskills.c_str(), squests.c_str(), m9.c_str());
         return ok;
@@ -2291,6 +2293,48 @@ public:
             return Fail(handler, "cannot reward (bags full or wrong choice)");
         p->RewardQuest(quest, reward, p);
         handler->PSendSysMessage("ok turnin %s quest=%u", p->GetName().c_str(), quest->GetQuestId());
+        return true;
+    }
+
+    // .arpg test questcredit <char> <questId> <spellId>|drop   q4: takes the quest if the character lacks it, then runs what
+    // spell_arpg_quest_credit does after the character cast spellId; prints the binding and the quest status (1 complete, 3 incomplete).
+    static bool HandleTestQuestCredit(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 3 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test questcredit <char> <questId> <spellId>|drop");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        Quest const* quest = sObjectMgr->GetQuestTemplate(uint32(std::strtoul(t[1].c_str(), nullptr, 10)));
+        if (!quest)
+            return Fail(handler, "no such quest");
+        if (t[2] == "drop")
+        {
+            // Like .quest remove (test cleanup): out of the log, not rewarded.
+            for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+                if (p->GetQuestSlotQuestId(slot) == quest->GetQuestId())
+                {
+                    p->SetQuestSlot(slot, 0);
+                    p->TakeQuestSourceItem(quest->GetQuestId(), false);
+                }
+            p->RemoveActiveQuest(quest->GetQuestId(), false);
+            p->RemoveRewardedQuest(quest->GetQuestId());
+            handler->PSendSysMessage("ok questcredit drop quest=%u status=%u", quest->GetQuestId(), uint32(p->GetQuestStatus(quest->GetQuestId())));
+            return true;
+        }
+        uint32 spellId = uint32(std::strtoul(t[2].c_str(), nullptr, 10));
+        bool bound = false;
+        SpellScriptsBounds b = sObjectMgr->GetSpellScriptsBounds(spellId);
+        for (auto it = b.first; it != b.second; ++it)
+            if (sObjectMgr->GetScriptName(it->second) == "spell_arpg_quest_credit")
+                bound = true;
+        if (p->GetQuestStatus(quest->GetQuestId()) == QUEST_STATUS_NONE)
+            p->AddQuestAndCheckCompletion(quest, nullptr);
+        std::string out;
+        bool ok = Arpg::World::ApplyQuestCredit(p, spellId, out);
+        handler->PSendSysMessage("%s questcredit %s bound=%d status=%u", ok ? "ok" : "error:", out.c_str(), bound ? 1 : 0,
+            uint32(p->GetQuestStatus(quest->GetQuestId())));
         return true;
     }
 
@@ -4330,7 +4374,7 @@ public:
             b->NearTeleportTo(pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ(), c->GetOrientation());
             b->SetMaxHealth(1000000);
             b->SetFullHealth();
-            savedHealth[spawnId] = c->GetMaxHealth();
+            savedHealth.emplace(spawnId, c->GetMaxHealth());   // keep the first value: a run aborted before "off" must not save the raised health
             c->SetMaxHealth(200000000);   // a level-90 bot must not kill it during the test
             c->SetFullHealth();
             c->SetFaction(14);

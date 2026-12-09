@@ -16,6 +16,25 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BI. New 2026-12-09 overnight - Pandaria quests that were stuck (q4, after the next rebuild)
+Full list of what is still broken: `docs/PANDARIA-QUEST-AUDIT.md` (99 quests you can pick up but not finish, by zone).
+- **29932 The Temple of the Jade Serpent** (Jade Forest): talking to Elder Sage Wind-Yi at the temple now ticks "Wind-Yi spoken to".
+- **30797 It Was Almost Alive** (Kun-Lai, Tomb of Conquerors antechamber, next to the Torn Page): the open book "Curious Text" now
+  offers the quest, so Lorewalker Cho's Thunder King chain can start (30800 later still needs its tablet fragment - not fixed yet).
+- **31004 Preserved in Amber** (Dread Wastes): the Klaxxi Tuning Fork on the Ancient Amber Chunk completes the quest.
+- **30156 Feeding Time** (Jade Forest): Saltback Meat thrown to a hatchling counts.
+- **32305 / 32637 Overpowered** (Isle of Thunder): the Mana Crystal on a Mana Focus / Collector counts.
+- **New givers / hand-ins** (from TrinityCore's retail data + Wowhead map pins, file 2026_12_09_02): Rell Nightwind (29733, Jade
+  Forest), Anduin (30268 The Murksweats, Krasarang), Sully (30565), Scout Captains Elsia / Daelin (32292 / 32587 Forge Ahead!, Isle of
+  Thunder), the Sunsong Ranch **Work Orders** board + **Empty Crate** (16 farm work orders), 30 Pheromone Mines (31504 Ordnance
+  Disposal, Dread Wastes), and 186 missing quest-giver / hand-in links (e.g. Cho takes 31011 Enemies At Our Door; Celestial and Isle
+  of Thunder dailies now offered). Check that new NPCs / objects stand on the ground (z is copied from the nearest thing nearby).
+- **Question:** the Sunsong Ranch farm (Tillers: plant / harvest seeds on your plots) is not in the server at all - about 25 of the
+  85 still-broken Pandaria quests are farm quests (Work Orders, votes, "The Cabbage Test"...). Build it as its own change
+  (q5-sunsong-farm, a few evenings)? Answer here.
+- Note: you chose the TrinityCore world DB. It turned out to have almost no Pandaria spawns (552 creatures on the whole continent),
+  so spawn positions come from Wowhead map pins; TrinityCore gave the quest giver / hand-in links.
+
 ## BH. New 2026-12-09 - % spell power / % weapon damage on the sheet, Siphon tooltip (after the next rebuild + add-on install)
 - Equip the Energetic Rod "of the Magus" (+6% spell power): Spell Power on the character sheet goes up ~6%; DoTs hit harder too.
 - A "Cruel" weapon (+15% weapon damage): the weapon damage on the sheet goes up 15% (white hits and weapon abilities).
