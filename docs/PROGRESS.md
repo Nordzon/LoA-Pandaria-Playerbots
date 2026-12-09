@@ -197,6 +197,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-09 07:35 docs/QUEST-BACKLOG.md: list of hard/parked quests (Sunsong farm group, Challenger's Ring, 30800, 31022, 33161, Survival Ring, 31291); fix-quests skips them and adds new ones.
 - 2026-12-09 07:25 Skill .claude/skills/fix-quests: repeatable quest pass (audit, batch fix via generator/credit table/SmartAI, test, commit, report), for unattended runs.
 - 2026-12-09 07:13 Morning check: worldserver+authserver up 3h48 (500 bots), SOAP OK, arpg clean and in sync with origin. Waiting on owner checks BI.
 - 2026-12-09 04:15 Challenger's Ring (31127/31128/31220/31221) parked: ~12 unscripted variants of each challenger at the garrison, no gossip/AI data - needs research on which variant fights in the ring. Night's work done; half-hourly check-ins replaced by one 07:13 wrap-up check.

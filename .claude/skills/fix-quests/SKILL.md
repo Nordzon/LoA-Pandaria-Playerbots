@@ -35,14 +35,16 @@ Read-only (world DB + DBCs). Note the two headline numbers (**broken**, **not of
 | kill credit only from spell X with no source / dummy quest spell | `arpg_quest_spell_credit` row (spell -> credit, optional cast) | new SQL file, see 3 |
 | "speak to NPC" credit monster not spawned | SmartAI on the NPC: event 64 GOSSIP_HELLO -> action 33 KILLEDMONSTER, target 7 invoker | new SQL file (pattern in `2026_12_09_01_...credit.sql` part 2) |
 | objective object missing | spawn object (generator `OBJECTS`, or a hand row in our gameobject guid range) | |
-| needs a real script (vehicle, event, phasing, duels) | **park it**: one line in OWNER-CHECKS / tasks 5b with what research is needed | |
+| needs a real script (vehicle, event, phasing, duels) | **park it**: row in `docs/QUEST-BACKLOG.md` | |
 
 Look up facts, don't guess: Wowhead (`wowhead_spawns.py` fetches + caches pins; quest/NPC page via the web-fetch agent),
 TDB TSVs (`D:\WoWMoPProject\ServerData\reference\tdb1210\tables\`, made by `tdb_extract.py`), TrinityCore's C++ for the
 script logic (`tcpp_ref.py`). Skip anything you would have to invent.
 
-Known parked items (don't re-research unless new info): Challenger's Ring 31127/31128/31220/31221 (which of ~12 variants
-fights), Sunsong Ranch farm (~25 quests, needs a farm system -> own change, owner asked), 30800 tablet (floor-keyed pins only).
+**Hard quests go to `docs/QUEST-BACKLOG.md`** (the ignore list): read it before picking a batch and skip every quest
+listed there unless its "Next step" can now be done. Anything you park in this pass (needs a script, a new system, research)
+gets a row there: quest id, title, what is missing, why it is hard, the concrete next step. Group quests sharing one system
+(e.g. Sunsong farm). The owner tackles these later as their own changes.
 
 ## 3. Fix
 - **Spawns + links:** extend the dicts in `gen_pandaria_quest_givers.py` (`entry: ('<quest> <title> giver/ender <name>', max spawns)`),
@@ -68,10 +70,10 @@ fights), Sunsong Ranch farm (~25 quests, needs a farm system -> own change, owne
 - Red: fix and rerun (`-TestsOnly -Filter <name>` for one file). Known flakes: 54-bots (stuck Spy -> restart), 77-vows kill steps.
 
 ## 5. Finish (every pass, even a small one)
-1. Re-run the audit; numbers must not go up.
+1. Re-run the audit; numbers must not go up. Backlog rows fixed this pass -> move to its "Fixed" section with date.
 2. Tick tasks in the change's `tasks.md`; one OWNER-CHECKS section on top (what changed, spawns to eyeball for z, open questions);
    PROGRESS **Now** + one Log line `quest pass: broken A->B, not offered C->D, <what>`; CODEMAP if a tool/file is new.
 3. Commit after the green run: `q4-pandaria-quests: <what, plain words>` + body (quests fixed, tests: "N GM files pass, M unit tests")
    + `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; `git push origin arpg`. Never commit TDB/Wowhead caches.
 4. Unattended: next batch if time/credits allow, else delete own check-in crons (keep the wrap-up) and stop.
-5. Report to the owner: before/after numbers, what is live, what to try in game, parked items + questions.
+5. Report to the owner: before/after numbers, what is live, what to try in game, what was added to the backlog + questions.
