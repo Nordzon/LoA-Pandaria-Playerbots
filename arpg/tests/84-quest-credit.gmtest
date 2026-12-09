@@ -59,3 +59,16 @@
 ? ok questcredit spell=118927 credit=61166 cast=0 bound=1 status=[13]
 > .arpg test questcredit Arpgtest 30795 drop
 ? ok questcredit drop quest=30795 status=0
+# pass 5: arriving at Emperor's Omen finishes 29930 (1 credit -> complete); each Shado-Pan Torch use = 1 of 10 banners (30282).
+> .arpg test questcredit Arpgtest 29930 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 29930 area5962
+? ok questcredit area=5962 given=1 status=1
+> .arpg test questcredit Arpgtest 29930 drop
+? ok questcredit drop quest=29930 status=0
+> .arpg test questcredit Arpgtest 30282 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 30282 123301
+? ok questcredit spell=123301 credit=63076 cast=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 30282 drop
+? ok questcredit drop quest=30282 status=0

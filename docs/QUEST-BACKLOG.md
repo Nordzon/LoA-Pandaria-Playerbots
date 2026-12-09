@@ -20,18 +20,20 @@ Status: **parked** (not started) · **research** (someone is finding out how it 
 | --- | --- | --- | --- |
 | 30800 | Stealing Their Thunder King | parked | object 211968 (Top Fragment of Lei Shen's Tablet) has no spawn. Wowhead only has dungeon-floor pins, which the pin tool can't convert. Next: read the coordinates from a floor map or a TrinityCore spawn. |
 | 31291 | Uncovering the Past | parked | 36 artifact spells give credit 64198, none with a source. Probably archaeology finds. Next: check whether our archaeology fires those spells. |
-| 30052 | Weed War | parked | pull 100 weeds in Gai Lan's field (57385): "Weed War" summon spells 108158-108205 (Nasty / Ugly weeds 57306-57308, Tiny Weed object 210056), Step on Weed 108197 -> 57358. Next: who casts the summon spells (Weed War aura 108219). |
 | 29898 | Sacred Waters | parked | "collect water from the four Sacred Bowls in the Den of Sorrow": bowl objects not in our DB, no Wowhead pins. Next: find the bowl object ids. |
-| 29930 | What's Mined Is Yours | parked | ride the Jade Cart (56508) with Hao back to Emperor's Omen: vehicle escort with a path. |
 | 30317 | Water, Water Everywhere | parked | borrow a kite from Wing Nga and water 35 Dusty Spots (59574) from the air: vehicle quest. |
 | 31077 | Evie Stormstout | partly | pass 1: talking to Chen gives both credits. The retail eulogy scene (Evie's spirit 62965) is not played. |
 | 31130 | A Visit with Lorewalker Cho | parked | chores at Cho's house: multi-stage phased scenes (Tree Being Trimmed 123305, 4 painting variants 123348-123352 / 123919-123921, Throw Bird Seed 123949, Ping Cho 123319-123328). Needs a scene script; the finish spells 123307 / 123371 / 123946 give the credits. |
 | 31190 | The Mariner's Revenge | parked | Leviathan weak points 64222/64228/64229 not spawned: a vehicle/boss event. |
 | 31211, 31216 | The Poisoned Mind, Dark Skies | parked | Kunchong 63625 kill credit (a vehicle the player drives, about 200 mantid). |
-| 31277 | Surprise Attack! | parked | Shado-Pan finale battle at Niuzao Temple (credits 63911, 63920): a full event. |
 | 29726 | SI:7 Report: Hostile Natives | parked | "inspect" the Suspicious Jade Statue 55380 (not spawned, no pins); the Lifelike one 55378 is spawned. Next: find the statue's spot and how inspecting works (spellclick?). |
 | 29912 | The Fabulous Miss Fanny | parked | launch the turnip / watermelon / tofu (75256-75259, no spells on the items) from Miss Fanny onto Thunderfoot Ranch: a cannon/vehicle scene. |
 | 31084, 31085 | Bind the Glamour, Fires and Fears of Old | parked | Chief Rikkitun (62771) enchants the blade (credit 63119); the Ruining Fork (123226, dummy) on Iyyokuk + protect him until he escapes (63107, 63108): a scripted escape event. |
+| 29713 | Standard Protocol | parked | collect 8 Unstable Solenoids (73782): one object 209578 (type 2, no loot) at the Hellscream gunship site; no Wowhead pins or loot data. Next: find the Sky Shark wreck and its loot. |
+| 29767 | Fish Fry | parked | 12 Battered Carp (74609) from Hozen Fishcatchers (55554, not spawned, no pins). Next: find where the fishcatchers stood. |
+| 30316 | Longshot | parked | 12 Spent Shado-Pan Arrows (79826) on the battlefield below the Golden Stair; no object, loot or pins in our data. |
+| 30641 | Battle Helm of the Thunder King | parked | item 80222 + "Enter the Hall of Tiles" (64889): Wowhead says the source was removed. |
+| 30234 | Vicejaw | parked | giver/ender Ren Firetongue 59343 is not spawned and has no Wowhead pins. |
 
 ## Not offered but live on Wowhead (checked 2026-12-09 with `wowhead_quests.py`)
 Of the audit's 181 "not offered" quests, Wowhead marks 150 as cut / obsolete (ignore). 31 are live; 32722 / 32724 Forge Ahead!
@@ -67,6 +69,11 @@ Wowhead: "no longer available within the game". Not worth fixing. The audit stil
 
 | Quest | Title | Fixed | How |
 | --- | --- | --- | --- |
+| 30052 | Weed War | 2026-12-09 q4 pass 5 | 14 weeds spawned (Wowhead pins); click = retail pull spell 108197, regrow 15 s |
+| 29930 | What's Mined Is Yours | 2026-12-09 q4 pass 5 | (simplified) arriving at Emperor's Omen = Jade Delivered, no cart ride |
+| 29744 | Some "Pupil of Nature" | 2026-12-09 q4 pass 5 | entering the Woods of the Lost gives the credit |
+| 31277 | Surprise Attack! | 2026-12-09 q4 pass 5 | (simplified) reaching Ban Bearheart outside Niuzao Temple = Join Battle, no battle event |
+| 30282 | Burning Away the Filth | 2026-12-09 q4 pass 5 | (simplified) each Shado-Pan Torch use = one banner |
 | 30921, 30925 | The Motives of the Mantid, Niuzao's Price | 2026-12-09 q4 pass 4 (simplified) | no Tai Ho follower: each mantid kill rolls every clue / statuette piece at 35% |
 | 30240, 30242 | Survival Ring: Flame / Blades | 2026-12-09 q4 pass 4 (simplified) | no hazards: entering the ring (near controller 58953) gives the credit |
 | 31022 | Kypari Zar | 2026-12-09 q4 pass 4 (simplified) | using the Sonar Tower gives both credits (no Korven defense event) |

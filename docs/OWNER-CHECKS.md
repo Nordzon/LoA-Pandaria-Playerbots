@@ -16,6 +16,14 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BO. New 2026-12-09 evening - quest pass 5 (after the 19:52 rebuild)
+- **30052 Weed War** (Valley of the Four Winds, Gai Lan's field): 14 Ugly / Nasty Weeds now grow there. With the quest, right-click
+  one: it should count "Weeds pulled", vanish, and grow back after 15 s. Check the weeds sit on the ground and the click works.
+- **29930 What's Mined Is Yours** (Jade Forest): no cart ride. Walking back to Emperor's Omen completes it.
+- **29744 Some "Pupil of Nature"**: entering the Woods of the Lost ticks it.
+- **31277 Surprise Attack!** (Townlong): walk up to Ban Bearheart outside Niuzao Temple. There's no battle; hand in at the garrison.
+- **30282 Burning Away the Filth** (Kun-Lai): every Shado-Pan Torch use counts one banner. Tell me if the torch won't cast.
+
 ## BN. New 2026-12-09 evening - quest pass 4: simplified scripted quests (after the 16:31 rebuild)
 These quests needed retail scripts we don't have. Each now has a simpler route. Tell me if one feels too cheap.
 - **30921 The Motives of the Mantid / 30925 Niuzao's Price** (Townlong, Tai Ho / Ogo): kill mantid in Kri'vess / the Sra'thik
