@@ -9,18 +9,10 @@ Status: **parked** (not started) · **research** (someone is finding out how it 
 
 ## Groups (one change each, when their turn comes)
 
-### Sunsong Ranch farm (needs a farm system) - change q5-sunsong-farm (started 2026-12-09)
-The core has no Sunsong Ranch farm: no plots, no planting, growing or harvest. Every quest below gives credit for a crop the
-player grows on the farm ("<Crop> Credit" monsters, "Harvest <Crop> Credit" spells).
-Next step: design `q5-sunsong-farm` (plots as gameobjects, plant/grow/harvest cycle, which crop gives which credit).
-
+### Sunsong Ranch farm - change q5-sunsong-farm (farm built 2026-12-09; only this one left)
 | Quest | Title | What is missing |
 | --- | --- | --- |
-| 31669-31675 | Tillers crop intro (Cabbage Test, Dangling Carrot, Scallions, Pumpkin, Leeks, Pink / White Turnip) | crop credit 65479-65485 |
-| 31941, 31942 | Squash Those Foul Odors, It's Melon Time | crop credit 66735, 66736 |
-| 31945, 31946, 31947, 31949, 30527 | Tillers votes (Gina, Mung-Mung, Fung, Nana, Haohan) | harvest credit 66906-66910 |
-| 32642, 32643, 32646-32650, 32653, 32657-32659, 32942-32945 | Work Orders (factions) | crop + harvest credits 65479-65485, 66906-66910, 70180, 70190, 70192 |
-| 30534 | A Second Hand | "hire a farm hand": ask a Tillers friend (gossip) -> credit 59674 |
+| 30534 | A Second Hand | no quest giver in the DB (retail: offered once a Tiller is Best Friend); then gossip "help on my farm" on that Tiller -> credit 59674, and a farm-hand NPC on the ranch. Not in q5 (needs Best Friend tracking + 10 gossip options) |
 
 ### Challenger's Ring, Shado-Pan Garrison (needs duels) - research
 | Quest | Title | What is missing |
@@ -85,6 +77,10 @@ Wowhead: "no longer available within the game". Not worth fixing. The audit stil
 
 | Quest | Title | Fixed | How |
 | --- | --- | --- | --- |
+| 31669-31675, 31941, 31942 | Tillers crop intros | 2026-12-09 q5 | planting the crop on your Sunsong farm gives the crop credit |
+| 31945-31949, 30527 | Tillers votes | 2026-12-09 q5 | harvesting the crop (harvest spells credit) |
+| 32642-32659, 32942-32945 | Work Orders | 2026-12-09 q5 | plant + harvest on the farm |
+| 30254-30256 | Learn and Grow II-IV | 2026-12-09 q5 | tutorial plots + EZ-Gro crop: till / plant / water / harvest credits |
 | 29733 | SI:7 Report: Lost in the Woods | 2026-12-09 q4 pass 1 | talk to Rell Nightwind (SmartAI gossip credit) |
 | 29753 | Back to Nature | 2026-12-09 q4 pass 1 | subduing a Raging Beast Spirit counts (bottle release not scripted) |
 | 29900 | An Ancient Legend | 2026-12-09 q4 pass 1 | Shade of Ling Heartfist drops the Song of the Vale |

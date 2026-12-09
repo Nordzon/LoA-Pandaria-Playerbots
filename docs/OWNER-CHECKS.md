@@ -16,6 +16,21 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BK. New 2026-12-09 - Sunsong Ranch farm (q5-sunsong-farm; after the next rebuild)
+Each character has their own plots at Sunsong Ranch (Valley of the Four Winds), seen only by them. A crop grows in 10 min,
+then it is Ripe / Plump / Bursting / Runty or has a problem to fix first. Teleport: `.go xyz -161.5 634 165.5 870` (or fly there).
+- **Learn and Grow tutorial** (from Farmer Yoon, 30254-30256): 2 plots appear. Right-click the soil to till (ticks
+  "Soil Tilled"), use the EZ-Gro seeds on it (ticks "Seeds Planted"), ~15 s later it is Parched: water it with the watering
+  can (right-click), then right-click to harvest -> EZ-Gro Green Cabbage. Check each step ticks.
+- **After 30257** the farm gives 4 plots. Buy seeds (e.g. Green Cabbage) from Merchant Greenfield, plant, come back after 10 min.
+  Problems: Parched = watering can, Infested = bug sprayer, Wiggling / Alluring / Occupied = a pest jumps out (kill it),
+  Smothered / Wild / Tangled = right-click to pull. Harvest gives produce (5, plump 8, bursting 2x8).
+- Is each plot at the right place and height (not floating / sunk)? Do the plants look right?
+- Leave and come back / log out and in: plots keep their state.
+- GM shortcuts: `.arpg farm Nordon status`, `.arpg farm Nordon unlock 16` (more plots, until relog), `.arpg farm Nordon grow <plot>`.
+- **Question:** which Tillers rank opens plots 5-16? Now Friendly / Honored / Revered (+4 each) - tell me if you remember it differently.
+- A Second Hand (hire a farm hand) is not in yet: it needs the Tillers Best Friend system (in the backlog).
+
 ## BJ. New 2026-12-09 day - quest pass 1 (fix-quests skill; after the 09:37 rebuild)
 Hard / parked quests now live in `docs/QUEST-BACKLOG.md` (what's missing + next step for each). Broken 85 -> 75.
 - **30927 Give Them Peace** (Townlong Steppes): right-click a fallen Fear-Stricken Sentinel -> it counts and the body vanishes

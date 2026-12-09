@@ -47,7 +47,7 @@ Grow time: owner 2026-12-09 "10 minutes" -> `Arpg.Farm.GrowMinutes = 10`.
 - `Core/Farm.{h,cpp}` (no game headers, unit tested): plot state enum, `Advance(plot, now, rules, rng)` (growing -> ripe /
   plump / problem after the grow time), `Fix(plot, tool)`, `Harvest(plot)` -> yield, `PlotsUnlocked(completedQuests, table)`.
 - `World/Farm.{h,cpp}`: tables, summons, spell scripts, hooks.
-  - `characters.arpg_farm_plot` (guid, plot 0-15, state, crop_id, planted_at, problem, plump): saved on every change.
+  - `characters.character_arpg_farm_plot` (guid, plot 0-15, state, crop, planted_at; problem/plump are states): saved on every change.
   - `world.arpg_farm_crop` (crop_id, seed_spell, plant_credit, growing/ripe/plump + 8 problem entries, harvest spells),
     `world.arpg_farm_plot_pos` (plot, x, y, z, o - copied from the 16 anchors), `world.arpg_farm_unlock` (quest -> plots).
   - Entering area 6039 (update-area hook): summon the character's unlocked plots (creature per state) at the anchors;
@@ -63,3 +63,10 @@ Grow time: owner 2026-12-09 "10 minutes" -> `Arpg.Farm.GrowMinutes = 10`.
   (SOAP-safe, explicit character) drives the same code as the spells.
 - Unit tests for Core/Farm; GM test `85-farm.gmtest`: unlock, till, plant (credit), grow (ripe / problem), fix, harvest
   (credit + produce), persistence across relog, Work Order objective counts.
+
+## Learn and Grow tutorial (30254-30256)
+- Crop 11 "EZ-Gro Green Cabbage" (seed 115347 from item 80302, harvest 115063 -> item 80314): grows in 15 s (`grow_seconds`) and
+  always comes up Parched (`grow_state` 8); its own creatures for Growing 59991 / Parched 59987 / Ripe 59833.
+- Credits: till -> `Arpg.Farm.TillCredit` 59985 "Soil Tilled"; plant -> 59990 (crop plant_credit); water -> 59987 (the
+  creature's own SmartAI on spellclick, needs the watering can 79104 from 30255); harvest -> item 80314 (quest item).
+- Plots: `arpg_farm_unlock` kind 2 = 2 plots while 30254 / 30255 / 30256 is in the log (before 30257 opens the farm).
