@@ -1,0 +1,77 @@
+---
+name: fix-quests
+description: Repeatable quest-fixing pass (change q4-pandaria-quests and later ones) - audit the world DB for quests that cannot be picked up, finished or handed in, fix a batch (missing givers/enders/objects from Wowhead pins + TDB links, dummy-spell kill credit, SmartAI gossip credit), test, commit, push and report. Use when the owner asks to "run the quest fixes", "fix more quests", "do a quest pass" (Pandaria by default, or named zones), especially unattended while he is away.
+---
+
+# Quest-fixing pass
+
+One pass = **audit -> pick a batch -> fix in SQL (rarely C++) -> green run -> commit + push -> re-audit -> report**.
+Built in the night of 2026-12-09 (q4: broken 161 -> 85, not offered 277 -> 181). Each run should leave the tree green and
+PROGRESS current, so the next pass (or the owner) can start from it.
+
+## 0. Before starting
+1. Session protocol from CLAUDE.md (CODEMAP, PROGRESS **Now**, the active change). Quest work belongs to the open change
+   `openspec/changes/q4-pandaria-quests/` (task 5b = what is still open). If q4 has been archived, open a new change
+   (`q6-quest-pass-<zones>` or similar) with proposal/tasks before writing SQL.
+2. Read OWNER-CHECKS: if the owner reported a spawn floating / underground or a fix not working, fix that first.
+3. **Unattended (owner away):** create check-in crons (CLAUDE.md "Autonomous work": every 30 min at :13/:43 + one wrap-up
+   before he is back) and run builds/tests only as detached scripts. Owner online as Nordon? Then **do not** restart the
+   server (no kicks without asking) - do the audit + SQL + docs, and leave the run for later; note it in PROGRESS.
+4. Scope: Pandaria zones by default (`PANDARIA` dict in `audit_quests.py`). Other zones: `--zones <QuestSortID,...>`.
+
+## 1. Audit
+```
+py -I modules/mod_arpg/sql/tools/audit_quests.py                # -> docs/PANDARIA-QUEST-AUDIT.md
+py -I modules/mod_arpg/sql/tools/audit_quests.py --zones 1519,12 --out docs/<NAME>-QUEST-AUDIT.md
+```
+Read-only (world DB + DBCs). Note the two headline numbers (**broken**, **not offered**) before and after the pass.
+"Not offered" quests are mostly Blizzard-cut (Wowhead: "no longer available") - only fix one when Wowhead shows a live giver.
+
+## 2. Pick a batch (10-20 quests, cheapest kinds first)
+| Audit line | Fix | Tool / file |
+| --- | --- | --- |
+| no quest giver / no hand-in, NPC or object exists nowhere | spawn it from Wowhead map pins | add entry to `CREATURES` / `OBJECTS` in `gen_pandaria_quest_givers.py`, regenerate |
+| no giver / hand-in, NPC is spawned but not linked | giver/ender link from TrinityCore TDB | same generator, part 2 (automatic) |
+| kill credit only from spell X with no source / dummy quest spell | `arpg_quest_spell_credit` row (spell -> credit, optional cast) | new SQL file, see 3 |
+| "speak to NPC" credit monster not spawned | SmartAI on the NPC: event 64 GOSSIP_HELLO -> action 33 KILLEDMONSTER, target 7 invoker | new SQL file (pattern in `2026_12_09_01_...credit.sql` part 2) |
+| objective object missing | spawn object (generator `OBJECTS`, or a hand row in our gameobject guid range) | |
+| needs a real script (vehicle, event, phasing, duels) | **park it**: one line in OWNER-CHECKS / tasks 5b with what research is needed | |
+
+Look up facts, don't guess: Wowhead (`wowhead_spawns.py` fetches + caches pins; quest/NPC page via the web-fetch agent),
+TDB TSVs (`D:\WoWMoPProject\ServerData\reference\tdb1210\tables\`, made by `tdb_extract.py`), TrinityCore's C++ for the
+script logic (`tcpp_ref.py`). Skip anything you would have to invent.
+
+Known parked items (don't re-research unless new info): Challenger's Ring 31127/31128/31220/31221 (which of ~12 variants
+fights), Sunsong Ranch farm (~25 quests, needs a farm system -> own change, owner asked), 30800 tablet (floor-keyed pins only).
+
+## 3. Fix
+- **Spawns + links:** extend the dicts in `gen_pandaria_quest_givers.py` (`entry: ('<quest> <title> giver/ender <name>', max spawns)`),
+  run `python -I modules/mod_arpg/sql/tools/gen_pandaria_quest_givers.py`. It rewrites `2026_12_09_02_arpg_pandaria_quest_givers.sql`
+  (idempotent: deletes our guid ranges creature 9200011-99, gameobject 9300002-99 and reinserts). Check each new spawn's comment:
+  distance to the z-reference spawn <= 12 yd, otherwise drop it. Ranges full -> widen them in the generator **and** the DELETE.
+- **Dummy-spell credit / SmartAI:** a NEW idempotent file `modules/mod_arpg/sql/world/YYYY_MM_DD_NN_arpg_quest_fixes_<what>.sql`
+  (never edit an applied file's meaning). For credit rows: `DELETE ... WHERE spell_id IN (...)`, `INSERT`, then re-bind:
+  `DELETE FROM spell_script_names WHERE ScriptName='spell_arpg_quest_credit'; INSERT ... SELECT spell_id, 'spell_arpg_quest_credit' FROM arpg_quest_spell_credit;`
+  Comment every row with quest id + title + what the player does.
+- C++ only when no data route exists; follow CLAUDE.md code rules (module first, `// ARPG:` hooks).
+- Python: raw strings for Windows paths / regex (memory: python-path-escapes). Never `.reload quest_template` on the live
+  server with bots - restart instead (memory: no-live-quest-reload).
+
+## 4. Test
+- Add 1-3 lines per new credit kind to `arpg/tests/84-quest-credit.gmtest`
+  (`.arpg test questcredit <char> <quest> <spell>` -> `ok questcredit ... status=N`; `... drop`). Spawns/links have no
+  gmtest - the re-audit is their check, plus an OWNER-CHECKS line to look at them in game.
+- Kill tail.exe, back up the owner account (memory: owner-account-backup), then the full run, detached:
+  `powershell.exe -NoProfile -Command "Start-Process pwsh -ArgumentList '-NoProfile','-File','D:\WoWMoPProject\LoA-Pandaria-Playerbots\arpg\scripts\rebuild-and-test.ps1','-Force' -WindowStyle Minimized"`
+  (it applies module SQL via `apply-sql.ps1`; SQL-only change still needs the restart). Watchers per memory watch-servers-up.
+  After: `.arpg config set Arpg.Test.RecordEvents 1`.
+- Red: fix and rerun (`-TestsOnly -Filter <name>` for one file). Known flakes: 54-bots (stuck Spy -> restart), 77-vows kill steps.
+
+## 5. Finish (every pass, even a small one)
+1. Re-run the audit; numbers must not go up.
+2. Tick tasks in the change's `tasks.md`; one OWNER-CHECKS section on top (what changed, spawns to eyeball for z, open questions);
+   PROGRESS **Now** + one Log line `quest pass: broken A->B, not offered C->D, <what>`; CODEMAP if a tool/file is new.
+3. Commit after the green run: `q4-pandaria-quests: <what, plain words>` + body (quests fixed, tests: "N GM files pass, M unit tests")
+   + `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; `git push origin arpg`. Never commit TDB/Wowhead caches.
+4. Unattended: next batch if time/credits allow, else delete own check-in crons (keep the wrap-up) and stop.
+5. Report to the owner: before/after numbers, what is live, what to try in game, parked items + questions.
