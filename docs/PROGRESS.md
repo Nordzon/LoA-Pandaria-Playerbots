@@ -197,6 +197,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-09 07:13 Morning check: worldserver+authserver up 3h48 (500 bots), SOAP OK, arpg clean and in sync with origin. Waiting on owner checks BI.
 - 2026-12-09 04:15 Challenger's Ring (31127/31128/31220/31221) parked: ~12 unscripted variants of each challenger at the garrison, no gossip/AI data - needs research on which variant fights in the ring. Night's work done; half-hourly check-ins replaced by one 07:13 wrap-up check.
 - 2026-12-09 03:50 Green: full run 03:22 (56/57; 54-bots OK after restart) + 77-vows fixed (kill steps up to 12 swings) ALL OK 03:48. Committed + pushed: update-upstream reconfigure, test robustness, q4 step (QuestCredit, SQL 01/02, tools, audit 85 broken).
 - 2026-12-09 03:22 54-bots stays red: earlier aborted runs left the test Spy at 200M max health (combat bot mode never switched off), so a random bot fights it forever; full rebuild-and-test (restart) relaunched to reset it.
