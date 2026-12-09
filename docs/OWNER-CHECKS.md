@@ -16,6 +16,21 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BJ. New 2026-12-09 day - quest pass 1 (fix-quests skill; after the 09:37 rebuild)
+Hard / parked quests now live in `docs/QUEST-BACKLOG.md` (what's missing + next step for each). Broken 85 -> 75.
+- **30927 Give Them Peace** (Townlong Steppes): right-click a fallen Fear-Stricken Sentinel -> it counts and the body vanishes
+  (back in 5 min). Check: the click works on the "dead-looking" body at all.
+- **29733 SI:7 Report: Lost in the Woods** (Jade Forest): talking to Rell Nightwind ticks "Listen to Rell's report".
+- **31077 Evie Stormstout** (Dread Wastes, Sunset Brewgarden): talking to Chen Stormstout ticks both objectives (no eulogy scene).
+- **29951 Muddy Water** (Valley of the Four Winds): using a Muddy Water pool gives the Stoppered Vial.
+- **29900 An Ancient Legend** (Jade Forest, Den of Sorrow): the Shade of Ling Heartfist drops the Song of the Vale.
+- **29753 Back to Nature** (Jade Forest, Tideview Thicket): killing Raging Beast Spirits counts (8).
+- **30695 Ahead on the Way** (Krasarang, Temple of the Red Crane): killing the Maw of Despair in each pagoda cleanses it.
+- **31509 Fear Takes Root** and **32226/32528 Into the Crypts** should already have worked (the audit was wrong). Tell me if not.
+- 8 more quests turned out to be cut by Blizzard (Wowhead: "no longer available"): listed in the backlog, ignored.
+- Question: Ben of the Booming Voice (fishing quests 32684/32685) is missing. If you're ever near his Wowhead spot in the
+  Valley (Halfhill area), a `.gps` where he should stand lets me place him exactly.
+
 ## BI. New 2026-12-09 overnight - Pandaria quests that were stuck (q4, after the next rebuild)
 Full list of what is still broken: `docs/PANDARIA-QUEST-AUDIT.md` (99 quests you can pick up but not finish, by zone).
 - **29932 The Temple of the Jade Serpent** (Jade Forest): talking to Elder Sage Wind-Yi at the temple now ticks "Wind-Yi spoken to".

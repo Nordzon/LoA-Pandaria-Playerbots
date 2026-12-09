@@ -82,7 +82,9 @@ def main():
         ints("SELECT DISTINCT entry FROM creature_summon_groups WHERE summonType <> 1")
     accessory = ints("SELECT DISTINCT accessory_entry FROM vehicle_template_accessory") | \
         ints("SELECT DISTINCT accessory_entry FROM vehicle_accessory")
-    reachable_c = spawned_c | smart_summon_c | group_summon | accessory | summons_creature
+    script_summon_c = ints("SELECT DISTINCT datalong FROM event_scripts WHERE command = 10") | \
+        ints("SELECT DISTINCT datalong FROM spell_scripts WHERE command = 10")   # SCRIPT_COMMAND_TEMP_SUMMON_CREATURE
+    reachable_c = spawned_c | smart_summon_c | group_summon | accessory | summons_creature | script_summon_c
     reachable_g = spawned_g | smart_summon_g | summons_go
     credit_from = collections.defaultdict(set)   # objective creature -> creatures giving credit for it
     for r in q("SELECT entry, KillCredit1, KillCredit2 FROM creature_template WHERE KillCredit1 > 0 OR KillCredit2 > 0"):
@@ -96,7 +98,7 @@ def main():
         ints("SELECT spellid_3 FROM item_template") | ints("SELECT spellid_4 FROM item_template") | \
         ints("SELECT spellid_5 FROM item_template") | ints("SELECT action_param1 FROM smart_scripts WHERE action_type IN (11, 85, 86, 134)") | \
         ints("SELECT ABS(spell_id) FROM spell_script_names") | ints("SELECT data0 FROM gameobject_template WHERE type = 22") | \
-        ints("SELECT data10 FROM gameobject_template WHERE type = 10") | ints("SELECT spell_id FROM npc_spellclick_spells") | \
+        ints("SELECT data10 FROM gameobject_template WHERE type = 10") | ints("SELECT data3 FROM gameobject_template WHERE type = 6") | ints("SELECT spell_id FROM npc_spellclick_spells") | \
         ints("SELECT spell1 FROM creature_template") | ints("SELECT spell2 FROM creature_template") | \
         ints("SELECT spell3 FROM creature_template") | ints("SELECT spell4 FROM creature_template") | \
         ints("SELECT RewardSpell FROM quest_template") | ints("SELECT RewardDisplaySpell FROM quest_template")
