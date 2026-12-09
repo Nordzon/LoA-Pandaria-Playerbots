@@ -32,6 +32,8 @@ Full list of what is still broken: `docs/PANDARIA-QUEST-AUDIT.md` (99 quests you
 - **Question:** the Sunsong Ranch farm (Tillers: plant / harvest seeds on your plots) is not in the server at all - about 25 of the
   85 still-broken Pandaria quests are farm quests (Work Orders, votes, "The Cabbage Test"...). Build it as its own change
   (q5-sunsong-farm, a few evenings)? Answer here.
+- Still broken, needs research: the Shado-Pan Challenger's Ring dailies (31127, 31128, 31220, 31221) - each challenger has ~12
+  look-alike NPCs at the garrison and none is scripted; the Thunder King tablet fragment for 30800.
 - Note: you chose the TrinityCore world DB. It turned out to have almost no Pandaria spawns (552 creatures on the whole continent),
   so spawn positions come from Wowhead map pins; TrinityCore gave the quest giver / hand-in links.
 
