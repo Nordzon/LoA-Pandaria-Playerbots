@@ -31,7 +31,6 @@ Next step: each challenger exists as about 12 unscripted variants at the garriso
 | --- | --- | --- | --- |
 | 30800 | Stealing Their Thunder King | parked | object 211968 (Top Fragment of Lei Shen's Tablet) has no spawn. Wowhead only has dungeon-floor pins, which the pin tool can't convert. Next: read the coordinates from a floor map or a TrinityCore spawn. |
 | 31022 | Kypari Zar | parked | credit 63286 / 63287 (altar, defense event) are not spawned. Next: find out what the event is (Wowhead guide) and script it. |
-| 33161 | A Timeless Tour | parked | 5 "explore" credits 73574-73579 not spawned. They are probably area triggers or invisible bunnies. Next: check the TDB `areatrigger_*` tables; if they are bunnies, spawn them with a SmartAI LOS credit. |
 | 30240, 30242 | Survival Ring: Flame / Blades | parked | credit spells 112877 / 127387 have no source (an arena event). Next: research the event. |
 | 31291 | Uncovering the Past | parked | 36 artifact spells give credit 64198, none with a source. Probably archaeology finds. Next: check whether our archaeology fires those spells. |
 | 30052 | Weed War | parked | pull 100 weeds in Gai Lan's field (57385): "Weed War" summon spells 108158-108205 (Nasty / Ugly weeds 57306-57308, Tiny Weed object 210056), Step on Weed 108197 -> 57358. Next: who casts the summon spells (Weed War aura 108219). |
@@ -40,22 +39,17 @@ Next step: each challenger exists as about 12 unscripted variants at the garriso
 | 29930 | What's Mined Is Yours | parked | ride the Jade Cart (56508) with Hao back to Emperor's Omen: vehicle escort with a path. |
 | 29967 | Boom Goes the Doonamite! | parked | Rivett Clutchpop (56525) hands out Methane Grenades to fight a Jinyu wave; credit spell 106482 has no caster, grenade item unknown. |
 | 30921, 30925 | The Motives of the Mantid, Niuzao's Price | parked | Tai Ho (61482) follows and searches mantid bodies for clues / statuette pieces (credits 61400-61403, 61673-61676). Needs a follower script. |
-| 30929 | Bad Yak | parked | pet / feed apple / nudge / mount Ruthers (61163): four credits 61606-61609, no spells or gossip in our data. Next: find the retail interaction (gossip menu or spellclick). |
 | 30930 | Pick a Yak | parked | Yak Lasso (120084) on a Wild Townlong Yak (61635), fight it, a "suitable" yak gives 61664. Needs the temperament script. |
 | 30317 | Water, Water Everywhere | parked | borrow a kite from Wing Nga and water 35 Dusty Spots (59574) from the air: vehicle quest. |
 | 30795 | Staying Connected | parked | The Tongue of Ba-Shon (118927) summons Cho's spirit 61297 in the Valley of Emperors; credit 61166 comes from that scene. |
 | 31077 | Evie Stormstout | partly | pass 1: talking to Chen gives both credits. The retail eulogy scene (Evie's spirit 62965) is not played. |
-| 31130 | A Visit with Lorewalker Cho | parked | chores at Cho's house (trim tree, paint walls, feed birds: credit spells 123307, 123371/123922-123924, 123946). Next: find the clicked objects. |
+| 31130 | A Visit with Lorewalker Cho | parked | chores at Cho's house: multi-stage phased scenes (Tree Being Trimmed 123305, 4 painting variants 123348-123352 / 123919-123921, Throw Bird Seed 123949, Ping Cho 123319-123328). Needs a scene script; the finish spells 123307 / 123371 / 123946 give the credits. |
 | 31186 | Dog Food | parked | the Dog (63955) eats Rockshell Snapclaw remains (credit 125022). Needs a pet-follow + eat script. |
 | 31190 | The Mariner's Revenge | parked | Leviathan weak points 64222/64228/64229 not spawned: a vehicle/boss event. |
 | 31211, 31216 | The Poisoned Mind, Dark Skies | parked | Kunchong 63625 kill credit (a vehicle the player drives, about 200 mantid). |
 | 31277 | Surprise Attack! | parked | Shado-Pan finale battle at Niuzao Temple (credits 63911, 63920): a full event. |
-| 31319 | Emergency Response | parked | Cho's Fireworks (125923, script effect) near Admiral Taylor 64491 (not spawned), Mishka, Sully. Needs a "credit every quest NPC nearby" script + Taylor's spawn. |
-| 32684, 32685 | You Want Fish?, No Fishing Pole Necessary! | parked | Ben of the Booming Voice (70398) not spawned. Wowhead pins (Valley, -625.9 559.7) are 25-31 yd from our nearest spawn, so z is unsure. Next: a ground-height command, or the owner reads `.gps` there. |
 | 29726 | SI:7 Report: Hostile Natives | parked | "inspect" the Suspicious Jade Statue 55380 (not spawned, no pins); the Lifelike one 55378 is spawned. Next: find the statue's spot and how inspecting works (spellclick?). |
 | 29912 | The Fabulous Miss Fanny | parked | launch the turnip / watermelon / tofu (75256-75259, no spells on the items) from Miss Fanny onto Thunderfoot Ranch: a cannon/vehicle scene. |
-| 30051 | The Great Water Hunt | parked | follow Mudmug (56474) and gather Gladewater from Swirling Pools in the Gilded Fan (30x credit 58793); pool object unknown. Farm-related (Tillers). |
-| 30152, 30187 | The Sky Race, Flight Training: In Due Course | parked | fly through 10 balloon / flag checkpoints (58438) and the finish line (58530): needs checkpoint spawns + a ring/area-trigger credit. |
 | 31084, 31085 | Bind the Glamour, Fires and Fears of Old | parked | Chief Rikkitun (62771) enchants the blade (credit 63119); the Ruining Fork (123226, dummy) on Iyyokuk + protect him until he escapes (63107, 63108): a scripted escape event. |
 
 ## Cut by Blizzard (ignore)
@@ -77,6 +71,12 @@ Wowhead: "no longer available within the game". Not worth fixing. The audit stil
 
 | Quest | Title | Fixed | How |
 | --- | --- | --- | --- |
+| 33161 | A Timeless Tour | 2026-12-09 q4 pass 2 | entering each of the 6 areas gives its credit (arpg_quest_area_credit) |
+| 30152, 30187 | The Sky Race, Flight Training: In Due Course | 2026-12-09 q4 pass 2 | flying within 30 yd of each Race Flag = checkpoint, Finish Line after 10 (arpg_quest_pass_credit); flag 58480 + Finish Line spawned |
+| 30051 | The Great Water Hunt | 2026-12-09 q4 pass 2 | walking up to a Swirling Pool gives 3 Gladewater (no Mudmug escort) |
+| 30929 | Bad Yak | 2026-12-09 q4 pass 2 | gossip menu on Ruthers: pet / apple / nudge / mount |
+| 31319 | Emergency Response | 2026-12-09 q4 pass 2 | Cho's Fireworks within 20 yd of Taylor / Mishka / Sully (arpg_quest_spell_near_credit); Taylor spawned |
+| 32684, 32685 | You Want Fish?, No Fishing Pole Necessary! | 2026-12-09 q4 pass 2 | Ben of the Booming Voice spawned at the Wowhead pin, z from `.arpg test height` |
 | 31669-31675, 31941, 31942 | Tillers crop intros | 2026-12-09 q5 | planting the crop on your Sunsong farm gives the crop credit |
 | 31945-31949, 30527 | Tillers votes | 2026-12-09 q5 | harvesting the crop (harvest spells credit) |
 | 32642-32659, 32942-32945 | Work Orders | 2026-12-09 q5 | plant + harvest on the farm |

@@ -34,9 +34,14 @@ Read-only (world DB + DBCs). Note the two headline numbers (**broken**, **not of
 | no giver / hand-in, NPC is spawned but not linked | giver/ender link from TrinityCore TDB | same generator, part 2 (automatic) |
 | kill credit only from spell X with no source / dummy quest spell | `arpg_quest_spell_credit` row (spell -> credit, optional cast) | new SQL file, see 3 |
 | "speak to NPC" credit monster not spawned | SmartAI on the NPC: event 64 GOSSIP_HELLO -> action 33 KILLEDMONSTER, target 7 invoker | new SQL file (pattern in `2026_12_09_01_...credit.sql` part 2) |
+| "explore X" credit bunny missing (credit named after a subzone) | `arpg_quest_area_credit` row (area id from AreaTable.dbc) | new SQL file |
+| "fly through / walk up to" a spawned thing | `arpg_quest_pass_credit` row (entry, range, credit, amount, need_objective) | new SQL file |
+| "use item X near NPC Y" (item spell has only a script effect) | `arpg_quest_spell_near_credit` row + re-bind `spell_arpg_quest_credit` from both tables | new SQL file |
+| "talk to NPC and pick an action" but no gossip menu | custom menu (ids 9102xx), SmartAI 62 GOSSIP_SELECT -> 33 credit, linked 72 close | new SQL file (pattern: pass 2, Ruthers) |
 | objective object missing | spawn object (generator `OBJECTS`, or a hand row in our gameobject guid range) | |
 | needs a real script (vehicle, event, phasing, duels) | **park it**: row in `docs/QUEST-BACKLOG.md` | |
 
+Pin spawns: z from `.arpg test height <map> <x> <y>` on the running server (terrain under the pin); hand spawns use creature guids 9200100-199.
 Look up facts, don't guess: Wowhead (`wowhead_spawns.py` fetches + caches pins; quest/NPC page via the web-fetch agent),
 TDB TSVs (`D:\WoWMoPProject\ServerData\reference\tdb1210\tables\`, made by `tdb_extract.py`), TrinityCore's C++ for the
 script logic (`tcpp_ref.py`). Skip anything you would have to invent.

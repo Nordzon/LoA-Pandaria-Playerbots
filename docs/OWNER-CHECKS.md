@@ -16,6 +16,20 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BL. New 2026-12-09 afternoon - quest pass 2 (after the 13:39 rebuild)
+- **33161 A Timeless Tour** (Timeless Isle): each of the 6 places ticks when you arrive (Old Pi'jiu, Red Stone Run, Croaking
+  Hollow, Cavern of Lost Spirits, The Misty Strand, Firewalker Ruins).
+- **30187 Flight Training / 30152 The Sky Race** (Jade Forest, Instructor Windblade): fly past each Race Flag (within ~30 yd) =
+  one checkpoint, each flag once. Several flags sit on the sea surface (our data says z 0; retail balloons float higher) - tell me
+  if they look wrong. The Finish Line (new, at The Arboretum, `.go xyz 1473.9 -2640.2 231 870`) counts after the 10 flags.
+- **30051 The Great Water Hunt** (Gilded Fan): walk up to a Swirling Pool -> 3 Gladewater (Mudmug doesn't need to follow).
+- **30929 Bad Yak** (Townlong Steppes): talk to Ruthers -> 4 options (pet / apple / nudge / mount), each ticks one line.
+- **31319 Emergency Response** (Jade Forest): use Cho's Fireworks next to Admiral Taylor (new spawn - check he stands on the
+  ground, not inside wreckage), Mishka and Sully.
+- **32684 / 32685 Ben of the Booming Voice** (Valley of the Four Winds, `.go xyz -625.9 559.7 149 870`): new spawn, gives / takes
+  the two fishing quests. Check z.
+- New GM helper for spawns: `.arpg test height <map> <x> <y>` prints the ground z.
+
 ## BK. New 2026-12-09 - Sunsong Ranch farm (q5-sunsong-farm; after the next rebuild)
 Each character has their own plots at Sunsong Ranch (Valley of the Four Winds), seen only by them. A crop grows in 10 min,
 then it is Ripe / Plump / Bursting / Runty or has a problem to fix first. Teleport: `.go xyz -161.5 634 165.5 870` (or fly there).
