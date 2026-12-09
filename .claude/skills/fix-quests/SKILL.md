@@ -26,6 +26,9 @@ py -I modules/mod_arpg/sql/tools/audit_quests.py --zones 1519,12 --out docs/<NAM
 ```
 Read-only (world DB + DBCs). Note the two headline numbers (**broken**, **not offered**) before and after the pass.
 "Not offered" quests are mostly Blizzard-cut (Wowhead: "no longer available") - only fix one when Wowhead shows a live giver.
+Check them in bulk: `python -I modules/mod_arpg/sql/tools/wowhead_quests.py` (reads the audit's "Not offered" list; TSV: cut/live,
+Wowhead giver / hand-in and whether we have them; cached pages; `WH_DELAY=5` if Wowhead answers 403). Already checked 2026-12-09:
+see QUEST-BACKLOG "Not offered but live".
 
 ## 2. Pick a batch (10-20 quests, cheapest kinds first)
 | Audit line | Fix | Tool / file |

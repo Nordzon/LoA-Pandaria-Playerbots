@@ -14,17 +14,6 @@ Status: **parked** (not started) · **research** (someone is finding out how it 
 | --- | --- | --- |
 | 30534 | A Second Hand | no quest giver in the DB (retail: offered once a Tiller is Best Friend); then gossip "help on my farm" on that Tiller -> credit 59674, and a farm-hand NPC on the ranch. Not in q5 (needs Best Friend tracking + 10 gossip options) |
 
-### Challenger's Ring, Shado-Pan Garrison (needs duels) - research
-| Quest | Title | What is missing |
-| --- | --- | --- |
-| 31127 | The Challenger's Ring: Chao the Voice | challenge spell 123282 -> credit 63126, defeat credit 63127 |
-| 31128 | The Challenger's Ring: Lao-Chin the Iron Belly | challenge spell 123342 -> credit 63133 |
-| 31220 | The Challenger's Ring: Hawkmaster Nurong | challenge spell 125884 -> credit 64462, defeat credit 64463 |
-| 31221 | The Challenger's Ring: Tenwu of the Red Smoke | challenge spell 125938 -> credit 64495 |
-
-Next step: each challenger exists as about 12 unscripted variants at the garrison. Find out which variant fights in the ring
-(TrinityCore C++ / sniffs / Wowhead comments), then script it: challenge (gossip or spell), turn hostile, credit when defeated.
-
 ## Single quests
 
 | Quest | Title | Status | Why it is hard / next step |
@@ -52,6 +41,21 @@ Next step: each challenger exists as about 12 unscripted variants at the garriso
 | 29912 | The Fabulous Miss Fanny | parked | launch the turnip / watermelon / tofu (75256-75259, no spells on the items) from Miss Fanny onto Thunderfoot Ranch: a cannon/vehicle scene. |
 | 31084, 31085 | Bind the Glamour, Fires and Fears of Old | parked | Chief Rikkitun (62771) enchants the blade (credit 63119); the Ruining Fork (123226, dummy) on Iyyokuk + protect him until he escapes (63107, 63108): a scripted escape event. |
 
+## Not offered but live on Wowhead (checked 2026-12-09 with `wowhead_quests.py`)
+Of the audit's 181 "not offered" quests, Wowhead marks 150 as cut / obsolete (ignore). 31 are live; 32722 / 32724 Forge Ahead!
+got their giver link (pass 3). The rest have no giver on Wowhead either: they start from an event, an item, a level-up push
+or an area (many have the auto-accept flag). Each needs its own start research (Wowhead comments, TrinityCore C++).
+
+| Quest | Title | How it probably starts |
+| --- | --- | --- |
+| 30587, 30596 | Yakity Yak, A Zandalari Troll? (Kun-Lai) | auto-accept (flag 0x80000), probably entering the Muskpaw Ranch / troll camps |
+| 30673, 30680, 30681, 30710, 30765, 31518 | Holed Up (x3), Provoking the Trolls, Regaining Honor, The Vale of Eternal Blossoms (Kun-Lai, Zandalari attack) | scripted event chain |
+| 32461 | The Order of the Cloud Serpent | given when looting a Cloud Serpent without the Order questline (Wowhead comment) |
+| 31857-31861, 31989 | The Peak of Serenity - Continue / Complete Your Training (monk) | auto-pushed at monk levels |
+| 31877 | The Inkmasters of the Arboretum (weekly) | unknown |
+| 30677, 31530 | Shuttle Service (Krasarang daily), Mission: The Hozen Dozen | unknown |
+| 32205, 32492, 32622, 32720, 32721 | Isle of Thunder dailies / intro | daily-hub scripts (assignment choice) |
+
 ## Cut by Blizzard (ignore)
 Wowhead: "no longer available within the game". Not worth fixing. The audit still lists them as broken.
 
@@ -71,6 +75,8 @@ Wowhead: "no longer available within the game". Not worth fixing. The audit stil
 
 | Quest | Title | Fixed | How |
 | --- | --- | --- | --- |
+| 31127, 31128, 31220, 31221 | The Challenger's Ring (Chao, Lao-Chin, Nurong, Tenwu) | 2026-12-09 q4 pass 3 | gossip "I challenge you!" on the garrison fighter -> challenge credit, fight, yields at 15% -> defeat credit |
+| 32722, 32724 | Forge Ahead! | 2026-12-09 q4 pass 3 | giver link (Wowhead: Scout Captain Elsia / Daelin) |
 | 33161 | A Timeless Tour | 2026-12-09 q4 pass 2 | entering each of the 6 areas gives its credit (arpg_quest_area_credit) |
 | 30152, 30187 | The Sky Race, Flight Training: In Due Course | 2026-12-09 q4 pass 2 | flying within 30 yd of each Race Flag = checkpoint, Finish Line after 10 (arpg_quest_pass_credit); flag 58480 + Finish Line spawned |
 | 30051 | The Great Water Hunt | 2026-12-09 q4 pass 2 | walking up to a Swirling Pool gives 3 Gladewater (no Mudmug escort) |

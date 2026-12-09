@@ -16,6 +16,14 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BM. New 2026-12-09 afternoon - quest pass 3 (after the 15:06 rebuild)
+- **The Challenger's Ring** (Townlong Steppes, Shado-Pan Garrison, quests from Master Snowdrift, level 90): talk to Chao the
+  Voice / Lao-Chin / Hawkmaster Nurong / Tenwu standing in the garrison -> "I challenge you!" -> they attack; at 15% health they
+  yield and the quest completes. Check: the option shows only with the quest, the fight is fair, they reset afterwards.
+- **Forge Ahead!** (Isle of Thunder daily): Scout Captain Elsia (Alliance) / Daelin (Horde) now offer it.
+- Of the 181 quests nobody offers: Wowhead says 150 are cut / obsolete. The other 29 start from events / items / level-ups and
+  are listed in `docs/QUEST-BACKLOG.md`.
+
 ## BL. New 2026-12-09 afternoon - quest pass 2 (after the 13:39 rebuild)
 - **33161 A Timeless Tour** (Timeless Isle): each of the 6 places ticks when you arrive (Old Pi'jiu, Red Stone Run, Croaking
   Hollow, Cavern of Lost Spirits, The Misty Strand, Firewalker Ruins).
