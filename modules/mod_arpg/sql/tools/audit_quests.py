@@ -236,6 +236,10 @@ def main():
         for qid, title, issues in problems[zone]:
             lines.append('- **%d %s**: %s' % (qid, title, '; '.join(issues)))
         lines.append('')
+    lines += ['## Not offered (no quest giver listed: probably cut; check with wowhead_quests.py)', '']
+    for zone in sorted(unoffered, key=lambda z: zones.get(z, str(z))):
+        lines.append('- %s: %s' % (zones.get(zone, zone), ', '.join('%d %s' % (qid, title) for qid, title in unoffered[zone])))
+    lines.append('')
     open(out_path, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines))
     print('quests %d, broken %d, not offered %d -> %s' % (len(quests), total, cut, out_path))
     for k, v in counts.items():
