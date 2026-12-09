@@ -427,14 +427,15 @@
 ? auras=910143:-10 \| ext_heal=0 \| battle_caster=0 \| mech=purifier
 > .arpg vow set Arpgtest 1 42
 ? refused needs a spec that uses mana
-# Kills: Ravenous heals, Restless shortens cooldowns, Chain Reaction jumps.
+# Kills: Ravenous heals, Restless shortens cooldowns, Chain Reaction jumps. Up to 12 swings (the loop stops at the kill): a fresh mob
+# can outlast 6 swings under Restless' -10% damage, and no kill = no event.
 > .arpg vow set Arpgtest 1 36 force
 ? ok Arpgtest slot=1 vow=36 name=Ravenous
 > .arpg test events Arpgtest clear
 ? ok
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
-> .arpg test strike Arpgtest 6
+> .arpg test strike Arpgtest 12
 ? ok strike
 > .arpg test events Arpgtest
 ? vow ravenous heal=\d+ power=
@@ -444,7 +445,7 @@
 ? ok
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
-> .arpg test strike Arpgtest 6
+> .arpg test strike Arpgtest 12
 ? ok strike
 > .arpg test events Arpgtest
 ? vow restless spells=\d+
@@ -454,7 +455,7 @@
 ? ok
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
-> .arpg test strike Arpgtest 6
+> .arpg test strike Arpgtest 12
 ? ok strike
 > .arpg test events Arpgtest
 ? vow chain_reaction dmg=\d+
