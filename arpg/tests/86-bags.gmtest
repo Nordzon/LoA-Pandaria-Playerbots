@@ -1,0 +1,68 @@
+# Bag upgrades (change m23-bag-upgrades). The Charm Pouch is a normal bag whose first charm_slots slots count for charms;
+# pouch and Essence Bags upgrade in place for Salvaged Essence and keep their contents. Needs Arpgtest online.
+
+> .arpg test setup Arpgtest 60 elwynn-northshire
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg charm pouch Arpgtest remove
+? ok pouch removed=\d+
+> .arpg charm pouch Arpgtest
+? ok pouch granted=1 where=(bagslot|bags) count=1\b
+> .arpg charm pouch Arpgtest equip
+? ok pouch equipped slot=(19|20|21|22)
+
+# --- Tier 1: 16 slots, 8 charm slots.
+> .arpg charm bags Arpgtest info
+? bag(19|20|21|22)=720000:t1:16/8:
+# --- Not enough essences: nothing changes.
+> .arpg charm bags Arpgtest essences 10
+? ok essences=10\b
+> .arpg charm bags Arpgtest upgrade pouch
+? error: needs 60 Salvaged Essence \(you have 10\)
+> .arpg charm bags Arpgtest info
+? 720000:t1:16/8:
+
+# --- A charm in a normal pouch slot (position 8, the 9th slot) does nothing.
+> .arpg charm give Arpgtest small
+? ok Arpgtest charm item=720001 guid=\d+ mailed=0 lines=1\b
+> .arpg charm info Arpgtest
+*20 active=1\b
+> .arpg charm bags Arpgtest put last 8
+? ok put pos=8 .* active=0\b
+
+# --- Upgrade to tier 2 (60 essences): 22 slots, 9 charm slots; the charm stays at position 8, which is now a charm slot.
+> .arpg charm bags Arpgtest essences 60
+? ok essences=60\b
+> .arpg charm bags Arpgtest upgrade pouch
+? ok upgraded from=720000 to=720020 tier=2 slots=22 charm=9 cost=60
+> .arpg charm bags Arpgtest info
+? bags essences=0 .*720020:t2:22/9:used1\b
+> .arpg charm info Arpgtest
+*20 active=1\b
+
+# --- Essence Bag: buy (25), upgrade to tier 2 (50).
+> .arpg charm bags Arpgtest essences 24
+? ok essences=24\b
+> .arpg charm bags Arpgtest buy
+? error: needs 25 Salvaged Essence
+> .arpg charm bags Arpgtest essences 25
+? ok essences=25\b
+> .arpg charm bags Arpgtest buy
+? ok bought entry=720030 slots=20 cost=25
+> .arpg charm bags Arpgtest essences 50
+? ok essences=50\b
+> .arpg charm bags Arpgtest upgrade essence
+? ok upgraded from=720030 to=720031 tier=2 slots=24 charm=0 cost=50
+
+# --- Clean up: back to a fresh tier-1 pouch, no essences.
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg charm bags Arpgtest essences 0
+? ok essences=0\b
+> .arpg charm pouch Arpgtest remove
+? ok pouch removed=\d+
+> .arpg charm pouch Arpgtest
+? ok pouch granted=1

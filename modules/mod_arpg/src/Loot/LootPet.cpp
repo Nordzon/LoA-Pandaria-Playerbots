@@ -26,6 +26,9 @@
 #include "Chat.h"
 #include "ScriptedGossip.h"
 #include "Loot/Blanks.h"
+#include "Charms/Charms.h"
+#include "Bag.h"
+#include "ObjectMgr.h"
 #include "LFGMgr.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
@@ -461,10 +464,44 @@ namespace
     // Right-click on the companion: its owner gets a menu of the enabled roles; each opens the game's own window.
     enum CompanionAction : uint32 { ACT_VENDOR = 1, ACT_BANK = 2, ACT_MAIL = 3, ACT_LOOKS = 4, ACT_SALVAGE = 5, ACT_CATALYSTS = 6,
         ACT_BLANKS = 7, ACT_RIFT = 8, ACT_RIFT_CLOSE = 9, ACT_TRAINER = 10, ACT_RESET_SPEC = 11, ACT_RESET_TALENTS = 12, ACT_DUAL_SPEC = 13,
-        ACT_PROVING = 14, ACT_PROF_MENU = 15, ACT_PROF_BASE = 4000, ACT_PROFESSIONS = 16, ACT_IMBUE = 17, ACT_STATIONS = 18, ACT_TOOLS = 19, ACT_STATION_BASE = 8000, ACT_VOWS = 20, ACT_VOW_SLOT_BASE = 21, ACT_VOW_SET_BASE = 9000, ACT_PROF_SKILL_BASE = 5000,
+        ACT_PROVING = 14, ACT_PROF_MENU = 15, ACT_PROF_BASE = 4000, ACT_PROFESSIONS = 16, ACT_IMBUE = 17, ACT_STATIONS = 18, ACT_TOOLS = 19, ACT_STATION_BASE = 8000, ACT_VOWS = 20, ACT_VOW_SLOT_BASE = 21, ACT_BAGS = 22, ACT_BAG_BUY = 23, ACT_BAG_UP_BASE = 600000, ACT_VOW_SET_BASE = 9000, ACT_PROF_SKILL_BASE = 5000,
         ACT_PROF_TRAIN_BASE = 6000, ACT_RECIPE_PAGE_BASE = 10000, ACT_SUPPLY_PAGE_BASE = 20000, ACT_WORKBENCH_BASE = 7000, ACT_RIFT_LEVEL_BASE = 400000, ACT_BLANK_SLOT_BASE = 2000, ACT_BLANK_BUY_BASE = 3000,   // buy: base + slot * 10 + quality
         ACT_BUY_BASE = 50, ACT_MODEL_BASE = 100, ACT_MOUNT_PAGE_BASE = 500000, ACT_MOUNT_BUY_BASE = 1000000 };
     uint32 const MountVendorEntry = 1000002;   // npc_vendor list of the mount shop (never spawned)
+
+    // m23-bag-upgrades: "Bags" page - upgrade each equipped pouch / Essence Bag, buy an Essence Bag.
+    void ShowBagsMenu(Player* player, Creature* creature)
+    {
+        ClearGossipMenuFor(player);
+        uint32 const have = player->GetItemCount(Arpg::Charms::EssenceEntry);
+        for (uint8 slot = INVENTORY_SLOT_BAG_START; slot < INVENTORY_SLOT_BAG_END; ++slot)
+        {
+            Bag* bag = player->GetBagByPos(slot);
+            Arpg::Charms::BagTier const* cur = bag ? Arpg::Charms::GetBagTier(bag->GetEntry()) : nullptr;
+            if (!cur)
+                continue;
+            ItemTemplate const* proto = bag->GetTemplate();
+            std::string const name = proto ? proto->Name1 : "bag";
+            Arpg::Charms::BagTier const* next = Arpg::Charms::NextBagTier(*cur);
+            if (!next)
+            {
+                AddGossipItemFor(player, GOSSIP_ICON_CHAT, name + ": fully upgraded (" + std::to_string(cur->slots) + " slots)",
+                    GOSSIP_SENDER_MAIN, ACT_BAGS);
+                continue;
+            }
+            std::string what = std::to_string(cur->slots) + " -> " + std::to_string(next->slots) + " slots";
+            if (cur->pouch)
+                what += ", charm slots " + std::to_string(cur->charmSlots) + " -> " + std::to_string(next->charmSlots);
+            AddGossipItemFor(player, GOSSIP_ICON_INTERACT_1, "Upgrade " + name + " (" + what + ") - " + std::to_string(next->cost) +
+                " essences", GOSSIP_SENDER_MAIN, ACT_BAG_UP_BASE + slot,
+                "Upgrade your " + name + " for " + std::to_string(next->cost) + " Salvaged Essence? Its contents stay inside.", 0, false);
+        }
+        if (Arpg::Charms::BagTier const* first = Arpg::Charms::FirstBagTier(false))
+            AddGossipItemFor(player, GOSSIP_ICON_VENDOR, "Buy an Essence Bag (" + std::to_string(first->slots) + " slots) - " +
+                std::to_string(first->cost) + " essences", GOSSIP_SENDER_MAIN, ACT_BAG_BUY);
+        AddGossipItemFor(player, GOSSIP_ICON_CHAT, "(You have " + std::to_string(have) + " Salvaged Essence)", GOSSIP_SENDER_MAIN, ACT_BAGS);
+        SendGossipMenuFor(player, DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
+    }
 
 
     class ArpgCompanionCreatureScript : public CreatureScript
@@ -498,6 +535,7 @@ namespace
                 " essences)", GOSSIP_SENDER_MAIN, ACT_CATALYSTS);
             if (sArpgConfig.Get().blankEnabled)
                 AddGossipItemFor(player, GOSSIP_ICON_TRAINER, "Blank bases for essences", GOSSIP_SENDER_MAIN, ACT_BLANKS);
+            AddGossipItemFor(player, GOSSIP_ICON_VENDOR, "Bags (Charm Pouch and Essence Bag upgrades)", GOSSIP_SENDER_MAIN, ACT_BAGS);
             if (sArpgConfig.Get().mountShopEnabled)
                 AddGossipItemFor(player, GOSSIP_ICON_VENDOR, "Mounts for gold", GOSSIP_SENDER_MAIN, ACT_MOUNT_PAGE_BASE);
             if (sArpgConfig.Get().m9.riftEnabled)
@@ -517,6 +555,20 @@ namespace
         bool OnGossipSelect(Player* player, Creature* creature, uint32 /*sender*/, uint32 action) override
         {
             ClearGossipMenuFor(player);
+            if (action == ACT_BAGS || action == ACT_BAG_BUY || (action >= ACT_BAG_UP_BASE && action < ACT_BAG_UP_BASE + 100))
+            {
+                std::string why;
+                bool ok = true;
+                if (action == ACT_BAG_BUY)
+                    ok = Arpg::Charms::BuyEssenceBag(player, why);
+                else if (action != ACT_BAGS)
+                    ok = Arpg::Charms::UpgradeBag(player, player->GetItemByPos(INVENTORY_SLOT_BAG_0, uint8(action - ACT_BAG_UP_BASE)), why);
+                if (action != ACT_BAGS)
+                    ChatHandler(player->GetSession()).SendSysMessage(ok ? (action == ACT_BAG_BUY ? "Essence Bag bought." : "Bag upgraded.")
+                        : ("Not done: " + why).c_str());
+                ShowBagsMenu(player, creature);
+                return true;
+            }
             if (action >= ACT_MOUNT_BUY_BASE)
             {
                 CloseGossipMenuFor(player);

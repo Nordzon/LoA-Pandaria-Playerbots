@@ -100,6 +100,7 @@ namespace
             Arpg::Character::ApplyAnyWeaponSkills();
             Arpg::Character::LoadStartQuests();
             Arpg::Charms::LoadCharmData();
+            Arpg::Charms::LoadBagTiers();
             Arpg::World::LoadShrineData();
             Arpg::World::LoadQuestCredit();
             Arpg::World::LoadFarmData();

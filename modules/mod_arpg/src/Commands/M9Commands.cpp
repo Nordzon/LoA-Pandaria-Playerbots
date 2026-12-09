@@ -141,7 +141,7 @@ namespace
             uint32 n = 0;
             for (uint8 slot = INVENTORY_SLOT_BAG_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)   // bag slots + backpack
                 if (Item* it = p->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
-                    if (it->GetEntry() == Arpg::Charms::PouchEntry)
+                    if (Arpg::Charms::IsPouch(it->GetEntry()))
                     {
                         p->DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
                         ++n;
@@ -150,7 +150,7 @@ namespace
                 if (Bag* bag = p->GetBagByPos(bagSlot))
                     for (uint32 i = 0; i < bag->GetBagSize(); ++i)
                         if (Item* it = bag->GetItemByPos(uint8(i)))
-                            if (it->GetEntry() == Arpg::Charms::PouchEntry)
+                            if (Arpg::Charms::IsPouch(it->GetEntry()))
                             {
                                 p->DestroyItem(bagSlot, uint8(i), true);
                                 ++n;
@@ -159,7 +159,7 @@ namespace
             return true;
         }
         std::string r = Arpg::Charms::EnsurePouch(p);
-        handler->PSendSysMessage("ok pouch %s count=%u", r.c_str(), p->HasItemCount(Arpg::Charms::PouchEntry, 1, true) ? 1u : 0u);
+        handler->PSendSysMessage("ok pouch %s count=%u", r.c_str(), Arpg::Charms::HasPouch(p) ? 1u : 0u);
         return true;
     }
 
@@ -178,6 +178,94 @@ namespace
             return Fail(handler, why);
         handler->PSendSysMessage("ok moved %s | %s", why.c_str(), Arpg::Charms::Describe(p).c_str());
         return true;
+    }
+
+    // ---- bag upgrades (m23-bag-upgrades) ----
+    // .arpg charm bags <char> info | buy | upgrade <bagslot 19-22> | put <guid|last> <pos> | essences <n>
+    //   put: moves an item into the equipped pouch at position pos (0-based; charm slots come first)
+    //   essences: sets the character's Salvaged Essence count (tests)
+    bool HandleCharmBags(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        char const* usage = "usage: .arpg charm bags <char> info|buy|upgrade <bagslot>|put <guid|last> <pos>|essences <n>";
+        Player* p = Online(handler, t, usage);
+        if (!p)
+            return false;
+        std::string const op = t.size() > 1 ? t[1] : "info";
+        std::string why;
+        if (op == "info")
+        {
+            handler->PSendSysMessage("ok %s", Arpg::Charms::DescribeBags(p).c_str());
+            return true;
+        }
+        if (op == "buy")
+        {
+            if (!Arpg::Charms::BuyEssenceBag(p, why))
+                return Fail(handler, why);
+            handler->PSendSysMessage("ok %s | %s", why.c_str(), Arpg::Charms::DescribeBags(p).c_str());
+            return true;
+        }
+        if (op == "upgrade" && t.size() == 3)
+        {
+            // <bagslot 19-22>, or "pouch" / "essence": the first such bag in the bag slots, the backpack or a bag
+            Item* bag = nullptr;
+            if (t[2] == "pouch" || t[2] == "essence")
+            {
+                auto match = [&](Item* it)
+                {
+                    Arpg::Charms::BagTier const* bt = it ? Arpg::Charms::GetBagTier(it->GetEntry()) : nullptr;
+                    return bt && bt->pouch == (t[2] == "pouch");
+                };
+                for (uint8 slot = INVENTORY_SLOT_BAG_START; slot < INVENTORY_SLOT_ITEM_END && !bag; ++slot)
+                    if (Item* it = p->GetItemByPos(INVENTORY_SLOT_BAG_0, slot); match(it))
+                        bag = it;
+                for (uint8 bs = INVENTORY_SLOT_BAG_START; bs < INVENTORY_SLOT_BAG_END && !bag; ++bs)
+                    if (Bag* b = p->GetBagByPos(bs))
+                        for (uint32 i = 0; i < b->GetBagSize() && !bag; ++i)
+                            if (Item* it = b->GetItemByPos(uint8(i)); match(it))
+                                bag = it;
+            }
+            else
+                bag = p->GetItemByPos(INVENTORY_SLOT_BAG_0, uint8(Num(t[2])));
+            if (!Arpg::Charms::UpgradeBag(p, bag, why))
+                return Fail(handler, why);
+            handler->PSendSysMessage("ok %s | %s", why.c_str(), Arpg::Charms::DescribeBags(p).c_str());
+            return true;
+        }
+        if (op == "put" && t.size() == 4)
+        {
+            uint32 const g = t[2] == "last" ? g_lastCharm : Num(t[2]);
+            Item* item = p->GetItemByGuid(ObjectGuid(HighGuid::Item, g));
+            uint8 pouchSlot = NULL_BAG;
+            for (uint8 slot = INVENTORY_SLOT_BAG_START; slot < INVENTORY_SLOT_BAG_END; ++slot)
+                if (Bag* b = p->GetBagByPos(slot))
+                    if (Arpg::Charms::IsPouch(b->GetEntry()))
+                        pouchSlot = slot;
+            if (!item || pouchSlot == NULL_BAG)
+                return Fail(handler, !item ? "no such item" : "no equipped pouch");
+            uint8 const pos = uint8(Num(t[3]));
+            ItemPosCountVec dest;
+            InventoryResult r = p->CanStoreItem(pouchSlot, pos, dest, item, false);
+            if (r != EQUIP_ERR_OK || dest.empty())
+                return Fail(handler, "can't store there (error " + std::to_string(uint32(r)) + ")");
+            p->SwapItem(item->GetPos(), dest.front().pos);
+            Arpg::Charms::Rescan(p);
+            handler->PSendSysMessage("ok put pos=%u | %s", uint32(pos), Arpg::Charms::Describe(p).c_str());
+            return true;
+        }
+        if (op == "essences" && t.size() == 3)
+        {
+            uint32 const want = Num(t[2]);
+            uint32 const have = p->GetItemCount(Arpg::Charms::EssenceEntry);
+            if (have)
+                p->DestroyItemCount(Arpg::Charms::EssenceEntry, have, true);
+            bool mailed = false;
+            if (want && !Arpg::Loot::GiveItem(p, Arpg::Charms::EssenceEntry, want, 0, "Salvaged Essence", mailed, false))
+                return Fail(handler, "could not give essences");
+            handler->PSendSysMessage("ok essences=%u mailed=%u", p->GetItemCount(Arpg::Charms::EssenceEntry), mailed ? 1u : 0u);
+            return true;
+        }
+        return Fail(handler, usage);
     }
 
     // ---- workstations (m11e-workstations) ----
@@ -652,6 +740,7 @@ namespace Arpg::Commands
             { "info",  &HandleCharmInfo,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "pouch", &HandleCharmPouch, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "move",  &HandleCharmMove,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "bags",  &HandleCharmBags,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         return t;
     }

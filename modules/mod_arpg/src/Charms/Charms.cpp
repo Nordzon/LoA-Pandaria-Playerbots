@@ -27,6 +27,7 @@
 #include "ScriptMgr.h"
 #include "Timer.h"
 
+#include <algorithm>
 #include <map>
 #include <mutex>
 #include <set>
@@ -64,6 +65,7 @@ namespace
     {
         uint32 nextScan = 0;
         std::map<uint32, Applied> applied;   // charm item low guid -> lines applied
+        std::set<uint32> pendingPlace;       // m23: charms just picked up, moved into a free charm slot at the next scan
     };
 
     std::mutex g_lock;
@@ -135,10 +137,13 @@ namespace
         for (uint8 slot = INVENTORY_SLOT_BAG_START; slot < INVENTORY_SLOT_BAG_END; ++slot)
         {
             Bag* bag = p->GetBagByPos(slot);
-            if (!bag || bag->GetEntry() != Arpg::Charms::PouchEntry)
+            if (!bag || !Arpg::Charms::IsPouch(bag->GetEntry()))
                 continue;
             pouchEquipped = true;
-            for (uint32 i = 0; i < bag->GetBagSize(); ++i)
+            // m23: only the pouch's charm slots (its first charm_slots positions) count; charms elsewhere are inert.
+            Arpg::Charms::BagTier const* tier = Arpg::Charms::GetBagTier(bag->GetEntry());
+            uint32 const charmSlots = std::min<uint32>(tier ? tier->charmSlots : 8u, bag->GetBagSize());
+            for (uint32 i = 0; i < charmSlots; ++i)
                 if (Item* it = bag->GetItemByPos(uint8(i)))
                     if (Arpg::Charms::IsCharm(it->GetEntry()))
                         out.insert(it->GetGUID().GetCounter());
@@ -146,8 +151,53 @@ namespace
         return out;
     }
 
+    // m23: a freshly picked-up charm goes into a free charm slot of the equipped pouch (charms may also stay in any other
+    // slot; only freshly picked ones are moved, never one the player put somewhere on purpose).
+    void PlacePending(Player* p)
+    {
+        std::set<uint32> pending;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = g_players.find(p->GetGUID().GetCounter());
+            if (it == g_players.end() || it->second.pendingPlace.empty())
+                return;
+            pending.swap(it->second.pendingPlace);
+        }
+        Bag* pouch = nullptr;
+        uint8 pouchSlot = 0;
+        for (uint8 slot = INVENTORY_SLOT_BAG_START; slot < INVENTORY_SLOT_BAG_END && !pouch; ++slot)
+            if (Bag* b = p->GetBagByPos(slot))
+                if (Arpg::Charms::IsPouch(b->GetEntry()))
+                {
+                    pouch = b;
+                    pouchSlot = slot;
+                }
+        if (!pouch)
+            return;
+        Arpg::Charms::BagTier const* tier = Arpg::Charms::GetBagTier(pouch->GetEntry());
+        uint32 const charmSlots = std::min<uint32>(tier ? tier->charmSlots : 8u, pouch->GetBagSize());
+        for (uint32 low : pending)
+        {
+            Item* item = p->GetItemByGuid(ObjectGuid(HighGuid::Item, low));
+            if (!item || (item->GetBagSlot() == pouchSlot && item->GetSlot() < charmSlots))
+                continue;
+            uint32 pos = 0;
+            while (pos < charmSlots && pouch->GetItemByPos(uint8(pos)))
+                ++pos;
+            if (pos >= charmSlots)
+                break;   // charm slots full: the charm stays where it landed
+            ItemPosCountVec dest;
+            if (p->CanStoreItem(pouchSlot, uint8(pos), dest, item, false) == EQUIP_ERR_OK && !dest.empty())
+            {
+                p->SwapItem(item->GetPos(), dest.front().pos);
+                Rec(p, "charm placed guid=" + std::to_string(low) + " pos=" + std::to_string(pos));
+            }
+        }
+    }
+
     void Scan(Player* p)
     {
+        PlacePending(p);
         bool equipped = false;
         std::set<uint32> want = CharmsInPouch(p, equipped);
         uint32 const pg = p->GetGUID().GetCounter();
@@ -458,6 +508,10 @@ namespace Arpg::Charms
         for (Line const& l : lines)
             summary += " " + ShortName(l) + "=" + std::to_string(l.value);
         Rec(player, "charm rolled item=" + std::to_string(item->GetEntry()) + " guid=" + std::to_string(low) + " " + summary);
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            g_players[player->GetGUID().GetCounter()].pendingPlace.insert(low);
+        }
         return int(lines.size());
     }
 
@@ -465,7 +519,7 @@ namespace Arpg::Charms
     {
         if (!player)
             return "granted=0";
-        if (player->HasItemCount(PouchEntry, 1, true))
+        if (HasPouch(player))
             return "granted=0";
         for (uint8 slot = INVENTORY_SLOT_BAG_START; slot < INVENTORY_SLOT_BAG_END; ++slot)
         {
@@ -489,7 +543,7 @@ namespace Arpg::Charms
     {
         for (uint8 slot = INVENTORY_SLOT_BAG_START; slot < INVENTORY_SLOT_BAG_END; ++slot)
             if (Bag* b = player->GetBagByPos(slot))
-                if (b->GetEntry() == PouchEntry)
+                if (IsPouch(b->GetEntry()))
                 {
                     why = "equipped slot=" + std::to_string(slot);
                     return true;
@@ -497,13 +551,13 @@ namespace Arpg::Charms
         Item* pouch = nullptr;
         for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END && !pouch; ++slot)
             if (Item* it = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
-                if (it->GetEntry() == PouchEntry)
+                if (IsPouch(it->GetEntry()))
                     pouch = it;
         for (uint8 bagSlot = INVENTORY_SLOT_BAG_START; bagSlot < INVENTORY_SLOT_BAG_END && !pouch; ++bagSlot)
             if (Bag* bag = player->GetBagByPos(bagSlot))
                 for (uint32 i = 0; i < bag->GetBagSize() && !pouch; ++i)
                     if (Item* it = bag->GetItemByPos(uint8(i)))
-                        if (it->GetEntry() == PouchEntry)
+                        if (IsPouch(it->GetEntry()))
                             pouch = it;
         if (!pouch)
         {
@@ -534,7 +588,7 @@ namespace Arpg::Charms
         {
             for (uint8 slot = INVENTORY_SLOT_BAG_START; slot < INVENTORY_SLOT_BAG_END; ++slot)
                 if (Bag* b = player->GetBagByPos(slot))
-                    if (b->GetEntry() == PouchEntry)
+                    if (IsPouch(b->GetEntry()))
                         targetBag = slot;
             if (targetBag == NULL_BAG)
             {
@@ -580,7 +634,7 @@ namespace Arpg::Charms
                         totals[ShortName(ln)] += ln.value;
             }
         }
-        std::string out = "charms pouch=" + std::string(player->HasItemCount(PouchEntry, 1, true) ? "1" : "0") +
+        std::string out = "charms pouch=" + std::string(HasPouch(player) ? "1" : "0") +
             " equipped=" + (equipped ? "1" : "0") + " active=" + std::to_string(active);
         for (auto const& kv : totals)
             out += " " + kv.first + "=+" + std::to_string(kv.second);
@@ -596,6 +650,213 @@ namespace Arpg::Charms
         std::string out = "lines=" + std::to_string(it->second.size());
         for (Line const& ln : it->second)
             out += " " + ShortName(ln) + "=" + std::to_string(ln.value);
+        return out;
+    }
+
+    // ---- m23-bag-upgrades ----------------------------------------------------------------------------------------------
+    namespace
+    {
+        std::mutex g_tierLock;
+        std::unordered_map<uint32, BagTier> g_tiers;   // entry -> tier
+    }
+
+    std::string LoadBagTiers()
+    {
+        std::unordered_map<uint32, BagTier> tiers;
+        uint32 bad = 0;
+        if (QueryResult r = WorldDatabase.Query("SELECT entry, track, tier, slots, charm_slots, cost FROM arpg_bag_tier"))
+            do
+            {
+                Field* f = r->Fetch();
+                BagTier t;
+                t.entry = f[0].GetUInt32();
+                t.pouch = f[1].GetString() == "pouch";
+                t.tier = f[2].GetUInt32();
+                t.slots = f[3].GetUInt32();
+                t.charmSlots = f[4].GetUInt32();
+                t.cost = f[5].GetUInt32();
+                ItemTemplate const* proto = sObjectMgr->GetItemTemplate(t.entry);
+                if (!proto || proto->ContainerSlots != t.slots || t.slots > MAX_BAG_SIZE || t.charmSlots >= t.slots)
+                {
+                    TC_LOG_ERROR("server.loading", "[ARPG] arpg_bag_tier entry %u skipped: item missing or ContainerSlots != slots", t.entry);
+                    ++bad;
+                    continue;
+                }
+                tiers[t.entry] = t;
+            } while (r->NextRow());
+        std::lock_guard<std::mutex> l(g_tierLock);
+        g_tiers = std::move(tiers);
+        return "bag tiers=" + std::to_string(g_tiers.size()) + (bad ? " bad=" + std::to_string(bad) : "");
+    }
+
+    BagTier const* GetBagTier(uint32 entry)
+    {
+        std::lock_guard<std::mutex> l(g_tierLock);
+        auto it = g_tiers.find(entry);
+        return it == g_tiers.end() ? nullptr : &it->second;
+    }
+
+    BagTier const* NextBagTier(BagTier const& t)
+    {
+        std::lock_guard<std::mutex> l(g_tierLock);
+        for (auto const& kv : g_tiers)
+            if (kv.second.pouch == t.pouch && kv.second.tier == t.tier + 1)
+                return &kv.second;
+        return nullptr;
+    }
+
+    BagTier const* FirstBagTier(bool pouch)
+    {
+        std::lock_guard<std::mutex> l(g_tierLock);
+        for (auto const& kv : g_tiers)
+            if (kv.second.pouch == pouch && kv.second.tier == 1)
+                return &kv.second;
+        return nullptr;
+    }
+
+    bool IsPouch(uint32 entry)
+    {
+        if (entry == PouchEntry)
+            return true;
+        BagTier const* t = GetBagTier(entry);
+        return t && t->pouch;
+    }
+
+    bool HasPouch(Player* player)
+    {
+        if (!player)
+            return false;
+        if (player->HasItemCount(PouchEntry, 1, true))
+            return true;
+        std::vector<uint32> entries;
+        {
+            std::lock_guard<std::mutex> l(g_tierLock);
+            for (auto const& kv : g_tiers)
+                if (kv.second.pouch)
+                    entries.push_back(kv.first);
+        }
+        for (uint32 e : entries)
+            if (player->HasItemCount(e, 1, true))
+                return true;
+        return false;
+    }
+
+    namespace
+    {
+        // The client keeps a bag's entry and size from when it saw the object: send it again, then its contents.
+        void ResendBag(Player* player, Bag* bag)
+        {
+            bag->DestroyForPlayer(player);
+            bag->SendUpdateToPlayer(player);
+            for (uint32 i = 0; i < bag->GetBagSize(); ++i)
+                if (Item* it = bag->GetItemByPos(uint8(i)))
+                    it->SendUpdateToPlayer(player);
+        }
+
+        void SaveBags(Player* player)
+        {
+            CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
+            player->SaveInventoryAndGoldToDB(trans);
+            CharacterDatabase.CommitTransaction(trans);
+        }
+    }
+
+    bool UpgradeBag(Player* player, Item* item, std::string& why)
+    {
+        BagTier const* cur = item ? GetBagTier(item->GetEntry()) : nullptr;
+        Bag* bag = item ? item->ToBag() : nullptr;
+        if (!cur || !bag)
+        {
+            why = "not an upgradable bag";
+            return false;
+        }
+        BagTier const* next = NextBagTier(*cur);
+        if (!next)
+        {
+            why = "already at the top tier";
+            return false;
+        }
+        uint32 const have = player->GetItemCount(EssenceEntry);
+        if (have < next->cost)
+        {
+            why = "needs " + std::to_string(next->cost) + " Salvaged Essence (you have " + std::to_string(have) + ")";
+            return false;
+        }
+        if (next->cost)
+            player->DestroyItemCount(EssenceEntry, next->cost, true);
+        uint32 const from = bag->GetEntry();
+        bag->SetEntry(next->entry);
+        bag->SetUInt32Value(CONTAINER_FIELD_NUM_SLOTS, next->slots);
+        bag->SetState(ITEM_CHANGED, player);
+        ResendBag(player, bag);
+        SaveBags(player);
+        Scan(player);
+        why = "upgraded from=" + std::to_string(from) + " to=" + std::to_string(next->entry) + " tier=" + std::to_string(next->tier) +
+            " slots=" + std::to_string(next->slots) + " charm=" + std::to_string(next->charmSlots) + " cost=" + std::to_string(next->cost);
+        Rec(player, "bag " + why);
+        return true;
+    }
+
+    bool BuyEssenceBag(Player* player, std::string& why)
+    {
+        BagTier const* t = FirstBagTier(false);
+        if (!t)
+        {
+            why = "no Essence Bag tiers loaded";
+            return false;
+        }
+        uint32 const have = player->GetItemCount(EssenceEntry);
+        if (have < t->cost)
+        {
+            why = "needs " + std::to_string(t->cost) + " Salvaged Essence (you have " + std::to_string(have) + ")";
+            return false;
+        }
+        Item* got = nullptr;
+        std::string where;
+        for (uint8 slot = INVENTORY_SLOT_BAG_START; slot < INVENTORY_SLOT_BAG_END && !got; ++slot)
+        {
+            if (player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+                continue;
+            uint16 dest = 0;
+            if (player->CanEquipNewItem(slot, dest, t->entry, false) == EQUIP_ERR_OK)
+                if ((got = player->EquipNewItem(dest, t->entry, true)))
+                    where = "bagslot=" + std::to_string(slot);
+        }
+        if (!got)
+        {
+            ItemPosCountVec dest;
+            if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, t->entry, 1) != EQUIP_ERR_OK)
+            {
+                why = "no free bag slot and no room in the bags";
+                return false;
+            }
+            got = player->StoreNewItem(dest, t->entry, true);
+            where = "bags";
+        }
+        if (!got)
+        {
+            why = "could not create the bag";
+            return false;
+        }
+        if (t->cost)
+            player->DestroyItemCount(EssenceEntry, t->cost, true);
+        player->SendNewItem(got, 1, true, false, false);
+        SaveBags(player);
+        why = "bought entry=" + std::to_string(t->entry) + " slots=" + std::to_string(t->slots) + " cost=" + std::to_string(t->cost) + " " + where;
+        Rec(player, "bag " + why);
+        return true;
+    }
+
+    std::string DescribeBags(Player* player)
+    {
+        std::string out = "bags essences=" + std::to_string(player->GetItemCount(EssenceEntry));
+        for (uint8 slot = INVENTORY_SLOT_BAG_START; slot < INVENTORY_SLOT_BAG_END; ++slot)
+            if (Bag* b = player->GetBagByPos(slot))
+            {
+                BagTier const* t = GetBagTier(b->GetEntry());
+                out += " bag" + std::to_string(slot) + "=" + std::to_string(b->GetEntry()) + ":t" + std::to_string(t ? t->tier : 0) + ":" +
+                    std::to_string(b->GetBagSize()) + "/" + std::to_string(t ? t->charmSlots : 0) + ":used" + std::to_string(b->GetBagSize() - b->GetFreeSlots());
+            }
         return out;
     }
 }

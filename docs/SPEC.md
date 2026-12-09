@@ -264,6 +264,13 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   a ring's B at the loot level; magic find, gold find, XP, move speed, armour, elite damage/reduction). Unique charms
   (orange, one each): Heart of the Pandaren (Superuniques, 2%), Goblin's Lucky Coin (Treasure Goblins, 5%), Riftwalker's Sigil
   (rift level 10+, 10%); fixed lines in `arpg_charm_unique`. Drops by monster kind (`Arpg.Charms.Drop*`, sizes 70/25/5).
+- **Bag upgrades (owner 2026-12-09, change m23-bag-upgrades; replaces "only charms fit, 8 slots"):** the Charm Pouch is a
+  normal bag; only its first N slots are **charm slots** (gold tint + star in Bagnon / default bags, ArpgUI `BagSlots.lua`).
+  Charms anywhere else are inert, and charms may be looted into any slot; a freshly picked-up charm moves into a free charm
+  slot at the next charm scan. Pouch tiers 16/22/28/33/36 slots with 8/9/10/11/12 charm slots, upgrade steps 60/150/350/750
+  Salvaged Essence. **Essence Bags** (normal bags): buy 20 slots for 25, then 24/28/32/36 for 50/100/200/400. Upgrades keep
+  the contents; each character pays its own, no level gate. 36 = the client's bag cap. Numbers in `arpg_bag_tier`
+  (generator `sql/tools/gen_bag_tiers.py`); companion menu "Bags"; `.arpg charm bags`.
 
 ### 4.5 Paragon (m4)
 - From 90, XP goes to `character_paragon`. XP for next level = `Base × Growth^level` (config).

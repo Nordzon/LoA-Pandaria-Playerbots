@@ -45,6 +45,23 @@ namespace Arpg::Charms
     std::string Describe(Player* player);
     // "lines=<n> <name>=<value> ..." for one charm item (low guid), from the cache.
     std::string DescribeItem(uint32 itemLow);
+
+    // m23-bag-upgrades: Charm Pouch tiers (a normal bag whose first charm_slots slots are charm slots) and Essence Bags,
+    // bought / upgraded in place with Salvaged Essence. Tiers from arpg_bag_tier (sql/tools/gen_bag_tiers.py).
+    uint32 const EssenceEntry = 700010;
+    struct BagTier { uint32 entry = 0; bool pouch = false; uint32 tier = 0, slots = 0, charmSlots = 0, cost = 0; };
+    std::string LoadBagTiers();
+    BagTier const* GetBagTier(uint32 entry);
+    BagTier const* NextBagTier(BagTier const& t);
+    BagTier const* FirstBagTier(bool pouch);
+    bool IsPouch(uint32 entry);          // any Charm Pouch tier
+    bool HasPouch(Player* player);       // owns one (bags, bank)
+    // Takes the next tier's cost in essences and turns the bag into the next tier, keeping its contents.
+    bool UpgradeBag(Player* player, Item* bag, std::string& why);
+    // Buys Essence Bag tier 1: into a free bag slot, else the bags.
+    bool BuyEssenceBag(Player* player, std::string& why);
+    // "bags essences=N bag19=<entry>:t<tier>:<slots>/<charm> ..." for the equipped bags (slot 19-22).
+    std::string DescribeBags(Player* player);
 }
 
 #endif

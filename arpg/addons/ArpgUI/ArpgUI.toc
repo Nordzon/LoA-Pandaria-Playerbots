@@ -4,7 +4,7 @@
 ## Version: 0.1
 ## SavedVariablesPerCharacter: ArpgUIDB
 ## SavedVariables: ArpgUIAccountDB
-## OptionalDeps: TomTom
+## OptionalDeps: TomTom, Bagnon
 Paragon.lua
 Loot.lua
 LootFilterBuilder.lua
@@ -28,3 +28,5 @@ DeathKnight.lua
 Vows.lua
 Siphon.lua
 LfgSolo.lua
+BagTiers.lua
+BagSlots.lua
