@@ -9,7 +9,7 @@ Status: **parked** (not started) · **research** (someone is finding out how it 
 
 ## Groups (one change each, when their turn comes)
 
-### Sunsong Ranch farm (needs a farm system) - parked, owner asked: q5-sunsong-farm?
+### Sunsong Ranch farm (needs a farm system) - change q5-sunsong-farm (started 2026-12-09)
 The core has no Sunsong Ranch farm: no plots, no planting, growing or harvest. Every quest below gives credit for a crop the
 player grows on the farm ("<Crop> Credit" monsters, "Harvest <Crop> Credit" spells).
 Next step: design `q5-sunsong-farm` (plots as gameobjects, plant/grow/harvest cycle, which crop gives which credit).
@@ -20,7 +20,6 @@ Next step: design `q5-sunsong-farm` (plots as gameobjects, plant/grow/harvest cy
 | 31941, 31942 | Squash Those Foul Odors, It's Melon Time | crop credit 66735, 66736 |
 | 31945, 31946, 31947, 31949, 30527 | Tillers votes (Gina, Mung-Mung, Fung, Nana, Haohan) | harvest credit 66906-66910 |
 | 32642, 32643, 32646-32650, 32653, 32657-32659, 32942-32945 | Work Orders (factions) | crop + harvest credits 65479-65485, 66906-66910, 70180, 70190, 70192 |
-| 30052 | Weed War | step on the farm weeds 57306-57308 (not spawned) -> credits 57358, 59524 |
 | 30534 | A Second Hand | "hire a farm hand": ask a Tillers friend (gossip) -> credit 59674 |
 
 ### Challenger's Ring, Shado-Pan Garrison (needs duels) - research
@@ -43,6 +42,7 @@ Next step: each challenger exists as about 12 unscripted variants at the garriso
 | 33161 | A Timeless Tour | parked | 5 "explore" credits 73574-73579 not spawned. They are probably area triggers or invisible bunnies. Next: check the TDB `areatrigger_*` tables; if they are bunnies, spawn them with a SmartAI LOS credit. |
 | 30240, 30242 | Survival Ring: Flame / Blades | parked | credit spells 112877 / 127387 have no source (an arena event). Next: research the event. |
 | 31291 | Uncovering the Past | parked | 36 artifact spells give credit 64198, none with a source. Probably archaeology finds. Next: check whether our archaeology fires those spells. |
+| 30052 | Weed War | parked | pull 100 weeds in Gai Lan's field (57385): "Weed War" summon spells 108158-108205 (Nasty / Ugly weeds 57306-57308, Tiny Weed object 210056), Step on Weed 108197 -> 57358. Next: who casts the summon spells (Weed War aura 108219). |
 | 29725 | SI:7 Report: Fire From the Sky | parked | flashback: the player scouts three shrines as Sully (credit spells 103531-103533, 103722, no caster). Next: find the debriefing mechanics (vehicle / phase / area triggers). |
 | 29898 | Sacred Waters | parked | "collect water from the four Sacred Bowls in the Den of Sorrow": bowl objects not in our DB, no Wowhead pins. Next: find the bowl object ids. |
 | 29930 | What's Mined Is Yours | parked | ride the Jade Cart (56508) with Hao back to Emperor's Omen: vehicle escort with a path. |

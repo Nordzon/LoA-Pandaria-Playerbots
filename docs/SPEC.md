@@ -474,6 +474,11 @@ Any class may take any Vow; first slot at level 20, second at 80 (same pool); sw
 Warden (stun skill + longer CC). Monster rebalance afterwards (m18-balance).
 Catalogue and numbers: `openspec/changes/m17-vows/proposal.md`; tuning later through monster numbers.
 
+### 4.13 Sunsong Ranch farm (q5, owner 2026-12-09)
+Each character has their own farm at Sunsong Ranch (16 plots in blocks of 4, unlocked through the Tillers): till, plant seeds,
+fix problems (water, bug spray, kill the pest, pull weeds...), harvest produce + quest credit. Grow time `Arpg.Farm.GrowMinutes`
+(owner: 10 minutes). Design: `openspec/changes/q5-sunsong-farm/design.md`.
+
 ## 5. Client patch pipeline (m2 spike, m6 full)
 - Git tracks only sources: `arpg/client-patch/dbc/*.csv` (rows we add/override, reserved high ID range), `icons/`, `arpg/addons/ArpgUI/`.
 - Build: merge CSV rows into the extracted base DBC/DB2 → **copy the same files to the server's DBC dir** → pack MPQ
