@@ -1,0 +1,6 @@
+## Interface: 50400
+## Title: ArpgLock
+## Notes: Pandaria ARPG item locks: lock an item (key binding or Alt+Right-click) so it can't be sold, destroyed, disenchanted, salvaged, mailed, auctioned or traded. Talks to mod_arpg through .lock.
+## Version: 0.1
+## OptionalDeps: Bagnon
+ArpgLock.lua

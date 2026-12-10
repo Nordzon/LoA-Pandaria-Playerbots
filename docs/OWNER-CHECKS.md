@@ -16,15 +16,15 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
-## BU. New 2026-12-10 late - Imbue window texts + disenchant at any skill (m24 E1, m25; after the 23:23 restart)
-Start `Wow-64-all.exe` fresh (ArpgUI updated).
-1. Imbue window (Companion > Professions > Enchanting > Imbue): wider; under each affix a green line saying what it does
-   (e.g. "+3 Critical Strike", proc lines with "damage N% of attack or spell power"); the add list shows each option's effect.
-   Anything unreadable, cut off or "(no description)"? Which affix?
-2. Disenchant at low skill: disenchant a green/blue far above your Enchanting skill. Does the client let you cast it at all
-   (if it says the skill is too low before the cast starts, tell me - then the client needs a patch too)? Mats = dust of your
-   skill level? Skill goes up on every disenchant (5 points)?
-3. Feel: is 5 points per disenchant too fast / too slow?
+## BV. New 2026-12-11 - item locks (m26) + Siphon cast animation (after the 00:12 restart)
+Start `Wow-64-all.exe` fresh (new addon ArpgLock).
+1. Esc > Key Bindings > ArpgLock: bind "Lock / unlock the item under the mouse". Lock an item in the bags (key, or
+   Alt+Right-click): padlock on the slot, "Locked" in the tooltip, chat line. Also try a worn item on the character pane and Bagnon.
+2. (Owner 00:20: sell + disenchant refused - OK.) Still to try with a locked item: destroy (drag out of the bags), companion Salvage, mail it, auction it.
+   Every one should be refused. Equip / unequip / gem / enchant / Imbue should still work and keep the lock.
+3. Unlock it again (same key / click): everything allowed again.
+5. Crushing Blow: item tooltip shows "Crushing Blow damage N%: hits for X% of the target's current health"; the Imbue window shows the same.
+4. Demonic Siphon: your warlock now plays the arms-out cast animation (463). Other looks: `.arpg config set Arpg.Warlock.SiphonEmote <id>`.
 
 ## BT. New 2026-12-10 - exotic gems / enchants, new proc scale, Superuniques drop 3 (m24 + m24b)
 The client patch is already rebuilt and installed (new proc texts, gem texts, GemProperties); start `Wow-64-all.exe` fresh.

@@ -101,6 +101,10 @@ namespace ArpgHooks
     TC_GAME_API extern CraftSkillRangeFn CraftSkillRange;
     // Player::SendLoot LOOT_DISENCHANTING: the disenchant loot id to fill (gets the item's own). mod_arpg (m25): below the
     // item's skill requirement the best disenchant row your Enchanting skill allows (catch-up materials).
+    // m26 item locks: true = the player locked this item (ArpgLock addon). Item::CanBeTraded (mail, auction, trade, guild
+    // bank), destroy, sell and disenchant refuse it; equipping, gems, enchants and Imbue still work.
+    using ItemLockedFn = bool (*)(Item const* item);
+    TC_GAME_API extern ItemLockedFn ItemLocked;
     using DisenchantLootIdFn = uint32 (*)(Player* player, Item* item, uint32 lootId);
     TC_GAME_API extern DisenchantLootIdFn DisenchantLootId;
     // Unit::UpdateSpeed: a final multiplier for run / swim / flight speed after the aura bonuses (mounted too, stacks with

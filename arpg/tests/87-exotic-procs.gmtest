@@ -2,6 +2,10 @@
 # max(attack power, spell power), DoT-tick procs, old proc lines migrated. Needs Arpgtest online (headless client).
 # Rules, not rates: Arpg.Test.ForceProcs makes every chance proc pass its roll; the global cooldown still applies.
 
+# 2026-12-11: no Superunique spawns around the test character (one at elwynn-wilds kept hitting it and the DoT-tick
+# procs never showed); any already there is killed after each setup.
+> .arpg config set Arpg.Superunique.TestNoSpawn 1
+? ok
 > .arpg test setup Arpgtest 20 elwynn-northshire
 ? ok .*\(online\)
 > .arpg test clearbags Arpgtest
@@ -51,6 +55,10 @@
 # Fresh start for each pack: alive, full health, the earlier packs left behind (they fight back).
 > .arpg test setup Arpgtest 20 elwynn-wilds
 ? ok .*\(online\)
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
 ~ 3000
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
@@ -70,6 +78,10 @@
 # Fresh start for each pack: alive, full health, the earlier packs left behind (they fight back).
 > .arpg test setup Arpgtest 20 westfall-sentinelhill
 ? ok .*\(online\)
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
 ~ 3000
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
@@ -87,7 +99,7 @@
 ? ok
 
 # --- Migration: a pre-m24 line (3% Shocking T2, no damage roll) moves into the T2 window (30-40%) with a rank 2 damage roll
-# (70% +- 10%); a line already in its window keeps its chance; crushing blow gets no damage roll (it hits for target health).
+# (70% +- 10%); a line already in its window keeps its chance; crushing blow rolls damage too (owner 2026-12-11: it scales Crushing Blow).
 > .arpg config set Arpg.Test.ForceAffixCount 2
 ? ok
 > .arpg test give Arpgtest 1489
@@ -99,9 +111,13 @@
 > .arpg test procline Arpgtest 10 2 3500
 ? ok procline affix=10 tier=2 value=3500 damage=(6[3-9]\d\d|7[0-6]\d\d|7700)
 > .arpg test procline Arpgtest 66 1 300
-? ok procline affix=66 tier=1 value=(2\d\d\d|3000) damage=0
+? ok procline affix=66 tier=1 value=(2\d\d\d|3000) damage=(4[5-9]\d\d|5[0-4]\d\d|5500)
 > .arpg test procline Arpgtest 83 6 900
 ? ok procline affix=83 tier=6 value=(8\d\d\d|9000) damage=(1[3-6]\d\d\d)
 
 > .arpg config set Arpg.Test.ForceProcs 0
+? ok
+
+# Superuniques back to normal for the test characters.
+> .arpg config set Arpg.Superunique.TestNoSpawn 0
 ? ok

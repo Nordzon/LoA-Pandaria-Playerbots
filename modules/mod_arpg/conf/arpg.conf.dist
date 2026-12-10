@@ -425,6 +425,9 @@ Arpg.Warlock.SiphonBasePerLevel = 8
 Arpg.Warlock.SiphonHealPct = 30
 Arpg.Warlock.SiphonCooldownMs = 1500
 Arpg.Warlock.SiphonArt = 109198
+#    Arpg.Warlock.SiphonEmote (owner 2026-12-10) - cast animation the warlock plays on each Siphon (Emotes.dbc id; 463 =
+#    SpellCastOmni, 51 = SpellCast, 0 = none). Try others live: .arpg config set Arpg.Warlock.SiphonEmote <id>
+Arpg.Warlock.SiphonEmote = 463
 Arpg.Warlock.SiphonArtRadius = 10
 Arpg.Warlock.SiphonArtMs = 1000
 Arpg.Warlock.SiphonRay = 910182
@@ -736,6 +739,9 @@ Arpg.Gather.NoFail = 1
 #    Arpg.Disenchant.AlwaysSkillUp - 1 = every disenchant gives the crafting skill-up (SkillGain.Crafting points) up to your cap.
 Arpg.Disenchant.AnySkill = 1
 Arpg.Disenchant.AlwaysSkillUp = 1
+#    Arpg.ItemLock.Enabled (m26, owner 2026-12-10) - 1 = items locked with the ArpgLock addon can't be sold, destroyed,
+#                                  disenchanted, salvaged, mailed, auctioned or traded (equip, gems, enchants, Imbue still work).
+Arpg.ItemLock.Enabled = 1
 
 #    Arpg.Quest.TalkOnHello (q4 quest pass 6, 2026-12-10) - 1 = opening an NPC (gossip or quest window) counts for its
 #        "Speak to X" quest objective (the core credited those only from a spell click)

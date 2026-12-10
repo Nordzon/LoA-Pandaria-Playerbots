@@ -1,0 +1,69 @@
+# m26-item-locks (owner 2026-12-10: lock toggle from a separate addon; "allow imbue, enchant, gems ... block destructive
+# options - salvage, disenchant, sell and others"). Needs Arpgtest online. Item 1489 (blue chest) rolled with 2 affixes lands
+# in the first backpack slot (server 255:23 after clearbags). Locked: not tradeable (Item::CanBeTraded = mail, auction,
+# trade), not salvaged, not disenchanted. Sell and destroy use the same hook in the core packet handlers (OWNER-CHECKS).
+> .arpg test setup Arpgtest 20 elwynn-northshire
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg config set Arpg.Test.ForceAffixCount 2
+? ok
+> .arpg test give Arpgtest 1489
+? quality=3 affixes=2\b
+> .arpg config set Arpg.Test.ForceAffixCount 0
+? ok
+> .arpg test setskill Arpgtest 333 600
+? ok skill=333 value=600
+
+# Unlocked: tradeable, salvageable, disenchantable.
+> .arpg lock Arpgtest list
+? ARPGL\|list\|(?!\d)
+> .arpg lock Arpgtest check 255 23
+? ok lock item=1489 locked=0 trade=1
+> .arpg test salvage Arpgtest preview
+? ok salvage preview items=1
+> .arpg test disenchant Arpgtest 1489
+? ok disenchant item=1489 .* allowed=1
+
+# Lock it: the toggle answers the addon's lines; nothing destructive goes through.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg lock Arpgtest 255 23
+? ARPGL\|set\|255\|23\|1\|1489
+? ARPGL\|list\|255:23(?![,\d])
+> .arpg test events Arpgtest
+? item lock on item=1489
+> .arpg lock Arpgtest check 255 23
+? ok lock item=1489 locked=1 trade=0
+> .arpg test salvage Arpgtest preview
+? ok salvage preview items=0
+> .arpg test disenchant Arpgtest 1489
+? ok disenchant item=1489 .* allowed=0
+
+# Switched off in the config: the lock is kept but blocks nothing.
+> .arpg config set Arpg.ItemLock.Enabled 0
+? ok
+> .arpg lock Arpgtest check 255 23
+? ok lock item=1489 locked=1 trade=1
+> .arpg config set Arpg.ItemLock.Enabled 1
+? ok
+
+# Unlock (toggle again): everything allowed again.
+> .arpg lock Arpgtest 255 23
+? ARPGL\|set\|255\|23\|0\|1489
+? ARPGL\|list\|(?!\d)
+> .arpg lock Arpgtest check 255 23
+? ok lock item=1489 locked=0 trade=1
+> .arpg test salvage Arpgtest preview
+? ok salvage preview items=1
+
+# Worn items: a locked chest piece shows in the list at its worn position (255:4).
+> .arpg test equip Arpgtest 1489
+? ok
+> .arpg lock Arpgtest 255 4 on
+? ARPGL\|set\|255\|4\|1\|1489
+? ARPGL\|list\|255:4(?![,\d])
+> .arpg lock Arpgtest 255 4 off
+? ARPGL\|list\|(?!\d)

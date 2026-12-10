@@ -19,6 +19,7 @@
 #include "SpellMgr.h"
 #include "World.h"
 #include "DatabaseEnv.h"
+#include "DBCStores.h"
 
 #include <cstdio>
 #include <list>
@@ -497,6 +498,10 @@ namespace Arpg::Character
                 p->GetSpellHistory()->SendCooldown(DemonicSiphon, t.cdMs);
             }
         }
+        // Cast animation on the warlock (owner 2026-12-10: "the character currently does nothing"): the spell borrows Drain
+        // Life's look, a channel, so the instant cast plays no animation of its own.
+        if (m.siphonEmote && sEmotesStore.LookupEntry(m.siphonEmote))
+            p->HandleEmoteCommand(m.siphonEmote);
         // Ground circle around the warlock for a moment.
         if (m.siphonArt)
             if (SpellInfo const* art = sSpellMgr->GetSpellInfo(m.siphonArt))
@@ -579,7 +584,8 @@ namespace Arpg::Character
         if (heal)
             p->HealBySpell(p, info, heal);
         out = "targets=" + std::to_string(n) + " damage=" + std::to_string(total) + " heal=" + std::to_string(heal) +
-            " per_target=" + std::to_string(perTarget) + " crits=" + std::to_string(crits) + " harvest=" + (harvest ? "1" : "0");
+            " per_target=" + std::to_string(perTarget) + " crits=" + std::to_string(crits) + " harvest=" + (harvest ? "1" : "0") +
+            " emote=" + std::to_string(m.siphonEmote);
         Rec(p, "warlock tank siphon " + out);
         return true;
     }

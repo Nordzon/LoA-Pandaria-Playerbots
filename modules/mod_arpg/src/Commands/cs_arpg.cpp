@@ -4,6 +4,7 @@
 #include "Character/AccountProfessions.h"
 #include "Loot/Workbench.h"
 #include "Loot/Exotic.h"
+#include "Loot/ItemLocks.h"
 #include "Loot/Stations.h"
 #include "Character/Vows.h"
 #include "Character/WarlockTank.h"
@@ -486,6 +487,7 @@ public:
             { "pity",    pityTable,       rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "version", &HandleVersion,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "progress", &HandleProgress, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "lock", &HandleArpgLock, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "reload",  &HandleReload,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "farm",    &HandleFarm,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "config",  configTable,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -556,6 +558,7 @@ public:
             { "lfgtank", &HandleMyLfgTank, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "ahinfo", playerAhInfoTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "procinfo", &HandleMyProcInfo, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "lock", &HandleMyLock, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
         };
         return commandTable;
     }
@@ -1628,6 +1631,72 @@ public:
         return true;
     }
 
+    // m26 item locks, shared by ".lock" (ArpgLock addon) and ".arpg lock <char> ..." (tests):
+    //   list                      -> ARPGL|list|<bag>:<slot>,...
+    //   <bag> <slot> [on|off]     -> toggles (or sets) the lock: ARPGL|set|<bag>|<slot>|<0/1>|<item id>, then the list
+    //   check <bag> <slot>        -> "ok lock item=<id> locked=<0/1> trade=<0/1>" (trade = Item::CanBeTraded: mail, AH, trade)
+    static std::vector<std::string> LockCommand(Player* p, std::vector<std::string> const& t)
+    {
+        std::vector<std::string> out;
+        if (t.size() == 1 && t[0] == "list")
+        {
+            out.push_back(Arpg::Loot::LockListLine(p));
+            return out;
+        }
+        bool const check = !t.empty() && t[0] == "check";
+        size_t const at = check ? 1 : 0;
+        if (t.size() < at + 2)
+        {
+            out.push_back("ARPGL|err|usage: .lock list | <bag> <slot> [on|off]");
+            return out;
+        }
+        uint8 const bag = uint8(std::atoi(t[at].c_str())), slot = uint8(std::atoi(t[at + 1].c_str()));
+        Item* it = p->GetItemByPos(bag, slot);
+        if (!it)
+        {
+            out.push_back("ARPGL|err|no item there");
+            return out;
+        }
+        bool const now = Arpg::Loot::IsItemLocked(it->GetGUID().GetCounter());
+        if (check)
+        {
+            out.push_back("ok lock item=" + std::to_string(it->GetEntry()) + " locked=" + (now ? "1" : "0") + " trade=" +
+                (it->CanBeTraded(true, true) ? "1" : "0"));
+            return out;
+        }
+        bool const want = t.size() > 2 ? (t[2] == "on") : !now;
+        Arpg::Loot::SetItemLocked(p, it, want);
+        out.push_back("ARPGL|set|" + std::to_string(bag) + "|" + std::to_string(slot) + "|" + (want ? "1" : "0") + "|" +
+            std::to_string(it->GetEntry()));
+        out.push_back(Arpg::Loot::LockListLine(p));
+        return out;
+    }
+
+    // .arpg lock <char> list | <bag> <slot> [on|off] | check <bag> <slot>
+    static bool HandleArpgLock(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() < 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg lock <char> list | <bag> <slot> [on|off] | check <bag> <slot>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        for (std::string const& l : LockCommand(p, std::vector<std::string>(t.begin() + 1, t.end())))
+            handler->SendSysMessage(l.c_str());
+        return true;
+    }
+
+    // .lock list | <bag> <slot> [on|off]   (player, ArpgLock addon)
+    static bool HandleMyLock(ChatHandler* handler, char const* args)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        for (std::string const& l : LockCommand(p, Tokens(args)))
+            handler->SendSysMessage(l.c_str());
+        return true;
+    }
+
     // .arpg workbench disenchant <itemId>   can the item be disenchanted (the core fills DisenchantID from the client data
     // by quality / item level at startup) and with which skill (m11c: crafted blanks feed higher-level crafting)
     static bool HandleWorkbenchDisenchant(ChatHandler* handler, char const* args)
@@ -2279,8 +2348,9 @@ public:
             return Fail(handler, "item not in bags");
         ItemTemplate const* tp = it->GetTemplate();
         int32 const have = p->GetSkillValue(SKILL_ENCHANTING), need = int32(tp->RequiredDisenchantSkill);
-        bool const allowed = need <= have || (ArpgHooks::GatherUnderskilled &&
-            ArpgHooks::GatherUnderskilled(p, SKILL_ENCHANTING, have, need));
+        bool const allowed = (need <= have || (ArpgHooks::GatherUnderskilled &&
+            ArpgHooks::GatherUnderskilled(p, SKILL_ENCHANTING, have, need))) &&
+            !(ArpgHooks::ItemLocked && ArpgHooks::ItemLocked(it));   // m26: locked items can't be disenchanted
         uint32 const loot = Arpg::Character::DisenchantLootId(p, it, tp->DisenchantID);
         handler->PSendSysMessage("ok disenchant item=%u need=%d have=%d allowed=%u loot=%u->%u %s", tp->ItemId, need, have,
             allowed ? 1u : 0u, tp->DisenchantID, loot, Arpg::Character::DescribeCraftRange(1, 1, 13262).c_str());

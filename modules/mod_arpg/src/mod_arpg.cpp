@@ -7,6 +7,7 @@
 #include "Character/AccountProfessions.h"
 #include "Loot/Workbench.h"
 #include "Loot/Exotic.h"
+#include "Loot/ItemLocks.h"
 #include "Loot/Stations.h"
 #include "Items/HotfixFresh.h"
 #include "Character/Vows.h"
@@ -114,6 +115,7 @@ namespace
             Arpg::Character::LoadVows();
             Arpg::Character::LoadProfessionShop();
             Arpg::Character::LoadGatherNodes();
+            Arpg::Loot::LoadItemLocks();   // m26
         }
     };
 }
@@ -125,6 +127,7 @@ void AddSC_mod_arpg()
     Arpg::Loot::InstallPickupHook();
     Arpg::Loot::InstallAffixStats();
     Arpg::Loot::InstallExotic();
+    Arpg::Loot::InstallItemLocks();   // m26 item locks
     Arpg::Loot::InstallAffixEffects();
     Arpg::Loot::InstallSubstitution();
     Arpg::Loot::InstallBossPity();

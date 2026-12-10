@@ -73,6 +73,7 @@ namespace Arpg
         int procDamageVariancePct = 10;     // Arpg.Proc.DamageVariancePct (m24: damage roll = rank damage +- this %)
         int specDropPct = 65;               // Arpg.Loot.SpecDropPct (gear drops swapped to your spec's main stat + class armour)
         int classDropPct = 25;              // Arpg.Loot.ClassDropPct (... to another spec's main stat of your class; rest as dropped)
+        bool itemLockEnabled = true;        // Arpg.ItemLock.Enabled (m26: locked items can't be sold / destroyed / salvaged ...)
         bool disenchantAnySkill = true;     // Arpg.Disenchant.AnySkill (m25: below the requirement = your skill's materials)
         bool disenchantAlwaysSkillUp = true; // Arpg.Disenchant.AlwaysSkillUp (m25: every disenchant gives the crafting skill-up)
         bool gatherAnySkill = true;         // Arpg.Gather.AnySkill (herbs / ore / fishing at any skill: below = no loot, skill-up)
@@ -309,6 +310,7 @@ namespace Arpg
         int siphonBasePerLevel = 8;         // BasePerLevel
         int siphonHealPct = 30;             // HealPct (of all damage dealt)
         uint32_t siphonCdMs = 1500;         // CooldownMs
+        uint32_t siphonEmote = 463;         // Emote (owner 2026-12-10: cast animation on the warlock; 463 SpellCastOmni, 0 = none)
         uint32_t siphonArt = 109198;        // Art (ground circle around the warlock; 0 = none)
         float siphonArtRadius = 10.0f;      // ArtRadius (yd the art covers at scale 1)
         uint32_t siphonArtMs = 1000;        // ArtMs
@@ -398,6 +400,7 @@ namespace Arpg
             freeRespec = f.GetBool("Arpg.Companion.FreeRespec", true);
             gatherAnySkill = f.GetBool("Arpg.Gather.AnySkill", true);
             disenchantAnySkill = f.GetBool("Arpg.Disenchant.AnySkill", true);
+            itemLockEnabled = f.GetBool("Arpg.ItemLock.Enabled", true);
             disenchantAlwaysSkillUp = f.GetBool("Arpg.Disenchant.AlwaysSkillUp", true);
             gatherNoFail = f.GetBool("Arpg.Gather.NoFail", true);
             questTalkOnHello = f.GetBool("Arpg.Quest.TalkOnHello", true);
@@ -612,6 +615,7 @@ namespace Arpg
             siphonHealPct = std::clamp(f.GetInt("Arpg.Warlock.SiphonHealPct", 30), 0, 200);
             siphonCdMs = uint32_t(std::clamp(f.GetInt("Arpg.Warlock.SiphonCooldownMs", 1500), 0, 60000));
             siphonArt = uint32_t(std::max(0, f.GetInt("Arpg.Warlock.SiphonArt", 109198)));
+            siphonEmote = uint32_t(std::max(0, f.GetInt("Arpg.Warlock.SiphonEmote", 463)));
             siphonArtRadius = std::clamp(f.GetFloat("Arpg.Warlock.SiphonArtRadius", 10.0f), 0.5f, 40.0f);
             siphonArtMs = uint32_t(std::clamp(f.GetInt("Arpg.Warlock.SiphonArtMs", 1000), 100, 10000));
             siphonRay = uint32_t(std::max(0, f.GetInt("Arpg.Warlock.SiphonRay", 910182)));
@@ -646,7 +650,7 @@ namespace Arpg
                                   "Arpg.Companion.ProfessionTrainer", "Arpg.Companion.RecipeShop",
                                   "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Items.NoBinding", "Arpg.Professions.AccountWide", "Arpg.Workbench.", "Arpg.Imbue.", "Arpg.Mechanic.", "Arpg.Superunique.AlertRange", "Arpg.Superunique.AlertLeaveRange",
                                   "Arpg.Companion.FreeRespec", "Arpg.Stations.", "Arpg.Hotfix.", "Arpg.Vow.",
-                                  "Arpg.Proc.", "Arpg.Disenchant.",
+                                  "Arpg.Proc.", "Arpg.Disenchant.", "Arpg.ItemLock.",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
                                   "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",

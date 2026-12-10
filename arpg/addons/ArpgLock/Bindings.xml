@@ -1,0 +1,3 @@
+<Bindings>
+	<Binding name="ARPGLOCK_TOGGLE" header="ARPGLOCK">ArpgLock_ToggleHovered()</Binding>
+</Bindings>

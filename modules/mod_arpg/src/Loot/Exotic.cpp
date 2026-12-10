@@ -286,11 +286,8 @@ namespace Arpg::Loot
             Core::ProcRank const& row = pr.Row(kind, w.rank);
             w.valueMin = row.chanceMin;
             w.valueMax = row.chanceMax;
-            if (e != Core::Effect::CrushingBlowPct)
-            {
-                w.damageMin = Core::RollProcDamage(pr, row, 0.0);
-                w.damageMax = Core::RollProcDamage(pr, row, 1.0);
-            }
+            w.damageMin = Core::RollProcDamage(pr, row, 0.0);
+            w.damageMax = Core::RollProcDamage(pr, row, 1.0);
             return w;
         }
         Core::TierRange range{ 0.0f, 0.0f };
@@ -317,8 +314,7 @@ namespace Arpg::Loot
         {
             Core::ProcRank const& row = pr.Row(kind, out.rank);
             out.value = Core::RollProcChance(row, rand_norm());
-            if (e != Core::Effect::CrushingBlowPct)
-                out.damage = Core::RollProcDamage(pr, row, rand_norm());
+            out.damage = Core::RollProcDamage(pr, row, rand_norm());
             return true;
         }
         Core::TierRange range{ 0.0f, 0.0f };

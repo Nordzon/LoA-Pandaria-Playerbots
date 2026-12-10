@@ -30,7 +30,13 @@ local function Fill(tip, kind, a, b, link)
     local lines = cache[key]
     if lines then
         for _, l in ipairs(lines) do
-            tip:AddLine(string.format("Proc damage %d%% of power: %s", math.floor(l[2] / 100 + 0.5), Describe(l[1])), 0.4, 0.8, 1, true)
+            local pct = math.floor(l[2] / 100 + 0.5)
+            if tonumber(l[1]) == 6 then   -- Crushing Blow (2026-12-11): the % scales its share of the target's health
+                tip:AddLine(string.format("Crushing Blow damage %d%%: hits for %.1f%% of the target's current health (elites %.2f%%)",
+                    pct, 10 * pct / 100, 2.5 * pct / 100), 0.4, 0.8, 1, true)
+            else
+                tip:AddLine(string.format("Proc damage %d%% of power: %s", pct, Describe(l[1])), 0.4, 0.8, 1, true)
+            end
         end
         if #lines > 0 then tip:Show() end
         return

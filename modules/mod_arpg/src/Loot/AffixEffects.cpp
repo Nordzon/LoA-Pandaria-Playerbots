@@ -351,7 +351,9 @@ namespace
             {
                 case Effect::CrushingBlowPct:
                 {
-                    uint32 cb = Arpg::Core::CrushingBlowDamage(victim->GetHealth(), IsEliteOrBoss(victim), hit);
+                    // Owner 2026-12-11: the line's damage % scales it (100% = 10% / 2.5% elite of current health, cap 3x the hit).
+                    uint32 cb = uint32(uint64(Arpg::Core::CrushingBlowDamage(victim->GetHealth(), IsEliteOrBoss(victim), hit)) *
+                        uint64(std::max(0, ProcDamagePct(t, e))) / 10000u);
                     DealProcDamage(p, victim, cb, 0, SPELL_SCHOOL_MASK_NORMAL);
                     Record(p, "proc crushing_blow dmg=" + std::to_string(cb));
                     return true;

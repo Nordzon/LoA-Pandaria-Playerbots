@@ -6,6 +6,8 @@
 #include "Loot/Uniques.h"
 #include "Test/TestEvents.h"
 
+#include "Loot/ItemLocks.h"
+
 #include "Bag.h"
 #include "DatabaseEnv.h"
 #include "Item.h"
@@ -72,6 +74,8 @@ namespace
         for (Candidate c : all)
         {
             uint32 guid = c.item->GetGUID().GetCounter();
+            if (sArpgConfig.Get().m9.itemLockEnabled && Arpg::Loot::IsItemLocked(guid))
+                continue;   // m26: locked items are never salvaged
             auto a = affixes.find(guid);
             Arpg::Core::SalvageItem si;
             si.quality = int(c.item->GetTemplate()->Quality);

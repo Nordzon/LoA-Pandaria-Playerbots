@@ -28,3 +28,6 @@
 - [x] 17 Owner 2026-12-07: Siphon 60 Fury, 20% upfront + 18 s DoT (3 s ticks, snapshot per stack, 5 stacks, a new one replaces
       the oldest, ticks lifesteal); debuff 910174; arpg_warlock_siphon upfront_pct / dot_ms / dot_tick_ms / dot_max_stacks;
       Core SplitSiphon / AddSiphonStack + unit tests
+- [x] 18 Owner 2026-12-10: Siphon plays a cast animation on the warlock (the borrowed Drain Life look is a channel, so the
+      instant cast showed none): `Arpg.Warlock.SiphonEmote` (463 SpellCastOmni, live-changeable), GM 79 checks `emote=463`
+- [x] 19 Build + restart, GM 79 alone (00:13 pass); owner picked 463

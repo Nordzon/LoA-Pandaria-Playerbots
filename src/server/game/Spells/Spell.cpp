@@ -7901,6 +7901,8 @@ SpellCastResult Spell::CheckItems()
                     return SPELL_FAILED_CANT_BE_DISENCHANTED;
                 if (!itemProto->DisenchantID)
                     return SPELL_FAILED_CANT_BE_DISENCHANTED;
+                if (ArpgHooks::ItemLocked && ArpgHooks::ItemLocked(m_targets.GetItemTarget()))   // ARPG: m26 locked items
+                    return SPELL_FAILED_CANT_BE_DISENCHANTED;
                 break;
             }
             case SPELL_EFFECT_PROSPECTING:

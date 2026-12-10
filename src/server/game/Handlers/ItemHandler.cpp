@@ -365,7 +365,8 @@ void WorldSession::HandleDestroyItemOpcode(WorldPacket& recvData)
         return;
     }
 
-    if (pItem->GetTemplate()->Flags & ITEM_PROTO_FLAG_INDESTRUCTIBLE)
+    if ((pItem->GetTemplate()->Flags & ITEM_PROTO_FLAG_INDESTRUCTIBLE) ||
+        (ArpgHooks::ItemLocked && ArpgHooks::ItemLocked(pItem)))   // ARPG: m26 locked items can't be destroyed
     {
         _player->SendEquipError(EQUIP_ERR_DROP_BOUND_ITEM, NULL, NULL);
         return;
@@ -484,6 +485,13 @@ void WorldSession::HandleSellItemOpcode(WorldPacket& recvData)
     {
         // prevent sell not owner item
         if (_player->GetGUID() != pItem->GetOwnerGUID())
+        {
+            _player->SendSellError(SELL_ERR_CANT_SELL_ITEM, creature, itemGuid);
+            return;
+        }
+
+        // ARPG: m26 locked items can't be sold
+        if (ArpgHooks::ItemLocked && ArpgHooks::ItemLocked(pItem))
         {
             _player->SendSellError(SELL_ERR_CANT_SELL_ITEM, creature, itemGuid);
             return;

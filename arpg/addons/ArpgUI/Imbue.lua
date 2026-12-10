@@ -208,7 +208,12 @@ local function Describe(code, damage, isOption)
         text = ArpgEffectTexts[idx]:gsub("{v}", v)
     end
     if text and damage and damage > 0 then
-        text = text .. string.format("  |cffb0b0b0(damage %d%% of attack or spell power)|r", math.floor(damage / 100 + 0.5))
+        local pct = math.floor(damage / 100 + 0.5)
+        if kind == "e" and idx == 6 then   -- Crushing Blow: the % scales its share of the target's health
+            text = text .. string.format("  |cffb0b0b0(%.1f%% of current health, elites %.2f%%)|r", 10 * pct / 100, 2.5 * pct / 100)
+        else
+            text = text .. string.format("  |cffb0b0b0(damage %d%% of attack or spell power)|r", pct)
+        end
     end
     return text
 end

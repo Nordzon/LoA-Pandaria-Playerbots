@@ -33,6 +33,7 @@
 #include "ArpgHooks.h"   // ARPG
 
 ArpgHooks::WeaponFitsSpellFn ArpgHooks::WeaponFitsSpell = nullptr; // ARPG: set by mod_arpg (m17 Gunslinger)
+ArpgHooks::ItemLockedFn ArpgHooks::ItemLocked = nullptr; // ARPG: set by mod_arpg (m26 item locks)
 
 void AddItemsSetItem(Player* player, Item* item)
 {
@@ -847,6 +848,9 @@ bool Item::IsEquipped() const
 bool Item::CanBeTraded(bool mail, bool trade) const
 {
     if (m_lootGenerated)
+        return false;
+
+    if (ArpgHooks::ItemLocked && ArpgHooks::ItemLocked(this))   // ARPG: m26 locked items stay with their owner
         return false;
 
     if ((!mail || !IsBoundAccountWide()) && (IsSoulBound() && (!HasFlag(ITEM_FIELD_DYNAMIC_FLAGS, ITEM_FLAG_BOP_TRADEABLE) || !trade)))

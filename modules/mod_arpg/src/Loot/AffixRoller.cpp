@@ -376,7 +376,7 @@ namespace Arpg::Loot
                     {
                         int const tier = int(f[5].GetUInt8());
                         auto rg = ranges.find({ f[1].GetUInt32(), tier });
-                        bool const needDamage = e != Core::Effect::CrushingBlowPct && damage <= 0;
+                        bool const needDamage = damage <= 0;   // crushing blow too (owner 2026-12-11: scales with it)
                         bool const outside = rg != ranges.end() && rg->second.max > 0.0f &&
                             (value < int32(rg->second.min) || value > int32(rg->second.max));
                         if (outside || needDamage)
@@ -740,8 +740,7 @@ namespace Arpg::Loot
             }
             // m24: proc lines also roll a damage % in their rank's window (tier -> rank; Ascended = rank 6).
             int32 damage = 0;
-            if (Core::Effect pe = Core::EffectFromName(a.effect); Core::ProcKindOf(pe) != Core::ProcKind::None &&
-                pe != Core::Effect::CrushingBlowPct)
+            if (Core::Effect pe = Core::EffectFromName(a.effect); Core::ProcKindOf(pe) != Core::ProcKind::None)
             {
                 Core::ProcRankTable const pr = ProcRanks();
                 damage = rolled[i].fixedDamage > 0 ? rolled[i].fixedDamage :
