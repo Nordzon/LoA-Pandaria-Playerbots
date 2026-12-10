@@ -72,3 +72,30 @@
 ? ok questcredit spell=123301 credit=63076 cast=0 bound=1 status=3
 > .arpg test questcredit Arpgtest 30282 drop
 ? ok questcredit drop quest=30282 status=0
+# pass 6: "speak to" credit on hello (Xaril, 31216); Dread Wastes mantid kill = 5 Mantid slain, Dread Kunchong = 1 Kunchong;
+# Ruining Fork (123226) gives Iyyokuk's escape (31085).
+> .arpg test questcredit Arpgtest 31216 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 31216 talk62151
+? ok questcredit talk on=1 status=3
+> .arpg test questcredit Arpgtest 31216 kill63972
+? ok questcredit kill=63972 given=5 status=3
+> .arpg test questcredit Arpgtest 31216 kill64717
+? ok questcredit kill=64717 given=1 status=3
+> .arpg test questcredit Arpgtest 31216 kill12345
+? error: questcredit no row for creature 12345
+> .arpg test questcredit Arpgtest 31216 drop
+? ok questcredit drop quest=31216 status=0
+> .arpg test questcredit Arpgtest 31085 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 31085 123226
+? ok questcredit spell=123226 credit=63108 cast=0 near=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 31085 drop
+? ok questcredit drop quest=31085 status=0
+# pass 6: killing Jiao gives all 80 weak-point hits (31190 complete).
+> .arpg test questcredit Arpgtest 31190 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 31190 kill63330
+? ok questcredit kill=63330 given=80 status=1
+> .arpg test questcredit Arpgtest 31190 drop
+? ok questcredit drop quest=31190 status=0

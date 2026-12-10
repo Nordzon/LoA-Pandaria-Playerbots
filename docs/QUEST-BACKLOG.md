@@ -23,12 +23,7 @@ Status: **parked** (not started) · **research** (someone is finding out how it 
 | 29898 | Sacred Waters | parked | "collect water from the four Sacred Bowls in the Den of Sorrow": bowl objects not in our DB, no Wowhead pins. Next: find the bowl object ids. |
 | 30317 | Water, Water Everywhere | parked | borrow a kite from Wing Nga and water 35 Dusty Spots (59574) from the air: vehicle quest. |
 | 31077 | Evie Stormstout | partly | pass 1: talking to Chen gives both credits. The retail eulogy scene (Evie's spirit 62965) is not played. |
-| 31130 | A Visit with Lorewalker Cho | parked | chores at Cho's house: multi-stage phased scenes (Tree Being Trimmed 123305, 4 painting variants 123348-123352 / 123919-123921, Throw Bird Seed 123949, Ping Cho 123319-123328). Needs a scene script; the finish spells 123307 / 123371 / 123946 give the credits. |
-| 31190 | The Mariner's Revenge | parked | Leviathan weak points 64222/64228/64229 not spawned: a vehicle/boss event. |
-| 31211, 31216 | The Poisoned Mind, Dark Skies | parked | Kunchong 63625 kill credit (a vehicle the player drives, about 200 mantid). |
 | 29726 | SI:7 Report: Hostile Natives | parked | "inspect" the Suspicious Jade Statue 55380 (not spawned, no pins); the Lifelike one 55378 is spawned. Next: find the statue's spot and how inspecting works (spellclick?). |
-| 29912 | The Fabulous Miss Fanny | parked | launch the turnip / watermelon / tofu (75256-75259, no spells on the items) from Miss Fanny onto Thunderfoot Ranch: a cannon/vehicle scene. |
-| 31084, 31085 | Bind the Glamour, Fires and Fears of Old | parked | Chief Rikkitun (62771) enchants the blade (credit 63119); the Ruining Fork (123226, dummy) on Iyyokuk + protect him until he escapes (63107, 63108): a scripted escape event. |
 | 29713 | Standard Protocol | parked | collect 8 Unstable Solenoids (73782): one object 209578 (type 2, no loot) at the Hellscream gunship site; no Wowhead pins or loot data. Next: find the Sky Shark wreck and its loot. |
 | 29767 | Fish Fry | parked | 12 Battered Carp (74609) from Hozen Fishcatchers (55554, not spawned, no pins). Next: find where the fishcatchers stood. |
 | 30316 | Longshot | parked | 12 Spent Shado-Pan Arrows (79826) on the battlefield below the Golden Stair; no object, loot or pins in our data. |
@@ -69,6 +64,13 @@ Wowhead: "no longer available within the game". Not worth fixing. The audit stil
 
 | Quest | Title | Fixed | How |
 | --- | --- | --- | --- |
+| 31190 | The Mariner's Revenge | 2026-12-10 q4 pass 6 | (simplified) Jiao made hostile; killing it gives the 80 weak-point hits, no harpoon boat |
+| 31211, 31216 | The Poisoned Mind, Dark Skies | 2026-12-10 q4 pass 6 | (simplified) on foot: Dread Wastes mantid kill = 5 Mantid slain, kunchong / Dread Behemoth = 1; "speak to Xaril" on opening him (TalkOnHello hook) |
+| 31084 | Bind the Glamour | 2026-12-10 q4 pass 6 | (simplified) talking to Chief Rikkitun = blade enchanted |
+| 31085 | Fires and Fears of Old | 2026-12-10 q4 pass 6 | (simplified) Ruining Fork near Iyyokuk (65305) = used + escaped, no escape event |
+| 29912 | The Fabulous Miss Fanny | 2026-12-10 q4 pass 6 | (simplified) talking to Miss Fanny (gossip flag added) launches all three foods |
+| 31130 | A Visit with Lorewalker Cho | 2026-12-10 q4 pass 6 | (simplified) talking to Cho at his house (56287) does the three chores |
+| 31001, 31189, 31254/31255, 31367/31368, 32321, 33228, 33335 | "Speak to X" objectives | 2026-12-10 q4 pass 6 | opening the NPC now counts (core credited "speak to" only from a spell click) |
 | 30052 | Weed War | 2026-12-09 q4 pass 5 | 14 weeds spawned (Wowhead pins); click = retail pull spell 108197, regrow 15 s |
 | 29930 | What's Mined Is Yours | 2026-12-09 q4 pass 5 | (simplified) arriving at Emperor's Omen = Jade Delivered, no cart ride |
 | 29744 | Some "Pupil of Nature" | 2026-12-09 q4 pass 5 | entering the Woods of the Lost gives the credit |

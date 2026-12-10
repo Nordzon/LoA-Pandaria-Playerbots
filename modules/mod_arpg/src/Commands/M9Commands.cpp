@@ -138,10 +138,11 @@ namespace
         }
         if (t.size() == 2 && t[1] == "remove")
         {
+            // Test cleanup: every upgrade-track bag goes (pouch tiers and Essence Bags, m23), with what is inside.
             uint32 n = 0;
             for (uint8 slot = INVENTORY_SLOT_BAG_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)   // bag slots + backpack
                 if (Item* it = p->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
-                    if (Arpg::Charms::IsPouch(it->GetEntry()))
+                    if (Arpg::Charms::GetBagTier(it->GetEntry()))
                     {
                         p->DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
                         ++n;
@@ -150,7 +151,7 @@ namespace
                 if (Bag* bag = p->GetBagByPos(bagSlot))
                     for (uint32 i = 0; i < bag->GetBagSize(); ++i)
                         if (Item* it = bag->GetItemByPos(uint8(i)))
-                            if (Arpg::Charms::IsPouch(it->GetEntry()))
+                            if (Arpg::Charms::GetBagTier(it->GetEntry()))
                             {
                                 p->DestroyItem(bagSlot, uint8(i), true);
                                 ++n;

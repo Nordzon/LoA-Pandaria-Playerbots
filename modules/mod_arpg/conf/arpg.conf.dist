@@ -721,6 +721,10 @@ Arpg.Gather.AnySkill = 1
 #    Arpg.Gather.NoFail (m10d, owner 2026-12-03) - 1 = skinning never fails with "try again" (the core rolls a failure on orange corpses)
 Arpg.Gather.NoFail = 1
 
+#    Arpg.Quest.TalkOnHello (q4 quest pass 6, 2026-12-10) - 1 = opening an NPC (gossip or quest window) counts for its
+#        "Speak to X" quest objective (the core credited those only from a spell click)
+Arpg.Quest.TalkOnHello = 1
+
 #    Arpg.Stations.Enable (m11e-workstations, owner 2026-12-03) - 1 = the companion's Professions page sets up crafting stations
 #        (forge, anvil, cooking fire, alchemy lab, moonwell, ... - table arpg_station) next to you
 #    Arpg.Stations.IdleSeconds - a station packs up after this many seconds without a craft that needs it (min 10)

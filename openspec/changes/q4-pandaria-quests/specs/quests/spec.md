@@ -19,3 +19,19 @@ the row's kill credit (and cast the row's optional follow-up spell). The table i
 #### Scenario: Spell without a row
 - WHEN `.arpg test questcredit` runs a spell with no row
 - THEN no credit is given and the reply says there is no row
+
+### Requirement: Opening an NPC counts for its "speak to" objective
+When a character opens an NPC's gossip or quest window, the core SHALL give that NPC's "speak to" (TALKTO) quest objective
+credit for the quests the character has open, while `Arpg.Quest.TalkOnHello` is 1.
+
+#### Scenario: Speak to Xaril
+- WHEN a character with 31216 Dark Skies open talks to Xaril the Poisoned Mind
+- THEN "Speak to Xaril the Poisoned Mind" is done
+
+### Requirement: Kills can stand in for a scripted scene
+A creature listed in `arpg_quest_kill_credit` SHALL give its `amount` of the listed credit to the killer and to group members
+within 100 yards when killed, for those who have the quest open.
+
+#### Scenario: Mantid on foot
+- WHEN a character with 31216 Dark Skies open kills a Krik'thik Hiveling
+- THEN "Mantid slain" goes up by 5

@@ -33,6 +33,7 @@
 #include "GameObjectAI.h"
 #include "PoolMgr.h"
 #include "QuestPackets.h"
+#include "ArpgHooks.h"   // ARPG: TalkOnHello
 
 void WorldSession::HandleQuestgiverStatusQueryOpcode(WorldPacket& recvData)
 {
@@ -136,6 +137,9 @@ void WorldSession::HandleQuestgiverHelloOpcode(WorldPacket& recvData)
         GetPlayer()->RemoveAurasByType(SPELL_AURA_FEIGN_DEATH);
     // Stop the npc if moving
     creature->StopMoving();
+
+    if (ArpgHooks::TalkOnHello && ArpgHooks::TalkOnHello(_player, creature))   // ARPG: "speak to" objectives credit on hello
+        _player->TalkedToCreature(creature->GetEntry(), creature->GetGUID());
 
     if (sScriptMgr->OnGossipHello(_player, creature))
         return;

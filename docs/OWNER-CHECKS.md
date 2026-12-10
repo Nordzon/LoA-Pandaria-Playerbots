@@ -16,6 +16,19 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BQ. New 2026-12-10 night - quest pass 6 (after the 03:13 rebuild)
+- **"Speak to X" objectives now count when you open the NPC** (gossip or quest window). Before, the core only counted them from
+  a spell click. If a "speak to" quest still does not tick, tell me the quest.
+- **The Poisoned Mind / Dark Skies (Dread Wastes, Xaril):** no flight on Xaril. Talk to him, then kill mantid anywhere in the
+  Dread Wastes (each kill counts 5 of the 200, so about 40) and 3 grown kunchong / Dread Behemoths. Too grindy or too quick?
+- **Bind the Glamour (Chief Rikkitun):** talking to him with the quest open enchants the blade.
+- **Fires and Fears of Old:** use the Ruining Fork near Iyyokuk the Lucid (west Dread Wastes, about 207, 4408); it counts the
+  fork and his escape (no escape fight).
+- **The Fabulous Miss Fanny (Valley of the Four Winds):** talk to Miss Fanny (she now has a talk option) = all three foods launched.
+- **A Visit with Lorewalker Cho (Jade Forest):** talk to Cho at his house = the three chores done.
+- **The Mariner's Revenge (Soggy's Gamble):** no harpoon boat: Jiao, the sea serpent west of the dock, is now hostile; kill it
+  for all the hits. Is it reachable and fair to fight in the water?
+
 ## BO. New 2026-12-09 evening - quest pass 5 (after the 19:52 rebuild)
 - **30052 Weed War** (Valley of the Four Winds, Gai Lan's field): 14 Ugly / Nasty Weeds now grow there. With the quest, right-click
   one: it should count "Weeds pulled", vanish, and grow back after 15 s. Check the weeds sit on the ground and the click works.

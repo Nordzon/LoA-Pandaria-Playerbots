@@ -39,6 +39,7 @@
 #include "ArpgHooks.h"   // ARPG
 
 ArpgHooks::TrainerSpellsFn ArpgHooks::TrainerSpells = nullptr; // ARPG: set by mod_arpg
+ArpgHooks::TalkOnHelloFn ArpgHooks::TalkOnHello = nullptr;     // ARPG: set by mod_arpg (q4 pass 6)
 
 #ifdef ELUNA
 #include "HookMgr.h"
@@ -507,6 +508,8 @@ void WorldSession::HandleGossipHelloOpcode(WorldPacket& recvData)
     }
 
     _player->PlayerTalkClass->ClearMenus();
+    if (ArpgHooks::TalkOnHello && ArpgHooks::TalkOnHello(_player, unit))   // ARPG: "speak to" objectives credit on hello
+        _player->TalkedToCreature(unit->GetEntry(), unit->GetGUID());
     if (!sScriptMgr->OnGossipHello(_player, unit) && !unit->AI()->OnGossipHello(_player))
     {
         //_player->TalkedToCreature(unit->GetEntry(), unit->GetGUID());

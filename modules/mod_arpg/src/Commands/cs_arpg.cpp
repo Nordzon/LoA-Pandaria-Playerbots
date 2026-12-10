@@ -2322,7 +2322,7 @@ public:
     {
         std::vector<std::string> t = Tokens(args);
         if (t.size() != 3 || !IsNameLike(t[0]))
-            return Fail(handler, "usage: .arpg test questcredit <char> <questId> <spellId>|area<areaId>|pass|drop");
+            return Fail(handler, "usage: .arpg test questcredit <char> <questId> <spellId>|area<areaId>|kill<entry>|talk<entry>|pass|drop");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
@@ -2361,6 +2361,28 @@ public:
             bool ok = Arpg::World::ApplyAreaCredit(p, uint32(std::strtoul(t[2].c_str() + 4, nullptr, 10)), out);
             handler->PSendSysMessage("%s questcredit %s status=%u", ok ? "ok" : "error:", out.c_str(),
                 uint32(p->GetQuestStatus(quest->GetQuestId())));
+            return true;
+        }
+        if (t[2].rfind("kill", 0) == 0)
+        {
+            // "kill<entry>": as if the character had just killed that creature (arpg_quest_kill_credit).
+            if (p->GetQuestStatus(quest->GetQuestId()) == QUEST_STATUS_NONE)
+                p->AddQuestAndCheckCompletion(quest, nullptr);
+            std::string out;
+            bool ok = Arpg::World::ApplyKillCredit(p, uint32(std::strtoul(t[2].c_str() + 4, nullptr, 10)), out);
+            handler->PSendSysMessage("%s questcredit %s status=%u", ok ? "ok" : "error:", out.c_str(),
+                uint32(p->GetQuestStatus(quest->GetQuestId())));
+            return true;
+        }
+        if (t[2].rfind("talk", 0) == 0)
+        {
+            // "talk<entry>": as if the character had opened that NPC (ArpgHooks::TalkOnHello -> "speak to" objectives).
+            if (p->GetQuestStatus(quest->GetQuestId()) == QUEST_STATUS_NONE)
+                p->AddQuestAndCheckCompletion(quest, nullptr);
+            bool on = ArpgHooks::TalkOnHello && ArpgHooks::TalkOnHello(p, nullptr);
+            if (on)
+                p->TalkedToCreature(uint32(std::strtoul(t[2].c_str() + 4, nullptr, 10)), ObjectGuid::Empty);
+            handler->PSendSysMessage("ok questcredit talk on=%d status=%u", on ? 1 : 0, uint32(p->GetQuestStatus(quest->GetQuestId())));
             return true;
         }
         uint32 spellId = uint32(std::strtoul(t[2].c_str(), nullptr, 10));

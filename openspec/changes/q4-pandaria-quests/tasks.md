@@ -6,5 +6,6 @@
   - [x] 5a. Generic dummy-spell credit (arpg_quest_spell_credit + spell_arpg_quest_credit, `.arpg test questcredit`): 31004, 30156, 32305, 32637; 29932 by SmartAI gossip
   - [ ] 5b. More patterns (gossip "speak to" credits, Challenger's Ring duels, Sunsong Ranch farm credits)
     - [x] pass 1 (2026-12-09, skill fix-quests): spellclick credit 30927, gossip credit 29733/31077, GO use -> item 29951, kill credit 30695/29753, quest drop 29900; audit counts trap spells + event_scripts summons; hard ones -> docs/QUEST-BACKLOG.md
+    - [x] pass 6 (2026-12-10, owner asleep): "speak to" objectives on gossip / quest hello (ArpgHooks::TalkOnHello), kill credit table arpg_quest_kill_credit (31211/31216 on foot), simplified 31084, 31085, 29912, 31130
 - [ ] 6. GM test for a sample of fixed quests (starter present, ender present), full run green, commit
 - [ ] 7. Wrap-up: audit before/after numbers in PROGRESS + OWNER-CHECKS (quests to try)

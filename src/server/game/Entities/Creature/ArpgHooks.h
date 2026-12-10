@@ -146,6 +146,10 @@ namespace ArpgHooks
     // the lower-level zones on that continent).
     using TaxiNodeLearnedFn = void (*)(Player* player, uint32 node);
     TC_GAME_API extern TaxiNodeLearnedFn TaxiNodeLearned;
+    // Gossip hello / quest giver hello: true = opening the NPC counts as "speak to" (QUEST_OBJECTIVE_TALKTO; upstream credits
+    // that only from a spell click, so 25 "Speak to X" objectives could not be done; q4 quest pass 6, Arpg.Quest.TalkOnHello).
+    using TalkOnHelloFn = bool (*)(Player* player, Creature* creature);
+    TC_GAME_API extern TalkOnHelloFn TalkOnHello;
 
     // Item::IsFitToSpellRequirements, when the weapon's subclass is not in the spell's mask: true = it fits anyway
     // (mod_arpg Vow "Gunslinger", m17: abilities that need a bow / gun / crossbow work with a melee weapon).

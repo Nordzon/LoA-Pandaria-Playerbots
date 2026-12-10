@@ -75,6 +75,7 @@ namespace Arpg
         int classDropPct = 25;              // Arpg.Loot.ClassDropPct (... to another spec's main stat of your class; rest as dropped)
         bool gatherAnySkill = true;         // Arpg.Gather.AnySkill (herbs / ore / fishing at any skill: below = no loot, skill-up)
         bool gatherNoFail = true;           // Arpg.Gather.NoFail (m10d: skinning never fails with "try again")
+        bool questTalkOnHello = true;       // Arpg.Quest.TalkOnHello (q4 pass 6: opening an NPC = "speak to" credit)
         // Workstations on the fly (m11e-workstations)
         bool stationsEnabled = true;        // Arpg.Stations.Enable (companion sets up forges / anvils / fires next to you)
         uint32_t stationIdleS = 300;        // Arpg.Stations.IdleSeconds (a station goes after this long without a craft that needs it)
@@ -393,6 +394,7 @@ namespace Arpg
             freeRespec = f.GetBool("Arpg.Companion.FreeRespec", true);
             gatherAnySkill = f.GetBool("Arpg.Gather.AnySkill", true);
             gatherNoFail = f.GetBool("Arpg.Gather.NoFail", true);
+            questTalkOnHello = f.GetBool("Arpg.Quest.TalkOnHello", true);
             stationsEnabled = f.GetBool("Arpg.Stations.Enable", true);
             stationIdleS = uint32_t(std::max(10, f.GetInt("Arpg.Stations.IdleSeconds", 300)));
             stationDistance = std::min(10.0f, std::max(1.5f, f.GetFloat("Arpg.Stations.Distance", 4.0f)));
