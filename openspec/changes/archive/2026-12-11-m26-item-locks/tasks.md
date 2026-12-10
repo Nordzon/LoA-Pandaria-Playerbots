@@ -5,4 +5,4 @@
 - [x] 4. ArpgLock addon: binding, Alt+Right-click, /lock, padlocks (default bags, Bagnon, character pane), tooltip line
 - [x] 5. GM 90-item-locks
 - [x] 6. Build + restart (owner OK), GM 90 alone; install addon; full run; commit + push; SPEC / CODEMAP / OWNER-CHECKS
-- [ ] 7. (owner 00:20: sell + disenchant refused OK) Owner check in game (lock/unlock, sell/destroy/salvage/disenchant refused, mail/AH/trade refused); merge delta, archive
+- [x] 7. (owner 2026-12-11: sell, disenchant, mail, auction refused - "close the change") Owner check in game (lock/unlock, sell/destroy/salvage/disenchant refused, mail/AH/trade refused); merge delta, archive

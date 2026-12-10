@@ -16,15 +16,9 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
-## BV. New 2026-12-11 - item locks (m26) + Siphon cast animation (after the 00:12 restart)
-Start `Wow-64-all.exe` fresh (new addon ArpgLock).
-1. Esc > Key Bindings > ArpgLock: bind "Lock / unlock the item under the mouse". Lock an item in the bags (key, or
-   Alt+Right-click): padlock on the slot, "Locked" in the tooltip, chat line. Also try a worn item on the character pane and Bagnon.
-2. (Owner 00:20: sell + disenchant refused - OK.) Still to try with a locked item: destroy (drag out of the bags), companion Salvage, mail it, auction it.
-   Every one should be refused. Equip / unequip / gem / enchant / Imbue should still work and keep the lock.
-3. Unlock it again (same key / click): everything allowed again.
-5. Crushing Blow: item tooltip shows "Crushing Blow damage N%: hits for X% of the target's current health"; the Imbue window shows the same.
-4. Demonic Siphon: your warlock now plays the arms-out cast animation (463). Other looks: `.arpg config set Arpg.Warlock.SiphonEmote <id>`.
+## BV. New 2026-12-11 - Crushing Blow tooltip (item locks closed)
+1. Hover an item with "of Crushing": "Crushing Blow damage N%: hits for X% of the target's current health (elites Y%)";
+   the Imbue window shows the same. Old items have their roll too (all 5 lines in the DB rolled at the 00:50 startup).
 
 ## BT. New 2026-12-10 - exotic gems / enchants, new proc scale, Superuniques drop 3 (m24 + m24b)
 The client patch is already rebuilt and installed (new proc texts, gem texts, GemProperties); start `Wow-64-all.exe` fresh.
