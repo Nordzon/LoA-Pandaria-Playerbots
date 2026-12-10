@@ -16,6 +16,15 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BR. New 2026-12-10 early morning - old-world quest pass 1 (q6-classic-quests; after the 04:08 rebuild)
+Simplified versions (retail scenes not scripted here); worth a look when an alt passes by:
+- **Darkshore, Leave No Tracks / Stepping Up Surveillance:** just reach The Master's Glaive with the quest (no panther disguise).
+- **Un'Goro, Toxic Tolerance:** each Venomhide Ravasaur kill counts 2 of the 20 splashes.
+- **Azshara, The Offering to Azshara:** kill a Darkscale Priestess. **Furien's Footsteps / Elune's Gifts:** open the Cup of Elune.
+- **Hillsbrad, When Death is Not Enough:** Alliance Laborer kills count (no Val'kyr). **Silverpine, Rise, Forsaken:** Hillsbrad
+  Refugee kills on Fenris Isle count.
+- **Southern Barrens, Desolation Hold Inspection:** talk to Warlord Gar'dul. **Sabotage!:** walk up to the artillery shell at Bael'dun.
+
 ## BQ. New 2026-12-10 night - quest pass 6 (after the 03:13 rebuild)
 - **"Speak to X" objectives now count when you open the NPC** (gossip or quest window). Before, the core only counted them from
   a spell click. If a "speak to" quest still does not tick, tell me the quest.

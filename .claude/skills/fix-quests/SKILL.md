@@ -59,6 +59,10 @@ gets a row there: quest id, title, what is missing, why it is hard, the concrete
   run `python -I modules/mod_arpg/sql/tools/gen_pandaria_quest_givers.py`. It rewrites `2026_12_09_02_arpg_pandaria_quest_givers.sql`
   (idempotent: deletes our guid ranges creature 9200011-99, gameobject 9300002-99 and reinserts). Check each new spawn's comment:
   distance to the z-reference spawn <= 12 yd, otherwise drop it. Ranges full -> widen them in the generator **and** the DELETE.
+  **Careful (2026-12-10):** the generator's TDB-link part only links quests that have no giver *in the live DB*, so once its
+  file is applied, regenerating drops all its links (and spawns it now sees as present). Check `git diff --stat` after a
+  regeneration; if it lost lines, revert it and hand-write the new spawns in the pass's own SQL file using
+  `gen_pandaria_quest_givers.pick(kind, entry, limit)` for the spots (hand ranges: creature 9200100-199, gameobject 9300100-199).
 - **Dummy-spell credit / SmartAI:** a NEW idempotent file `modules/mod_arpg/sql/world/YYYY_MM_DD_NN_arpg_quest_fixes_<what>.sql`
   (never edit an applied file's meaning). For credit rows: `DELETE ... WHERE spell_id IN (...)`, `INSERT`, then re-bind:
   `DELETE FROM spell_script_names WHERE ScriptName='spell_arpg_quest_credit'; INSERT ... SELECT spell_id, 'spell_arpg_quest_credit' FROM arpg_quest_spell_credit;`

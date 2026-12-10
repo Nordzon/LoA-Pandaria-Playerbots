@@ -188,6 +188,14 @@ def main():
 
     problems = collections.defaultdict(list)   # zone -> lines (quests a player can get, or whose listed giver is missing)
     unoffered = collections.defaultdict(list)  # zone -> quests nobody offers (no giver listed at all: probably cut)
+    cut_listed = collections.defaultdict(list)  # zone -> quests in quest_cut_ids.txt
+    cut_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quest_cut_ids.txt')
+    cut_ids = set()
+    if os.path.exists(cut_file):
+        for l in open(cut_file, encoding='utf-8'):
+            l = l.split('#')[0].strip()
+            if l:
+                cut_ids.add(int(l))
     counts = collections.Counter()
     for qid, (zone, title, flags) in sorted(quests.items()):
         if qid in disabled:
@@ -231,7 +239,9 @@ def main():
                     issues.append('object %s %d: not spawned / summoned' % (gname.get(obj, '?'), obj))
                     counts['object'] += 1
         if issues:
-            if startable:
+            if qid in cut_ids:
+                cut_listed[zone].append((qid, title))
+            elif startable:
                 problems[zone].append((qid, title, issues))
             else:
                 unoffered[zone].append((qid, title))
@@ -255,6 +265,11 @@ def main():
         lines.append('')
         for qid, title, issues in problems[zone]:
             lines.append('- **%d %s**: %s' % (qid, title, '; '.join(issues)))
+        lines.append('')
+    if cut_listed:
+        lines += ['## Cut (in quest_cut_ids.txt: Wowhead "no longer available", or givers gone since Cataclysm)', '']
+        for zone in sorted(cut_listed, key=lambda z: zones.get(z, str(z))):
+            lines.append('- %s: %s' % (zones.get(zone, zone), ', '.join('%d %s' % (qid, title) for qid, title in cut_listed[zone])))
         lines.append('')
     lines += ['## Not offered (no quest giver listed: probably cut; check with wowhead_quests.py)', '']
     for zone in sorted(unoffered, key=lambda z: zones.get(z, str(z))):

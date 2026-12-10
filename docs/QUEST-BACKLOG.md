@@ -30,6 +30,21 @@ Status: **parked** (not started) · **research** (someone is finding out how it 
 | 30641 | Battle Helm of the Thunder King | parked | item 80222 + "Enter the Hall of Tiles" (64889): Wowhead says the source was removed. |
 | 30234 | Vicejaw | parked | giver/ender Ren Firetongue 59343 is not spawned and has no Wowhead pins. |
 
+## Old world (q6-classic-quests, `audit_quests.py --classic` -> docs/CLASSIC-QUEST-AUDIT.md)
+Wowhead check 2026-12-10: of 141 broken, 71 are cut. Treated as cut too (givers have no spawns since Cataclysm, Wowhead page
+still "live"): the Felwood Cenarion Plant Salve / corrupted plant quests (996-5891), the AQ Signet Ring chain (8748-8766),
+Mathredis librams (4463-4484), Jediga / Kim'jael / Loh'atu deliveries.
+
+| Quest | Title | Status | Why it is hard / next step |
+| --- | --- | --- | --- |
+| 13988 | A Growing Problem | parked | "bring Tonga's Eyes to Thunderhead Summit": credit 34631 (spell 65773) has no spot in AreaTable or Wowhead pins. Next: find the summit coordinates (Wowhead quest map). |
+| 24591 | Changing of the Gar'dul | parked | no hand-in listed anywhere (Wowhead too); top-of-tower credit 37843. |
+| 24695 | Ever Watching From Above | parked | Nablya's lever tests: an event script. |
+| 25285, 25289, 25295, 25393 | Gnomeregan training (In and Out, One Step Forward, Press Fire, Operation: Gnomeregan) | parked | vehicle training sim + battle event. |
+| 29096, 29109, 29111, 13975 | Mor'shan / Crossroads caravans | parked | kodo caravan escort (vehicle). |
+| 26388 | Twilight Skies | parked | zeppelin flight to Twilight Highlands (transport + phasing). |
+| 27715 | The Day that Deathwing Came | parked | three scripted flashback scenes (Martek). |
+
 ## Not offered but live on Wowhead (checked 2026-12-09 with `wowhead_quests.py`)
 Of the audit's 181 "not offered" quests, Wowhead marks 150 as cut / obsolete (ignore). 31 are live; 32722 / 32724 Forge Ahead!
 got their giver link (pass 3). The rest have no giver on Wowhead either: they start from an event, an item, a level-up push
