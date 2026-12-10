@@ -75,7 +75,7 @@ Every `.arpg` debug command takes an explicit character name or GUID (works over
 - Tables: `arpg_affix` (name, kind, stat/effect, allowed slots, weight), `arpg_affix_tier` (T1–T5 ranges, unlock level).
 - Per item: ≤ 3 prefixes, ≤ 3 suffixes, ≤ 5 total, no duplicates.
 - Smart loot: main-stat suffix matches the player's spec `Arpg.Loot.SmartLootPct` (70%) of the time.
-- **Spec-weighted drops (owner 2026-11-28):** gear drops swap to your spec's main stat + class armour type 65 % (`Arpg.Loot.SpecDropPct`), another spec's main stat of your class 25 % (`ClassDropPct`), 10 % as dropped. Heal procs have a short cooldown (`Arpg.Affix.HealProcCooldown` 500 ms, `HealNovaCooldown` 1000 ms).
+- **Spec-weighted drops (owner 2026-11-28):** gear drops swap to your spec's main stat + class armour type 65 % (`Arpg.Loot.SpecDropPct`), another spec's main stat of your class 25 % (`ClassDropPct`), 10 % as dropped. **Proc scale (owner 2026-12-10, change `m24-exotic-crafting`):** every proc line rolls in its rank's window (`arpg_proc_rank`, rank from tier T1-5 = 1-5, Ascended = 6, or from the crafting bracket): on-hit/cast 20-30% .. 70-80% chance, damage 50 .. 150% of max(attack power, spell power) (+-10%, `Arpg.Proc.DamageVariancePct`); DoT-tick procs (Withering, Blighted, of Contagion) 10-15% .. 35-40%, damage 40 .. 120%; heal procs 30-40% .. 80-90% (HoT ticks roll at half chance). Chances stack to 100%. One **global proc cooldown** (`Arpg.Proc.GlobalCooldownMs` 1000) covers all procs, crushing blow and heal procs: procs roll in random order and the first that fires starts it. Old proc lines move to this scale at startup.
 - Tiers unlock at player level: T1 1, T2 15, T3 35, T4 60, T5 85. Higher quality, Champion kills (+1 tier), magic find shift rolls up.
 - Flat stat values are a share of **B** = stat budget of an epic item in that slot at the player's level (from the core's item stat tables).
   **Calibrated to real items** (2026-11-22, BALANCE §16): a stat affix is a share of the matching stat line on a real blue of the
@@ -214,7 +214,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   **Targeting (owner 2026-11-22):** abilities and caster affixes go at whoever holds the monster's aggro: the player, a bot tank
   in the player's party, a pet. The full kit is used on the tank-at-the-time, damage always as a % of *that* target's max
   health. They only act while a real player is near (~100 yd).
-  Loot: one item from the Superunique drop table (below; the Unique is its own).
+  Loot: three items from the Superunique drop table (`Arpg.Superunique.DropCount` 3, owner 2026-12-10, change `m24b`; below; the Unique is its own, at most one per kill).
 - **Ground mechanics (change `m13-superunique-mechanics`, owner 2026-11-30):** two per Superunique (one interruptible, one
   not; which goes off is random), shapes drawn only with circles of Earthquake art (circle, cone mob->player, square,
   triangle, nova with a centre circle, checkers, X, spiral, lane, half-moon, meteors); cast + countdown 5.0 s at level 10,
@@ -382,7 +382,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   **Imbue** (companion > Professions > Enchanting > Imbue, ArpgUI window): on an affixed bag
   item (not equipped, not a Unique) reroll a line (Enchanting 150, 5 essences + Lesser), raise a line one tier up to the
   level's cap (300, Greater) or add a chosen affix to a free line at the level's top tier (450, Grand); the other lines keep
-  their values (`Arpg.Imbue.*`). **Supplies:** the companion's profession menu sells the reagents base vendors sell.
+  their values (`Arpg.Imbue.*`). **Exotics (owner 2026-12-10, change `m24-exotic-crafting`):** the Workbench of Jewelcrafting cuts exotic proc gems (prismatic, Unique-Equipped per effect, gem rolls kept per item) and Enchanting puts an exotic proc straight on a worn item (weapon: hit/spell/DoT procs; off-hand and shield: when-struck; gloves and bracers: heal procs). Cost 40 of the bracket's family material + bracket x 500 x 5 copper (`Arpg.Workbench.Exotic*`); the bracket gives the proc rank. **Supplies:** the companion's profession menu sells the reagents base vendors sell.
 
 - *Mount shop (owner 2026-11-26, change `m2b-mount-shop`):* the companion's dialogue sells the 64 reputation mounts for gold
   (`Arpg.MountShop.Price` 5000, per-row override in `arpg_mount_shop`), no reputation needed. First of the planned gold sinks.

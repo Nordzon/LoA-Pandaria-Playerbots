@@ -16,6 +16,22 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BT. New 2026-12-10 - exotic gems / enchants, new proc scale, Superuniques drop 3 (m24 + m24b)
+The client patch is already rebuilt and installed (new proc texts, gem texts, GemProperties); start `Wow-64-all.exe` fresh.
+1. **Superunique drops:** kill an overland Superunique: **3 items** drop (at most one Unique).
+2. **Proc scale:** an old item with "x% chance on hit to cast Fire Nova" now shows 20-80% (it was moved to the new scale at
+   startup). Procs feel like 1 per second at most (global cooldown). Hover the item: a blue line "Proc damage N% of power" shows
+   its rolled damage (needs ArpgUI; it may appear a moment after the tooltip opens).
+3. **Gem:** set Jewelcrafting high (`.setskill 755 600`), get 40 bars of the bracket (e.g. `.additem 72096 40` for level 90) and
+   about 23 g. Companion > Professions > Jewelcrafting > Workbench > **Exotics**: pick a proc, Craft. Socket the gem into any
+   socket (prismatic). A second gem of the same proc on your gear is refused ("Unique-Equipped").
+4. **Enchant:** Enchanting 600 (`.setskill 333 600`), 40 dust of the bracket (`.additem 74249 40` at 90). Workbench > Exotics: pick
+   a proc and the worn item with the arrows (weapon: hit/spell/DoT procs; off-hand or shield: when struck; gloves or bracers:
+   heal procs), Craft. The item shows "Exotic: ..." and the proc works. Enchant the same item again with another proc: the
+   new one replaces the old one (only one exotic enchant per item).
+5. **Feel:** are the procs too strong / too weak at 90 (rank 6: 70-80% chance, 150% of your higher of AP and SP)?
+> Result:
+
 ## BS. New 2026-12-10 morning - Outland / Northrend / Cataclysm quest pass (q6; after the 05:17 rebuild)
 Simplified versions; try them when an alt gets there:
 - **Outland:** Arzeth's Demise (kill Arzeth the Merciless), The Fel and the Furious (Deathforged Infernal kill = 3 of 60, no Fel
