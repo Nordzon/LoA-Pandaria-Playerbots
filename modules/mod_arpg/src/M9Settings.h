@@ -73,6 +73,8 @@ namespace Arpg
         int procDamageVariancePct = 10;     // Arpg.Proc.DamageVariancePct (m24: damage roll = rank damage +- this %)
         int specDropPct = 65;               // Arpg.Loot.SpecDropPct (gear drops swapped to your spec's main stat + class armour)
         int classDropPct = 25;              // Arpg.Loot.ClassDropPct (... to another spec's main stat of your class; rest as dropped)
+        bool disenchantAnySkill = true;     // Arpg.Disenchant.AnySkill (m25: below the requirement = your skill's materials)
+        bool disenchantAlwaysSkillUp = true; // Arpg.Disenchant.AlwaysSkillUp (m25: every disenchant gives the crafting skill-up)
         bool gatherAnySkill = true;         // Arpg.Gather.AnySkill (herbs / ore / fishing at any skill: below = no loot, skill-up)
         bool gatherNoFail = true;           // Arpg.Gather.NoFail (m10d: skinning never fails with "try again")
         bool questTalkOnHello = true;       // Arpg.Quest.TalkOnHello (q4 pass 6: opening an NPC = "speak to" credit)
@@ -395,6 +397,8 @@ namespace Arpg
             dualSpecCost = uint32_t(std::max(0, f.GetInt("Arpg.Companion.DualSpecCost", 0)));
             freeRespec = f.GetBool("Arpg.Companion.FreeRespec", true);
             gatherAnySkill = f.GetBool("Arpg.Gather.AnySkill", true);
+            disenchantAnySkill = f.GetBool("Arpg.Disenchant.AnySkill", true);
+            disenchantAlwaysSkillUp = f.GetBool("Arpg.Disenchant.AlwaysSkillUp", true);
             gatherNoFail = f.GetBool("Arpg.Gather.NoFail", true);
             questTalkOnHello = f.GetBool("Arpg.Quest.TalkOnHello", true);
             stationsEnabled = f.GetBool("Arpg.Stations.Enable", true);
@@ -642,7 +646,7 @@ namespace Arpg
                                   "Arpg.Companion.ProfessionTrainer", "Arpg.Companion.RecipeShop",
                                   "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Items.NoBinding", "Arpg.Professions.AccountWide", "Arpg.Workbench.", "Arpg.Imbue.", "Arpg.Mechanic.", "Arpg.Superunique.AlertRange", "Arpg.Superunique.AlertLeaveRange",
                                   "Arpg.Companion.FreeRespec", "Arpg.Stations.", "Arpg.Hotfix.", "Arpg.Vow.",
-                                  "Arpg.Proc.",
+                                  "Arpg.Proc.", "Arpg.Disenchant.",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
                                   "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",

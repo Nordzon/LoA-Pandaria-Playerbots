@@ -3,13 +3,15 @@
 -- Imbue sends "ARPGI|open"; the window asks ".imbue data" and shows the server's hidden lines:
 --   ARPGI|head|skill|essences|lesser|greater|grand|needReroll|needRaise|needAdd|essenceCost|maxTier
 --   ARPGI|item|guid|itemId|lines|maxLines
---   ARPGI|line|guid|pos|affixId|name|tier|value|unit|P/S      (unit: B flat, pct hundredths of a percent, flag)
---   ARPGI|end    ARPGI|opt|guid|affixId|name|P/S ... ARPGI|optend|guid    ARPGI|result|ok|text
+--   ARPGI|line|guid|pos|affixId|name|tier|value|unit|P/S|code|damage   (unit: B flat, pct hundredths of a percent, flag;
+--        code: "s:<stat>:<value>" / "e:<effect>:<tenths>" as in LootTooltip.lua, damage: proc damage % in hundredths, 0 = none)
+--   ARPGI|end    ARPGI|opt|guid|affixId|name|P/S|code ... ARPGI|optend|guid    ARPGI|result|ok|text
+-- 2026-12-10 (owner): wider window, each line spells out what it does (texts from AffixText.lua).
 -- Actions: ".imbue reroll <item> <line>", ".imbue raise <item> <line>", ".imbue add <item> <affix>" (the server answers with a
 -- result and fresh data). /imbue opens it by hand.
 
 local ESSENCE, LESSER, GREATER, GRAND = 700010, 700001, 700002, 700003
-local ITEM_ROWS, OPT_ROWS = 14, 7
+local ITEM_ROWS, OPT_ROWS, LINE_H = 20, 7, 36
 
 local state = { head = {}, items = {}, selected = nil, line = nil, opts = {}, optFor = nil, pick = nil, optScroll = 0,
                 itemScroll = 0, pending = nil, pendingOpts = nil }
@@ -17,7 +19,7 @@ local state = { head = {}, items = {}, selected = nil, line = nil, opts = {}, op
 local function Send(cmd) SendChatMessage(cmd, "SAY") end
 
 local frame = CreateFrame("Frame", "ArpgImbueFrame", UIParent)
-frame:SetSize(640, 470)
+frame:SetSize(860, 580)
 frame:SetPoint("CENTER", -40, 20)
 frame:SetFrameStrata("DIALOG")
 frame:SetBackdrop({
@@ -50,19 +52,31 @@ local function Box(parent, w, h)
     return f
 end
 
-local function RowButton(parent, w, i, y0)
+local function RowButton(parent, w, i, y0, h)
+    h = h or 20
     local b = CreateFrame("Button", nil, parent)
-    b:SetSize(w, 20)
-    b:SetPoint("TOPLEFT", 6, y0 - (i - 1) * 22)
+    b:SetSize(w, h)
+    b:SetPoint("TOPLEFT", 6, y0 - (i - 1) * (h + 2))
     b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     local t = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    t:SetPoint("LEFT", 24, 0)
-    t:SetPoint("RIGHT", -2, 0)
     t:SetJustifyH("LEFT")
     b.text = t
+    if h > 20 then   -- name on top, what it does below
+        t:SetPoint("TOPLEFT", 24, -3)
+        t:SetPoint("RIGHT", -2, 0)
+        local d = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        d:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -2)
+        d:SetPoint("RIGHT", -2, 0)
+        d:SetJustifyH("LEFT")
+        d:SetTextColor(0.6, 1, 0.6)
+        b.desc = d
+    else
+        t:SetPoint("LEFT", 24, 0)
+        t:SetPoint("RIGHT", -2, 0)
+    end
     local icon = b:CreateTexture(nil, "ARTWORK")
     icon:SetSize(18, 18)
-    icon:SetPoint("LEFT", 2, 0)
+    icon:SetPoint(h > 20 and "TOPLEFT" or "LEFT", 2, h > 20 and -2 or 0)
     b.icon = icon
     local sel = b:CreateTexture(nil, "BACKGROUND")
     sel:SetAllPoints()
@@ -114,14 +128,14 @@ right:SetPoint("BOTTOMRIGHT", -20, 56)
 
 local itemName = right:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 itemName:SetPoint("TOPLEFT", 0, 0)
-itemName:SetWidth(360)
+itemName:SetWidth(580)
 itemName:SetJustifyH("LEFT")
 
-local lineBox = Box(right, 366, 5 * 22 + 8)
+local lineBox = Box(right, 586, 5 * (LINE_H + 2) + 8)
 lineBox:SetPoint("TOPLEFT", 0, -24)
 local lineRows = {}
 for i = 1, 5 do
-    local b = RowButton(lineBox, 352, i, -5)
+    local b = RowButton(lineBox, 572, i, -5, LINE_H)
     b:SetScript("OnClick", function(self)
         if self.pos then state.line = self.pos; Refresh() end
     end)
@@ -141,18 +155,18 @@ local function ActionButton(label, x)
     return b
 end
 local rerollBtn = ActionButton("Reroll line", 0)
-local raiseBtn = ActionButton("Raise tier", 125)
-local addBtn = ActionButton("Add affix", 250)
+local raiseBtn = ActionButton("Raise tier", 235)
+local addBtn = ActionButton("Add affix", 470)
 
 -- Add: which affix (only those the item allows and doesn't clash with).
 local optLabel = right:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 optLabel:SetPoint("TOPLEFT", lineBox, "BOTTOMLEFT", 0, -64)
 optLabel:SetText("Affix to add:")
-local optBox = Box(right, 366, OPT_ROWS * 22 + 8)
+local optBox = Box(right, 586, OPT_ROWS * 22 + 8)
 optBox:SetPoint("TOPLEFT", optLabel, "BOTTOMLEFT", 0, -4)
 local optRows = {}
 for i = 1, OPT_ROWS do
-    local b = RowButton(optBox, 352, i, -5)
+    local b = RowButton(optBox, 572, i, -5)
     b:SetScript("OnClick", function(self)
         if self.affixId then state.pick = self.affixId; Refresh() end
     end)
@@ -166,7 +180,7 @@ end)
 
 local result = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 result:SetPoint("BOTTOMLEFT", 24, 24)
-result:SetWidth(580)
+result:SetWidth(800)
 result:SetJustifyH("LEFT")
 
 local function ItemLabel(id)
@@ -180,6 +194,23 @@ local function ValueText(l)
     if l.unit == "pct" then return string.format("%.2f%%", l.value / 100) end
     if l.unit == "flag" then return "" end
     return "+" .. l.value
+end
+
+-- What a line does, from its code ("s:<stat>:<value>" / "e:<effect>:<tenths>"); value nil = an option (no roll yet).
+local function Describe(code, damage, isOption)
+    local kind, idx, value = (code or ""):match("^(%a):(%d+):(%-?%d+)$")
+    idx, value = tonumber(idx), tonumber(value)
+    local text
+    if kind == "s" and ArpgStatNames and ArpgStatNames[idx] then
+        text = isOption and ArpgStatNames[idx] or ("+" .. value .. " " .. ArpgStatNames[idx])
+    elseif kind == "e" and ArpgEffectTexts and ArpgEffectTexts[idx] then
+        local v = isOption and "X" or (value % 10 == 0 and string.format("%d", value / 10) or string.format("%.1f", value / 10))
+        text = ArpgEffectTexts[idx]:gsub("{v}", v)
+    end
+    if text and damage and damage > 0 then
+        text = text .. string.format("  |cffb0b0b0(damage %d%% of attack or spell power)|r", math.floor(damage / 100 + 0.5))
+    end
+    return text
 end
 
 local function Have(n, need)
@@ -224,12 +255,14 @@ Refresh = function()
             b.pos = l.pos
             b.icon:SetTexture(l.kind == "P" and "Interface\\Icons\\INV_Enchant_EssenceMagicLarge" or "Interface\\Icons\\INV_Enchant_EssenceEternalLarge")
             b.text:SetText(string.format("|cff8080ff%s|r  %s  |cffffd100T%d|r", ValueText(l), l.name, l.tier))
+            b.desc:SetText(Describe(l.code, l.damage) or "|cff808080(no description)|r")
             if state.line == l.pos then b.sel:Show(); lineTier = l.tier else b.sel:Hide() end
             b:Show()
         elseif it and i <= it.maxLines then
             b.pos = nil
             b.icon:SetTexture(nil)
             b.text:SetText("|cff808080(free line)|r")
+            b.desc:SetText("")
             b.sel:Hide()
             b:Show()
         else
@@ -258,7 +291,9 @@ Refresh = function()
         if o then
             b.affixId = o.affixId
             b.icon:SetTexture(o.kind == "P" and "Interface\\Icons\\INV_Enchant_EssenceMagicLarge" or "Interface\\Icons\\INV_Enchant_EssenceEternalLarge")
-            b.text:SetText(o.name .. (o.kind == "P" and " |cff808080(prefix)|r" or " |cff808080(suffix)|r"))
+            local d = Describe(o.code, 0, true)
+            b.text:SetText(o.name .. (o.kind == "P" and " |cff808080(prefix)|r" or " |cff808080(suffix)|r") ..
+                (d and ("  |cff99ff99" .. d .. "|r") or ""))
             if state.pick == o.affixId then b.sel:Show() else b.sel:Hide() end
             b:Show()
         else
@@ -312,7 +347,7 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
         for _, it in ipairs(state.pending.items) do
             if it.guid == guid then
                 table.insert(it.lines, { pos = tonumber(p[4]), affixId = tonumber(p[5]), name = p[6] or "", tier = tonumber(p[7]) or 0,
-                    value = tonumber(p[8]) or 0, unit = p[9] or "B", kind = p[10] or "P" })
+                    value = tonumber(p[8]) or 0, unit = p[9] or "B", kind = p[10] or "P", code = p[11], damage = tonumber(p[12]) or 0 })
             end
         end
     elseif kind == "end" and state.pending then
@@ -323,7 +358,7 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
         Refresh()
     elseif kind == "opt" then
         if not state.pendingOpts then state.pendingOpts = {} end
-        table.insert(state.pendingOpts, { affixId = tonumber(p[4]), name = p[5] or "", kind = p[6] or "P" })
+        table.insert(state.pendingOpts, { affixId = tonumber(p[4]), name = p[5] or "", kind = p[6] or "P", code = p[7] })
     elseif kind == "optend" then
         if tonumber(p[3]) == state.selected then
             state.opts, state.optScroll = state.pendingOpts or {}, 0

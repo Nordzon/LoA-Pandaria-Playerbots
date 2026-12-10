@@ -1,0 +1,39 @@
+# m25-disenchant-any-skill (owner 2026-12-10: "allow disenchanting any level item and grant skills at any point. Give the
+# skill appropriate enchanting mats"). Needs Arpgtest online. Item 9853 Conjurer's Cinch (green armor, ilvl 34): its
+# disenchant row needs more than Enchanting 1, so at skill 1 the cast is let through and the loot is the best green-armor
+# row skill 1 allows (a different, lower loot id); at 600 the item's own loot. Disenchant is always orange (skill-up).
+> .arpg test setup Arpgtest 30 elwynn-northshire
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg workbench disenchant 9853
+? ok item=9853 q=2 ilvl=34 disenchant_id=\d+ skill=([2-9]\d|\d{3}) loot=1
+> .arpg test setskill Arpgtest 333 1
+? ok skill=333 value=1
+> .arpg test give Arpgtest 9853
+? ok
+
+# Below the requirement: allowed, catch-up loot (another id), always a skill-up.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test disenchant Arpgtest 9853
+? ok disenchant item=9853 need=([2-9]\d|\d{3}) have=1 allowed=1 loot=(\d+)->(?!\2 )\d+ craftrange yellow=10000 grey=10000
+> .arpg test events Arpgtest
+? disenchant underskilled have=1 need=
+? disenchant catchup item=9853 need=\d+ have=1 loot=
+
+# Switched off: refused below the requirement, the item's own loot.
+> .arpg config set Arpg.Disenchant.AnySkill 0
+? ok
+> .arpg test disenchant Arpgtest 9853
+? ok disenchant item=9853 need=\d+ have=1 allowed=0 loot=(\d+)->\1
+> .arpg config set Arpg.Disenchant.AnySkill 1
+? ok
+
+# At or above the requirement: the item's own loot.
+> .arpg test setskill Arpgtest 333 600
+? ok skill=333 value=600
+> .arpg test disenchant Arpgtest 9853
+? ok disenchant item=9853 need=\d+ have=600 allowed=1 loot=(\d+)->\1

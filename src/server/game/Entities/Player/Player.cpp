@@ -164,6 +164,7 @@ ArpgHooks::QuestClassAllowedFn ArpgHooks::QuestClassAllowed = nullptr; // ARPG: 
 ArpgHooks::SkillChangedFn ArpgHooks::SkillChanged = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::UnlearnSkillAllowedFn ArpgHooks::UnlearnSkillAllowed = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::CraftSkillRangeFn ArpgHooks::CraftSkillRange = nullptr; // ARPG: set by mod_arpg
+ArpgHooks::DisenchantLootIdFn ArpgHooks::DisenchantLootId = nullptr; // ARPG: set by mod_arpg (m25)
 
 static uint32 copseReclaimDelay[MAX_DEATH_COUNT] = { 30, 60, 120 };
 
@@ -9737,7 +9738,9 @@ void Player::SendLoot(ObjectGuid guid, LootType lootType, bool isAoE)
             {
                 case LOOT_DISENCHANTING:
                     loot->guildPerkChance = GetTotalAuraModifier(SPELL_AURA_MOD_GATHERING_ITEMS_GAINED_PERCENT);
-                    loot->FillLoot(item, item->GetTemplate()->DisenchantID, LootTemplates_Disenchant, this, true);
+                    loot->FillLoot(item, ArpgHooks::DisenchantLootId ?   // ARPG: m25 catch-up materials below the skill
+                        ArpgHooks::DisenchantLootId(this, item, item->GetTemplate()->DisenchantID) : item->GetTemplate()->DisenchantID,
+                        LootTemplates_Disenchant, this, true);
                     break;
                 case LOOT_PROSPECTING:
                     loot->FillLoot(item, item->GetEntry(), LootTemplates_Prospecting, this, true);

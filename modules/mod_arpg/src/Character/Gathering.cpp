@@ -10,6 +10,7 @@
 #include "Creature.h"
 #include "DatabaseEnv.h"
 #include "DBCStores.h"
+#include "Item.h"
 #include "GameObjectData.h"
 #include "LootMgr.h"
 #include "ObjectMgr.h"
@@ -28,6 +29,8 @@ namespace Arpg::Character
 {
     namespace
     {
+        uint32 const SpellDisenchant = 13262;
+
         struct NodeType
         {
             uint32 entry = 0;
@@ -72,9 +75,20 @@ namespace Arpg::Character
 
         bool GatherUnderskilled(Unit* caster, uint32 skillId, int32 skillValue, int32 reqSkillValue)
         {
-            if (!sArpgConfig.Get().m9.gatherAnySkill || !caster)
+            if (!caster)
                 return false;
             Player* p = caster->ToPlayer();
+            if (skillId == SKILL_ENCHANTING)
+            {
+                // m25 (owner 2026-12-10): disenchant any item; below its requirement DisenchantLootId gives your skill's materials.
+                if (!p || !sArpgConfig.Get().m9.disenchantAnySkill || !p->HasSkill(SKILL_ENCHANTING))
+                    return false;
+                Arpg::TestEvents::Record(p->GetGUID().GetCounter(), "disenchant underskilled have=" + std::to_string(skillValue) +
+                    " need=" + std::to_string(reqSkillValue));
+                return true;
+            }
+            if (!sArpgConfig.Get().m9.gatherAnySkill)
+                return false;
             if (!p || (skillId != SKILL_HERBALISM && skillId != SKILL_MINING && skillId != SKILL_FISHING && skillId != SKILL_SKINNING))
                 return false;
             if (!p->HasSkill(skillId))
@@ -105,9 +119,15 @@ namespace Arpg::Character
         }
 
         // Wider recipe ranges (owner 2026-11-28: "one recipe to jump several skill levels"): yellow and grey thresholds later.
-        void CraftSkillRange(Player* /*player*/, uint32 /*spellId*/, uint32& yellow, uint32& grey)
+        void CraftSkillRange(Player* /*player*/, uint32 spellId, uint32& yellow, uint32& grey)
         {
             M9Settings const& s = sArpgConfig.Get().m9;
+            // m25 (owner 2026-12-10: "grant skills at any point"): every disenchant is orange, so it always gives the skill-up.
+            if (spellId == SpellDisenchant && s.disenchantAlwaysSkillUp)
+            {
+                yellow = grey = 10000;
+                return;
+            }
             if (yellow)
                 yellow += s.craftYellowExtend;
             if (grey)
@@ -219,17 +239,53 @@ namespace Arpg::Character
         }
     };
 
+    uint32 DisenchantLootId(Player* player, Item* item, uint32 lootId)
+    {
+        if (!player || !item || !sArpgConfig.Get().m9.disenchantAnySkill)
+            return lootId;
+        ItemTemplate const* t = item->GetTemplate();
+        int32 const skill = player->GetSkillValue(SKILL_ENCHANTING);
+        if (!t || int32(t->RequiredDisenchantSkill) <= skill)
+            return lootId;
+        // The best ItemDisenchantLoot row the skill allows: same class, the item's quality first (then lower, down to green),
+        // highest requirement, then highest item level. Only rows that have loot.
+        uint32 best = 0;
+        for (int q = int(t->Quality); q >= 2 && !best; --q)
+        {
+            ItemDisenchantLootEntry const* pick = nullptr;
+            for (uint32 i = 0; i < sItemDisenchantLootStore.GetNumRows(); ++i)
+            {
+                ItemDisenchantLootEntry const* e = sItemDisenchantLootStore.LookupEntry(i);
+                if (!e || e->ItemClass != t->Class || int(e->ItemQuality) != q || int32(e->RequiredDisenchantSkill) > skill ||
+                    !LootTemplates_Disenchant.HaveLootFor(e->Id))
+                    continue;
+                if (!pick || e->RequiredDisenchantSkill > pick->RequiredDisenchantSkill ||
+                    (e->RequiredDisenchantSkill == pick->RequiredDisenchantSkill && e->MaxItemLevel > pick->MaxItemLevel))
+                    pick = e;
+            }
+            if (pick)
+                best = pick->Id;
+        }
+        if (!best)
+            return lootId;
+        Arpg::TestEvents::Record(player->GetGUID().GetCounter(), "disenchant catchup item=" + std::to_string(t->ItemId) +
+            " need=" + std::to_string(t->RequiredDisenchantSkill) + " have=" + std::to_string(skill) + " loot=" +
+            std::to_string(lootId) + "->" + std::to_string(best));
+        return best;
+    }
+
     void InstallGathering()
     {
         new ArpgGatheringPlayerScript();
         ArpgHooks::GatherUnderskilled = &GatherUnderskilled;
         ArpgHooks::GatherCanFail = &GatherCanFail;
         ArpgHooks::CraftSkillRange = &CraftSkillRange;
+        ArpgHooks::DisenchantLootId = &DisenchantLootId;
     }
 
-    std::string DescribeCraftRange(uint32 yellow, uint32 grey)
+    std::string DescribeCraftRange(uint32 yellow, uint32 grey, uint32 spellId)
     {
-        CraftSkillRange(nullptr, 0, yellow, grey);
+        CraftSkillRange(nullptr, spellId, yellow, grey);
         return "craftrange yellow=" + std::to_string(yellow) + " grey=" + std::to_string(grey);
     }
 

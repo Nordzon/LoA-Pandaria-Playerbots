@@ -16,6 +16,16 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BU. New 2026-12-10 late - Imbue window texts + disenchant at any skill (m24 E1, m25; after the 23:23 restart)
+Start `Wow-64-all.exe` fresh (ArpgUI updated).
+1. Imbue window (Companion > Professions > Enchanting > Imbue): wider; under each affix a green line saying what it does
+   (e.g. "+3 Critical Strike", proc lines with "damage N% of attack or spell power"); the add list shows each option's effect.
+   Anything unreadable, cut off or "(no description)"? Which affix?
+2. Disenchant at low skill: disenchant a green/blue far above your Enchanting skill. Does the client let you cast it at all
+   (if it says the skill is too low before the cast starts, tell me - then the client needs a patch too)? Mats = dust of your
+   skill level? Skill goes up on every disenchant (5 points)?
+3. Feel: is 5 points per disenchant too fast / too slow?
+
 ## BT. New 2026-12-10 - exotic gems / enchants, new proc scale, Superuniques drop 3 (m24 + m24b)
 The client patch is already rebuilt and installed (new proc texts, gem texts, GemProperties); start `Wow-64-all.exe` fresh.
 1. **Superunique drops:** kill an overland Superunique: **3 items** drop (at most one Unique).

@@ -167,5 +167,6 @@ Every edit outside `modules/mod_arpg/`. Keep this list short; each entry is a me
 | `src/server/game/Spells/Spell.cpp`, `ArpgHooks.h` | `ArpgHooks::GatherCanFail`: skinning CheckCast skips the orange "try again" roll when mod_arpg says so (`Arpg.Gather.NoFail`) | `// ARPG: m10d` | m10d |
 | `src/server/game/Spells/SpellEffects.cpp` (2nd touch) | `EffectOpenLock`: an underskilled gather (let through) skips `SendLoot`; skill-up unchanged | `// ARPG:` | m10 |
 | `src/server/game/Entities/Player/Player.cpp` (6th touch) | `ArpgHooks::CraftSkillRange` definition; `UpdateCraftSkill` lets it widen the recipe yellow/grey values | `// ARPG:` | m10 |
+| `src/server/game/Entities/Player/Player.cpp` (9th touch) + `Spells/Spell.cpp` CheckItems + `ArpgHooks.h` | `ArpgHooks::DisenchantLootId` in `SendLoot` (catch-up disenchant loot); CheckItems asks `GatherUnderskilled(SKILL_ENCHANTING)` below the disenchant requirement | `// ARPG:` | m25 |
 | `src/server/game/Entities/Unit/Unit.cpp` + `Creature/ArpgHooks.h` | `ArpgHooks::SpeedMultiplier` definition; `UpdateSpeed` multiplies run/swim/flight speed by it after the aura bonuses (mounted too, stacks) | `// ARPG:` | m10 (of Speed) |
 | `CMakeLists.txt` (root) | `enable_testing()` + `add_subdirectory(arpg/unittests)` after modules | `# ARPG:` | m1 |

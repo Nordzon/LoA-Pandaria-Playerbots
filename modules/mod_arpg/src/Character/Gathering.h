@@ -12,6 +12,7 @@
 
 #include <string>
 
+class Item;
 class Player;
 struct Loot;
 
@@ -24,8 +25,11 @@ namespace Arpg::Character
     uint32 CatchUpLootId(uint32 nodeEntry, int32 skillValue);
     // Called from the loot-filled hook: a node or skinning above the gatherer's skill gives materials of their level.
     void DowngradeGatherLoot(::Loot* loot, Player* owner);
+    // m25: disenchant loot id for `item` - below its skill requirement the best row the player's Enchanting allows
+    // (ArpgHooks::DisenchantLootId; also used by ".arpg test disenchant").
+    uint32 DisenchantLootId(Player* player, Item* item, uint32 lootId);
     // Tests: a recipe's yellow / grey skill after the widening ("craftrange yellow=.. grey=..").
-    std::string DescribeCraftRange(uint32 yellow, uint32 grey);
+    std::string DescribeCraftRange(uint32 yellow, uint32 grey, uint32 spellId = 0);
     // Called from the loot-filled hook (Loot/Substitution) before the loot is planned.
     void MultiplyMaterials(::Loot* loot, Player* owner);
     // m10b (owner 2026-12-01): a gather / skin loot holding a material of arpg_gather_next_tier also gets 1-4 of the next

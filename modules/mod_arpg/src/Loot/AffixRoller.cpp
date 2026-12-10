@@ -1060,6 +1060,32 @@ namespace Arpg::Loot
         return out;
     }
 
+    // "s:<display stat>:<value>" for a flat stat line, "e:<effect>:<tenths, 0 = flag>" for an effect, "" = no text.
+    static std::string LineCode(AffixInfo const& a, int32 value)
+    {
+        if (uint32 stat = a.unit == "B" ? EffectStat(a.effect) : 0)
+        {
+            int ds = Core::DisplayStatFromItemMod(stat);
+            return ds >= 0 ? "s:" + std::to_string(ds) + ":" + std::to_string(value) : "";
+        }
+        if (Core::Effect e = Core::EffectFromName(a.effect); e != Core::Effect::None)
+            return "e:" + std::to_string(int(e)) + ":" + std::to_string(a.unit == "pct" ? (value + 5) / 10 : 0);
+        return "";
+    }
+
+    std::string AffixLineCode(uint32 affixId, int32 value)
+    {
+        AffixInfo a;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = std::find_if(g_affixes.begin(), g_affixes.end(), [affixId](AffixInfo const& x) { return x.def.id == affixId; });
+            if (it == g_affixes.end())
+                return "";
+            a = *it;
+        }
+        return LineCode(a, value);
+    }
+
     std::string StoredItemPreview(uint32 itemGuid)
     {
         std::map<uint32, AffixInfo> byId;
@@ -1077,16 +1103,7 @@ namespace Arpg::Loot
                 auto a = byId.find(f[0].GetUInt32());
                 if (a == byId.end())
                     continue;
-                int32 const value = f[1].GetInt32();
-                std::string part;
-                if (uint32 stat = a->second.unit == "B" ? EffectStat(a->second.effect) : 0)
-                {
-                    int ds = Core::DisplayStatFromItemMod(stat);
-                    if (ds >= 0)
-                        part = "s:" + std::to_string(ds) + ":" + std::to_string(value);
-                }
-                else if (Core::Effect e = Core::EffectFromName(a->second.effect); e != Core::Effect::None)
-                    part = "e:" + std::to_string(int(e)) + ":" + std::to_string(a->second.unit == "pct" ? (value + 5) / 10 : 0);
+                std::string const part = LineCode(a->second, f[1].GetInt32());
                 if (!part.empty())
                     out += (out.empty() ? "" : ";") + part;
             } while (r->NextRow());

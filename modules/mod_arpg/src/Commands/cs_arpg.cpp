@@ -266,6 +266,7 @@ public:
             { "materials", &HandleTestMaterials, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "nexttier", &HandleTestNextTier, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "craftrange", &HandleTestCraftRange, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "disenchant", &HandleTestDisenchant, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "catchup",  &HandleTestCatchUp,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "weapons",  &HandleTestWeapons,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "unitstate", &HandleTestUnitState, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -2260,6 +2261,29 @@ public:
         if (t.size() != 2)
             return Fail(handler, "usage: .arpg test craftrange <yellow> <grey>");
         handler->PSendSysMessage("ok %s", Arpg::Character::DescribeCraftRange(uint32(std::stoul(t[0])), uint32(std::stoul(t[1]))).c_str());
+        return true;
+    }
+
+    // .arpg test disenchant <char> <itemId>   m25: the first such item in the character's bags - its skill requirement, whether
+    // the cast may go below it (ArpgHooks::GatherUnderskilled), the loot id it gets and the Disenchant skill-up range
+    static bool HandleTestDisenchant(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test disenchant <char> <itemId>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        Item* it = p->GetItemByEntry(uint32(std::stoul(t[1])));
+        if (!it)
+            return Fail(handler, "item not in bags");
+        ItemTemplate const* tp = it->GetTemplate();
+        int32 const have = p->GetSkillValue(SKILL_ENCHANTING), need = int32(tp->RequiredDisenchantSkill);
+        bool const allowed = need <= have || (ArpgHooks::GatherUnderskilled &&
+            ArpgHooks::GatherUnderskilled(p, SKILL_ENCHANTING, have, need));
+        uint32 const loot = Arpg::Character::DisenchantLootId(p, it, tp->DisenchantID);
+        handler->PSendSysMessage("ok disenchant item=%u need=%d have=%d allowed=%u loot=%u->%u %s", tp->ItemId, need, have,
+            allowed ? 1u : 0u, tp->DisenchantID, loot, Arpg::Character::DescribeCraftRange(1, 1, 13262).c_str());
         return true;
     }
 

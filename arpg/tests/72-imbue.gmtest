@@ -24,8 +24,10 @@
 ? ARPGI\|head\|100\|0\|0\|0\|0\|150\|300\|450\|5\|1
 ? ARPGI\|item\|\d+\|1489\|2\|3
 ? ARPGI\|line\|\d+\|0\|\d+\|[^|]+\|1\|\d+\|
+# 2026-12-10: each line also says what it does (stat or effect code for AffixText.lua) and its proc damage.
+? ARPGI\|line\|\d+\|0\|\d+\|[^|]+\|1\|-?\d+\|\w+\|[PS]\|[se]:\d+:-?\d+\|\d+
 > .arpg imbue options Arpgtest last
-? ok imbue options=[1-9]\d* first=ARPGI\|opt\|
+? ok imbue options=[1-9]\d* first=ARPGI\|opt\|\d+\|\d+\|[^|]+\|[PS]\|([se]:\d+:0)?
 
 # Reroll: refused below the skill, without the catalyst, without the essences; then it goes (both costs used up).
 > .arpg imbue reroll Arpgtest last 0

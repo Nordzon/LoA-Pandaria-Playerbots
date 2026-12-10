@@ -91,6 +91,9 @@ namespace Arpg::Loot
     // The same encoded lines for an item that already exists, from its saved rows (auction house items, 2026-11-28:
     // the auction list packet carries no affix enchant slots, so ArpgUI adds the lines to the tooltip).
     std::string StoredItemPreview(uint32 itemGuid);
+    // One affix line in that encoding ("s:<display stat>:<value>" or "e:<effect>:<tenths>"), empty when it has no text
+    // (Imbue window, 2026-12-10: spell out what each line does).
+    std::string AffixLineCode(uint32 affixId, int32 value);
     // ITEM_MOD id of the player's spec main stat (class fallback below level 10).
     uint32 SpecMainStat(Player* player);
     // The same encoding (stats first, then effects; no "u:") for the last item rolled for `player` (tests).

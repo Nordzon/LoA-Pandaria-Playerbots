@@ -7891,7 +7891,9 @@ SpellCastResult Spell::CheckItems()
                 uint32 item_disenchantskilllevel = itemProto->RequiredDisenchantSkill;
                 if (item_disenchantskilllevel == uint32(-1))
                     return SPELL_FAILED_CANT_BE_DISENCHANTED;
-                if (item_disenchantskilllevel > player->GetSkillValue(SKILL_ENCHANTING))
+                if (item_disenchantskilllevel > player->GetSkillValue(SKILL_ENCHANTING) &&   // ARPG: m25 disenchant at any skill
+                    !(ArpgHooks::GatherUnderskilled && ArpgHooks::GatherUnderskilled(m_caster, SKILL_ENCHANTING,
+                        int32(player->GetSkillValue(SKILL_ENCHANTING)), int32(item_disenchantskilllevel))))
                     return SPELL_FAILED_LOW_CASTLEVEL;
                 if (item_quality > 4 || item_quality < 2)
                     return SPELL_FAILED_CANT_BE_DISENCHANTED;

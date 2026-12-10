@@ -20,10 +20,10 @@ namespace Arpg::Loot
     enum class ImbueOp { Reroll = 0, Raise = 1, Add = 2 };
 
     // "ARPGI|head|skill|essences|lesser|greater|grand|needReroll|needRaise|needAdd|essenceCost|maxTier", then per item in the
-    // bags "ARPGI|item|guid|itemId|lines|maxLines" and its lines "ARPGI|line|guid|pos|affixId|name|tier|value|unit|kind",
+    // bags "ARPGI|item|guid|itemId|lines|maxLines" and its lines "ARPGI|line|guid|pos|affixId|name|tier|value|unit|kind|code|damage",
     // "ARPGI|end".
     std::vector<std::string> ImbueData(Player* player);
-    // Affixes one can add to the item: "ARPGI|opt|guid|affixId|name|kind" ... "ARPGI|optend|guid".
+    // Affixes one can add to the item: "ARPGI|opt|guid|affixId|name|kind|code" ... "ARPGI|optend|guid".
     std::vector<std::string> ImbueOptions(Player* player, uint32 itemGuid);
     // arg = the line position (reroll / raise) or the affix id (add). out = result text.
     bool Imbue(Player* player, ImbueOp op, uint32 itemGuid, uint32 arg, std::string& out);

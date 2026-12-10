@@ -25,3 +25,8 @@
 ## D. Finish
 - [x] D1. SPEC + CODEMAP + OWNER-CHECKS (install MPQ, craft + socket, feel of procs); full run green, commit + push
 - [ ] D2. Owner check; merge deltas, archive
+
+## E. Owner follow-up (2026-12-10 22:40)
+- [x] E1. Imbue window wider (860), each line spells out what it does (+ proc damage), add-list shows each option's effect:
+      server sends a code per line/option (`AffixLineCode`, same encoding as the loot tooltip); GM 72 checks the fields
+- [x] E2. Build + restart (owner online - waits for his OK), run 72-imbue alone, copy ArpgUI to the client, commit + push

@@ -76,7 +76,8 @@ namespace Arpg::Loot
                 std::to_string(lines.size()) + "|" + std::to_string(MaxLines(it)));
             for (StoredAffix const& l : lines)
                 out.push_back("ARPGI|line|" + std::to_string(guid) + "|" + std::to_string(l.position) + "|" + std::to_string(l.affixId) +
-                    "|" + l.name + "|" + std::to_string(l.tier) + "|" + std::to_string(l.value) + "|" + l.unit + "|" + (l.prefix ? "P" : "S"));
+                    "|" + l.name + "|" + std::to_string(l.tier) + "|" + std::to_string(l.value) + "|" + l.unit + "|" + (l.prefix ? "P" : "S") + "|" +
+                    AffixLineCode(l.affixId, l.value) + "|" + std::to_string(l.value2));
         }
         out.push_back("ARPGI|end");
         return out;
@@ -96,7 +97,7 @@ namespace Arpg::Loot
                     clash = clash || h.affixId == a.affixId || (a.exclusiveGroup && h.exclusiveGroup == a.exclusiveGroup);
                 if (!clash)
                     out.push_back("ARPGI|opt|" + std::to_string(guid) + "|" + std::to_string(a.affixId) + "|" + a.name + "|" +
-                        (a.prefix ? "P" : "S"));
+                        (a.prefix ? "P" : "S") + "|" + AffixLineCode(a.affixId, 0));
             }
         }
         out.push_back("ARPGI|optend|" + std::to_string(guid));

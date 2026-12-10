@@ -99,6 +99,10 @@ namespace ArpgHooks
     // mod_arpg widens them (owner 2026-11-28: "one recipe to jump several skill levels").
     using CraftSkillRangeFn = void (*)(Player* player, uint32 spellId, uint32& yellow, uint32& grey);
     TC_GAME_API extern CraftSkillRangeFn CraftSkillRange;
+    // Player::SendLoot LOOT_DISENCHANTING: the disenchant loot id to fill (gets the item's own). mod_arpg (m25): below the
+    // item's skill requirement the best disenchant row your Enchanting skill allows (catch-up materials).
+    using DisenchantLootIdFn = uint32 (*)(Player* player, Item* item, uint32 lootId);
+    TC_GAME_API extern DisenchantLootIdFn DisenchantLootId;
     // Unit::UpdateSpeed: a final multiplier for run / swim / flight speed after the aura bonuses (mounted too, stacks with
     // everything); mod_arpg's movement speed affixes (owner 2026-11-29: "make of Speed work at all times and stack").
     using SpeedMultiplierFn = float (*)(Unit* unit);

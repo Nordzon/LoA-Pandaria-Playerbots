@@ -731,6 +731,11 @@ Arpg.Gather.NextTierMax = 4
 Arpg.Gather.AnySkill = 1
 #    Arpg.Gather.NoFail (m10d, owner 2026-12-03) - 1 = skinning never fails with "try again" (the core rolls a failure on orange corpses)
 Arpg.Gather.NoFail = 1
+#    Arpg.Disenchant.AnySkill (m25, owner 2026-12-10) - 1 = disenchant any item at any Enchanting skill; below the item's
+#                                  requirement you get the materials of the best item tier your skill allows.
+#    Arpg.Disenchant.AlwaysSkillUp - 1 = every disenchant gives the crafting skill-up (SkillGain.Crafting points) up to your cap.
+Arpg.Disenchant.AnySkill = 1
+Arpg.Disenchant.AlwaysSkillUp = 1
 
 #    Arpg.Quest.TalkOnHello (q4 quest pass 6, 2026-12-10) - 1 = opening an NPC (gossip or quest window) counts for its
 #        "Speak to X" quest objective (the core credited those only from a spell click)
