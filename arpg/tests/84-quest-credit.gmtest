@@ -172,3 +172,16 @@
 ? ok questcredit spell=77671 credit=0 cast=0 near=0 bound=1 status=3
 > .arpg test questcredit Arpgtest 25888 drop
 ? ok questcredit drop quest=25888 status=0
+# q6 pass 5: entering Zul'Gurub (area 1977) finishes 26813; Dunwald Hovel gives both missing cellar credits of 27646.
+> .arpg test questcredit Arpgtest 26813 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 26813 area1977
+? ok questcredit area=1977 given=1 status=1
+> .arpg test questcredit Arpgtest 26813 drop
+? ok questcredit drop quest=26813 status=0
+> .arpg test questcredit Arpgtest 27646 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 27646 area5485
+? ok questcredit area=5485 given=2 status=3
+> .arpg test questcredit Arpgtest 27646 drop
+? ok questcredit drop quest=27646 status=0

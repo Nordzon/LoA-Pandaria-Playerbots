@@ -24,6 +24,9 @@ Simplified versions; try them when an alt gets there:
   a Nether Drake / Dragon).
 - **Northrend:** From Their Corpses, Rise! / Leave Our Mark (item on corpses), Hah... You're Not So Big Now!, The Perfect
   Dissemblance, The Denouncement (item on the NPC), Lab Work (open the maggot / batwing containers).
+- **Scouting (pass 5):** in Vashj'ir, A Better Vantage / Gauging Success / Visions of the Past count when you enter Quel'Dormir
+  Gardens / Nar'shola Terrace / Quel'Dormir Temple; Twilight Highlands Finding Beak: entering Dunwald Hovel finds the two cellars;
+  Through the Troll Hole / Plunging Into Zul'Gurub: entering Zul'Gurub counts (Zanzil's Portal not scripted).
 - **Cataclysm:** Decompression (Breathstone near a prisoner), Slave Labor (rope near a miner), Fallen But Not Forgotten (talk to
   a volunteer: they leave), Insurrection (talk to a Dragonmaw worker / merchant), Emergency Aid (talk to Gregor), Unlimited
   Potential (Cavorting Pygmy kills).

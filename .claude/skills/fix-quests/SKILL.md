@@ -79,6 +79,8 @@ gets a row there: quest id, title, what is missing, why it is hard, the concrete
   `powershell.exe -NoProfile -Command "Start-Process pwsh -ArgumentList '-NoProfile','-File','D:\WoWMoPProject\LoA-Pandaria-Playerbots\arpg\scripts\rebuild-and-test.ps1','-Force' -WindowStyle Minimized"`
   (it applies module SQL via `apply-sql.ps1`; SQL-only change still needs the restart). Watchers per memory watch-servers-up.
   After: `.arpg config set Arpg.Test.RecordEvents 1`.
+- A SQL error in `apply-sql` does **not** stop the run (servers start, tests run on the old data): watch for `ERROR` in
+  rebuild.log, and wait for the run to finish before relaunching - a second launch while one runs exits without a word.
 - Red: fix and rerun (`-TestsOnly -Filter <name>` for one file). Known flakes: 54-bots (stuck Spy -> restart), 77-vows kill steps.
 
 ## 5. Finish (every pass, even a small one)

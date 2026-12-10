@@ -54,8 +54,7 @@ Mathredis librams (4463-4484), Jediga / Kim'jael / Loh'atu deliveries.
 ## Outland / Northrend / Cataclysm zones (q6, 2026-12-10)
 What is still broken after pass 3 / 4 is listed in docs/OUTLAND-, NORTHREND-, CATA-QUEST-AUDIT.md (9 / 16 / 43); mostly
 vehicles (Fel Reaver, Fel Cannons, abomination control, wyrm, siege tanks), escorts / caravans and scripted events
-(Tirion's Gambit, Vashj'ir scouting with credit bunnies that have no spawns). Next pass: Wowhead pins for the credit bunnies
-("Vashj'ir Gardens Credit", "Terrace Tunnel Credit", "Dunwald Hovel" credits) -> pass credits.
+(Tirion's Gambit, Vashj'ir scouting with credit bunnies that have no spawns). Pass 5 (2026-12-10) gave the scouting ones area credits (no bunny spawns in our DB, TDB or Wowhead pins).
 
 ## Not offered but live on Wowhead (checked 2026-12-09 with `wowhead_quests.py`)
 Of the audit's 181 "not offered" quests, Wowhead marks 150 as cut / obsolete (ignore). 31 are live; 32722 / 32724 Forge Ahead!

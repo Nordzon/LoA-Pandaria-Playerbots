@@ -4,5 +4,6 @@
 - [x] 2. Pass 1 (2026-12-10): Wowhead cut/live check; area / kill / pass / gossip credits for 13892, 13948, 13850, 13900, 14191, 14354, 24577, 24747, 26937, 27097; parked rows in QUEST-BACKLOG "Old world".
 - [ ] 3. Further passes (pass 2 2026-12-10: item-spell credits 13565/13910/29037/29040, manacles 25057, 13885 pass credits, 25153 survivors, 13683 Ritual Gems); hard ones to `docs/QUEST-BACKLOG.md` (section "Old world").
 - [x] 3b. Pass 3 / 4 (2026-12-10): Outland 19 -> 9, Northrend 27 -> 16, Cataclysm 54 -> 43 (kill / pass / near / spell / gossip credits); audit --outland/--northrend/--cata.
+- [x] 3c. Pass 5 (2026-12-10): scouting / "enter X" area credits (Vashj'ir ruins, Dunwald Hovel, Zul'Gurub breadcrumbs); area credit key = (area, quest, credit).
 - [ ] 4. Full run green, commit + push per pass; OWNER-CHECKS section per pass.
 - [ ] 5. Owner check, archive.
