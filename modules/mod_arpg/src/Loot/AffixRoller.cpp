@@ -8,6 +8,7 @@
 #include "Core/DisplayEnchant.h"
 #include "Core/AffixEffects.h"
 #include "Loot/AffixEffects.h"
+#include "Loot/Exotic.h"
 #include "Loot/ZoneLevels.h"
 #include "Loot/BossPity.h"
 #include "Loot/Crafting.h"
@@ -309,7 +310,10 @@ namespace Arpg::Loot
                 Field* f = r->Fetch();
                 int tier = int(f[1].GetUInt8());
                 ranges[{ f[0].GetUInt32(), tier }] = { f[3].GetFloat(), f[4].GetFloat() };
-                unlock[tier] = int(f[2].GetUInt8());
+                // T6-T8 rows (m24: proc affixes' own Ascended windows) are ranges only: Ascended tiers open through
+                // arpg_ascended_tier (raid tier + Paragon), never by level.
+                if (tier <= 5)
+                    unlock[tier] = int(f[2].GetUInt8());
             } while (r->NextRow());
         std::vector<Core::TierRule> tiers;
         for (auto const& kv : unlock)
@@ -348,15 +352,46 @@ namespace Arpg::Loot
         }
         std::unordered_map<uint32, std::vector<StatLine>> cache;
         std::unordered_map<uint32, std::vector<EffectLine>> effects;
-        size_t lines = 0;
-        if (QueryResult r = CharacterDatabase.Query("SELECT item_guid, affix_id, value, enchant_id FROM item_instance_arpg_affix ORDER BY item_guid, position"))
+        size_t lines = 0, migrated = 0;
+        std::map<std::pair<uint32, int>, Core::TierRange> ranges;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            ranges = g_ranges;
+        }
+        Core::ProcRankTable const pr = ProcRanks();
+        Arpg::Settings const& cfg = sArpgConfig.Get();
+        if (QueryResult r = CharacterDatabase.Query("SELECT item_guid, affix_id, value, enchant_id, value2, tier, position FROM item_instance_arpg_affix ORDER BY item_guid, position"))
             do
             {
                 Field* f = r->Fetch();
                 auto fx = effectOf.find(f[1].GetUInt32());
                 if (fx != effectOf.end())
                 {
-                    effects[f[0].GetUInt32()].push_back({ fx->second, f[2].GetInt32() });
+                    int32 value = f[2].GetInt32(), damage = f[4].GetInt32();
+                    // m24 migration (owner 2026-12-10: existing items move to the new proc scale): a proc line whose chance is
+                    // outside its tier's window, or that has no damage roll yet, rolls both again and gets its display row.
+                    Core::Effect const e = Core::Effect(fx->second);
+                    Core::ProcKind const kind = Core::ProcKindOf(e);
+                    if (kind != Core::ProcKind::None)
+                    {
+                        int const tier = int(f[5].GetUInt8());
+                        auto rg = ranges.find({ f[1].GetUInt32(), tier });
+                        bool const needDamage = e != Core::Effect::CrushingBlowPct && damage <= 0;
+                        bool const outside = rg != ranges.end() && rg->second.max > 0.0f &&
+                            (value < int32(rg->second.min) || value > int32(rg->second.max));
+                        if (outside || needDamage)
+                        {
+                            if (outside)
+                                value = Core::RoundToTenths(Core::PercentValue(rg->second, rand_norm()));
+                            if (needDamage)
+                                damage = Core::RollProcDamage(pr, pr.Row(kind, Core::ProcRankForTier(tier)), rand_norm());
+                            uint32 const display = cfg.displayEnabled ? Core::EffectDisplayId(cfg.displayEffectBase, int(e), value) : 0;
+                            CharacterDatabase.DirectPExecute("UPDATE item_instance_arpg_affix SET value = %d, value2 = %d%s WHERE item_guid = %u AND position = %u",
+                                value, damage, display ? (", display_id = " + std::to_string(display)).c_str() : "", f[0].GetUInt32(), f[6].GetUInt32());
+                            ++migrated;
+                        }
+                    }
+                    effects[f[0].GetUInt32()].push_back({ fx->second, value, damage });
                     ++lines;
                     continue;
                 }
@@ -369,7 +404,8 @@ namespace Arpg::Loot
         std::lock_guard<std::mutex> l(g_lock);
         g_itemStats = std::move(cache);
         g_itemEffects = std::move(effects);
-        TC_LOG_INFO("server.loading", "mod_arpg: affix stats cached for %u items (%u lines)", uint32(g_itemStats.size()), uint32(lines));
+        TC_LOG_INFO("server.loading", "mod_arpg: affix stats cached for %u items (%u lines, %u proc lines moved to the m24 scale)",
+            uint32(g_itemStats.size()), uint32(lines), uint32(migrated));
     }
 
     std::vector<StatLine> ItemStatLines(uint32 itemGuid, bool includeNative)
@@ -386,9 +422,43 @@ namespace Arpg::Loot
 
     std::vector<EffectLine> ItemEffectLines(uint32 itemGuid)
     {
+        std::vector<EffectLine> out;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = g_itemEffects.find(itemGuid);
+            if (it != g_itemEffects.end())
+                out = it->second;
+        }
+        for (EffectLine const& e : ExoticLines(itemGuid))   // m24: socketed exotic gems + the exotic enchant
+            out.push_back(e);
+        return out;
+    }
+
+    uint32 AffixSlotGroup(ItemTemplate const* proto)
+    {
+        return proto ? SlotGroup(proto) : 0;
+    }
+
+    bool AffixRangeFor(std::string const& effect, int tier, Core::TierRange& out)
+    {
         std::lock_guard<std::mutex> l(g_lock);
-        auto it = g_itemEffects.find(itemGuid);
-        return it == g_itemEffects.end() ? std::vector<EffectLine>() : it->second;
+        for (AffixInfo const& a : g_affixes)
+        {
+            if (a.effect != effect)
+                continue;
+            auto it = g_ranges.find({ a.def.id, tier });
+            if (it != g_ranges.end() && it->second.max > 0.0f)
+                out = it->second;
+            else
+            {
+                auto t5 = g_ranges.find({ a.def.id, 5 });
+                if (t5 == g_ranges.end())
+                    return false;
+                out = Core::AscendedRange(t5->second, 110);
+            }
+            return true;
+        }
+        return false;
     }
 
     uint64 AffixSellPrice(Item const* item, uint64 basePrice)
@@ -668,15 +738,25 @@ namespace Arpg::Loot
                     item->SetEnchantment(EnchantmentSlot(nextNativeSlot++), enchantId, 0, 0);
                 }
             }
+            // m24: proc lines also roll a damage % in their rank's window (tier -> rank; Ascended = rank 6).
+            int32 damage = 0;
+            if (Core::Effect pe = Core::EffectFromName(a.effect); Core::ProcKindOf(pe) != Core::ProcKind::None &&
+                pe != Core::Effect::CrushingBlowPct)
+            {
+                Core::ProcRankTable const pr = ProcRanks();
+                damage = rolled[i].fixedDamage > 0 ? rolled[i].fixedDamage :
+                    Core::RollProcDamage(pr, pr.Row(Core::ProcKindOf(pe), Core::ProcRankForTier(rolled[i].tier)), rand_norm());
+            }
             if (a.effect == "prismatic_socket")   // Socketed: a real prismatic socket (the belt buckle's enchant)
                 item->SetEnchantment(PRISMATIC_ENCHANTMENT_SLOT, 3729, 0, 0);
             if (flatStat)
                 statLines.push_back({ flatStat, value, enchantId != 0 });
             else if (Core::Effect e = Core::EffectFromName(a.effect); e != Core::Effect::None)
-                effectLines.push_back({ int(e), value });
-            CharacterDatabase.DirectPExecute("INSERT INTO item_instance_arpg_affix (item_guid, position, affix_id, tier, value, enchant_id, display_id) "
-                "VALUES (%u, %u, %u, %u, %d, %u, %u)", itemGuid, uint32(i), a.def.id, uint32(rolled[i].tier), value, enchantId, displayId);
+                effectLines.push_back({ int(e), value, damage });
+            CharacterDatabase.DirectPExecute("INSERT INTO item_instance_arpg_affix (item_guid, position, affix_id, tier, value, value2, enchant_id, display_id) "
+                "VALUES (%u, %u, %u, %u, %d, %d, %u, %u)", itemGuid, uint32(i), a.def.id, uint32(rolled[i].tier), value, damage, enchantId, displayId);
             summary += (summary.empty() ? "" : ", ") + a.name + " T" + std::to_string(rolled[i].tier) + "=" + std::to_string(value) +
+                (damage ? "/d" + std::to_string(damage) : std::string()) +
                 (enchantId ? "(native)" : displayId ? "(shown)" : "");
         }
         if (s.displayEnabled && plan.nameAffixId && s.displaySuffixBase)
@@ -715,7 +795,7 @@ namespace Arpg::Loot
             for (AffixInfo const& a : g_affixes)
                 byId[a.def.id] = a;
         }
-        if (QueryResult r = CharacterDatabase.PQuery("SELECT position, affix_id, tier, value FROM item_instance_arpg_affix "
+        if (QueryResult r = CharacterDatabase.PQuery("SELECT position, affix_id, tier, value, value2 FROM item_instance_arpg_affix "
             "WHERE item_guid = %u ORDER BY position", itemGuid))
             do
             {
@@ -725,6 +805,7 @@ namespace Arpg::Loot
                 s.affixId = f[1].GetUInt32();
                 s.tier = int(f[2].GetUInt32());
                 s.value = f[3].GetInt32();
+                s.value2 = f[4].GetInt32();
                 auto it = byId.find(s.affixId);
                 if (it != byId.end())
                 {

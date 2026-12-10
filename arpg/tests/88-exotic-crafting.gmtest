@@ -1,0 +1,67 @@
+# m24-exotic-crafting (owner 2026-12-10): Jewelcrafting cuts exotic proc gems (prismatic, Unique-Equipped per effect),
+# Enchanting puts an exotic proc on a worn item of the right slot. Cost: 40 of the bracket's family material + bracket x 500 x 5
+# copper. The bracket picks the rank (90 -> rank 6: hit chance 70-80%, damage 150% +-10%). Needs Arpgtest online.
+> .arpg test setup Arpgtest 25 elwynn-wilds
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg test learnall Arpgtest
+? professions=
+> .arpg test money Arpgtest 100
+? ok
+> .arpg test setskill Arpgtest 755 600
+? ok skill=755 value=600
+> .arpg test setskill Arpgtest 333 600
+? ok skill=333 value=600
+
+# The window's exotic lines: the cost (40 Ghost Iron Bars, 22g50s, rank 6) and the Blazing gem's windows.
+> .arpg workbench data Arpgtest 755 90
+? ARPGW\|exocost\|72096\|40\|0\|225000\|6
+? ARPGW\|exo\|9\|Blazing\|Chance on hit to cast Fire Nova\|7000\|8000\|13500\|16500\|1
+? ARPGW\|end
+
+# Gem: refused without bars, cut with them; the roll stays inside the rank-6 windows.
+> .arpg workbench exotic Arpgtest 755 proc_fire_nova 90
+? refused workbench Not enough materials
+> .arpg stacks give Arpgtest 72096 80
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg workbench exotic Arpgtest 755 proc_fire_nova 90
+? ok workbench Gem cut
+> .arpg test events Arpgtest
+? workbench exotic skill=755 effect=proc_fire_nova bracket=90 rank=6 value=(7\d{3}|8000) damage=(13[5-9]\d\d|1[45]\d{3}|16[0-4]\d\d|16500) materials=40x72096 copper=225000
+> .arpg workbench exoticinfo Arpgtest lastgem
+? ok exotic item=730009 gem=proc_fire_nova:r6:(7\d{3}|8000):1\d{4}
+
+# Socket it into a worn chest; a second Blazing gem in the same item is refused (Unique-Equipped).
+> .arpg test equip Arpgtest 1489
+? ok equipped item=1489
+> .arpg workbench socket Arpgtest slot4 0 lastgem
+? ok socket item=1489 .*socket0=proc_fire_nova:r6:
+> .arpg loot effects Arpgtest
+? proc_fire_nova=(7\d{3}|8000)
+> .arpg workbench exotic Arpgtest 755 proc_fire_nova 90
+? ok workbench Gem cut
+> .arpg workbench socket Arpgtest slot4 1 lastgem
+? refused socket unique-equipped
+
+# Enchant: Venomous (on-hit poison) on a worn weapon at bracket 50 = rank 3 (40-50%, damage 90% +-10%); a heal proc does not
+# go on a weapon (gloves and bracers only).
+> .arpg test equip Arpgtest 25
+? ok equipped item=25
+> .arpg stacks give Arpgtest 16204 40
+? ok
+> .arpg workbench exotic Arpgtest 333 heal_proc_fire 50 slot15
+? refused workbench Not on this slot
+> .arpg workbench exotic Arpgtest 333 proc_poison 50 slot15
+? ok workbench Enchanted
+> .arpg workbench exoticinfo Arpgtest slot15
+? ok exotic item=25 .*enchant=proc_poison:r3:(4\d{3}|5000):(8[1-9]\d\d|9[0-8]\d\d|9900)
+> .arpg test count Arpgtest 16204
+? count=0\b
+# ArpgUI tooltip line: the enchant's damage on the worn weapon (bag 255 slot 15).
+> .arpg workbench procinfo Arpgtest 255 15
+? ARPGP\|255\|15\|.*\b12:(8[1-9]\d\d|9[0-8]\d\d|9900);

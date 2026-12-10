@@ -6,6 +6,7 @@
 #include "Items/Binding.h"
 #include "Character/AccountProfessions.h"
 #include "Loot/Workbench.h"
+#include "Loot/Exotic.h"
 #include "Loot/Stations.h"
 #include "Items/HotfixFresh.h"
 #include "Character/Vows.h"
@@ -81,8 +82,8 @@ namespace
             Arpg::Loot::BuildNativeEnchants();
             Arpg::Loot::LoadAffixData();
             Arpg::Loot::CleanOrphanAffixes();
+            Arpg::Loot::LoadEffectData();   // m24: proc ranks first - LoadStatCache migrates old proc lines with them
             Arpg::Loot::LoadStatCache();
-            Arpg::Loot::LoadEffectData();
             Arpg::Loot::LoadZoneLevels();
             Arpg::Loot::LoadSubstitutionIndex();
             Arpg::Loot::LoadUniques();
@@ -108,6 +109,7 @@ namespace
             Arpg::Items::ApplyStacks();
             Arpg::Items::ApplyNoBinding();
             Arpg::Loot::LoadWorkbench();
+            Arpg::Loot::LoadExotic();       // m24 exotic gems / enchants
             Arpg::Loot::LoadStations();
             Arpg::Character::LoadVows();
             Arpg::Character::LoadProfessionShop();
@@ -122,6 +124,7 @@ void AddSC_mod_arpg()
     Arpg::Scaling::Install();
     Arpg::Loot::InstallPickupHook();
     Arpg::Loot::InstallAffixStats();
+    Arpg::Loot::InstallExotic();
     Arpg::Loot::InstallAffixEffects();
     Arpg::Loot::InstallSubstitution();
     Arpg::Loot::InstallBossPity();

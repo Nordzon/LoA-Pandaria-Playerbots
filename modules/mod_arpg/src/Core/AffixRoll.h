@@ -44,7 +44,8 @@ namespace Arpg::Core
     // roll = where in the tier range the value lands (0..1); < 0 = rolled when the item is made. Corpse loot fixes it when the
     // loot is planned, so the loot window preview and the picked-up item agree (owner 2026-11-27).
     // fixedValue (m11-crafting Imbue): a line whose value is kept as stored instead of rolled (INT32_MIN = roll it).
-    struct RolledAffix { uint32_t affixId; int tier; double roll = -1.0; int32_t fixedValue = INT32_MIN; };
+    // fixedDamage (m24): a proc line's kept damage % (0 = roll it).
+    struct RolledAffix { uint32_t affixId; int tier; double roll = -1.0; int32_t fixedValue = INT32_MIN; int32_t fixedDamage = 0; };
 
     // Uniform integer in [0, n). Game code passes urand; tests pass a seeded generator.
     using RandFn = std::function<uint32_t(uint32_t n)>;

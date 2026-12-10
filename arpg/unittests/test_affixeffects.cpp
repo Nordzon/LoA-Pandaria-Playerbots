@@ -59,3 +59,65 @@ TEST(effects_phoenix_and_absorb)
     CHECK_EQ(AbsorbFromPool(250, pool), 150u);
     CHECK_EQ(pool, 0u);
 }
+
+// m24-exotic-crafting: proc rank scale (owner 2026-12-10), damage averaging, chance cap, global cooldown.
+TEST(procs_rank_windows)
+{
+    ProcRankTable t;
+    CHECK(ProcKindOf(Effect::ProcFireNova) == ProcKind::Hit);
+    CHECK(ProcKindOf(Effect::CrushingBlowPct) == ProcKind::Hit);
+    CHECK(ProcKindOf(Effect::DotProcSpread) == ProcKind::Dot);
+    CHECK(ProcKindOf(Effect::HealNovaHoly) == ProcKind::Heal);
+    CHECK(ProcKindOf(Effect::LeechPct) == ProcKind::None);
+    ProcRank const& h3 = t.Row(ProcKind::Hit, 3);
+    CHECK_EQ(h3.chanceMin, 4000); CHECK_EQ(h3.chanceMax, 5000); CHECK_EQ(h3.damage, 9000);
+    ProcRank const& d1 = t.Row(ProcKind::Dot, 1);
+    CHECK_EQ(d1.chanceMin, 1000); CHECK_EQ(d1.chanceMax, 1500); CHECK_EQ(d1.damage, 4000);
+    ProcRank const& d6 = t.Row(ProcKind::Dot, 6);
+    CHECK_EQ(d6.chanceMin, 3500); CHECK_EQ(d6.chanceMax, 4000); CHECK_EQ(d6.damage, 12000);
+    ProcRank const& e6 = t.Row(ProcKind::Heal, 6);
+    CHECK_EQ(e6.chanceMin, 8000); CHECK_EQ(e6.chanceMax, 9000);
+    CHECK_EQ(t.Row(ProcKind::Hit, 6).damage, 15000);
+    CHECK_EQ(ProcRankForTier(7), 6);                                 // Ascended = rank 6
+    CHECK_EQ(ProcRankForTier(2), 2);
+    CHECK_EQ(ProcRankForBracket(t, 10), 1);
+    CHECK_EQ(ProcRankForBracket(t, 30), 2);
+    CHECK_EQ(ProcRankForBracket(t, 70), 4);
+    CHECK_EQ(ProcRankForBracket(t, 80), 5);
+    CHECK_EQ(ProcRankForBracket(t, 90), 6);
+}
+
+TEST(procs_rolls_stay_in_window)
+{
+    ProcRankTable t;
+    ProcRank const& h3 = t.Row(ProcKind::Hit, 3);
+    CHECK_EQ(RollProcChance(h3, 0.0), 4000);
+    CHECK_EQ(RollProcChance(h3, 0.999999), 5000);
+    for (double u = 0.0; u < 1.0; u += 0.0137)
+    {
+        int32_t c = RollProcChance(h3, u);
+        CHECK(InProcWindow(h3, c));
+        CHECK_EQ(c % 10, 0);                                         // tenths of a percent
+        int32_t d = RollProcDamage(t, h3, u);
+        CHECK(d >= 8100 && d <= 9900);                               // 90% +- 10%
+    }
+    CHECK(!InProcWindow(h3, 300));                                   // an old 3% line is outside: migrated
+    CHECK_EQ(ProcDamage(8000, 15000), 12000u);                       // 150% of 8000 power
+}
+
+TEST(procs_totals_average_damage_and_cap)
+{
+    EffectTotals t;
+    t.Add(Effect::ProcFireNova, 6000, 9000);
+    t.Add(Effect::ProcFireNova, 7000, 13000);
+    CHECK_EQ(t.Get(Effect::ProcFireNova), 10000);                   // 130% chance capped at 100%
+    CHECK_EQ(t.Damage(Effect::ProcFireNova), 11000);                // average of 90% and 130%
+    t.Remove(Effect::ProcFireNova, 7000, 13000);
+    CHECK_EQ(t.Get(Effect::ProcFireNova), 6000);
+    CHECK_EQ(t.Damage(Effect::ProcFireNova), 9000);
+    t.Remove(Effect::ProcFireNova, 6000, 9000);
+    CHECK_EQ(t.Damage(Effect::ProcFireNova), 0);
+    CHECK(ProcCooldownReady(1000, 1000));
+    CHECK(!ProcCooldownReady(999, 1000));
+    CHECK(ProcCooldownReady(5u, 0xFFFFFFF0u));                       // wrap-safe
+}

@@ -25,6 +25,11 @@ namespace Arpg::Loot
     // out = what happened (the reason on failure).
     bool WorkbenchCraft(Player* player, uint32 skill, uint32 idx, uint32 quality, int bracket, std::string& out);
     bool HasWorkbench(uint32 skill);
+    // m24 exotic crafting (Jewelcrafting 755: a gem, Enchanting 333: an enchant on `targetGuid`, an item of the player's).
+    // WorkbenchData adds for these two skills: "ARPGW|exocost|material|count|have|copper|rank", one
+    // "ARPGW|exo|effectIdx|name|label|valueMin|valueMax|damageMin|damageMax|enchantSlots" per effect and (Enchanting) one
+    // "ARPGW|worn|equipSlot|itemGuid|itemId|slotGroup" per worn item.
+    bool WorkbenchExotic(Player* player, uint32 skill, int effectIdx, uint32 targetGuid, int bracket, std::string& out);
 }
 
 #endif

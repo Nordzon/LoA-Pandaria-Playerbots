@@ -8,6 +8,11 @@
 -- (blue) / x5 (epic) and Salvaged Essence per bracket.
 --   ARPGW|end            ARPGW|result|ok|text    ARPGW|none|skill
 -- Craft = ".workbench craft <skill> <option> <quality> <bracket>" (the server answers with a result and fresh data).
+-- m24-exotic-crafting (owner 2026-12-10): Jewelcrafting and Enchanting also get an "Exotics" page (button top right):
+--   ARPGW|exocost|material|count|have|copper|rank
+--   ARPGW|exo|effectIdx|name|label|valueMin|valueMax|damageMin|damageMax|enchantSlots   (hundredths of a percent)
+--   ARPGW|worn|equipSlot|itemGuid|itemId|slotGroup                                     (Enchanting: worn items)
+-- ".workbench exotic <skill> <effectIdx> <bracket> [itemGuid]" cuts the gem / enchants the picked worn item.
 -- /workbench <skill id> opens it by hand (164 Blacksmithing, 165 Leatherworking, 197 Tailoring, 755 Jewelcrafting,
 -- 202 Engineering, 773 Inscription, 333 Enchanting).
 
@@ -27,7 +32,9 @@ local COLOUR = {
 }
 
 local state = { skill = 0, name = "", skillValue = 0, bracket = 0, need = 0, money = 0, options = {}, costs = {},
-                selected = nil, quality = 2, scroll = 0, pending = {}, ownBracket = 0, colour = 0, essence = 0, want = 0 }
+                selected = nil, quality = 2, scroll = 0, pending = {}, ownBracket = 0, colour = 0, essence = 0, want = 0,
+                exotic = false, exo = {}, exocost = nil, worn = {}, exoSel = nil, target = 1 }
+local EXOTIC_SKILLS = { [755] = "Gem", [333] = "Enchant" }
 
 local function Send(cmd) SendChatMessage(cmd, "SAY") end
 
@@ -74,6 +81,16 @@ nextB:SetPoint("LEFT", bracketText, "RIGHT", 6, 0)
 nextB:SetText(">")
 nextB:SetScript("OnClick", function() AskBracket(state.bracket + 10) end)
 
+-- Bases / Exotics switch (Jewelcrafting, Enchanting).
+local modeB = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+modeB:SetSize(90, 20)
+modeB:SetPoint("TOPRIGHT", -40, -20)
+modeB:SetScript("OnClick", function()
+    state.exotic = not state.exotic
+    state.scroll = 0
+    Refresh()
+end)
+
 -- Left: what this profession makes.
 local listBg = CreateFrame("Frame", nil, frame)
 listBg:SetPoint("TOPLEFT", 20, -56)
@@ -99,14 +116,15 @@ for i = 1, ROWS do
     sel:Hide()
     b.sel = sel
     b:SetScript("OnClick", function(self)
-        state.selected = self.idx
+        if state.exotic then state.exoSel = self.idx; state.target = 1 else state.selected = self.idx end
         Refresh()
     end)
     rows[i] = b
 end
 listBg:EnableMouseWheel(true)
 listBg:SetScript("OnMouseWheel", function(_, delta)
-    state.scroll = math.max(0, math.min(math.max(0, #state.options - ROWS), state.scroll - delta))
+    local n = state.exotic and #state.exo or #state.options
+    state.scroll = math.max(0, math.min(math.max(0, n - ROWS), state.scroll - delta))
     Refresh()
 end)
 
@@ -166,6 +184,21 @@ local matLine = ReagentLine(-6)
 local catLine = ReagentLine(-50)
 local essLine = ReagentLine(-94)
 
+-- Exotic enchant target (Enchanting): < worn item >
+local tPrev = CreateFrame("Button", nil, card, "UIPanelButtonTemplate")
+tPrev:SetSize(24, 20)
+tPrev:SetPoint("TOPLEFT", reagentsLabel, "BOTTOMLEFT", 0, -56)
+tPrev:SetText("<")
+local tText = card:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+tText:SetPoint("LEFT", tPrev, "RIGHT", 6, 0)
+tText:SetWidth(200)
+local tNext = CreateFrame("Button", nil, card, "UIPanelButtonTemplate")
+tNext:SetSize(24, 20)
+tNext:SetPoint("LEFT", tText, "RIGHT", 6, 0)
+tNext:SetText(">")
+tPrev:SetScript("OnClick", function() state.target = state.target - 1; Refresh() end)
+tNext:SetScript("OnClick", function() state.target = state.target + 1; Refresh() end)
+
 local goldText = card:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 goldText:SetPoint("TOPLEFT", reagentsLabel, "BOTTOMLEFT", 0, -144)
 local skillText = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -180,7 +213,30 @@ local craft = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
 craft:SetSize(120, 24)
 craft:SetPoint("BOTTOMRIGHT", -24, 20)
 craft:SetText("Craft")
+local function FittingWorn()
+    local out, e = {}, nil
+    for _, x in ipairs(state.exo) do if x.idx == state.exoSel then e = x end end
+    if not e then return out end
+    for _, w in ipairs(state.worn) do
+        if bit.band(w.group, e.slots) ~= 0 then table.insert(out, w) end
+    end
+    return out
+end
+
 craft:SetScript("OnClick", function()
+    if state.exotic then
+        if not state.exoSel then return end
+        local target = ""
+        if state.skill == 333 then
+            local fit = FittingWorn()
+            local w = fit[state.target]
+            if not w then return end
+            target = " " .. w.guid
+        end
+        result:SetText("|cffffd100Crafting...|r")
+        Send(string.format(".workbench exotic %d %d %d%s", state.skill, state.exoSel, state.bracket, target))
+        return
+    end
     if state.selected then
         result:SetText("|cffffd100Crafting...|r")
         Send(string.format(".workbench craft %d %d %d %d", state.skill, state.selected, state.quality, state.bracket))
@@ -196,13 +252,96 @@ local function Money(copper)
     return GetCoinTextureString and GetCoinTextureString(copper) or (math.floor(copper / 10000) .. "g")
 end
 
+local function Pct(h)
+    if h % 100 == 0 then return string.format("%d%%", h / 100) end
+    return string.format("%.1f%%", h / 100)
+end
+
+local function RefreshExotic()
+    for q = 2, 4 do tabs[q]:Hide() end
+    catLine:Hide(); essLine:Hide()
+    for i = 1, ROWS do
+        local e = state.exo[i + state.scroll]
+        local b = rows[i]
+        if e then
+            b.idx = e.idx
+            b.text:SetText(e.name)
+            if state.exoSel == e.idx then b.sel:Show() else b.sel:Hide() end
+            b:Show()
+        else
+            b:Hide()
+        end
+    end
+    local e
+    for _, x in ipairs(state.exo) do if x.idx == state.exoSel then e = x end end
+    local c = state.exocost
+    local isGem = state.skill == 755
+    craft:SetText(isGem and "Cut Gem" or "Enchant")
+    if not e or not c then
+        itemName:SetText("Pick an exotic effect")
+        desc:SetText("")
+        matLine:Hide(); goldText:SetText(""); skillText:SetText("")
+        tPrev:Hide(); tText:Hide(); tNext:Hide()
+        craft:Disable()
+        return
+    end
+    itemName:SetText("|cffa335ee" .. (isGem and "Exotic Gem: " or "Exotic Enchant: ") .. e.name .. "|r")
+    local line = string.format("%s\n\nRank %d: %s - %s", e.label, c.rank, Pct(e.vmin), Pct(e.vmax))
+    if e.dmax > 0 then
+        line = line .. string.format(", damage %s - %s of your attack or spell power (the higher)", Pct(e.dmin), Pct(e.dmax))
+    end
+    desc:SetText(line .. (isGem and "\nFits any socket. One of each exotic effect counts." or ""))
+    matLine.item = c.mat
+    matLine.icon:SetTexture(c.mat > 0 and GetItemIcon(c.mat) or "Interface\\Icons\\INV_Misc_QuestionMark")
+    matLine.name:SetText(ItemLabel(c.mat))
+    local enough = c.have >= c.count
+    matLine.count:SetText(string.format("%s%d / %d|r", enough and "|cff1eff00" or "|cffff2020", c.have, c.count))
+    matLine:Show()
+    local ok = enough and state.money >= c.copper
+    if not isGem then
+        local fit = FittingWorn()
+        if #fit == 0 then
+            state.target = 1
+            tText:SetText("|cffff2020Nothing worn fits this enchant|r")
+            ok = false
+        else
+            if state.target < 1 then state.target = #fit end
+            if state.target > #fit then state.target = 1 end
+            local w = fit[state.target]
+            tText:SetText("On: " .. ItemLabel(w.item))
+        end
+        tPrev:Show(); tText:Show(); tNext:Show()
+    else
+        tPrev:Hide(); tText:Hide(); tNext:Hide()
+    end
+    goldText:SetText("Cost: " .. Money(c.copper))
+    local skillOk = state.skillValue >= state.need
+    skillText:SetText(skillOk and "" or string.format("|cffff2020Requires %s %d|r", state.name, state.need))
+    if ok and skillOk then craft:Enable() else craft:Disable() end
+end
+
 Refresh = function()
     title:SetText((state.name ~= "" and state.name or "Profession") .. " Workbench")
+    if EXOTIC_SKILLS[state.skill] and #state.exo > 0 then
+        modeB:Show()
+        modeB:SetText(state.exotic and "Bases" or "Exotics")
+    else
+        modeB:Hide()
+        state.exotic = false
+    end
     bracketText:SetText("Level " .. state.bracket)
     if state.bracket <= 10 then prevB:Disable() else prevB:Enable() end
     if state.bracket >= 90 then nextB:Disable() else nextB:Enable() end
     sub:SetText(string.format("Bracket %d%s   -   skill %d (%d needed)   -   %s", state.bracket,
         state.bracket == state.ownBracket and " (yours)" or "", state.skillValue, state.need, COLOUR[state.colour] or ""))
+    if state.exotic then
+        RefreshExotic()
+        return
+    end
+    for q = 2, 4 do tabs[q]:Show() end
+    tPrev:Hide(); tText:Hide(); tNext:Hide()
+    craft:SetText("Craft")
+    desc:SetText("A blank base of the chosen level bracket: it rolls the most affixes for its quality.")
     -- list
     for i = 1, ROWS do
         local o = state.options[i + state.scroll]
@@ -272,6 +411,7 @@ end
 local function Open(skill)
     state.skill = skill
     state.options, state.costs, state.selected, state.scroll = {}, {}, nil, 0
+    state.exo, state.exocost, state.worn, state.exoSel, state.target, state.exotic = {}, nil, {}, nil, 1, false
     result:SetText("")
     frame:Show()
     Send(".workbench data " .. skill)   -- opens on the character's own bracket
@@ -287,15 +427,24 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
         state.skill, state.name = tonumber(p[3]) or 0, p[4] or ""
         state.skillValue, state.bracket, state.need, state.money = tonumber(p[5]) or 0, tonumber(p[6]) or 0, tonumber(p[7]) or 0, tonumber(p[8]) or 0
         state.ownBracket, state.colour, state.essence = tonumber(p[9]) or state.bracket, tonumber(p[10]) or 0, tonumber(p[11]) or 0
-        state.pending = { options = {}, costs = {} }
+        state.pending = { options = {}, costs = {}, exo = {}, worn = {} }
     elseif kind == "opt" and state.pending.options then
         table.insert(state.pending.options, { idx = tonumber(p[3]), label = p[4], q = { [2] = p[5] == "1", [3] = p[6] == "1", [4] = p[7] == "1" } })
     elseif kind == "cost" and state.pending.costs then
         state.pending.costs[tonumber(p[3])] = { mat = tonumber(p[4]) or 0, count = tonumber(p[5]) or 0, have = tonumber(p[6]) or 0,
             cat = tonumber(p[7]) or 0, catHave = tonumber(p[8]) or 0, copper = tonumber(p[9]) or 0,
             catCount = tonumber(p[10]) or 1, essence = tonumber(p[11]) or 0 }
+    elseif kind == "exocost" and state.pending.exo then
+        state.pending.exocost = { mat = tonumber(p[3]) or 0, count = tonumber(p[4]) or 0, have = tonumber(p[5]) or 0,
+            copper = tonumber(p[6]) or 0, rank = tonumber(p[7]) or 0 }
+    elseif kind == "exo" and state.pending.exo then
+        table.insert(state.pending.exo, { idx = tonumber(p[3]), name = p[4] or "", label = p[5] or "", vmin = tonumber(p[6]) or 0,
+            vmax = tonumber(p[7]) or 0, dmin = tonumber(p[8]) or 0, dmax = tonumber(p[9]) or 0, slots = tonumber(p[10]) or 0 })
+    elseif kind == "worn" and state.pending.worn then
+        table.insert(state.pending.worn, { slot = tonumber(p[3]), guid = p[4], item = tonumber(p[5]) or 0, group = tonumber(p[6]) or 0 })
     elseif kind == "end" then
         state.options, state.costs = state.pending.options or {}, state.pending.costs or {}
+        state.exo, state.exocost, state.worn = state.pending.exo or {}, state.pending.exocost, state.pending.worn or {}
         state.pending = {}
         if not state.selected then
             for _, o in ipairs(state.options) do

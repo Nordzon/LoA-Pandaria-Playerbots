@@ -60,4 +60,8 @@ ArpgEffectTexts = {
   [44] = "{v}% chance when you heal to chill all nearby enemies",
   [45] = "{v}% chance when you heal to shock all nearby enemies",
   [46] = "{v}% chance when you heal to smite all nearby enemies",
+  [47] = "{v}% of damage dealt heals the most injured other group member",
+  [48] = "{v}% chance when your periodic damage ticks to blast nearby enemies with shadow",
+  [49] = "{v}% chance when your periodic damage ticks to cast a chain of shadow",
+  [50] = "{v}% chance when your periodic damage ticks to spread it to a nearby enemy",
 }

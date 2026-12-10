@@ -12,21 +12,25 @@
 ? ok
 > .arpg config set Arpg.Test.ForceProcs 1
 ? ok
+# m24: no global proc cooldown here - every forced proc of one hit / heal must fire (87-exotic-procs tests the cooldown).
+> .arpg config set Arpg.Proc.GlobalCooldownMs 0
+? ok
 > .arpg test events Arpgtest clear
 ? ok
 
-# --- Offense: lifesteal + every on-hit proc, from real melee swings.
+# --- Offense: lifesteal + every on-hit proc, from real melee swings. m24: proc damage 1% of power (last number), so the
+# level-1 worgs survive every proc of a swing (rank-1 damage, 50% of power, kills them all with the first nova).
 > .arpg test effect Arpgtest leech_pct 1000
 ? ok effects .*leech_pct=1000
-> .arpg test effect Arpgtest proc_fire_nova 100
+> .arpg test effect Arpgtest proc_fire_nova 100 100
 ? ok
-> .arpg test effect Arpgtest proc_chain_light 100
+> .arpg test effect Arpgtest proc_chain_light 100 100
 ? ok
-> .arpg test effect Arpgtest proc_frost_nova 100
+> .arpg test effect Arpgtest proc_frost_nova 100 100
 ? ok
-> .arpg test effect Arpgtest proc_poison 100
+> .arpg test effect Arpgtest proc_poison 100 100
 ? ok
-> .arpg test effect Arpgtest proc_bleed 100
+> .arpg test effect Arpgtest proc_bleed 100 100
 ? ok
 > .arpg test effect Arpgtest crushing_blow_pct 100
 ? ok
@@ -104,15 +108,15 @@
 # --- Clean up: remove every test effect (totals back to none, aura gone).
 > .arpg test effect Arpgtest leech_pct -1000
 ? ok
-> .arpg test effect Arpgtest proc_fire_nova -100
+> .arpg test effect Arpgtest proc_fire_nova -100 100
 ? ok
-> .arpg test effect Arpgtest proc_chain_light -100
+> .arpg test effect Arpgtest proc_chain_light -100 100
 ? ok
-> .arpg test effect Arpgtest proc_frost_nova -100
+> .arpg test effect Arpgtest proc_frost_nova -100 100
 ? ok
-> .arpg test effect Arpgtest proc_poison -100
+> .arpg test effect Arpgtest proc_poison -100 100
 ? ok
-> .arpg test effect Arpgtest proc_bleed -100
+> .arpg test effect Arpgtest proc_bleed -100 100
 ? ok
 > .arpg test effect Arpgtest crushing_blow_pct -100
 ? ok

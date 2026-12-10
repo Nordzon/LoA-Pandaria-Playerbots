@@ -198,6 +198,11 @@ Arpg.Workbench.EpicCatalysts = 5
 Arpg.Workbench.EssenceGreen = 0
 Arpg.Workbench.EssenceBlue = 5
 Arpg.Workbench.EssenceEpic = 15
+# Exotic gems (Jewelcrafting) and enchants (Enchanting), change m24-exotic-crafting (owner 2026-12-10: "high base material
+# costs with no special stuff"): ExoticMaterials of the bracket's material + bracket x CopperPerLevel x ExoticCopperMult
+# copper; no catalysts, no essences. Rank from the bracket (world table arpg_proc_bracket), roll from arpg_proc_rank.
+Arpg.Workbench.ExoticMaterials = 40
+Arpg.Workbench.ExoticCopperMult = 5
 
 # --- Imbue (Enchanting, companion > Professions > Enchanting > Imbue; change m11-crafting) ---------
 #    On an affixed item in the bags (not equipped, not a Unique). The other lines keep their exact values.
@@ -298,6 +303,9 @@ Arpg.Superunique.RespawnDelay = 300
 #    DropTable: the one item a kill gives each player, "level:green/blue/unique" in percent, linear between the levels
 #    (fractional rates; outside them the nearest point). Unique = this Superunique's own Unique. No bad-luck counter.
 Arpg.Superunique.DropTable = "1:95/4/1, 50:80/15/5, 90:70/20/10"
+#    DropCount: equipment rolls per player share on the table above (m24b, owner 2026-12-10: "3 equipment drops"; 1-10).
+#    At most one of them is her own Unique; another Unique roll becomes a blue.
+Arpg.Superunique.DropCount = 3
 
 # --- Superunique ground mechanics (change m13-superunique-mechanics) ------------------------------
 #    Two per Superunique (one interruptible, one not; shapes in arpg_mechanic_shape), a CastMs cast bar on the Superunique
@@ -694,9 +702,12 @@ Arpg.Champion.CampRespawn = 600
 Arpg.Companion.ProfessionTrainer = 1
 Arpg.Companion.RecipeShop = 1
 
-# Heal proc cooldowns (owner 2026-11-28: short, so a higher proc chance still pays): ms per effect before it may proc again.
-Arpg.Affix.HealProcCooldown = 500
-Arpg.Affix.HealNovaCooldown = 1000
+# Procs (change m24-exotic-crafting, owner 2026-12-10: "a 3% trigger rate is just feels bad"): chances 20-80% (DoT ticks
+# half, heal procs 30-90%, ranks in world table arpg_proc_rank), damage = max(attack power, spell power) x the line's rolled
+# damage %. GlobalCooldownMs: after any proc (affix, gem, enchant) none of that player's procs fire for this long; a hit with
+# several procs rolls them in random order. 0 = no cooldown (every proc rolls; tests). DamageVariancePct: damage roll window.
+Arpg.Proc.GlobalCooldownMs = 1000
+Arpg.Proc.DamageVariancePct = 10
 
 # Spec-weighted drops (owner 2026-11-28): a gear drop for a real player is swapped (same slot, quality, at the loot level) to
 # your spec's main stat and your class's armour type SpecDropPct % of the time, to another spec's main stat of your class

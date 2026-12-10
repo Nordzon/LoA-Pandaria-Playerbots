@@ -1,0 +1,107 @@
+# m24-exotic-crafting (owner 2026-12-10): procs on the 20-80% scale with one 1 s global proc cooldown, damage from
+# max(attack power, spell power), DoT-tick procs, old proc lines migrated. Needs Arpgtest online (headless client).
+# Rules, not rates: Arpg.Test.ForceProcs makes every chance proc pass its roll; the global cooldown still applies.
+
+> .arpg test setup Arpgtest 20 elwynn-northshire
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+# Bare hands: clearbags keeps worn gear, and a weapon left by an earlier file (any-weapon tests) can miss a lot.
+> .arpg test unequip Arpgtest 15
+? ok unequipped|slot empty
+> .arpg test unequip Arpgtest 16
+? ok unequipped|slot empty
+> .arpg test unequip Arpgtest 17
+? ok unequipped|slot empty
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg config set Arpg.Test.ForceProcs 1
+? ok
+> .arpg config set Arpg.Proc.GlobalCooldownMs 1000
+? ok
+> .arpg test events Arpgtest clear
+? ok
+
+# --- Global cooldown: two forced procs, eight instant swings -> exactly one proc (random which), damage > 0.
+> .arpg test effect Arpgtest proc_fire_nova 5000
+? ok
+> .arpg test effect Arpgtest proc_chain_light 5000
+? ok
+> .arpg test pack Arpgtest 49871 3 aggro
+? spawned=3
+> .arpg test strike Arpgtest 8
+? ok strike
+> .arpg test events Arpgtest
+? fx proc (fire_nova|chain_lightning) dmg=[1-9]\d* targets=[1-9]
+! (?s)fx proc (fire_nova|chain_lightning).*fx proc (fire_nova|chain_lightning)
+> .arpg test effect Arpgtest proc_fire_nova -5000
+? ok
+> .arpg test effect Arpgtest proc_chain_light -5000
+? ok
+
+# The DoT sections test the DoT procs only: global cooldown off (in a full run the pack's fight and earlier gear can
+# start it right before the test swing). The cooldown itself is checked above.
+> .arpg config set Arpg.Proc.GlobalCooldownMs 0
+? ok
+# --- DoT-tick procs: the poison proc's own ticks roll Withering (shadow nova at the target), then Contagion (the DoT jumps).
+> .arpg test effect Arpgtest proc_poison 5000
+? ok
+> .arpg test effect Arpgtest dot_proc_nova 3000
+? ok effects .*dot_proc_nova=3000
+# Fresh start for each pack: alive, full health, the earlier packs left behind (they fight back).
+> .arpg test setup Arpgtest 20 elwynn-wilds
+? ok .*\(online\)
+~ 3000
+> .arpg test pack Arpgtest 49871 3 aggro
+? spawned=3
+~ 2000
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test strike Arpgtest 1
+? ok strike .*alive=yes
+~ 6000
+> .arpg test events Arpgtest
+? fx proc poison total=[1-9]\d*
+? fx proc dot_nova dmg=[1-9]\d* targets=[1-9]
+> .arpg test effect Arpgtest dot_proc_nova -3000
+? ok
+> .arpg test effect Arpgtest dot_proc_spread 3000
+? ok
+# Fresh start for each pack: alive, full health, the earlier packs left behind (they fight back).
+> .arpg test setup Arpgtest 20 westfall-sentinelhill
+? ok .*\(online\)
+~ 3000
+> .arpg test pack Arpgtest 49871 3 aggro
+? spawned=3
+~ 2000
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test strike Arpgtest 1
+? ok strike .*alive=yes
+~ 6000
+> .arpg test events Arpgtest
+? fx proc dot_spread spell=\d+ total=[1-9]\d*
+> .arpg test effect Arpgtest dot_proc_spread -3000
+? ok
+> .arpg test effect Arpgtest proc_poison -5000
+? ok
+
+# --- Migration: a pre-m24 line (3% Shocking T2, no damage roll) moves into the T2 window (30-40%) with a rank 2 damage roll
+# (70% +- 10%); a line already in its window keeps its chance; crushing blow gets no damage roll (it hits for target health).
+> .arpg config set Arpg.Test.ForceAffixCount 2
+? ok
+> .arpg test give Arpgtest 1489
+? quality=3 affixes=2\b
+> .arpg config set Arpg.Test.ForceAffixCount 0
+? ok
+> .arpg test procline Arpgtest 10 2 300
+? ok procline affix=10 tier=2 value=(3\d\d\d|4000) damage=(6[3-9]\d\d|7[0-6]\d\d|7700)
+> .arpg test procline Arpgtest 10 2 3500
+? ok procline affix=10 tier=2 value=3500 damage=(6[3-9]\d\d|7[0-6]\d\d|7700)
+> .arpg test procline Arpgtest 66 1 300
+? ok procline affix=66 tier=1 value=(2\d\d\d|3000) damage=0
+> .arpg test procline Arpgtest 83 6 900
+? ok procline affix=83 tier=6 value=(8\d\d\d|9000) damage=(1[3-6]\d\d\d)
+
+> .arpg config set Arpg.Test.ForceProcs 0
+? ok

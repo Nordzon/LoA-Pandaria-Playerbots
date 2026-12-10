@@ -62,7 +62,7 @@ namespace
         std::vector<uint32> pendingCooldowns;            // spells just cast: their cooldown is shortened next update
         std::map<uint32, uint16> skills;                 // profession skill values seen (skill-up affix)
         uint32 lastSkillCheck = 0;
-        std::map<int, uint32> healProcReadyAt;           // heal proc effect -> getMSTime() when it may proc again
+        uint32 procReadyAt = 0;                          // m24: getMSTime() when any proc may fire again (global cooldown)
     };
 
     // Profession skill lines (primary + secondary) the skill-up affix watches.
@@ -95,10 +95,13 @@ namespace
 
     std::mutex g_lock;
     std::map<Effect, EffectTuning> g_tuning;
+    Arpg::Core::ProcRankTable g_ranks;                   // m24: arpg_proc_rank
     std::unordered_map<uint64, PlayerFx> g_fx;
 
     // >0 while we deal damage or heal ourselves: our hooks then do nothing (no proc chains, no thorns ping-pong).
     thread_local int t_depth = 0;
+    // m24: set by ModifyHealReceived just before the core's DealHeal -> OnHeal: the heal is a HoT tick (heal procs roll at half).
+    thread_local bool t_hotTick = false;
     struct Guard { Guard() { ++t_depth; } ~Guard() { --t_depth; } };
 
     EffectTuning Tuning(Effect e)
@@ -285,75 +288,166 @@ namespace
                     FireDamagePower(p, victim, a);
     }
 
+    // m24 (owner 2026-12-10): one global proc cooldown per player (Arpg.Proc.GlobalCooldownMs; 0 = none, every proc rolls).
+    bool ProcReady(Player* p)
+    {
+        std::lock_guard<std::mutex> l(g_lock);
+        auto it = g_fx.find(p->GetGUID().GetCounter());
+        return it == g_fx.end() || Arpg::Core::ProcCooldownReady(getMSTime(), it->second.procReadyAt);
+    }
+
+    // A proc fired: start the global cooldown. True = the cooldown runs, so no further proc rolls for this event.
+    bool ProcUsed(Player* p)
+    {
+        uint32 const cd = sArpgConfig.Get().m9.procGlobalCooldownMs;
+        if (!cd)
+            return false;
+        std::lock_guard<std::mutex> l(g_lock);
+        g_fx[p->GetGUID().GetCounter()].procReadyAt = getMSTime() + cd;
+        return true;
+    }
+
+    // The effect's damage % (average of its sources); a source without a damage roll (Vows, charms) counts as rank 1.
+    int32 ProcDamagePct(EffectTotals const& t, Effect e)
+    {
+        if (int32 d = t.Damage(e))
+            return d;
+        std::lock_guard<std::mutex> l(g_lock);
+        return g_ranks.Row(Arpg::Core::ProcKindOf(e), 1).damage;
+    }
+
+    // Rolls the procs the player has among `effects` in random order (chance / chanceDiv); fire(e) deals one and returns
+    // whether it did. Stops after the first one that fired while the global cooldown is on.
+    template <class F>
+    void RollProcs(Player* p, EffectTotals const& t, std::vector<Effect> effects, int32 chanceDiv, F fire)
+    {
+        effects.erase(std::remove_if(effects.begin(), effects.end(), [&t](Effect e) { return t.Get(e) <= 0; }), effects.end());
+        if (effects.empty() || !ProcReady(p))
+            return;
+        for (size_t i = effects.size(); i > 1; --i)   // Fisher-Yates: no proc always wins the race for the cooldown
+            std::swap(effects[i - 1], effects[urand(0, uint32(i - 1))]);
+        bool const force = ForceProcs();
+        for (Effect e : effects)
+            if (Arpg::Core::ProcRoll(t.Get(e) / std::max(1, chanceDiv), urand(0, 9999), force) && fire(e) && ProcUsed(p))
+                return;
+    }
+
     // On-hit procs: Fire Nova (area), Chain Lightning (chain), Frost Nova (area + root), poison/bleed (DoT), crushing blow.
+    // m24: damage = max(AP, SP) x the line's damage % (crushing blow keeps its share of the target's health).
     void FireProcs(Player* p, Unit* victim, uint32 hit, EffectTotals const& t)
     {
         if (t_depth || !hit || !victim || !victim->IsAlive())
             return;
-        bool const force = ForceProcs();
-        auto roll = [&](Effect e) { return Arpg::Core::ProcRoll(t.Get(e), urand(0, 9999), force); };
-
-        // Crushing blow first: it is a share of the target's current health, so it must land before the other procs.
-        if (roll(Effect::CrushingBlowPct))
+        uint32 const power = PowerOf(p);
+        RollProcs(p, t, { Effect::CrushingBlowPct, Effect::ProcFireNova, Effect::ProcChainLightning, Effect::ProcFrostNova,
+            Effect::ProcPoison, Effect::ProcBleed }, 1, [&](Effect e)
         {
-            uint32 dmg = Arpg::Core::CrushingBlowDamage(victim->GetHealth(), IsEliteOrBoss(victim), hit);
-            DealProcDamage(p, victim, dmg, 0, SPELL_SCHOOL_MASK_NORMAL);
-            Record(p, "proc crushing_blow dmg=" + std::to_string(dmg));
-        }
-
-        if (roll(Effect::ProcFireNova))
-        {
-            EffectTuning tn = Tuning(Effect::ProcFireNova);
-            uint32 n = 0, dmg = PctOf(hit, int32(tn.hitPct * 100));
-            for (Unit* u : EnemiesNear(p, victim, tn.radius ? tn.radius : 8.0f))
-                if (n < tn.maxTargets && DealProcDamage(p, u, dmg, tn.spellId, tn.schoolMask))
-                    ++n;
-            Record(p, "proc fire_nova dmg=" + std::to_string(dmg) + " targets=" + std::to_string(n));
-        }
-        if (roll(Effect::ProcChainLightning))
-        {
-            EffectTuning tn = Tuning(Effect::ProcChainLightning);
-            uint32 n = 0, dmg = PctOf(hit, int32(tn.hitPct * 100));
-            std::list<Unit*> chain = EnemiesNear(p, victim, tn.radius ? tn.radius : 10.0f);
-            chain.remove(victim);
-            chain.push_front(victim);
-            for (Unit* u : chain)
-                if (n < tn.maxTargets && DealProcDamage(p, u, dmg, tn.spellId, tn.schoolMask))
-                    ++n;
-            Record(p, "proc chain_lightning dmg=" + std::to_string(dmg) + " targets=" + std::to_string(n));
-        }
-        if (roll(Effect::ProcFrostNova))
-        {
-            EffectTuning tn = Tuning(Effect::ProcFrostNova);
-            uint32 n = 0, dmg = PctOf(hit, int32(tn.hitPct * 100));
-            for (Unit* u : EnemiesNear(p, p, tn.radius ? tn.radius : 8.0f))
+            if (!victim->IsAlive())
+                return false;
+            EffectTuning const tn = Tuning(e);
+            uint32 const dmg = Arpg::Core::ProcDamage(power, ProcDamagePct(t, e));
+            uint32 n = 0;
+            switch (e)
             {
-                if (n >= tn.maxTargets)
-                    break;
-                if (DealProcDamage(p, u, dmg, tn.spellId, tn.schoolMask) && u->IsAlive())
+                case Effect::CrushingBlowPct:
                 {
-                    Guard g;
-                    if (tn.spellId)
-                        p->AddAura(tn.spellId, u);   // Frost Nova's aura = the root
-                    ++n;
+                    uint32 cb = Arpg::Core::CrushingBlowDamage(victim->GetHealth(), IsEliteOrBoss(victim), hit);
+                    DealProcDamage(p, victim, cb, 0, SPELL_SCHOOL_MASK_NORMAL);
+                    Record(p, "proc crushing_blow dmg=" + std::to_string(cb));
+                    return true;
                 }
+                case Effect::ProcFireNova:
+                    for (Unit* u : EnemiesNear(p, victim, tn.radius ? tn.radius : 8.0f))
+                        if (n < tn.maxTargets && DealProcDamage(p, u, dmg, tn.spellId, tn.schoolMask))
+                            ++n;
+                    Record(p, "proc fire_nova dmg=" + std::to_string(dmg) + " targets=" + std::to_string(n));
+                    return true;
+                case Effect::ProcChainLightning:
+                {
+                    std::list<Unit*> chain = EnemiesNear(p, victim, tn.radius ? tn.radius : 10.0f);
+                    chain.remove(victim);
+                    chain.push_front(victim);
+                    for (Unit* u : chain)
+                        if (n < tn.maxTargets && DealProcDamage(p, u, dmg, tn.spellId, tn.schoolMask))
+                            ++n;
+                    Record(p, "proc chain_lightning dmg=" + std::to_string(dmg) + " targets=" + std::to_string(n));
+                    return true;
+                }
+                case Effect::ProcFrostNova:
+                    for (Unit* u : EnemiesNear(p, p, tn.radius ? tn.radius : 8.0f))
+                    {
+                        if (n >= tn.maxTargets)
+                            break;
+                        if (DealProcDamage(p, u, dmg, tn.spellId, tn.schoolMask) && u->IsAlive())
+                        {
+                            Guard g;
+                            if (tn.spellId)
+                                p->AddAura(tn.spellId, u);   // Frost Nova's aura = the root
+                            ++n;
+                        }
+                    }
+                    Record(p, "proc frost_nova dmg=" + std::to_string(dmg) + " targets=" + std::to_string(n));
+                    return true;
+                case Effect::ProcPoison:
+                case Effect::ProcBleed:
+                    ApplyDot(p, victim, tn, dmg);
+                    Record(p, std::string(e == Effect::ProcPoison ? "proc poison" : "proc bleed") + " total=" + std::to_string(dmg));
+                    return true;
+                default:
+                    return false;
             }
-            Record(p, "proc frost_nova dmg=" + std::to_string(dmg) + " targets=" + std::to_string(n));
-        }
-        if (roll(Effect::ProcPoison))
+        });
+    }
+
+    // m24: procs on the player's own DoT ticks (half chance scale, lower damage - rolled into the lines themselves):
+    // Withering = shadow nova at the target, Blighted = shadow chain from it, Contagion = the ticking DoT jumps to a neighbour.
+    void FireDotProcs(Player* p, Unit* target, SpellInfo const* spellInfo, EffectTotals const& t)
+    {
+        if (t_depth || !target || !target->IsAlive())
+            return;
+        uint32 const power = PowerOf(p);
+        RollProcs(p, t, { Effect::DotProcNova, Effect::DotProcChain, Effect::DotProcSpread }, 1, [&](Effect e)
         {
-            EffectTuning tn = Tuning(Effect::ProcPoison);
-            uint32 total = PctOf(hit, int32(tn.hitPct * 100));
-            ApplyDot(p, victim, tn, total);
-            Record(p, "proc poison total=" + std::to_string(total));
-        }
-        if (roll(Effect::ProcBleed))
-        {
-            EffectTuning tn = Tuning(Effect::ProcBleed);
-            uint32 total = PctOf(hit, int32(tn.hitPct * 100));
-            ApplyDot(p, victim, tn, total);
-            Record(p, "proc bleed total=" + std::to_string(total));
-        }
+            EffectTuning tn = Tuning(e);
+            uint32 const dmg = Arpg::Core::ProcDamage(power, ProcDamagePct(t, e));
+            uint32 n = 0;
+            if (e == Effect::DotProcNova)
+            {
+                for (Unit* u : EnemiesNear(p, target, tn.radius ? tn.radius : 8.0f))
+                    if (n < tn.maxTargets && DealProcDamage(p, u, dmg, tn.spellId, tn.schoolMask))
+                        ++n;
+                Record(p, "proc dot_nova dmg=" + std::to_string(dmg) + " targets=" + std::to_string(n));
+                return true;
+            }
+            if (e == Effect::DotProcChain)
+            {
+                std::list<Unit*> chain = EnemiesNear(p, target, tn.radius ? tn.radius : 10.0f);
+                chain.remove(target);
+                chain.push_front(target);
+                for (Unit* u : chain)
+                    if (n < tn.maxTargets && DealProcDamage(p, u, dmg, tn.spellId, tn.schoolMask))
+                        ++n;
+                Record(p, "proc dot_chain dmg=" + std::to_string(dmg) + " targets=" + std::to_string(n));
+                return true;
+            }
+            // Contagion: the nearest other enemy that does not carry this DoT from us yet gets it, for the proc's damage.
+            uint32 const spell = spellInfo ? spellInfo->Id : tn.spellId;
+            Unit* to = nullptr;
+            for (Unit* u : EnemiesNear(p, target, tn.radius ? tn.radius : 10.0f))
+                if (u != target && !u->HasAura(spell, p->GetGUID()))
+                {
+                    to = u;
+                    break;
+                }
+            if (!to)
+                return false;
+            tn.spellId = spell;
+            if (!tn.durationMs)
+                tn.durationMs = 6000;
+            ApplyDot(p, to, tn, dmg);
+            Record(p, "proc dot_spread spell=" + std::to_string(spell) + " total=" + std::to_string(dmg));
+            return true;
+        });
     }
 
     // Move speed and cast speed come from one passive aura each (arpg_affix_effect.spell_id), amount = capped total %.
@@ -389,23 +483,6 @@ namespace
             Heal(p, p, heal, Tuning(Effect::LeechPct).spellId);
             Record(p, std::string(physical ? "leech" : "spell_leech") + " heal=" + std::to_string(heal));
         }
-    }
-
-    // Heal procs have a short cooldown each (owner 2026-11-28: "short though so it's work to maximize the proc chance"):
-    // the chance is rolled only when the effect is ready; a successful proc starts the cooldown.
-    bool HealProcReady(Player* p, Effect e)
-    {
-        std::lock_guard<std::mutex> l(g_lock);
-        auto& m = g_fx[p->GetGUID().GetCounter()].healProcReadyAt;
-        auto it = m.find(int(e));
-        return it == m.end() || int32(getMSTime() - it->second) >= 0;
-    }
-
-    void HealProcUsed(Player* p, Effect e, bool nova)
-    {
-        Arpg::M9Settings const& s = sArpgConfig.Get().m9;
-        std::lock_guard<std::mutex> l(g_lock);
-        g_fx[p->GetGUID().GetCounter()].healProcReadyAt[int(e)] = getMSTime() + (nova ? s.healNovaCooldownMs : s.healProcCooldownMs);
     }
 
     // Steady (owner 2026-11-28 "protect you on a pack-basis"): less damage per attacker beyond the first.
@@ -511,18 +588,20 @@ namespace
                     uint32 dmg = DealProcDamage(v, attacker, PctOf(damage, th), 0, SPELL_SCHOOL_MASK_NORMAL);
                     Record(v, "thorns dmg=" + std::to_string(dmg));
                 }
-                if (Arpg::Core::ProcRoll(t.Get(Effect::ProcStruckChain), urand(0, 9999), ForceProcs()))
-                {
-                    EffectTuning tn = Tuning(Effect::ProcStruckChain);
-                    uint32 n = 0, dmg = PctOf(damage, int32(tn.hitPct * 100));
-                    std::list<Unit*> chain = EnemiesNear(v, attacker, tn.radius ? tn.radius : 10.0f);
-                    chain.remove(attacker);
-                    chain.push_front(attacker);
-                    for (Unit* u : chain)
-                        if (n < tn.maxTargets && DealProcDamage(v, u, dmg, tn.spellId, tn.schoolMask))
-                            ++n;
-                    Record(v, "proc struck_chain dmg=" + std::to_string(dmg) + " targets=" + std::to_string(n));
-                }
+                if (!t_depth)
+                    RollProcs(v, t, { Effect::ProcStruckChain }, 1, [&](Effect e)
+                    {
+                        EffectTuning const tn = Tuning(e);
+                        uint32 n = 0, dmg = Arpg::Core::ProcDamage(PowerOf(v), ProcDamagePct(t, e));
+                        std::list<Unit*> chain = EnemiesNear(v, attacker, tn.radius ? tn.radius : 10.0f);
+                        chain.remove(attacker);
+                        chain.push_front(attacker);
+                        for (Unit* u : chain)
+                            if (n < tn.maxTargets && DealProcDamage(v, u, dmg, tn.spellId, tn.schoolMask))
+                                ++n;
+                        Record(v, "proc struck_chain dmg=" + std::to_string(dmg) + " targets=" + std::to_string(n));
+                        return true;
+                    });
             }
         }
 
@@ -558,7 +637,25 @@ namespace
             damage = int32(d);
             EffectTotals t;
             if (TotalsOf(attacker, t))
+            {
                 LeechFor(attacker->ToPlayer(), t, d, spellInfo && (spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL));
+                FireDotProcs(attacker->ToPlayer(), target, spellInfo, t);
+            }
+        }
+
+        // m24: remember whether the heal about to reach OnHeal is a HoT tick (a spell with a periodic heal and no direct heal).
+        void ModifyHealReceived(Unit* /*target*/, Unit* /*healer*/, uint32& /*heal*/, SpellInfo const* spellInfo) override
+        {
+            bool periodic = false, direct = false;
+            if (spellInfo)
+                for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+                {
+                    if (spellInfo->Effects[i].Effect == SPELL_EFFECT_HEAL)
+                        direct = true;
+                    if (spellInfo->Effects[i].IsAura() && spellInfo->Effects[i].ApplyAuraName == SPELL_AURA_PERIODIC_HEAL)
+                        periodic = true;
+                }
+            t_hotTick = periodic && !direct;
         }
 
         // Every damage (after absorbs), proc damage included: attacker leech / power leech / atonement / elite and martyr
@@ -664,18 +761,8 @@ namespace
                     }
                     Record(p, "heal_shield shield=" + std::to_string(shield));
                 }
-            for (Effect e : { Effect::HealNovaFire, Effect::HealNovaFrost, Effect::HealNovaNature, Effect::HealNovaHoly })
-                if (int32 c = t.Get(e); c && HealProcReady(p, e) && Arpg::Core::ProcRoll(c, urand(0, 9999), ForceProcs()))
-                {
-                    HealProcUsed(p, e, true);
-                    EffectTuning tn = Tuning(e);
-                    uint32 const dmg = PctOf(gain, Arpg::Core::HealProcDamagePct(c, true));
-                    uint32 n = 0;
-                    for (Unit* u : EnemiesNear(p, p, tn.radius ? tn.radius : 8.0f))
-                        if (n < std::max<uint32>(1, tn.maxTargets) && DealProcDamage(p, u, dmg, 0, tn.schoolMask))
-                            ++n;
-                    Record(p, std::string("heal_nova ") + Arpg::Core::EffectName(e) + " dmg=" + std::to_string(dmg) + " targets=" + std::to_string(n));
-                }
+            bool const hot = t_hotTick;
+            t_hotTick = false;
             Unit* enemy = p->GetSelectedUnit();
             if (!enemy || !p->IsValidAttackTarget(enemy))
                 enemy = p->GetVictim();
@@ -692,18 +779,38 @@ namespace
                         if (!enemy || p->GetDistance(u) < p->GetDistance(enemy))
                             enemy = u;
             }
-            if (!enemy || !p->IsValidAttackTarget(enemy))
+            if (enemy && !p->IsValidAttackTarget(enemy))
+                enemy = nullptr;
+            // m24 (owner 2026-12-10): heal procs on the new scale (30-90%), damage = max(AP, SP) x damage %, the global proc
+            // cooldown; HoT ticks roll at half chance. Novas hit every enemy near the healer, single procs the enemy above.
+            uint32 const power = PowerOf(p);
+            RollProcs(p, t, { Effect::HealNovaFire, Effect::HealNovaFrost, Effect::HealNovaNature, Effect::HealNovaHoly,
+                Effect::HealProcFire, Effect::HealProcFrost, Effect::HealProcNature, Effect::HealProcHoly }, hot ? 2 : 1, [&](Effect e)
+            {
+                EffectTuning const tn = Tuning(e);
+                uint32 const dmg = Arpg::Core::ProcDamage(power, ProcDamagePct(t, e));
+                bool const nova = e == Effect::HealNovaFire || e == Effect::HealNovaFrost || e == Effect::HealNovaNature || e == Effect::HealNovaHoly;
+                if (nova)
+                {
+                    uint32 n = 0;
+                    for (Unit* u : EnemiesNear(p, p, tn.radius ? tn.radius : 8.0f))
+                        if (n < std::max<uint32>(1, tn.maxTargets) && DealProcDamage(p, u, dmg, 0, tn.schoolMask))
+                            ++n;
+                    Record(p, std::string("heal_nova ") + Arpg::Core::EffectName(e) + " dmg=" + std::to_string(dmg) + " targets=" +
+                        std::to_string(n) + (hot ? " hot" : ""));
+                    return n > 0;
+                }
+                if (!enemy)
+                    return false;
+                uint32 const dealt = DealProcDamage(p, enemy, dmg, 0, tn.schoolMask);
+                Record(p, std::string("heal_proc ") + Arpg::Core::EffectName(e) + " dmg=" + std::to_string(dealt) + (hot ? " hot" : ""));
+                return dealt > 0;
+            });
+            if (!enemy)
                 return;
             for (ActivePower const& a : PowersOf(p, PowerTrigger::ChanceOnHeal))
                 if (a.kind == PowerKind::Damage && PowerTriggers(p, a))
                     FireDamagePower(p, enemy, a);
-            for (Effect e : { Effect::HealProcFire, Effect::HealProcFrost, Effect::HealProcNature, Effect::HealProcHoly })
-                if (int32 c = t.Get(e); c && HealProcReady(p, e) && Arpg::Core::ProcRoll(c, urand(0, 9999), ForceProcs()))
-                {
-                    HealProcUsed(p, e, false);
-                    uint32 const dmg = DealProcDamage(p, enemy, PctOf(gain, Arpg::Core::HealProcDamagePct(c, false)), 0, Tuning(e).schoolMask);
-                    Record(p, std::string("heal_proc ") + Arpg::Core::EffectName(e) + " dmg=" + std::to_string(dmg));
-                }
             uint32 missing = receiver->GetMaxHealth() - receiver->GetHealth();
             uint32 overheal = gain > missing ? gain - missing : 0;
             uint32 dmg = PctOf(overheal, t.Get(Effect::OverhealToDmgPct)) + PctOf(gain, t.Get(Effect::HealToDmgPct));
@@ -913,11 +1020,41 @@ namespace Arpg::Loot
                 }
                 tuning[e] = t;
             } while (r->NextRow());
+        // m24: proc rank scale (defaults in Core::ProcRankTable when the tables are empty)
+        Arpg::Core::ProcRankTable ranks;
+        ranks.variancePct = sArpgConfig.Get().m9.procDamageVariancePct;
+        uint32 rankRows = 0;
+        if (QueryResult r = WorldDatabase.Query("SELECT kind, `rank`, chance_min, chance_max, damage FROM arpg_proc_rank"))
+            do
+            {
+                Field* f = r->Fetch();
+                uint32 kind = f[0].GetUInt8(), rank = f[1].GetUInt8();
+                if (kind > 2 || rank < 1 || rank > uint32(Arpg::Core::ProcRanks))
+                    continue;
+                ranks.rows[kind][rank - 1] = { f[2].GetInt32(), f[3].GetInt32(), f[4].GetInt32() };
+                ++rankRows;
+            } while (r->NextRow());
+        if (QueryResult r = WorldDatabase.Query("SELECT bracket, `rank` FROM arpg_proc_bracket"))
+            do
+            {
+                Field* f = r->Fetch();
+                uint32 b = f[0].GetUInt8() / 10;
+                if (b >= 1 && b <= 9)
+                    ranks.bracketRank[b] = std::clamp<int>(f[1].GetUInt8(), 1, Arpg::Core::ProcRanks);
+            } while (r->NextRow());
         std::lock_guard<std::mutex> l(g_lock);
         g_tuning = std::move(tuning);
-        std::string msg = "effects=" + std::to_string(g_tuning.size()) + " missing_spells=" + std::to_string(missingSpells);
+        g_ranks = ranks;
+        std::string msg = "effects=" + std::to_string(g_tuning.size()) + " missing_spells=" + std::to_string(missingSpells) +
+            " proc_ranks=" + std::to_string(rankRows);
         TC_LOG_INFO("server.loading", "mod_arpg: affix effect data %s", msg.c_str());
         return msg;
+    }
+
+    Arpg::Core::ProcRankTable ProcRanks()
+    {
+        std::lock_guard<std::mutex> l(g_lock);
+        return g_ranks;
     }
 
     // ArpgHooks::SpeedMultiplier: 1 + the player's movement speed affixes (hundredths of a percent).
@@ -960,9 +1097,9 @@ namespace Arpg::Loot
             for (EffectLine const& el : lines)
             {
                 if (apply)
-                    fx.totals.Add(Effect(el.effect), el.value);
+                    fx.totals.Add(Effect(el.effect), el.value, el.damage);
                 else
-                    fx.totals.Remove(Effect(el.effect), el.value);
+                    fx.totals.Remove(Effect(el.effect), el.value, el.damage);
             }
             fx.aurasDirty = true;
         }
@@ -1041,7 +1178,7 @@ namespace Arpg::Loot
         fx.aurasDirty = true;
     }
 
-    bool AddTestEffect(Player* player, std::string const& name, int32 value, std::string& message)
+    bool AddTestEffect(Player* player, std::string const& name, int32 value, std::string& message, int32 damage)
     {
         Effect e = Core::EffectFromName(name);
         if (e == Effect::None || value == 0)
@@ -1049,7 +1186,7 @@ namespace Arpg::Loot
             message = "unknown effect " + name;
             return false;
         }
-        ApplyEffectLines(player, { EffectLine{ int(e), value > 0 ? value : -value } }, value > 0);
+        ApplyEffectLines(player, { EffectLine{ int(e), value > 0 ? value : -value, damage } }, value > 0);
         message = DescribeEffects(player);
         return true;
     }

@@ -75,6 +75,12 @@ EFFECTS = [
     ('heal_nova_frost', '{v}% chance when you heal to chill all nearby enemies'),
     ('heal_nova_nature', '{v}% chance when you heal to shock all nearby enemies'),
     ('heal_nova_holy', '{v}% chance when you heal to smite all nearby enemies'),
+    # m17-vows Zealot (Vow only, no affix) - keeps the indexes below in Core::Effect order
+    ('ally_atonement_pct', '{v}% of damage dealt heals the most injured other group member'),
+    # m24-exotic-crafting (2026-12-10): procs on your own damage-over-time ticks
+    ('dot_proc_nova', '{v}% chance when your periodic damage ticks to blast nearby enemies with shadow'),
+    ('dot_proc_chain', '{v}% chance when your periodic damage ticks to cast a chain of shadow'),
+    ('dot_proc_spread', '{v}% chance when your periodic damage ticks to spread it to a nearby enemy'),
 ]
 EFFECT_ROWS_PER = 1000
 
@@ -120,10 +126,14 @@ def build_dbc(path_out, base, stride, effect_base, unique_rows=()):
             count += 1
     assert effect_base >= base + len(STATS) * stride, 'Arpg.Display.EffectBase overlaps the stat rows'
     for idx, (name, text) in enumerate(EFFECTS, start=1):
-        values = [0] if name == 'prismatic_socket' else range(1, EFFECT_ROWS_PER)
+        # value 0 (m24): the exotic gem's own text before it is socketed ("Exotic: Chance on hit to cast Fire Nova")
+        values = [0] if name == 'prismatic_socket' else range(0, EFFECT_ROWS_PER)
         for t in values:
             rid = effect_base + idx * EFFECT_ROWS_PER + t
-            line = text.replace('{v}', fmt_tenths(t))
+            if t == 0 and name != 'prismatic_socket':
+                line = 'Exotic: ' + re.sub(r'\{v\}% chance', 'Chance', text).replace('{v}', 'X')
+            else:
+                line = text.replace('{v}', fmt_tenths(t))
             # type 0 = display only (the server applies the effect); amount 0
             rows += struct.pack('<11I', rid, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
             rows += struct.pack('<I', len(strings))
@@ -153,6 +163,7 @@ PREFIX_TAILS = {
     'Blazing': 'of Flames', 'Shocking': 'of Shock', 'Freezing': 'of Frost', 'Cruel': 'of Cruelty', 'Socketed': 'of Sockets',
     'Venomous': 'of Venom', 'Siphoning': 'of Siphoning', "Fanatic's": 'of Fanaticism', 'Arcing': 'of Arcing', 'Lucky': 'of Luck',
     "Champion's": 'of the Champion', 'Radiant': 'of Radiance', 'Zealous': 'of Zeal',
+    'Blighted': 'of Blight',   # m24 DoT procs (Withering -> 'of Withering' by default)
 }
 PROBE_SUFFIX = (30001 - 30000, 'of the ARPG Probe')   # kept for .arpg test suffixprobe (affix id 1 = Deadly overrides it)
 
@@ -754,6 +765,35 @@ def build_dk_outfits(path_out):
     return changed
 
 
+SERVER_GEMPROP_DBC = r'D:\WoWMoPProject\ServerData\data\dbc\GemProperties.dbc'
+GEMPROP_TEMPLATE = 1629   # Nightmare Tear: prismatic
+
+
+def build_gemprops(path_out, effect_base):
+    """m24-exotic-crafting: one GemProperties row per exotic gem (arpg_exotic.gem_properties), prismatic like Nightmare Tear,
+    pointing at the effect's value-0 display row. The server needs them too (socketing checks sGemPropertiesStore)."""
+    src = SERVER_GEMPROP_DBC + '.blizzard' if os.path.exists(SERVER_GEMPROP_DBC + '.blizzard') else SERVER_GEMPROP_DBC
+    d = open(src, 'rb').read()
+    magic, n, fields, rsz, ssz = struct.unpack('<4s4i', d[:20])
+    assert magic == b'WDBC' and rsz == fields * 4, 'unexpected GemProperties layout'
+    recs = d[20:20 + n * rsz]
+    tail = d[20 + n * rsz:]
+    tmpl = None
+    for i in range(n):
+        if struct.unpack_from('<I', recs, i * rsz)[0] == GEMPROP_TEMPLATE:
+            tmpl = list(struct.unpack_from('<%dI' % fields, recs, i * rsz))
+    assert tmpl, 'GemProperties template row missing'
+    rows = bytearray()
+    exotic = db_rows('SELECT effect_idx, gem_properties FROM arpg_exotic ORDER BY effect_idx')
+    for idx, gp in exotic:
+        r = list(tmpl)
+        r[0], r[1] = int(gp), effect_base + int(idx) * EFFECT_ROWS_PER
+        rows += struct.pack('<%dI' % fields, *r)
+    out = struct.pack('<4s4i', b'WDBC', n + len(exotic), fields, rsz, ssz) + recs + bytes(rows) + tail
+    open(path_out, 'wb').write(out)
+    return len(exotic)
+
+
 def main():
     if '--remove' in sys.argv:
         if os.path.exists(TARGET):
@@ -780,6 +820,9 @@ def main():
     pairs = build_charbaseinfo(charbase)
     files = {b'DBFilesClient\\SpellItemEnchantment.dbc': dbc, b'DBFilesClient\\ItemRandomSuffix.dbc': suffix,
              b'DBFilesClient\\CharBaseInfo.dbc': charbase}
+    gemprop = os.path.join(OUT_DIR, 'GemProperties.client.dbc')
+    gems = build_gemprops(gemprop, effect_base)
+    files[b'DBFilesClient\\GemProperties.dbc'] = gemprop
     eq_dbc = os.path.join(OUT_DIR, 'SpellEquippedItems.client.dbc')
     misc_dbc = os.path.join(OUT_DIR, 'SpellMisc.client.dbc')
     wskills = build_weapon_skills(eq_dbc, misc_dbc)
@@ -822,6 +865,7 @@ def main():
     print(f'  + {len(urows)} Unique power rows ({unique_base}+)')
     print(f'  + {len(srows)} random-suffix rows ({srows[0][0]}..{srows[-1][0]}) for 5 lines + item names')
     print(f'  + CharBaseInfo: {pairs} race x class pairs (any race, any class)')
+    print(f'  + GemProperties: {gems} exotic gems (m24)')
     print(f'  + Spell: {spells} potion tooltips (% heal / mana, shared cooldown)')
     print(f'  + Vow buffs: {vows} spells (Spell / SpellMisc / SpellEffect)')
     print(f'  + no soulbound: {unbound} items do not bind (Item-sparse.db2)' if unbound else '  + binding: stock')
@@ -847,6 +891,11 @@ def main():
             shutil.copyfile(server_cb, server_cb + '.blizzard')
         shutil.copyfile(charbase, server_cb)
         print('server', server_cb, '(original kept as .blizzard)')
+        # m24: exotic gems must be known to the server's socket checks.
+        if not os.path.exists(SERVER_GEMPROP_DBC + '.blizzard'):
+            shutil.copyfile(SERVER_GEMPROP_DBC, SERVER_GEMPROP_DBC + '.blizzard')
+        shutil.copyfile(gemprop, SERVER_GEMPROP_DBC)
+        print('server', SERVER_GEMPROP_DBC, '(original kept as .blizzard)')
 
 
 if __name__ == '__main__':

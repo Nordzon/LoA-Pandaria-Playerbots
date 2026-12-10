@@ -32,6 +32,8 @@ namespace Arpg::Core
             { Effect::HealNovaFire, "heal_nova_fire" }, { Effect::HealNovaFrost, "heal_nova_frost" },
             { Effect::HealNovaNature, "heal_nova_nature" }, { Effect::HealNovaHoly, "heal_nova_holy" },
             { Effect::AllyAtonementPct, "ally_atonement_pct" },
+            { Effect::DotProcNova, "dot_proc_nova" }, { Effect::DotProcChain, "dot_proc_chain" },
+            { Effect::DotProcSpread, "dot_proc_spread" },
         };
     }
 
@@ -65,7 +67,7 @@ namespace Arpg::Core
             case Effect::SteadyPct: return std::min(v, 9000);
             case Effect::HealShieldPct: return std::min(v, 5000);
             case Effect::DrVsElitePct: return std::min(v, 5000);
-            default: return v;
+            default: return ProcKindOf(e) != ProcKind::None ? std::min(v, 10000) : v;   // m24: proc chances at most 100%
         }
     }
 
@@ -126,5 +128,79 @@ namespace Arpg::Core
         uint32_t taken = std::min(damage, pool);
         pool -= taken;
         return damage - taken;
+    }
+
+    ProcKind ProcKindOf(Effect e)
+    {
+        switch (e)
+        {
+            case Effect::ProcFireNova: case Effect::ProcChainLightning: case Effect::ProcFrostNova: case Effect::ProcPoison:
+            case Effect::ProcBleed: case Effect::ProcStruckChain: case Effect::CrushingBlowPct:
+                return ProcKind::Hit;
+            case Effect::DotProcNova: case Effect::DotProcChain: case Effect::DotProcSpread:
+                return ProcKind::Dot;
+            case Effect::HealProcFire: case Effect::HealProcFrost: case Effect::HealProcNature: case Effect::HealProcHoly:
+            case Effect::HealNovaFire: case Effect::HealNovaFrost: case Effect::HealNovaNature: case Effect::HealNovaHoly:
+                return ProcKind::Heal;
+            default:
+                return ProcKind::None;
+        }
+    }
+
+    ProcRankTable::ProcRankTable()
+    {
+        // Owner 2026-12-10: hit 20-30% .. 70-80%, damage 50% .. 150%; DoT half chance, damage 40% .. 120%; heal 30-40% .. 80-90%.
+        for (int i = 0; i < ProcRanks; ++i)
+        {
+            rows[0][i] = { 2000 + i * 1000, 3000 + i * 1000, 5000 + i * 2000 };
+            rows[1][i] = { 1000 + i * 500, 1500 + i * 500, 4000 + i * 1600 };
+            rows[2][i] = { 3000 + i * 1000, 4000 + i * 1000, 5000 + i * 2000 };
+        }
+    }
+
+    ProcRank const& ProcRankTable::Row(ProcKind k, int rank) const
+    {
+        int const kind = k == ProcKind::None ? 0 : int(k);
+        return rows[kind][std::clamp(rank, 1, ProcRanks) - 1];
+    }
+
+    int ProcRankForTier(int tier)
+    {
+        return std::clamp(tier, 1, ProcRanks);
+    }
+
+    int ProcRankForBracket(ProcRankTable const& t, int bracket)
+    {
+        return std::clamp(t.bracketRank[std::clamp(bracket / 10, 1, 9)], 1, ProcRanks);
+    }
+
+    int32_t RollProcChance(ProcRank const& r, double roll)
+    {
+        double const u = std::clamp(roll, 0.0, 0.999999);
+        int32_t const v = r.chanceMin + int32_t(u * double(r.chanceMax - r.chanceMin + 1));
+        int32_t const tenths = (v + 5) / 10 * 10;   // shown to 0.1%
+        return std::clamp(tenths, r.chanceMin, r.chanceMax);
+    }
+
+    int32_t RollProcDamage(ProcRankTable const& t, ProcRank const& r, double roll)
+    {
+        double const u = std::clamp(roll, 0.0, 1.0);
+        double const v = double(std::clamp(t.variancePct, 0, 90)) / 100.0;
+        return int32_t(double(r.damage) * (1.0 - v + 2.0 * v * u) + 0.5);
+    }
+
+    bool InProcWindow(ProcRank const& r, int32_t chance)
+    {
+        return chance >= r.chanceMin && chance <= r.chanceMax;
+    }
+
+    uint32_t ProcDamage(uint32_t power, int32_t damageHundredths)
+    {
+        return PctOf(power, damageHundredths);
+    }
+
+    bool ProcCooldownReady(uint32_t now, uint32_t readyAt)
+    {
+        return int32_t(now - readyAt) >= 0;
     }
 }

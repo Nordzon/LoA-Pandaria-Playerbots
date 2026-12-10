@@ -150,6 +150,14 @@ namespace ArpgHooks
     // that only from a spell click, so 25 "Speak to X" objectives could not be done; q4 quest pass 6, Arpg.Quest.TalkOnHello).
     using TalkOnHelloFn = bool (*)(Player* player, Creature* creature);
     TC_GAME_API extern TalkOnHelloFn TalkOnHello;
+    // WorldSession::HandleSocketOpcode (m24-exotic-crafting): SocketGems runs after the core's socket checks, before any gem
+    // is destroyed (gems[i] = the gem going into socket i or null): false = refuse the whole socketing (mod_arpg's own
+    // Unique-Equipped check per exotic effect; it keeps the gems' rolls). SocketGemsDone runs after the new gem enchants
+    // are on the item.
+    using SocketGemsFn = bool (*)(Player* player, Item* target, Item* const* gems);
+    TC_GAME_API extern SocketGemsFn SocketGems;
+    using SocketGemsDoneFn = void (*)(Player* player, Item* target);
+    TC_GAME_API extern SocketGemsDoneFn SocketGemsDone;
 
     // Item::IsFitToSpellRequirements, when the weapon's subclass is not in the spell's mask: true = it fits anyway
     // (mod_arpg Vow "Gunslinger", m17: abilities that need a bow / gun / crossbow work with a melee weapon).

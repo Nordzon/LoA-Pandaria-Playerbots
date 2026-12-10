@@ -128,7 +128,7 @@ namespace Arpg::Loot
         std::vector<StoredAffix> have = StoredAffixes(guid);
         std::vector<Core::RolledAffix> lines;
         for (StoredAffix const& h : have)
-            lines.push_back({ h.affixId, h.tier, -1.0, h.value });   // every line kept exactly ...
+            lines.push_back({ h.affixId, h.tier, -1.0, h.value, h.value2 });   // every line kept exactly ...
         int const maxTier = MaxAffixTierAtLevel(int(p->GetLevel()));
         std::string what;
         if (op == ImbueOp::Add)
@@ -155,6 +155,7 @@ namespace Arpg::Loot
                     return refuse("Already at the highest tier for your level (T" + std::to_string(maxTier) + ").");
                 ++lines[i].tier;
                 lines[i].fixedValue = INT32_MIN;   // rolls in the new tier
+                lines[i].fixedDamage = 0;
                 what = "raised affix=" + std::to_string(lines[i].affixId) + " tier=" + std::to_string(lines[i].tier);
             }
             else
@@ -176,6 +177,7 @@ namespace Arpg::Loot
                     return refuse("Nothing else can roll on that line.");
                 lines[i].affixId = pick[urand(0, uint32(pick.size() - 1))];
                 lines[i].fixedValue = INT32_MIN;
+                lines[i].fixedDamage = 0;
                 what = "rerolled line=" + std::to_string(arg) + " affix=" + std::to_string(lines[i].affixId) + " tier=" +
                     std::to_string(lines[i].tier);
             }

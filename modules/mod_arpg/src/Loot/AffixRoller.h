@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 #include "Core/AffixRoll.h"
+#include "Core/AffixValue.h"
 
 class Item;
 class Player;
@@ -105,14 +106,19 @@ namespace Arpg::Loot
     {
         int effect = 0;
         int32 value = 0;
+        int32 damage = 0;   // m24: proc lines' rolled damage % (hundredths of max(AP, SP)); 0 = none / not a proc
     };
 
     // Startup (after CleanOrphanAffixes): loads every item's flat stat affixes into memory, so equipping never hits the DB.
     void LoadStatCache();
     // The item's flat stat affixes (empty = none). Thread-safe.
     std::vector<StatLine> ItemStatLines(uint32 itemGuid, bool includeNative);
-    // The item's effect affixes (empty = none). Thread-safe.
+    // The item's effect affixes plus its exotic gems / enchant (m24; empty = none). Thread-safe.
     std::vector<EffectLine> ItemEffectLines(uint32 itemGuid);
+    // m24: the affix slot group bit of an item template (0 = no affixes), and the value range of the first affix with that
+    // effect at a tier (T6+ = T5 x 110% unless the tier has its own row). False if no affix has the effect.
+    uint32 AffixSlotGroup(ItemTemplate const* proto);
+    bool AffixRangeFor(std::string const& effect, int tier, Core::TierRange& out);
 
     // ".arpg loot last <char>": the last item rolled for that character, read back from the database.
     std::string DescribeLastItem(Player* player);
@@ -126,6 +132,7 @@ namespace Arpg::Loot
         uint32 affixId = 0;
         int tier = 0;
         int32 value = 0;
+        int32 value2 = 0;        // m24: proc damage % (hundredths), 0 = none
         std::string name;
         std::string unit;        // "B" flat, "pct" hundredths of a percent, "flag"
         bool prefix = true;

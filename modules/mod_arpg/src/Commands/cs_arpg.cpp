@@ -3,6 +3,7 @@
 #include "Items/Binding.h"
 #include "Character/AccountProfessions.h"
 #include "Loot/Workbench.h"
+#include "Loot/Exotic.h"
 #include "Loot/Stations.h"
 #include "Character/Vows.h"
 #include "Character/WarlockTank.h"
@@ -305,6 +306,7 @@ public:
             { "struck",   &HandleTestStruck,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "respawn",  &HandleTestRespawn,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "effect",   &HandleTestEffect,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "procline", &HandleTestProcLine, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "xp",       &HandleTestXp,       rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "suffixprobe", &HandleTestSuffixProbe, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "unique",   &HandleTestUnique,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -450,6 +452,10 @@ public:
             { "data",  &HandleWorkbenchData,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "craft", &HandleWorkbenchCraft, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "disenchant", &HandleWorkbenchDisenchant, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "exotic", &HandleWorkbenchExotic, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "exoticinfo", &HandleWorkbenchExoticInfo, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "socket", &HandleWorkbenchSocket, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "procinfo", &HandleWorkbenchProcInfo, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> arpgTable =
         {
@@ -525,6 +531,7 @@ public:
         {
             { "data",  &HandleMyWorkbenchData,  rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "craft", &HandleMyWorkbenchCraft, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "exotic", &HandleMyWorkbenchExotic, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
         };
         // .alertrange set <alert> <leave> - ArpgUI alert distances for this character (m10-unique-alert)
         static std::vector<ChatCommand> playerAlertRangeTable =
@@ -547,6 +554,7 @@ public:
             { "lfgsolo", &HandleMyLfgSolo, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lfgtank", &HandleMyLfgTank, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "ahinfo", playerAhInfoTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "procinfo", &HandleMyProcInfo, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
         };
         return commandTable;
     }
@@ -589,7 +597,7 @@ public:
         std::string wskills = Arpg::Character::ApplyAnyWeaponSkills();
         std::string squests = Arpg::Character::LoadStartQuests();
         std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::Charms::LoadBagTiers() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " +
-            Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Loot::LoadWorkbench() + ", " + Arpg::Loot::LoadStations() + ", " + Arpg::Character::LoadVows() + ", " + Arpg::Character::LoadProfessionShop() +
+            Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Loot::LoadWorkbench() + ", " + Arpg::Loot::LoadExotic() + ", " + Arpg::Loot::LoadStations() + ", " + Arpg::Character::LoadVows() + ", " + Arpg::Character::LoadProfessionShop() +
             ", " + Arpg::Character::LoadGatherNodes() + ", " + Arpg::World::LoadQuestCredit() + ", " + Arpg::World::LoadFarmData();
         handler->PSendSysMessage("%s %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s", ok ? "ok" : "error:", msg.c_str(), loot.c_str(), fx.c_str(), zones.c_str(),
             subst.c_str(), uniq.c_str(), champ.c_str(), su.c_str(), pot.c_str(), dun.c_str(), comp.c_str(), mounts.c_str(), blanks.c_str(), wskills.c_str(), squests.c_str(), m9.c_str());
@@ -1297,6 +1305,27 @@ public:
         return true;
     }
 
+    // .workbench exotic <skill> <effectIdx> <bracket> [targetItemGuid]   (player, ArpgUI, m24) cut an exotic gem (755) or put an
+    // exotic enchant on one of the player's items (333); then the data again so the window updates
+    static bool HandleMyWorkbenchExotic(ChatHandler* handler, char const* args)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 3 && t.size() != 4)
+            return true;
+        uint32 const skill = uint32(std::atoi(t[0].c_str()));
+        int const bracket = std::atoi(t[2].c_str());
+        std::string out;
+        bool ok = Arpg::Loot::WorkbenchExotic(p, skill, std::atoi(t[1].c_str()), t.size() == 4 ? uint32(std::strtoul(t[3].c_str(), nullptr, 10)) : 0,
+            bracket, out);
+        handler->PSendSysMessage("ARPGW|result|%u|%s", ok ? 1u : 0u, out.c_str());
+        for (std::string const& line : Arpg::Loot::WorkbenchData(p, skill, bracket))
+            handler->SendSysMessage(line.c_str());
+        return true;
+    }
+
     // .vow data   (player, ArpgUI Vow window) the hidden ARPGO lines: slots and every Vow (allowed or why not)
     static bool HandleMyVowData(ChatHandler* handler, char const* /*args*/)
     {
@@ -1483,6 +1512,118 @@ public:
         bool ok = Arpg::Loot::WorkbenchCraft(p, uint32(std::atoi(t[1].c_str())), uint32(std::atoi(t[2].c_str())),
             uint32(std::atoi(t[3].c_str())), t.size() == 5 ? std::atoi(t[4].c_str()) : 0, out);
         handler->PSendSysMessage("%s workbench %s", ok ? "ok" : "refused", out.c_str());
+        return true;
+    }
+
+    // m24 tests: an item of the character by "slot<N>" (equipment slot), "lastgem" (last exotic gem made) or a low guid.
+    static Item* ExoticTarget(Player* p, std::string const& s)
+    {
+        if (s.rfind("slot", 0) == 0)
+            return p->GetItemByPos(INVENTORY_SLOT_BAG_0, uint8(std::atoi(s.c_str() + 4)));
+        uint32 const guid = s == "lastgem" ? Arpg::Loot::LastExoticGem(p) : uint32(std::strtoul(s.c_str(), nullptr, 10));
+        return guid ? p->GetItemByGuid(ObjectGuid(HighGuid::Item, guid)) : nullptr;
+    }
+
+    // .arpg workbench exotic <char> <skill> <effect name> <bracket> [target]   exotic gem (755) / enchant on target (333)
+    static bool HandleWorkbenchExotic(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if ((t.size() != 4 && t.size() != 5) || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg workbench exotic <char> <skill> <effect> <bracket> [slot<N>|guid]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        Item* target = t.size() == 5 ? ExoticTarget(p, t[4]) : nullptr;
+        std::string out;
+        bool ok = Arpg::Loot::WorkbenchExotic(p, uint32(std::atoi(t[1].c_str())), int(Arpg::Core::EffectFromName(t[2])),
+            target ? target->GetGUID().GetCounter() : 0, std::atoi(t[3].c_str()), out);
+        handler->PSendSysMessage("%s workbench %s", ok ? "ok" : "refused", out.c_str());
+        return true;
+    }
+
+    // .arpg workbench exoticinfo <char> <slot<N>|lastgem|guid>   "ok exotic <gem=... socket0=... enchant=...|none>"
+    static bool HandleWorkbenchExoticInfo(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg workbench exoticinfo <char> <slot<N>|lastgem|guid>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        Item* it = ExoticTarget(p, t[1]);
+        if (!it)
+            return Fail(handler, "no such item");
+        handler->PSendSysMessage("ok exotic item=%u %s", it->GetEntry(), Arpg::Loot::DescribeExotic(it).c_str());
+        return true;
+    }
+
+    // .arpg workbench socket <char> <slot<N>> <socket 0-2> <lastgem|guid>   puts the gem into that socket the way the core's
+    // socket handler does (its own checks skipped: tests need no socketed item), with the m24 hooks around it
+    static bool HandleWorkbenchSocket(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 4 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg workbench socket <char> <slot<N>> <socket> <lastgem|guid>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        Item* target = ExoticTarget(p, t[1]);
+        Item* gem = ExoticTarget(p, t[3]);
+        int const sock = std::atoi(t[2].c_str());
+        if (!target || !gem || sock < 0 || sock > 2)
+            return Fail(handler, "no such item / gem / socket");
+        Item* gems[3] = { nullptr, nullptr, nullptr };
+        gems[sock] = gem;
+        if (ArpgHooks::SocketGems && !ArpgHooks::SocketGems(p, target, gems))
+        {
+            handler->SendSysMessage("refused socket unique-equipped");
+            return true;
+        }
+        GemPropertiesEntry const* gp = sGemPropertiesStore.LookupEntry(gem->GetTemplate()->GemProperties);
+        target->SetEnchantment(EnchantmentSlot(SOCK_ENCHANTMENT_SLOT + sock), gp ? gp->spellitemenchantement : 0, 0, 0, p->GetGUID());
+        uint32 one = 1;
+        p->DestroyItemCount(gem, one, true);
+        if (ArpgHooks::SocketGemsDone)
+            ArpgHooks::SocketGemsDone(p, target);
+        handler->PSendSysMessage("ok socket item=%u %s", target->GetEntry(), Arpg::Loot::DescribeExotic(target).c_str());
+        return true;
+    }
+
+    // m24: "ARPGP|<bag>|<slot>|<effect>:<damage>;..." the rolled damage % (hundredths of max(attack power, spell power)) of
+    // every proc line on the item at bag/slot (affixes, socketed gems, exotic enchant); ArpgUI adds it to the item tooltip.
+    static std::string ProcInfoLine(Player* p, uint8 bag, uint8 slot)
+    {
+        std::string out = "ARPGP|" + std::to_string(bag) + "|" + std::to_string(slot) + "|";
+        if (Item* it = p->GetItemByPos(bag, slot))
+            for (Arpg::Loot::EffectLine const& l : Arpg::Loot::ItemEffectLines(it->GetGUID().GetCounter()))
+                if (l.damage > 0)
+                    out += std::to_string(l.effect) + ":" + std::to_string(l.damage) + ";";
+        return out;
+    }
+
+    // .arpg workbench procinfo <char> <bag> <slot>   the ARPGP line ArpgUI gets (bag 255 = worn / backpack)
+    static bool HandleWorkbenchProcInfo(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 3 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg workbench procinfo <char> <bag> <slot>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        handler->SendSysMessage(ProcInfoLine(p, uint8(std::atoi(t[1].c_str())), uint8(std::atoi(t[2].c_str()))).c_str());
+        return true;
+    }
+
+    // .procinfo <bag> <slot>   (player, ArpgUI tooltip) same line for the player's own item
+    static bool HandleMyProcInfo(ChatHandler* handler, char const* args)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2)
+            return true;
+        handler->SendSysMessage(ProcInfoLine(p, uint8(std::atoi(t[0].c_str())), uint8(std::atoi(t[1].c_str()))).c_str());
         return true;
     }
 
@@ -2696,6 +2837,9 @@ public:
             return Fail(handler, "could not create item");
         std::string why;
         int n = Arpg::Loot::RollForItem(p, item, ItemPickupSourceType::Command, why);
+        // Test tool: armour can't be changed in combat (a previous test's monsters may still be on the character).
+        if (p->IsInCombat())
+            p->CombatStop(true);
         uint16 equipDest = 0;
         InventoryResult res = p->CanEquipItem(NULL_SLOT, equipDest, item, true);
         if (res != EQUIP_ERR_OK)
@@ -2882,15 +3026,42 @@ public:
     static bool HandleTestEffect(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
-        if (t.size() != 3 || !IsNameLike(t[0]))
-            return Fail(handler, "usage: .arpg test effect <char> <effect> <value>");
+        if ((t.size() != 3 && t.size() != 4) || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test effect <char> <effect> <value> [proc damage hundredths]");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
         std::string msg;
-        if (!Arpg::Loot::AddTestEffect(p, t[1], atoi(t[2].c_str()), msg))
+        if (!Arpg::Loot::AddTestEffect(p, t[1], atoi(t[2].c_str()), msg, t.size() == 4 ? atoi(t[3].c_str()) : 0))
             return Fail(handler, msg);
         handler->PSendSysMessage("ok %s", msg.c_str());
+        return true;
+    }
+
+    // .arpg test procline <char> <affix id> <tier> <value>   m24 migration check: writes line 0 of the character's last rolled
+    // item as that affix / tier / value with no damage roll (a pre-m24 line), reloads the affix cache (which migrates proc
+    // lines) and reports the stored line: "ok procline affix=A tier=T value=V damage=D".
+    static bool HandleTestProcLine(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 4 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test procline <char> <affix id> <tier> <value>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        uint32 const guid = Arpg::Loot::LastItemGuid(p);
+        if (!guid)
+            return Fail(handler, "no rolled item yet");
+        uint32 const affix = uint32(atoi(t[1].c_str())), tier = uint32(atoi(t[2].c_str()));
+        int32 const value = atoi(t[3].c_str());
+        CharacterDatabase.DirectPExecute("REPLACE INTO item_instance_arpg_affix (item_guid, position, affix_id, tier, value, value2, enchant_id, display_id) "
+            "VALUES (%u, 0, %u, %u, %d, 0, 0, 0)", guid, affix, tier, value);
+        Arpg::Loot::LoadStatCache();
+        QueryResult r = CharacterDatabase.PQuery("SELECT affix_id, tier, value, value2 FROM item_instance_arpg_affix WHERE item_guid = %u AND position = 0", guid);
+        if (!r)
+            return Fail(handler, "line not found");
+        Field* f = r->Fetch();
+        handler->PSendSysMessage("ok procline affix=%u tier=%u value=%d damage=%d", f[0].GetUInt32(), uint32(f[1].GetUInt8()), f[2].GetInt32(), f[3].GetInt32());
         return true;
     }
 

@@ -20,6 +20,9 @@
 ? ok
 > .arpg config set Arpg.Test.ForceProcs 1
 ? ok
+# m24: no global proc cooldown here - every forced proc of one hit / heal must fire (87-exotic-procs tests the cooldown).
+> .arpg config set Arpg.Proc.GlobalCooldownMs 0
+? ok
 
 # --- Heal effects: shield on a self-heal, single-target fire proc, frost nova on every enemy near.
 > .arpg test effect Arpgtest heal_shield_pct 2000

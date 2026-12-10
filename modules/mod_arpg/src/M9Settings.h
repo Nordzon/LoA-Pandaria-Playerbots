@@ -69,8 +69,8 @@ namespace Arpg
         int stackMax = 999;                 // Arpg.Stacks.Max (every stackable item stacks to this; 0 = stock sizes)
         bool companionTrainer = true;       // Arpg.Companion.Trainer (class trainer page on the companion)
         uint32_t dualSpecCost = 0;          // Arpg.Companion.DualSpecCost (copper; stock trainers ask 10 g; owner: free)
-        uint32_t healProcCooldownMs = 500;  // Arpg.Affix.HealProcCooldown (ms per single-target heal proc effect)
-        uint32_t healNovaCooldownMs = 1000; // Arpg.Affix.HealNovaCooldown (ms per area heal proc effect)
+        uint32_t procGlobalCooldownMs = 1000; // Arpg.Proc.GlobalCooldownMs (m24: after any proc, none for this long; 0 = none)
+        int procDamageVariancePct = 10;     // Arpg.Proc.DamageVariancePct (m24: damage roll = rank damage +- this %)
         int specDropPct = 65;               // Arpg.Loot.SpecDropPct (gear drops swapped to your spec's main stat + class armour)
         int classDropPct = 25;              // Arpg.Loot.ClassDropPct (... to another spec's main stat of your class; rest as dropped)
         bool gatherAnySkill = true;         // Arpg.Gather.AnySkill (herbs / ore / fishing at any skill: below = no loot, skill-up)
@@ -221,6 +221,8 @@ namespace Arpg
         int wbEssenceGreen = 0;             // Arpg.Workbench.EssenceGreen (Salvaged Essence per 10 levels of the bracket)
         int wbEssenceBlue = 5;              // Arpg.Workbench.EssenceBlue
         int wbEssenceEpic = 15;             // Arpg.Workbench.EssenceEpic
+        int wbExoticMaterials = 40;         // Arpg.Workbench.ExoticMaterials (m24: bracket materials per exotic gem / enchant)
+        int wbExoticCopperMult = 5;         // Arpg.Workbench.ExoticCopperMult (m24: x bracket x CopperPerLevel)
 
         // Enchanting Imbue (change m11-crafting, Loot/Imbue)
         int imbueRerollSkill = 150;         // Arpg.Imbue.RerollSkill (+ RerollEssences essences + a Lesser Catalyst)
@@ -495,8 +497,8 @@ namespace Arpg
             craftGreyExtend = uint32_t(std::clamp(f.GetInt("Arpg.Craft.GreyExtend", 50), 0, 600));
             specDropPct = std::clamp(f.GetInt("Arpg.Loot.SpecDropPct", 65), 0, 100);
             classDropPct = std::clamp(f.GetInt("Arpg.Loot.ClassDropPct", 25), 0, 100 - specDropPct);
-            healProcCooldownMs = uint32_t(std::max(0, f.GetInt("Arpg.Affix.HealProcCooldown", 500)));
-            healNovaCooldownMs = uint32_t(std::max(0, f.GetInt("Arpg.Affix.HealNovaCooldown", 1000)));
+            procGlobalCooldownMs = uint32_t(std::clamp(f.GetInt("Arpg.Proc.GlobalCooldownMs", 1000), 0, 60000));
+            procDamageVariancePct = std::clamp(f.GetInt("Arpg.Proc.DamageVariancePct", 10), 0, 90);
             allowClientAbandon = f.GetBool("Arpg.Professions.AllowClientAbandon", false);
             companionProfessions = f.GetBool("Arpg.Companion.ProfessionTrainer", true);
             recipeShop = f.GetBool("Arpg.Companion.RecipeShop", true);
@@ -529,6 +531,8 @@ namespace Arpg
             wbEssenceGreen = std::clamp(f.GetInt("Arpg.Workbench.EssenceGreen", 0), 0, 1000);
             wbEssenceBlue = std::clamp(f.GetInt("Arpg.Workbench.EssenceBlue", 5), 0, 1000);
             wbEssenceEpic = std::clamp(f.GetInt("Arpg.Workbench.EssenceEpic", 15), 0, 1000);
+            wbExoticMaterials = std::clamp(f.GetInt("Arpg.Workbench.ExoticMaterials", 40), 1, 1000);
+            wbExoticCopperMult = std::clamp(f.GetInt("Arpg.Workbench.ExoticCopperMult", 5), 0, 1000);
             imbueRerollSkill = std::clamp(f.GetInt("Arpg.Imbue.RerollSkill", 150), 0, 600);
             imbueRaiseSkill = std::clamp(f.GetInt("Arpg.Imbue.RaiseSkill", 300), 0, 600);
             imbueAddSkill = std::clamp(f.GetInt("Arpg.Imbue.AddSkill", 450), 0, 600);
@@ -638,7 +642,7 @@ namespace Arpg
                                   "Arpg.Companion.ProfessionTrainer", "Arpg.Companion.RecipeShop",
                                   "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Items.NoBinding", "Arpg.Professions.AccountWide", "Arpg.Workbench.", "Arpg.Imbue.", "Arpg.Mechanic.", "Arpg.Superunique.AlertRange", "Arpg.Superunique.AlertLeaveRange",
                                   "Arpg.Companion.FreeRespec", "Arpg.Stations.", "Arpg.Hotfix.", "Arpg.Vow.",
-                                  "Arpg.Affix.HealProcCooldown", "Arpg.Affix.HealNovaCooldown",
+                                  "Arpg.Proc.",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
                                   "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",

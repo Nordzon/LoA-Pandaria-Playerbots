@@ -21,6 +21,8 @@ namespace Arpg::Loot
 {
     // Startup / .arpg reload: reads arpg_affix_effect. Returns a one-line summary.
     std::string LoadEffectData();
+    // m24: the proc rank scale (arpg_proc_rank / arpg_proc_bracket, loaded by LoadEffectData).
+    Arpg::Core::ProcRankTable ProcRanks();
     // Registers the UnitScript/PlayerScript hooks and the loot-money hook.
     void InstallAffixEffects();
 
@@ -45,7 +47,7 @@ namespace Arpg::Loot
     // ".arpg loot effects <char>": every non-zero effect total.
     std::string DescribeEffects(Player* player);
     // ".arpg test effect <char> <name> <value>": adds (or with a negative value removes) a test effect line.
-    bool AddTestEffect(Player* player, std::string const& name, int32 value, std::string& message);
+    bool AddTestEffect(Player* player, std::string const& name, int32 value, std::string& message, int32 damage = 0);
 }
 
 #endif

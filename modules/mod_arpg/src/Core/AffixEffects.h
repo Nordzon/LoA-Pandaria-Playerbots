@@ -28,6 +28,8 @@ namespace Arpg::Core
         HealNovaFire, HealNovaFrost, HealNovaNature, HealNovaHoly,
         // m17-vows Zealot (owner 2026-12-04): like Atonement, but heals only other group members, never the dealer
         AllyAtonementPct,
+        // m24-exotic-crafting (owner 2026-12-10): procs on the player's own DoT ticks
+        DotProcNova, DotProcChain, DotProcSpread,
         Count
     };
 
@@ -39,9 +41,22 @@ namespace Arpg::Core
     class EffectTotals
     {
     public:
-        void Add(Effect e, int32_t value) { if (Valid(e)) _v[size_t(e)] += value; }
-        void Remove(Effect e, int32_t value) { if (Valid(e)) _v[size_t(e)] -= value; }
+        // damage: a proc line's rolled damage % (hundredths of max(AP, SP)), 0 = none. Sources of one effect average it.
+        void Add(Effect e, int32_t value, int32_t damage = 0)
+        {
+            if (!Valid(e)) return;
+            _v[size_t(e)] += value;
+            if (damage > 0) { _d[size_t(e)] += damage; ++_n[size_t(e)]; }
+        }
+        void Remove(Effect e, int32_t value, int32_t damage = 0)
+        {
+            if (!Valid(e)) return;
+            _v[size_t(e)] -= value;
+            if (damage > 0 && _n[size_t(e)] > 0) { _d[size_t(e)] -= damage; --_n[size_t(e)]; }
+        }
         int32_t Raw(Effect e) const { return Valid(e) ? _v[size_t(e)] : 0; }
+        // Average damage % of the effect's sources (hundredths); 0 if none carries one.
+        int32_t Damage(Effect e) const { return Valid(e) && _n[size_t(e)] > 0 ? _d[size_t(e)] / _n[size_t(e)] : 0; }
         // Capped total in hundredths of a percent (move speed -50%..30%, cast speed 30%, cooldown 30%, CC/snare reduction 75%,
         // leech 20%, damage reduction 50%).
         int32_t Get(Effect e) const;
@@ -49,7 +64,36 @@ namespace Arpg::Core
     private:
         static bool Valid(Effect e) { return int(e) > 0 && int(e) < int(Effect::Count); }
         std::array<int32_t, size_t(Effect::Count)> _v{};
+        std::array<int32_t, size_t(Effect::Count)> _d{};
+        std::array<int32_t, size_t(Effect::Count)> _n{};
     };
+
+    // m24-exotic-crafting: chance-based procs and their rank scale (arpg_proc_rank).
+    enum class ProcKind : int { None = -1, Hit = 0, Dot = 1, Heal = 2 };
+    // Hit: on-hit / spell-hit / when-struck procs and crushing blow; Dot: DoT-tick procs; Heal: heal procs and heal novas.
+    ProcKind ProcKindOf(Effect e);
+    constexpr int ProcRanks = 6;
+    struct ProcRank { int32_t chanceMin = 0, chanceMax = 0, damage = 0; };   // hundredths of a percent
+    struct ProcRankTable
+    {
+        ProcRank rows[3][ProcRanks];   // [kind][rank - 1]
+        int bracketRank[10] = { 1, 1, 2, 2, 3, 3, 4, 4, 5, 6 };   // [bracket / 10] -> rank (index 0 unused)
+        int variancePct = 10;          // damage window = rank damage +- this %
+        ProcRankTable();               // the owner's defaults (2026-12-10)
+        ProcRank const& Row(ProcKind k, int rank) const;
+    };
+    // Affix tier -> rank (T1..T5 = 1..5, Ascended T6-T8 = 6); Workbench bracket (10..90) -> rank.
+    int ProcRankForTier(int tier);
+    int ProcRankForBracket(ProcRankTable const& t, int bracket);
+    // Rolls in [0, 1): chance within the rank window (rounded to tenths), damage within +- variance of the rank damage.
+    int32_t RollProcChance(ProcRank const& r, double roll);
+    int32_t RollProcDamage(ProcRankTable const& t, ProcRank const& r, double roll);
+    // True when `value` lies in the rank window (migration check of stored lines).
+    bool InProcWindow(ProcRank const& r, int32_t chance);
+    // Proc damage = power x damage hundredths.
+    uint32_t ProcDamage(uint32_t power, int32_t damageHundredths);
+    // Global proc cooldown: ready when now has reached readyAt (wrap-safe).
+    bool ProcCooldownReady(uint32_t now, uint32_t readyAt);
 
     // Heal procs (heal_proc_* / heal_nova_*): the damage share (hundredths of a percent of the heal) follows the proc chance:
     // single target 5 % -> 20 %, 35 % -> 60 %; nova (all enemies near) 10 % -> 10 %, 45 % -> 30 %. Clamped to those ends.

@@ -10,6 +10,8 @@ Units: 'B'    = percent of B (epic stat budget for the slot at the player's leve
                 (main stat / best secondary rating / stamina). Converted to 'B' with BLUE_LINE_PCT_OF_B, which is
                 measured from item_template by modules/mod_arpg/sql/tools/blue_stats.py (docs/BALANCE.md §16).
 T2-T4 ranges are interpolated linearly between the T1 and T5 ranges.
+m24 (owner 2026-12-10): chance procs use the arpg_proc_rank windows - hit 20-30% (T1) .. 60-70% (T5), heal 30-40% .. 70-80%,
+DoT ticks 10-15% .. 30-35%; Ascended T6-T8 = rank 6 (2026_12_10_08_arpg_proc_ranks.sql).
 """
 import os
 
@@ -48,9 +50,9 @@ POOL = [
     (6,  'Vampiric',    'prefix', 'leech_pct',         WEAPON | FINGER, 0, 20, 0, 0, 0, 'pct', 50, 50, 300, 300),
     (7,  'Thirsty',     'prefix', 'heal_on_hit_pct',   WEAPON | HANDS, 0, 40, 0, 0, 0, 'pct', 20, 20, 100, 100),
     (8,  "Slayer's",    'prefix', 'dmg_vs_elite_pct',  WEAPON | NECK | FINGER, 0, 40, 0, 0, 0, 'pct', 200, 200, 1200, 1200),
-    (9,  'Blazing',     'prefix', 'proc_fire_nova',    WEAPON, 0, 20, 1, 0, 0, 'pct', 200, 200, 600, 600),
-    (10, 'Shocking',    'prefix', 'proc_chain_light',  WEAPON, 0, 20, 1, 0, 0, 'pct', 200, 200, 600, 600),
-    (11, 'Freezing',    'prefix', 'proc_frost_nova',   WEAPON, 0, 20, 1, 0, 0, 'pct', 200, 200, 600, 600),
+    (9,  'Blazing',     'prefix', 'proc_fire_nova',    WEAPON, 0, 20, 1, 0, 0, 'pct', 2000, 3000, 6000, 7000),
+    (10, 'Shocking',    'prefix', 'proc_chain_light',  WEAPON, 0, 20, 1, 0, 0, 'pct', 2000, 3000, 6000, 7000),
+    (11, 'Freezing',    'prefix', 'proc_frost_nova',   WEAPON, 0, 20, 1, 0, 0, 'pct', 2000, 3000, 6000, 7000),
     # ---- v1 suffixes ----
     (50, 'of the Titan',      'suffix', 'strength',        ANY, 0, 100, 0, STR, 1, 'main', *STAT_T1, *STAT_T5),
     (51, 'of the Wind',       'suffix', 'agility',         ANY, 0, 100, 0, AGI, 1, 'main', *STAT_T1, *STAT_T5),
@@ -70,16 +72,16 @@ POOL = [
     # ---- v2 prefixes (D2-inspired) ----
     (12, 'Cruel',       'prefix', 'weapon_dmg_pct',    WEAPON, 0, 60, 0, 0, 0, 'pct', 500, 500, 2500, 2500),
     (13, 'Socketed',    'prefix', 'prismatic_socket',  WEAPON | CHEST | HEAD | LEGS | WAIST, 0, 15, 0, 0, 1, 'flag', 1, 1, 1, 1),
-    (14, 'Venomous',    'prefix', 'proc_poison',       WEAPON, 0, 20, 0, 0, 0, 'pct', 300, 300, 800, 800),
+    (14, 'Venomous',    'prefix', 'proc_poison',       WEAPON, 0, 20, 0, 0, 0, 'pct', 2000, 3000, 6000, 7000),
     (15, 'Siphoning',   'prefix', 'power_on_hit_pct',  WEAPON | FINGER, 0, 25, 0, 0, 0, 'pct', 20, 20, 100, 100),
     (16, "Fanatic's",   'prefix', 'cooldown_rate_pct', HANDS | NECK, 0, 15, 0, 0, 0, 'pct', 200, 200, 800, 800),
-    (17, 'Arcing',      'prefix', 'proc_struck_chain', CHEST | OFFHAND, 0, 15, 0, 0, 0, 'pct', 300, 300, 800, 800),
+    (17, 'Arcing',      'prefix', 'proc_struck_chain', CHEST | OFFHAND, 0, 15, 0, 0, 0, 'pct', 2000, 3000, 6000, 7000),
     (18, 'Lucky',       'prefix', 'magic_find_pct',    JEWEL | FEET, 0, 20, 2, 0, 0, 'pct', 300, 300, 2000, 2000),
     (19, "Champion's",  'prefix', 'dr_vs_elite_pct',   ARMOUR | OFFHAND, 0, 30, 0, 0, 0, 'pct', 200, 200, 1000, 1000),
     # ---- v2 suffixes ----
     (65, 'of the Bat',        'suffix', 'power_leech_pct',  WEAPON | NECK, 0, 20, 0, 0, 0, 'pct', 50, 50, 200, 200),
-    (66, 'of Crushing',       'suffix', 'crushing_blow_pct', WEAPON, 0, 15, 0, 0, 0, 'pct', 200, 200, 600, 600),
-    (67, 'of Gore',           'suffix', 'proc_bleed',       WEAPON | HANDS, 0, 20, 0, 0, 0, 'pct', 300, 300, 1000, 1000),
+    (66, 'of Crushing',       'suffix', 'crushing_blow_pct', WEAPON, 0, 15, 0, 0, 0, 'pct', 2000, 3000, 6000, 7000),
+    (67, 'of Gore',           'suffix', 'proc_bleed',       WEAPON | HANDS, 0, 20, 0, 0, 0, 'pct', 2000, 3000, 6000, 7000),
     (68, 'of Regeneration',   'suffix', 'regen_pct',        ARMOUR | JEWEL, 0, 40, 0, 0, 0, 'pct', 20, 20, 100, 100),
     (69, 'of Freedom',        'suffix', 'snare_reduction_pct', FEET | LEGS, 0, 20, 0, 0, 0, 'pct', 500, 500, 2500, 2500),
     (70, 'of the Phoenix',    'suffix', 'phoenix_heal_pct', CHEST | NECK, 0, 10, 0, 0, 0, 'pct', 800, 800, 2000, 2000),
@@ -99,14 +101,18 @@ POOL = [
     (77, 'of the Soul-Drinker', 'suffix', 'spell_leech_pct', WEAPON | OFFHAND | FINGER, 0, 20, 0, 0, 0, 'pct', 50, 50, 300, 300),
     (78, 'Steady',      'prefix', 'steady_pct',         ARMOUR | OFFHAND, 0, 25, 0, 0, 0, 'pct', 1000, 1000, 7000, 7000),
     (79, 'of Warding Light', 'suffix', 'heal_shield_pct', CHEST | LEGS | WAIST | OFFHAND, 0, 20, 0, 0, 0, 'pct', 500, 500, 2500, 2500),
-    (80, 'Searing',     'prefix', 'heal_proc_fire',     WEAPON | OFFHAND | HANDS | WRIST, 0, 15, 20, 0, 0, 'pct', 500, 500, 3500, 3500),
-    (81, 'Frozen',      'prefix', 'heal_proc_frost',    WEAPON | OFFHAND | HANDS | WRIST, 0, 15, 20, 0, 0, 'pct', 500, 500, 3500, 3500),
-    (82, 'Crackling',   'prefix', 'heal_proc_nature',   WEAPON | OFFHAND | HANDS | WRIST, 0, 15, 20, 0, 0, 'pct', 500, 500, 3500, 3500),
-    (83, 'Hallowed',    'prefix', 'heal_proc_holy',     WEAPON | OFFHAND | HANDS | WRIST, 0, 15, 20, 0, 0, 'pct', 500, 500, 3500, 3500),
-    (84, 'of the Inferno',  'suffix', 'heal_nova_fire',   HEAD | SHOULDER | BACK | FEET | NECK, 0, 12, 21, 0, 0, 'pct', 1000, 1000, 4500, 4500),
-    (85, 'of the Blizzard', 'suffix', 'heal_nova_frost',  HEAD | SHOULDER | BACK | FEET | NECK, 0, 12, 21, 0, 0, 'pct', 1000, 1000, 4500, 4500),
-    (86, 'of the Tempest',  'suffix', 'heal_nova_nature', HEAD | SHOULDER | BACK | FEET | NECK, 0, 12, 21, 0, 0, 'pct', 1000, 1000, 4500, 4500),
-    (87, 'of the Dawn',     'suffix', 'heal_nova_holy',   HEAD | SHOULDER | BACK | FEET | NECK, 0, 12, 21, 0, 0, 'pct', 1000, 1000, 4500, 4500),
+    (80, 'Searing',     'prefix', 'heal_proc_fire',     WEAPON | OFFHAND | HANDS | WRIST, 0, 15, 20, 0, 0, 'pct', 3000, 4000, 7000, 8000),
+    (81, 'Frozen',      'prefix', 'heal_proc_frost',    WEAPON | OFFHAND | HANDS | WRIST, 0, 15, 20, 0, 0, 'pct', 3000, 4000, 7000, 8000),
+    (82, 'Crackling',   'prefix', 'heal_proc_nature',   WEAPON | OFFHAND | HANDS | WRIST, 0, 15, 20, 0, 0, 'pct', 3000, 4000, 7000, 8000),
+    (83, 'Hallowed',    'prefix', 'heal_proc_holy',     WEAPON | OFFHAND | HANDS | WRIST, 0, 15, 20, 0, 0, 'pct', 3000, 4000, 7000, 8000),
+    (84, 'of the Inferno',  'suffix', 'heal_nova_fire',   HEAD | SHOULDER | BACK | FEET | NECK, 0, 12, 21, 0, 0, 'pct', 3000, 4000, 7000, 8000),
+    (85, 'of the Blizzard', 'suffix', 'heal_nova_frost',  HEAD | SHOULDER | BACK | FEET | NECK, 0, 12, 21, 0, 0, 'pct', 3000, 4000, 7000, 8000),
+    (86, 'of the Tempest',  'suffix', 'heal_nova_nature', HEAD | SHOULDER | BACK | FEET | NECK, 0, 12, 21, 0, 0, 'pct', 3000, 4000, 7000, 8000),
+    (87, 'of the Dawn',     'suffix', 'heal_nova_holy',   HEAD | SHOULDER | BACK | FEET | NECK, 0, 12, 21, 0, 0, 'pct', 3000, 4000, 7000, 8000),
+    # ---- m24-exotic-crafting (owner 2026-12-10): procs on the player's own DoT ticks, half the hit-proc chance scale ----
+    (88, 'Withering',   'prefix', 'dot_proc_nova',   WEAPON | OFFHAND | HANDS, 0, 15, 22, 0, 0, 'pct', 1000, 1500, 3000, 3500),
+    (89, 'Blighted',    'prefix', 'dot_proc_chain',  WEAPON | OFFHAND | HANDS, 0, 15, 22, 0, 0, 'pct', 1000, 1500, 3000, 3500),
+    (90, 'of Contagion', 'suffix', 'dot_proc_spread', WEAPON | OFFHAND | HANDS, 0, 15, 22, 0, 0, 'pct', 1000, 1500, 3000, 3500),
 ]
 
 # Affixes that roll only on items carrying a stat (owner 2026-11-28: caster / healer power on caster gear): id -> stat.

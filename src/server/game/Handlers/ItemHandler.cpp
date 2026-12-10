@@ -33,6 +33,9 @@
 #include <vector>
 #include "ArpgHooks.h" // ARPG
 
+ArpgHooks::SocketGemsFn ArpgHooks::SocketGems = nullptr;           // ARPG: set by mod_arpg (m24 exotic gems)
+ArpgHooks::SocketGemsDoneFn ArpgHooks::SocketGemsDone = nullptr;   // ARPG: set by mod_arpg (m24 exotic gems)
+
 void WorldSession::HandleSplitItemOpcode(WorldPacket& recvData)
 {
     //TC_LOG_DEBUG("network", "WORLD: CMSG_SPLIT_ITEM");
@@ -1608,6 +1611,10 @@ void WorldSession::HandleSocketOpcode(WorldPacket& recvData)
         }
     }
 
+    // ARPG: mod_arpg exotic gems (m24): may refuse, keeps the gems' rolls before they are destroyed
+    if (ArpgHooks::SocketGems && !ArpgHooks::SocketGems(_player, itemTarget, Gems))
+        return;
+
     bool SocketBonusActivated = itemTarget->GemsFitSockets();    //save state of socketbonus
     _player->ToggleMetaGemsActive(slot, false);             //turn off all metagems (except for the target item)
 
@@ -1632,6 +1639,9 @@ void WorldSession::HandleSocketOpcode(WorldPacket& recvData)
 
     for (uint32 enchant_slot = SOCK_ENCHANTMENT_SLOT; enchant_slot < SOCK_ENCHANTMENT_SLOT+MAX_GEM_SOCKETS; ++enchant_slot)
         _player->ApplyEnchantment(itemTarget, EnchantmentSlot(enchant_slot), true);
+
+    if (ArpgHooks::SocketGemsDone)   // ARPG: m24 exotic gems - socket rows + display enchants, re-apply if worn
+        ArpgHooks::SocketGemsDone(_player, itemTarget);
 
     bool SocketBonusToBeActivated = itemTarget->GemsFitSockets();//current socketbonus state
     if (SocketBonusActivated ^ SocketBonusToBeActivated)     //if there was a change...

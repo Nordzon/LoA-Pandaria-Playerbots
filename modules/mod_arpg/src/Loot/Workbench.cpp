@@ -4,6 +4,7 @@
 #include "Core/Workbench.h"
 #include "Loot/AffixRoller.h"
 #include "Loot/Blanks.h"
+#include "Loot/Exotic.h"
 #include "Loot/GiveItem.h"
 #include "Test/TestEvents.h"
 
@@ -28,6 +29,14 @@ namespace
 
     uint32 const CatalystItems[] = { 0, 700001, 700002, 700003 };   // band -> Lesser / Greater / Grand Catalyst
     uint32 const SalvagedEssence = 700010;
+    uint32 const SkillJewelcrafting = 755, SkillEnchanting = 333;
+
+    // m24: gold of an exotic craft (bracket x CopperPerLevel x ExoticCopperMult).
+    uint32 ExoticCopper(int bracket)
+    {
+        Arpg::M9Settings const& m = sArpgConfig.Get().m9;
+        return uint32(std::max(1, bracket)) * m.wbCopperPerLevel * uint32(std::max(0, m.wbExoticCopperMult));
+    }
 
     Arpg::Core::WorkbenchRules Rules()
     {
@@ -182,8 +191,100 @@ namespace Arpg::Loot
                 std::to_string(cat ? p->GetItemCount(cat) : 0) + "|" + std::to_string(Core::WorkbenchCopper(r, int(q), bracket)) + "|" +
                 std::to_string(cat ? Core::WorkbenchCatalystCount(r, int(q)) : 0) + "|" + std::to_string(Core::WorkbenchEssence(r, int(q), bracket)));
         }
+        // m24: exotic gems (Jewelcrafting) / enchants (Enchanting)
+        if (skill == SkillJewelcrafting || skill == SkillEnchanting)
+        {
+            Arpg::M9Settings const& m = sArpgConfig.Get().m9;
+            int shownRank = 0;
+            std::vector<std::string> exo;
+            for (Arpg::Loot::ExoticDef const& d : Arpg::Loot::ExoticDefs())
+            {
+                Arpg::Loot::ExoticWindow const w = Arpg::Loot::ExoticWindowFor(d.effectIdx, bracket);
+                shownRank = w.rank;
+                exo.push_back("ARPGW|exo|" + std::to_string(d.effectIdx) + "|" + d.name + "|" + d.label + "|" + std::to_string(w.valueMin) +
+                    "|" + std::to_string(w.valueMax) + "|" + std::to_string(w.damageMin) + "|" + std::to_string(w.damageMax) + "|" +
+                    std::to_string(d.enchantSlots));
+            }
+            out.insert(out.end() - 1, "ARPGW|exocost|" + std::to_string(mat) + "|" + std::to_string(m.wbExoticMaterials) + "|" +
+                std::to_string(mat ? p->GetItemCount(mat) : 0) + "|" + std::to_string(ExoticCopper(bracket)) + "|" + std::to_string(shownRank));
+            out.insert(out.end() - 1, exo.begin(), exo.end());
+            if (skill == SkillEnchanting)
+                for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+                    if (Item* it = p->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+                        out.insert(out.end() - 1, "ARPGW|worn|" + std::to_string(slot) + "|" + std::to_string(it->GetGUID().GetCounter()) + "|" +
+                            std::to_string(it->GetEntry()) + "|" + std::to_string(Arpg::Loot::AffixSlotGroup(it->GetTemplate())));
+        }
         out.push_back("ARPGW|end");
         return out;
+    }
+
+    bool WorkbenchExotic(Player* p, uint32 skill, int effectIdx, uint32 targetGuid, int wantBracket, std::string& out)
+    {
+        std::string family;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto f = g_family.find(skill);
+            if (f != g_family.end())
+                family = f->second;
+        }
+        Arpg::Loot::ExoticDef def;
+        auto refuse = [&](std::string const& why)
+        {
+            out = why;
+            Arpg::TestEvents::Record(p->GetGUID().GetCounter(), "workbench exotic refused skill=" + std::to_string(skill) + " effect=" +
+                std::to_string(effectIdx) + " (" + why + ")");
+            return false;
+        };
+        if ((skill != SkillJewelcrafting && skill != SkillEnchanting) || family.empty())
+            return refuse("Only Jewelcrafting and Enchanting make exotics.");
+        if (!Arpg::Loot::ExoticByIdx(effectIdx, def))
+            return refuse("No such exotic.");
+        int const bracket = Core::WorkbenchPickBracket(wantBracket, int(p->GetLevel()));
+        int const need = Core::WorkbenchSkill(bracket);
+        int const have = p->HasSkill(skill) ? int(p->GetSkillValue(skill)) : 0;
+        Arpg::M9Settings const& m = sArpgConfig.Get().m9;
+        uint32 const mat = MaterialFor(family, bracket);
+        uint32 const count = uint32(m.wbExoticMaterials);
+        uint32 const copper = ExoticCopper(bracket);
+        Item* target = nullptr;
+        if (skill == SkillEnchanting)
+        {
+            target = p->GetItemByGuid(ObjectGuid(HighGuid::Item, targetGuid));
+            if (!target)
+                return refuse("Pick an item to enchant.");
+            if (!Arpg::Loot::ExoticEnchantFits(effectIdx, target))
+                return refuse("Not on this slot.");
+        }
+        if (have < need)
+            return refuse(SkillName(skill) + " " + std::to_string(need) + " needed (you have " + std::to_string(have) + ").");
+        if (!mat)
+            return refuse("Not in this bracket.");
+        if (!p->HasItemCount(mat, count))
+            return refuse("Not enough materials.");
+        if (!p->HasEnoughMoney(uint64(copper)))
+            return refuse("Not enough gold.");
+        Arpg::Loot::ExoticRoll roll;
+        if (!Arpg::Loot::RollExotic(effectIdx, bracket, roll))
+            return refuse("Nothing to roll for that exotic.");
+        bool mailed = false;
+        if (skill == SkillJewelcrafting)
+        {
+            if (!Arpg::Loot::MakeExoticGem(p, roll, mailed))
+                return refuse("Could not make the gem.");
+        }
+        else if (!Arpg::Loot::ApplyExoticEnchant(p, target, roll, out))
+            return refuse(out);
+        p->DestroyItemCount(mat, count, true);
+        p->ModifyMoney(-int64(copper));
+        int const colour = Core::WorkbenchSkillColour(have, bracket);
+        bool const skillUp = p->UpdateSkillPro(uint16(skill), SkillUpChance(colour), sWorld->getIntConfig(CONFIG_SKILL_GAIN_CRAFTING));
+        out = skill == SkillJewelcrafting ? "Gem cut." : "Enchanted.";
+        Arpg::TestEvents::Record(p->GetGUID().GetCounter(), "workbench exotic skill=" + std::to_string(skill) + " effect=" + def.effect +
+            " bracket=" + std::to_string(bracket) + " rank=" + std::to_string(roll.rank) + " value=" + std::to_string(roll.value) +
+            " damage=" + std::to_string(roll.damage) + " materials=" + std::to_string(count) + "x" + std::to_string(mat) + " copper=" +
+            std::to_string(copper) + (target ? " target=" + std::to_string(targetGuid) : std::string()) + (skillUp ? " skillup" : "") +
+            (mailed ? " mailed" : ""));
+        return true;
     }
 
     bool WorkbenchCraft(Player* p, uint32 skill, uint32 idx, uint32 quality, int wantBracket, std::string& out)

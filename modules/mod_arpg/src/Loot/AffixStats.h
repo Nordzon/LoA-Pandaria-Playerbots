@@ -9,6 +9,7 @@
 
 #include <string>
 
+class Item;
 class Player;
 
 namespace Arpg::Loot
@@ -23,6 +24,9 @@ namespace Arpg::Loot
     void ApplyStatLine(Player* player, uint32 itemMod, int32 value, bool apply);
     // ITEM_MOD_* id for an affix stat name ("stamina", "crit_rating"...), 0 if unknown.
     uint32 StatModFromName(std::string const& name);
+    // m24: an equipped item's lines changed (exotic gem socketed, exotic enchant): remove what was applied, apply it anew.
+    // No-op for an item in the bags.
+    void ReapplyItemLines(Player* player, Item const* item);
 }
 
 #endif

@@ -142,6 +142,14 @@ namespace Arpg::Loot
         return it == m.end() ? 0 : it->second;
     }
 
+    void ReapplyItemLines(Player* player, Item const* item)
+    {
+        if (!player || !item || !item->IsEquipped())
+            return;
+        ItemBonusesHook(player, item, item->GetSlot(), false);
+        ItemBonusesHook(player, item, item->GetSlot(), true);
+    }
+
     void InstallAffixStats()
     {
         ArpgHooks::ItemBonuses = &ItemBonusesHook;
