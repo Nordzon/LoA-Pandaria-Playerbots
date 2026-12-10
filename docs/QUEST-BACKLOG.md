@@ -44,6 +44,12 @@ Mathredis librams (4463-4484), Jediga / Kim'jael / Loh'atu deliveries.
 | 29096, 29109, 29111, 13975 | Mor'shan / Crossroads caravans | parked | kodo caravan escort (vehicle). |
 | 26388 | Twilight Skies | parked | zeppelin flight to Twilight Highlands (transport + phasing). |
 | 27715 | The Day that Deathwing Came | parked | three scripted flashback scenes (Martek). |
+| 28226 | Scrapped Golems | research | War Reaver Parts items have no loot source in the DB, but War Reaver runs C++ `npc_burning_steppes_war_reaver` (may drop the parts object with loot). Next: kill one in game. |
+| 27989 | Ruumbo Demands Honey | parked | Ruumbo's Honey Stick (88254) on the Deadwood hives makes the Honey Glob: spell target / item creation not scripted. |
+| 13906, 29034 | They Grow Up So Fast (Un'Goro, Winterspring) | parked | baby teeth / cub whiskers are shed by the pet over days: a timed pet system. |
+| 26629 | Seeing Where Your Loyalties Lie | parked | Head of Fleet Master Seahorn: event script. |
+| 26811, 26813 | Through the Troll Hole, Plunging Into Zul'Gurub | parked | breadcrumbs into Zul'Gurub (credit bunnies at the instance portal). Next: pass credit at the ZG entrance. |
+| 28252, 28435, 28745, 26553 | The Kodocaller's Horn, Screechy Keen, High Priestess Jeklik | parked | no hand-in listed anywhere (Wowhead neither); flags 0x800000 / AUTO_ACCEPT, not AUTO_SUBMIT. Next: try in game whether the client offers a hand-in. (27858/27898 Rheastrasza's Gift are AUTO_SUBMIT: fine, the audit now knows.) |
 
 ## Not offered but live on Wowhead (checked 2026-12-09 with `wowhead_quests.py`)
 Of the audit's 181 "not offered" quests, Wowhead marks 150 as cut / obsolete (ignore). 31 are live; 32722 / 32724 Forge Ahead!

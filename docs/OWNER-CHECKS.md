@@ -24,6 +24,11 @@ Simplified versions (retail scenes not scripted here); worth a look when an alt 
 - **Hillsbrad, When Death is Not Enough:** Alliance Laborer kills count (no Val'kyr). **Silverpine, Rise, Forsaken:** Hillsbrad
   Refugee kills on Fenris Isle count.
 - **Southern Barrens, Desolation Hold Inspection:** talk to Warlord Gar'dul. **Sabotage!:** walk up to the artillery shell at Bael'dun.
+- **Pass 2 (after the 04:29 rebuild):** Darkshore **Twice Removed** (Petrified Root on a dead Darkscale Scout), **A New Home**
+  (use the Murloc Manor Maker at Groff's flag), **In Defense of Darkshore** (walk up to 8 bears / moonstalkers / deer, no
+  hippogryph); Southern Barrens **Clap 'Em In Irons** (manacles near a Taurajo Looter), **Bael'dun Rescue** (talk to a survivor:
+  they leave); Winterspring cub **Smoked Meat** / **Cat Toy**; Ashenvale **Stopping the Rituals**: 12 Ritual Gems spawned from
+  Wowhead pins - check they sit on the ground.
 
 ## BQ. New 2026-12-10 night - quest pass 6 (after the 03:13 rebuild)
 - **"Speak to X" objectives now count when you open the NPC** (gossip or quest window). Before, the core only counted them from

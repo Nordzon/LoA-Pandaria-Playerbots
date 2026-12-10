@@ -211,7 +211,7 @@ def main():
                 cname.get(s, gname.get(s, str(s))) + ' %d' % s for s in sorted(starters)) if starters else ' (none listed)'))
             counts['starter'] += 1
         enders = c_end[qid] | g_end[qid]
-        if not (c_end[qid] & reachable_c or g_end[qid] & reachable_g) and not (flags & 0x10000) and not (scripted and not enders):   # AUTO_COMPLETE
+        if not (c_end[qid] & reachable_c or g_end[qid] & reachable_g) and not (flags & 0x110000) and not (scripted and not enders):   # AUTO_COMPLETE / AUTO_SUBMIT (hand in from the log)
             issues.append('no ender in the world' + (' (enders %s)' % ', '.join(
                 cname.get(s, gname.get(s, str(s))) + ' %d' % s for s in sorted(enders)) if enders else ' (none listed)'))
             counts['ender'] += 1

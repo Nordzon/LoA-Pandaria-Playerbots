@@ -119,3 +119,23 @@
 ? ok questcredit kill=44433 given=1 status=3
 > .arpg test questcredit Arpgtest 26937 drop
 ? ok questcredit drop quest=26937 status=0
+# q6 pass 2: item spells give their credit (Petrified Root 13565, Cat Toy 29040 = complete); Northwatch Manacles are bound
+# but need a Taurajo Looter within 10 yd (none here: near=0).
+> .arpg test questcredit Arpgtest 13565 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 13565 64306
+? ok questcredit spell=64306 credit=34010 cast=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 13565 drop
+? ok questcredit drop quest=13565 status=0
+> .arpg test questcredit Arpgtest 29040 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 29040 96059
+? ok questcredit spell=96059 credit=51763 cast=0 bound=1 status=1
+> .arpg test questcredit Arpgtest 29040 drop
+? ok questcredit drop quest=29040 status=0
+> .arpg test questcredit Arpgtest 25057 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 25057 73387
+? ok questcredit spell=73387 credit=0 cast=0 near=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 25057 drop
+? ok questcredit drop quest=25057 status=0
