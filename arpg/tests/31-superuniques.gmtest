@@ -62,6 +62,8 @@
 ? ok Arpgtest killed superunique entry=99 health_pct=([89]\d|100) loot_items=([2-9]|\d\d)
 > .arpg test events Arpgtest
 ? superunique killed id=1 entry=99 tag=Unique Morgaine the Sly orb_health=[1-9]\d* drop=unique item=[1-9]\d*
+# m24b: three equipment rolls per share (Arpg.Superunique.DropCount 3), one Unique at most - the other two become blues.
+? superunique killed id=1 .* drops=3 items=\d+,\d+,\d+ unique=1
 ! misses=
 # The Unique is decided at the kill: the loot window already shows "<base> - <Unique name>" (suffix 31000 + unique id).
 # Her own Unique (arpg_superunique_unique): Twin Fangs of Venomspite (3).

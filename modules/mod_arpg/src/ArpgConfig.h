@@ -59,6 +59,7 @@ namespace Arpg
         bool superuniqueEnabled = true;          // Arpg.Superunique.Enabled
         int superuniquePerZone = 3;              // Arpg.Superunique.PerZone
         uint32_t superuniqueRespawnDelaySec = 300; // Arpg.Superunique.RespawnDelay
+        uint32_t superuniqueDropCount = 3;        // Arpg.Superunique.DropCount (m24b: equipment rolls per share)
         // Arpg.Superunique.DropTable (m12-drop-tables, no bad-luck counter)
         std::vector<Arpg::Core::DropPoint> superuniqueDrops = Arpg::Core::ParseDropTable("1:95/4/1, 50:80/15/5, 90:70/20/10");
         float superuniqueScale = 1.4f;             // Arpg.Superunique.Scale

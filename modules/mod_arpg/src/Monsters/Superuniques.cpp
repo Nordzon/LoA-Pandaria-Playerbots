@@ -647,12 +647,33 @@ namespace
                 auto d = g_defs.find(lv.id);
                 ownUnique = d != g_defs.end() ? d->second.uniqueId : 0;
             }
+            // m24b (owner 2026-12-10): DropCount rolls per share, so a Superunique is worth more than a Champion pack. At most one
+            // Unique per share (the pending Unique is one per player and kill): after it, the Unique share of the table goes to blue.
+            std::vector<Arpg::Core::DropPoint> noUnique = s.superuniqueDrops;
+            for (Arpg::Core::DropPoint& d : noUnique)
+            {
+                d.blue += d.unique;
+                d.unique = 0.0;
+            }
             auto share = [&](Player* p, bool intoCorpse)
             {
-                std::string quality;
-                uint32 item = Arpg::Monsters::DropTableItem(p, killed, s.superuniqueDrops, ownUnique, quality);
-                if (item)
+                std::string firstQuality, items;
+                uint32 firstItem = 0, dropped = 0;
+                bool gotUnique = false;
+                for (uint32 i = 0; i < s.superuniqueDropCount; ++i)
                 {
+                    std::string quality;
+                    uint32 item = Arpg::Monsters::DropTableItem(p, killed, gotUnique ? noUnique : s.superuniqueDrops, ownUnique, quality);
+                    gotUnique = gotUnique || quality == "unique";
+                    if (i == 0)
+                    {
+                        firstQuality = quality;
+                        firstItem = item;
+                    }
+                    if (!item)
+                        continue;
+                    ++dropped;
+                    items += (items.empty() ? "" : ",") + std::to_string(item);
                     if (intoCorpse)
                     {
                         Arpg::Monsters::AddLootItem(killed->loot, item);
@@ -663,7 +684,8 @@ namespace
                 }
                 Rec(p, "superunique " + std::string(intoCorpse ? "killed" : "share") + " id=" + std::to_string(lv.id) + " entry=" +
                     std::to_string(baseEntry) + " tag=" + killed->GetName() + (intoCorpse ? " orb_health=" + std::to_string(heal) : "") +
-                    " drop=" + quality + " item=" + std::to_string(item));
+                    " drop=" + firstQuality + " item=" + std::to_string(firstItem) + " drops=" + std::to_string(dropped) + " items=" + items +
+                    " unique=" + (gotUnique ? "1" : "0"));
             };
             share(killer, true);
             for (Player* m : Arpg::Loot::PersonalRecipients(killer, killed))

@@ -163,6 +163,7 @@ namespace Arpg
         s.superuniqueEnabled = file.GetBool("Arpg.Superunique.Enabled", true);
         s.superuniquePerZone = std::max(0, file.GetInt("Arpg.Superunique.PerZone", 3));
         s.superuniqueRespawnDelaySec = uint32_t(std::max(0, file.GetInt("Arpg.Superunique.RespawnDelay", 300)));
+        s.superuniqueDropCount = uint32_t(std::clamp(file.GetInt("Arpg.Superunique.DropCount", 3), 1, 10));
         {
             std::vector<Arpg::Core::DropPoint> t = Arpg::Core::ParseDropTable(file.GetString("Arpg.Superunique.DropTable", "1:90/9/1, 50:80/15/5, 90:70/20/10"));
             if (!t.empty())
