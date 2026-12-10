@@ -27,7 +27,7 @@ What's where, and what we've touched. All paths below were checked against this 
 | `modules/mod_arpg/src/Items/Binding.{h,cpp}` | no soulbound (Arpg.Items.NoBinding): template Bonding 1-3 -> 0 (not account-bound), bound items freed at login; client: Item-sparse.db2 in the client patch; `.arpg stacks bonding|bound` |
 | `modules/mod_arpg/src/Loot/Blanks.{h,cpp}`, `Core/Blanks` | typed blank bases (m6-blank-bases): `arpg_blank` (710000+, `sql/tools/gen_blank_bases.py`), drop swap in `PlanLoot`, crafted via `ArpgHooks::CraftedItem`, companion "Blank bases" shop, quest rewards (`UpgradeQuestReward`, m10-quest-loot; down-scaled blue/epic blanks appended), max-affix rule in `PlanRoll`; `.arpg blank for|buy` |
 | `modules/mod_arpg/src/Loot/QuestChainRewards.{h,cpp}`, `Core/QuestChain` + `sql/tools/gen_quest_chain_rewards.py` | m14: 3+ quest chain ends (`arpg_quest_chain_reward`, same-zone links) give a blue/epic blank at min(player level, zone max) on `OnQuestRewarded`; quest text hint; `.arpg questchain info|reward` |
-| `modules/mod_arpg/src/Loot/ItemLocks.{h,cpp}` + addon `arpg/addons/ArpgLock/` | m26 item locks: `item_instance_arpg_lock` (characters), cache, `ArpgHooks::ItemLocked`, `.lock list\|<bag> <slot>` (ARPGL lines), `.arpg lock <char> ...`; ArpgLock = binding + Alt+Right-click + padlocks + tooltip; GM 90 |
+| `modules/mod_arpg/src/Loot/ItemLocks.{h,cpp}` + addon `arpg/addons/ArpgLock/` | m26 item locks: `item_instance_arpg_lock` (characters), cache, `ArpgHooks::ItemLocked`, `.lock list\|<bag> <slot>` (ARPGK lines), `.arpg lock <char> ...`; ArpgLock = binding + Alt+Right-click + padlocks + tooltip; GM 90 |
 | `modules/mod_arpg/src/Loot/Salvage.{h,cpp}`, `Core/Salvage` | companion Salvage + Buy catalysts; catalyst drops/auto-use live in `Loot/Crafting`; items 7000xx in `sql/world/2026_11_26_00` |
 | `modules/mod_arpg/src/Character/AnyWeapon.{h,cpp}` | any class any weapon/shield: proficiency spells + skills at login/level-up (`Arpg.AnyWeapon.*`); `.arpg test weapons` |
 | `modules/mod_arpg/src/Character/AbilityAttack.{h,cpp}` | c2-swing-log workaround: a real player's melee ability starts the auto-attack server-side if the client did not (`Arpg.Combat.AbilityStartsAttack`); triggers a flight dump |
@@ -91,6 +91,11 @@ What's where, and what we've touched. All paths below were checked against this 
 | `arpg/scripts/set-realm-address.ps1`, `network.local.ps1(.example)`, `make-client-kit.ps1` | m8 friends: realm address, bind address (read by write-confs), mates' client kit zip; guide `docs/FRIENDS.md` |
 | `arpg/client-patch/`, `arpg/addons/ArpgUI/` | Client patch sources (`build-client-patch.py` = the real patch: affix display rows → `Data\enUS\wow-update-enUS-20000.MPQ`; `build-probe-patch.py` + `TEST-SCENARIOS.md` = spike tools/test sheet; StormLib built from source in `arpg/tools/bin/StormLib`), client addon |
 | `openspec/` | `specs/<capability>/spec.md` = current behaviour (merged from archived changes); `changes/` = open work; `changes/archive/` = done (11 archived 2026-11-27) |
+
+**Hidden addon line prefixes** (server -> addon chat lines; the first chat filter that returns true hides a line from all
+later ones, so every prefix has ONE owner - pick a free letter for a new one): A auction tooltip (and UniqueAlert's
+.alertrange answer), D proc damage (ProcTooltip), F loot filter, I Imbue, K item locks (ArpgLock), L loot companion on/off,
+M mechanics, O, P Paragon, R rifts, S, T professions, U, V loot preview / Vows, W Workbench / Siphon, X. Free: B C E G H J N Q Y Z.
 
 ## Upstream landmarks
 | Area | Path | Notes |

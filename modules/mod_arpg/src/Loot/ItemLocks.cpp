@@ -75,7 +75,7 @@ namespace Arpg::Loot
 
     std::string LockListLine(Player* player)
     {
-        std::string out = "ARPGL|list|";
+        std::string out = "ARPGK|list|";
         bool first = true;
         auto add = [&](uint8 bag, uint8 slot)
         {

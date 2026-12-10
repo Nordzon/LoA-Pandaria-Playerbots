@@ -19,7 +19,7 @@
 
 # Unlocked: tradeable, salvageable, disenchantable.
 > .arpg lock Arpgtest list
-? ARPGL\|list\|(?!\d)
+? ARPGK\|list\|(?!\d)
 > .arpg lock Arpgtest check 255 23
 ? ok lock item=1489 locked=0 trade=1
 > .arpg test salvage Arpgtest preview
@@ -31,8 +31,8 @@
 > .arpg test events Arpgtest clear
 ? ok
 > .arpg lock Arpgtest 255 23
-? ARPGL\|set\|255\|23\|1\|1489
-? ARPGL\|list\|255:23(?![,\d])
+? ARPGK\|set\|255\|23\|1\|1489
+? ARPGK\|list\|255:23(?![,\d])
 > .arpg test events Arpgtest
 ? item lock on item=1489
 > .arpg lock Arpgtest check 255 23
@@ -52,8 +52,8 @@
 
 # Unlock (toggle again): everything allowed again.
 > .arpg lock Arpgtest 255 23
-? ARPGL\|set\|255\|23\|0\|1489
-? ARPGL\|list\|(?!\d)
+? ARPGK\|set\|255\|23\|0\|1489
+? ARPGK\|list\|(?!\d)
 > .arpg lock Arpgtest check 255 23
 ? ok lock item=1489 locked=0 trade=1
 > .arpg test salvage Arpgtest preview
@@ -63,7 +63,7 @@
 > .arpg test equip Arpgtest 1489
 ? ok
 > .arpg lock Arpgtest 255 4 on
-? ARPGL\|set\|255\|4\|1\|1489
-? ARPGL\|list\|255:4(?![,\d])
+? ARPGK\|set\|255\|4\|1\|1489
+? ARPGK\|list\|255:4(?![,\d])
 > .arpg lock Arpgtest 255 4 off
-? ARPGL\|list\|(?!\d)
+? ARPGK\|list\|(?!\d)

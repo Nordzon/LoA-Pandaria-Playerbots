@@ -1,6 +1,6 @@
 -- ArpgUI: proc damage on owned items (m24-exotic-crafting). A proc line's chance is in the client's enchant text; its rolled
 -- damage (% of the higher of attack power and spell power) is not, so the server sends it on request:
---   ".procinfo <bag> <slot>" -> "ARPGP|<bag>|<slot>|<effect>:<damage hundredths>;..."   (bag 255 = worn items and backpack)
+--   ".procinfo <bag> <slot>" -> "ARPGD|<bag>|<slot>|<effect>:<damage hundredths>;..."   (bag 255 = worn items and backpack)
 -- Answers are cached per item link + position (a new gem, enchant or reroll changes the link).
 
 local cache = {}     -- key -> { {effect, damage}, ... }
@@ -58,8 +58,8 @@ end)
 GameTooltip:HookScript("OnHide", function() shown = nil end)
 
 ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
-    if type(msg) ~= "string" or string.sub(msg, 1, 6) ~= "ARPGP|" then return false end
-    local bag, slot, rest = msg:match("^ARPGP|(%d+)|(%d+)|(.*)$")
+    if type(msg) ~= "string" or string.sub(msg, 1, 6) ~= "ARPGD|" then return false end
+    local bag, slot, rest = msg:match("^ARPGD|(%d+)|(%d+)|(.*)$")
     if not bag then return true end
     local q = asked[bag .. ":" .. slot]
     if not q then return true end

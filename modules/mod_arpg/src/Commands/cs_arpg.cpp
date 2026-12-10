@@ -1593,11 +1593,11 @@ public:
         return true;
     }
 
-    // m24: "ARPGP|<bag>|<slot>|<effect>:<damage>;..." the rolled damage % (hundredths of max(attack power, spell power)) of
+    // m24: "ARPGD|<bag>|<slot>|<effect>:<damage>;..." the rolled damage % (hundredths of max(attack power, spell power)) of
     // every proc line on the item at bag/slot (affixes, socketed gems, exotic enchant); ArpgUI adds it to the item tooltip.
     static std::string ProcInfoLine(Player* p, uint8 bag, uint8 slot)
     {
-        std::string out = "ARPGP|" + std::to_string(bag) + "|" + std::to_string(slot) + "|";
+        std::string out = "ARPGD|" + std::to_string(bag) + "|" + std::to_string(slot) + "|";
         if (Item* it = p->GetItemByPos(bag, slot))
             for (Arpg::Loot::EffectLine const& l : Arpg::Loot::ItemEffectLines(it->GetGUID().GetCounter()))
                 if (l.damage > 0)
@@ -1632,8 +1632,8 @@ public:
     }
 
     // m26 item locks, shared by ".lock" (ArpgLock addon) and ".arpg lock <char> ..." (tests):
-    //   list                      -> ARPGL|list|<bag>:<slot>,...
-    //   <bag> <slot> [on|off]     -> toggles (or sets) the lock: ARPGL|set|<bag>|<slot>|<0/1>|<item id>, then the list
+    //   list                      -> ARPGK|list|<bag>:<slot>,...
+    //   <bag> <slot> [on|off]     -> toggles (or sets) the lock: ARPGK|set|<bag>|<slot>|<0/1>|<item id>, then the list
     //   check <bag> <slot>        -> "ok lock item=<id> locked=<0/1> trade=<0/1>" (trade = Item::CanBeTraded: mail, AH, trade)
     static std::vector<std::string> LockCommand(Player* p, std::vector<std::string> const& t)
     {
@@ -1647,14 +1647,14 @@ public:
         size_t const at = check ? 1 : 0;
         if (t.size() < at + 2)
         {
-            out.push_back("ARPGL|err|usage: .lock list | <bag> <slot> [on|off]");
+            out.push_back("ARPGK|err|usage: .lock list | <bag> <slot> [on|off]");
             return out;
         }
         uint8 const bag = uint8(std::atoi(t[at].c_str())), slot = uint8(std::atoi(t[at + 1].c_str()));
         Item* it = p->GetItemByPos(bag, slot);
         if (!it)
         {
-            out.push_back("ARPGL|err|no item there");
+            out.push_back("ARPGK|err|no item there");
             return out;
         }
         bool const now = Arpg::Loot::IsItemLocked(it->GetGUID().GetCounter());
@@ -1666,7 +1666,7 @@ public:
         }
         bool const want = t.size() > 2 ? (t[2] == "on") : !now;
         Arpg::Loot::SetItemLocked(p, it, want);
-        out.push_back("ARPGL|set|" + std::to_string(bag) + "|" + std::to_string(slot) + "|" + (want ? "1" : "0") + "|" +
+        out.push_back("ARPGK|set|" + std::to_string(bag) + "|" + std::to_string(slot) + "|" + (want ? "1" : "0") + "|" +
             std::to_string(it->GetEntry()));
         out.push_back(Arpg::Loot::LockListLine(p));
         return out;

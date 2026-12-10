@@ -21,7 +21,7 @@ namespace Arpg::Loot
     bool IsItemLocked(uint32 itemLow);
     // Locks / unlocks the player's item; false = not the player's item.
     bool SetItemLocked(Player* player, Item* item, bool locked);
-    // "ARPGL|list|<bag>:<slot>,..." the positions of the player's locked items in the bags and worn (server bag/slot:
+    // "ARPGK|list|<bag>:<slot>,..." the positions of the player's locked items in the bags and worn (server bag/slot:
     // bag 255 = worn 0-18 and backpack 23-38, bags 19-22).
     std::string LockListLine(Player* player);
 }

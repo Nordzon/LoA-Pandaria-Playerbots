@@ -5,7 +5,7 @@
 --   - /lock (item under the mouse), /lock list (refresh)
 -- The server keeps the lock (mod_arpg, item_instance_arpg_lock): a locked item can be equipped, socketed, enchanted and
 -- imbued, but not sold, destroyed, disenchanted, salvaged, mailed, auctioned or traded.
--- Server lines (hidden from chat): ARPGL|list|<bag>:<slot>,...   ARPGL|set|<bag>|<slot>|<0/1>|<item id>   ARPGL|err|<text>
+-- Server lines (hidden from chat): ARPGK|list|<bag>:<slot>,...   ARPGK|set|<bag>|<slot>|<0/1>|<item id>   ARPGK|err|<text>
 -- Server positions: bag 255 = worn (slots 0-18) and backpack (23-38); bags 1-4 = server bags 19-22.
 
 BINDING_HEADER_ARPGLOCK = "ArpgLock"
@@ -156,8 +156,9 @@ local function AskList()
 end
 
 ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
-	if msg:sub(1, 6) ~= "ARPGL|" then return false end
-	local kind, rest = msg:match("^ARPGL|(%a+)|(.*)$")
+	if msg:sub(1, 6) ~= "ARPGK|" then return false end
+	local kind, rest = msg:match("^ARPGK|(%a+)|(.*)$")
+	if not kind then return false end
 	if kind == "list" then
 		wipe(locked)
 		for pos in rest:gmatch("(%d+:%d+)") do locked[pos] = true end

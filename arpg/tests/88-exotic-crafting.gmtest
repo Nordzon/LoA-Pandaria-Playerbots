@@ -64,4 +64,4 @@
 ? count=0\b
 # ArpgUI tooltip line: the enchant's damage on the worn weapon (bag 255 slot 15).
 > .arpg workbench procinfo Arpgtest 255 15
-? ARPGP\|255\|15\|.*\b12:(8[1-9]\d\d|9[0-8]\d\d|9900);
+? ARPGD\|255\|15\|.*\b12:(8[1-9]\d\d|9[0-8]\d\d|9900);
