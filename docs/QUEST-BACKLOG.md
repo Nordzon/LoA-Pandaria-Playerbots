@@ -51,6 +51,12 @@ Mathredis librams (4463-4484), Jediga / Kim'jael / Loh'atu deliveries.
 | 26811, 26813 | Through the Troll Hole, Plunging Into Zul'Gurub | parked | breadcrumbs into Zul'Gurub (credit bunnies at the instance portal). Next: pass credit at the ZG entrance. |
 | 28252, 28435, 28745, 26553 | The Kodocaller's Horn, Screechy Keen, High Priestess Jeklik | parked | no hand-in listed anywhere (Wowhead neither); flags 0x800000 / AUTO_ACCEPT, not AUTO_SUBMIT. Next: try in game whether the client offers a hand-in. (27858/27898 Rheastrasza's Gift are AUTO_SUBMIT: fine, the audit now knows.) |
 
+## Outland / Northrend / Cataclysm zones (q6, 2026-12-10)
+What is still broken after pass 3 / 4 is listed in docs/OUTLAND-, NORTHREND-, CATA-QUEST-AUDIT.md (9 / 16 / 43); mostly
+vehicles (Fel Reaver, Fel Cannons, abomination control, wyrm, siege tanks), escorts / caravans and scripted events
+(Tirion's Gambit, Vashj'ir scouting with credit bunnies that have no spawns). Next pass: Wowhead pins for the credit bunnies
+("Vashj'ir Gardens Credit", "Terrace Tunnel Credit", "Dunwald Hovel" credits) -> pass credits.
+
 ## Not offered but live on Wowhead (checked 2026-12-09 with `wowhead_quests.py`)
 Of the audit's 181 "not offered" quests, Wowhead marks 150 as cut / obsolete (ignore). 31 are live; 32722 / 32724 Forge Ahead!
 got their giver link (pass 3). The rest have no giver on Wowhead either: they start from an event, an item, a level-up push

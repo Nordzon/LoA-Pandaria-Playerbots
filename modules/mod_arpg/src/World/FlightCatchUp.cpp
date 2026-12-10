@@ -166,6 +166,7 @@ namespace Arpg::World
         player->m_taxi.SetTaximaskNode(best);
         LearnedHook(player, best);
         uint32 known = 0, higher = 0, lower = 0;
+        std::string higherNodes;   // node:zone:min of each "higher" path (diagnostic, 82-flight-catchup)
         for (auto const& [node, zone] : g_nodeZone)
         {
             TaxiNodesEntry const* n = sTaxiNodesStore.LookupEntry(node);
@@ -174,12 +175,15 @@ namespace Arpg::World
             ++known;
             int const min = ZoneMin(node);
             if (min >= bestMin)
+            {
                 ++higher;
+                higherNodes += " " + std::to_string(node) + ":" + std::to_string(zone) + ":" + std::to_string(min);
+            }
             else if (min > 0)
                 ++lower;
         }
         return "ok taxi node=" + std::to_string(best) + " zoneMin=" + std::to_string(bestMin) + " lower=" + std::to_string(lower) +
-            " higher=" + std::to_string(higher) + " known=" + std::to_string(known);
+            " higher=" + std::to_string(higher) + " known=" + std::to_string(known) + (higherNodes.empty() ? "" : " higherNodes=" + higherNodes);
     }
 
     void InstallFlightCatchUp()

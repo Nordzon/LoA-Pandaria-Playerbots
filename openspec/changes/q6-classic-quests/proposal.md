@@ -12,5 +12,8 @@ audit of the classic / Cataclysm-revamped leveling zones finds 141 broken quests
    credit, gossip / area / pass / kill credit), simplified versions of scripted scenes, hard ones to `docs/QUEST-BACKLOG.md`.
 3. Idempotent SQL `sql/world/YYYY_MM_DD_NN_arpg_classic_quest_fixes_<pass>.sql`, tests in `84-quest-credit.gmtest`.
 
+4. (2026-12-10, after old-world pass 2 left 19 parked) the same for Outland, Northrend and the Cataclysm zones
+   (`--outland`, `--northrend`, `--cata` audits; 19 / 27 / 54 broken before any pass).
+
 ## Out of scope
-Pandaria (q4), Outland / Northrend for now, dungeons / raids, Blizzard-cut quests.
+Pandaria (q4), dungeons / raids, Blizzard-cut quests.

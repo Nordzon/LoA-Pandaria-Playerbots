@@ -107,3 +107,15 @@
 8765
 8766
 # Mathredis librams / Jediga / Kim'jael / Loh'atu (givers gone) - Wowhead page still "live":
+# Outland / Northrend / Cataclysm zones, Wowhead "no longer available" (2026-12-10):
+9377
+10152
+11992
+12244
+12018
+12021
+12023
+12025
+25666
+27378
+25626

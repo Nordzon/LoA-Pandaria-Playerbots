@@ -139,3 +139,36 @@
 ? ok questcredit spell=73387 credit=0 cast=0 near=0 bound=1 status=3
 > .arpg test questcredit Arpgtest 25057 drop
 ? ok questcredit drop quest=25057 status=0
+# q6 pass 3 (Outland / Northrend): Crazed Colossus kill = 1 of 5 (10769); Ebon Blade Banner = 1 of 15 (12995); Rod of
+# Compulsion is bound but needs its NPC within 20 yd (none here: near=0).
+> .arpg test questcredit Arpgtest 10769 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 10769 kill19823
+? ok questcredit kill=19823 given=1 status=3
+> .arpg test questcredit Arpgtest 10769 drop
+? ok questcredit drop quest=10769 status=0
+> .arpg test questcredit Arpgtest 12995 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 12995 23301
+? ok questcredit spell=23301 credit=30220 cast=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 12995 drop
+? ok questcredit drop quest=12995 status=0
+> .arpg test questcredit Arpgtest 12273 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 12273 48712
+? ok questcredit spell=48712 credit=0 cast=0 near=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 12273 drop
+? ok questcredit drop quest=12273 status=0
+# q6 pass 4 (Cataclysm): Cavorting Pygmy kill = 1 of 5 captured (28351); Breathstone bound, needs an Imprisoned Soldier near.
+> .arpg test questcredit Arpgtest 28351 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 28351 kill51217
+? ok questcredit kill=51217 given=1 status=3
+> .arpg test questcredit Arpgtest 28351 drop
+? ok questcredit drop quest=28351 status=0
+> .arpg test questcredit Arpgtest 25888 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 25888 77671
+? ok questcredit spell=77671 credit=0 cast=0 near=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 25888 drop
+? ok questcredit drop quest=25888 status=0

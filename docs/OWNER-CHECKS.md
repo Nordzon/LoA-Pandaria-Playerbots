@@ -16,6 +16,18 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BS. New 2026-12-10 morning - Outland / Northrend / Cataclysm quest pass (q6; after the 05:17 rebuild)
+Simplified versions; try them when an alt gets there:
+- **Outland:** Arzeth's Demise (kill Arzeth the Merciless), The Fel and the Furious (Deathforged Infernal kill = 3 of 60, no Fel
+  Reaver), Ride the Lightning (Scalewing Serpent kill = 3 strikes), Dissension Amongst the Ranks (Crazed Colossus kills, no
+  disguise), On Spirit's Wings (walk near a Bloodmaul Taskmaster / Soothsayer), Getting Down to Business (Essence Gatherer near
+  a Nether Drake / Dragon).
+- **Northrend:** From Their Corpses, Rise! / Leave Our Mark (item on corpses), Hah... You're Not So Big Now!, The Perfect
+  Dissemblance, The Denouncement (item on the NPC), Lab Work (open the maggot / batwing containers).
+- **Cataclysm:** Decompression (Breathstone near a prisoner), Slave Labor (rope near a miner), Fallen But Not Forgotten (talk to
+  a volunteer: they leave), Insurrection (talk to a Dragonmaw worker / merchant), Emergency Aid (talk to Gregor), Unlimited
+  Potential (Cavorting Pygmy kills).
+
 ## BR. New 2026-12-10 early morning - old-world quest pass 1 (q6-classic-quests; after the 04:08 rebuild)
 Simplified versions (retail scenes not scripted here); worth a look when an alt passes by:
 - **Darkshore, Leave No Tracks / Stepping Up Surveillance:** just reach The Master's Glaive with the quest (no panther disguise).
