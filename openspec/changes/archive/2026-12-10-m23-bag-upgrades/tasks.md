@@ -7,4 +7,4 @@
 - [x] 5. ArpgUI `BagSlots.lua` (Bagnon + default bags overlay), toc, install.
 - [x] 6. GM test `86-bags.gmtest`; spec delta; SPEC 4.4; CODEMAP.
 - [x] 7. Full run green, commit + push; OWNER-CHECKS (upgrade in game, Bagnon colours, tooltip lines).
-- [ ] 8. Owner check, archive.
+- [x] 8. Owner check, archive. (owner 2026-12-10: bags, upgrades, charm slots all fine; Bagnon needs a close+open after an upgrade)

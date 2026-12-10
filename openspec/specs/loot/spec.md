@@ -1,0 +1,39 @@
+# loot Specification
+
+## Purpose
+Charm Pouch and bag upgrades. Created by archiving change m23-bag-upgrades. The base charm requirements (pouch, rolls, drops)
+still live in the open change m9-charms; its "Only charms in the pouch grant their lines" is superseded by the charm-slot
+requirement below.
+
+## Requirements
+
+### Requirement: Only charms in the pouch's charm slots grant their lines
+A charm SHALL grant its lines only while it sits in one of the first N slots (the charm slots) of the character's equipped
+Charm Pouch, N being the pouch tier's `charm_slots`. A charm in a normal pouch slot or another bag SHALL grant nothing.
+The pouch SHALL accept any item.
+
+#### Scenario: Charm slot versus normal slot
+- WHEN a tier-1 pouch (8 charm slots) holds a charm in slot 1 and another in slot 9
+- THEN only the charm in slot 1 grants its lines
+
+
+### Requirement: The Charm Pouch upgrades with essences
+The companion SHALL upgrade the Charm Pouch through tiers 1-5 (16/22/28/33/36 slots, 8/9/10/11/12 charm slots) for the step
+costs in `arpg_bag_tier`, taking Salvaged Essence. The upgrade SHALL keep the pouch's contents and SHALL be refused when the
+character lacks the essences or the pouch is at the top tier.
+
+#### Scenario: Upgrade keeps the contents
+- WHEN a character with 60 essences and a tier-1 pouch holding two items upgrades the pouch
+- THEN the pouch is tier 2 with 22 slots and 9 charm slots, still holds both items, and 60 essences are gone
+
+#### Scenario: Not enough essences
+- WHEN a character with 10 essences tries the tier-2 upgrade
+- THEN nothing changes and the reply says how many essences are needed
+
+### Requirement: Essence Bags are bought and upgraded with essences
+The companion SHALL sell an Essence Bag (tier 1, 20 slots) and upgrade it through tiers 2-5 (24/28/32/36 slots) for the
+costs in `arpg_bag_tier`, keeping its contents. Every character pays for its own; there is no level requirement.
+
+#### Scenario: Buy and upgrade
+- WHEN a character buys an Essence Bag for 25 essences and upgrades it for 50
+- THEN it owns a 24-slot Essence Bag and 75 essences are gone

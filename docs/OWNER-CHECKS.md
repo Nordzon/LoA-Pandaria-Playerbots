@@ -16,18 +16,6 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
-## BP. New 2026-12-09 night - Charm Pouch + Essence Bags (m23-bag-upgrades; after the 23:15 rebuild, addon installed)
-- **Your pouch grew:** the Charm Pouch now has 16 slots and takes anything. The first 8 are charm slots: gold tint when empty,
-  plus a small gold star in the corner, in Bagnon. Charms count only there. Check the marks sit on the right 8 slots, and tell
-  me if the star or tint is ugly.
-- **Charms:** a newly looted charm hops into a free charm slot within a second. If the charm slots are full, it stays where it
-  landed and does nothing until you move it. Hover a charm: its text now says it counts only in the gold charm slots.
-- **Companion > "Bags (Charm Pouch and Essence Bag upgrades)":** upgrade the pouch (60 / 150 / 350 / 750) and buy an Essence
-  Bag (20 slots, 25) and upgrade it (50 / 100 / 200 / 400). Please try one upgrade with stuff inside the bag:
-  - Does Bagnon show the new size and name right away?
-  - Do the items stay?
-  - If the bag looks wrong until you relog, tell me (the upgrade re-sends the bag to the client).
-
 ## BO. New 2026-12-09 evening - quest pass 5 (after the 19:52 rebuild)
 - **30052 Weed War** (Valley of the Four Winds, Gai Lan's field): 14 Ugly / Nasty Weeds now grow there. With the quest, right-click
   one: it should count "Weeds pulled", vanish, and grow back after 15 s. Check the weeds sit on the ground and the click works.
