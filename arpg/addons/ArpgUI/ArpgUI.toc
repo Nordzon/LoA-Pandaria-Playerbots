@@ -31,3 +31,4 @@ ProcTooltip.lua
 LfgSolo.lua
 BagTiers.lua
 BagSlots.lua
+Fonts.lua

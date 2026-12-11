@@ -18,6 +18,18 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## CC. New 2026-12-12 - bigger text (ArpgUI, installed; start WoW fresh)
+1. Type `/fonts quest 140` and open the quest log / talk to a quest giver: the quest text is bigger. Try 120-160.
+2. `/fonts ui 115` makes the general text (buttons, lists, tooltips, the objectives tracker) bigger too; `/fonts` shows both,
+   `/fonts reset` goes back. Log out and in: the sizes stay.
+3. Very large quest text may need a wider quest log: MoveAnything can scale / resize the Quest Log window as well.
+> Result:
+
+## CB. New 2026-12-12 - Uldaman: Ironaya's seal opens in 4 s (m29, after the next restart)
+1. In a fresh Uldaman, click the **Keystone** in the Chamber of Khaz'Mul: Ironaya should wake and the seal open about 4 s
+   later (was 27 s). Too short / long: `Arpg.Script.UldamanIronayaSealMs` in arpg.conf.
+> Result:
+
 ## BZ. New 2026-12-11 night - Mender Vow: a healer follower (start Wow-64-all.exe, client patch installed 22:40)
 1. On a DPS character (level 20+), companion > **Vows** > Mechanic tab > **Mender** > Swear: a small faerie dragon called Mender
    follows a little behind you; your maximum health is 25% lower (the Vow buff shows Mender with a Greater Heal icon).

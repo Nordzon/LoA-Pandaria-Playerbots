@@ -4,6 +4,7 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-12 02:00) m29-script-waits coded + compiled, NOT yet restarted (owner in Uldaman):** `ArpgHooks::ScriptTimerMs` + Uldaman Ironaya seal 27 s -> `Arpg.Script.UldamanIronayaSealMs` 4000. **Next:** when the owner is out of a dungeon / says restart: `rebuild-and-test.ps1 -Force` (full run: ArpgHooks.h touched), commit, owner check CB. **Blockers:** waiting for the owner's OK to restart.
 - **NOW (2026-12-11 23:45) m28-fast-crafting LIVE + committed; Mender gets Renew:** profession item spells (smelting, crafting, cooking, first aid, enchanting, prospect/mill/DE) cast in `Arpg.Craft.CastMs` 50 ms (prospect/mill/DE keep their client GCD); GM 92 ALL OK 23:42. Mender: Renew (15 mana, 4%/tick) on anyone under 85% without it, damage only while 70 mana stays left; 77-vows ALL OK 23:27 (reminder check now retries). **Next:** owner check BZ (Mender). m28 confirmed by the owner + archived 23:50. **Blockers:** none.
 - **NOW (2026-12-11 22:40) Mender Vow (44) LIVE + committed (m17b task 6b):** ranged healer follower (Faerie Dragon copy 1000012, npc_arpg_mender): Greater Heal 35% on the lowest of owner / group / pets under 60% (85% OOC), Shadow Word: Pain on up to 3, Holy Smite from 28 yd; own 100 mana, keeps a heal in reserve; -25% max health, Summon Mender 910148 after death. Bodyguard + Mender share one follower code path. Client patch installed 22:40. Restart + 77-vows ALL OK 22:39. **Next:** owner check BZ (feel / numbers / look), then BY; archive m17/m17b after their checks. **Blockers:** none.
 - **NOW (2026-12-11 19:45) m27-alt-catchup LIVE + committed:** companion "Level up / catch up": raise an alt in 5-level steps up to the account's highest level, copy flight paths from an account mate (`Name (Class) Level XX`); also fixed Vow slot 2 opening the Bags page (shared gossip id). Full run ALL OK 19:41. **Next:** owner check BY, then merge the spec delta (character) and archive m27.
@@ -221,6 +222,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-12 02:15 m30-arpgui-fonts: ArpgUI /fonts quest|ui <pct> (MoveAnything scales windows only), installed; m29 Uldaman seal compiled, restart waits for owner.
 - 2026-12-12 00:42 crash fix: loot companion measured the distance to a vanished corpse (LootPet Tick, null corpse) -> worldserver crash 00:33; Healthstone / Soulstone unaffected by fast crafting (class spells, 3 s kept); GM 92 OK.
 - 2026-12-11 23:50 m28-fast-crafting confirmed by owner ("smelting works, way faster now"): delta merged into specs/crafting, archived.
 - 2026-12-11 23:45 m28-fast-crafting: profession crafts cast in 50 ms (`Arpg.Craft.CastMs`, `.arpg test casttime`, GM 92); Mender Renew + 70-mana damage reserve (77 green).
