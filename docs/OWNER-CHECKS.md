@@ -16,6 +16,15 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BW. New 2026-12-11 night - quest pass 7 (Cataclysm, Northrend, Outland, old world; optional)
+Any you happen to pass. New spawns from TrinityCore coordinates: look whether they stand on the ground.
+1. Deepholm, Temple of Earth: **Therazane** (gives 26709 The Stone Throne) and **Maruut Stonebinder** (hands in 26833, gives 26875).
+2. Serpentshrine Cavern entrance (Zangarmarsh, under the pumping station): **Seer Olum** gives 10944 The Secret Compromised.
+3. Southern Barrens, 24591 Changing of the Gar'dul: walk up the northern tower to Gar'dul = both objectives; hand in to Warlord Bloodhilt there.
+4. Zul'Drak 12557 Lab Work: clicking Amberseed / Chilled Serpent Mucus now counts. Twilight Highlands 27646 Finding Beak: entering Dunwald Hovel gives all three searches.
+5. Using the quest item now gives the objective: 13988 Tonga's Totem (N. Barrens), 27669 Orbs of the Stars (Uldum), 26377 Jade Crystal Cluster (Deepholm).
+> Result:
+
 ## BV. New 2026-12-11 - Crushing Blow tooltip (item locks closed)
 1. Hover an item with "of Crushing": "Crushing Blow damage N%: hits for X% of the target's current health (elites Y%)";
    the Imbue window shows the same. Old items have their roll too (all 5 lines in the DB rolled at the 00:50 startup).

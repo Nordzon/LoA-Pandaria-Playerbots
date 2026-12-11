@@ -5,5 +5,6 @@
 - [ ] 3. Further passes (pass 2 2026-12-10: item-spell credits 13565/13910/29037/29040, manacles 25057, 13885 pass credits, 25153 survivors, 13683 Ritual Gems); hard ones to `docs/QUEST-BACKLOG.md` (section "Old world").
 - [x] 3b. Pass 3 / 4 (2026-12-10): Outland 19 -> 9, Northrend 27 -> 16, Cataclysm 54 -> 43 (kill / pass / near / spell / gossip credits); audit --outland/--northrend/--cata.
 - [x] 3c. Pass 5 (2026-12-10): scouting / "enter X" area credits (Vashj'ir ruins, Dunwald Hovel, Zul'Gurub breadcrumbs); area credit key = (area, quest, credit).
+- [x] 3d. Pass 7 (2026-12-11 night): spawns Therazane / Maruut / Seer Olum, Gar'dul ender + tower pass credits, Lab Work GO credits, Finding Beak east, item-spell credits 13988 / 27669 / 26377; broken Cata 38 -> 32, Northrend 16 -> 15, Outland 9 -> 8, old world 17 -> 15.
 - [ ] 4. Full run green, commit + push per pass; OWNER-CHECKS section per pass.
 - [ ] 5. Owner check, archive.

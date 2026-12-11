@@ -182,6 +182,25 @@
 > .arpg test questcredit Arpgtest 27646 drop
 ? ok questcredit drop
 > .arpg test questcredit Arpgtest 27646 area5485
-? ok questcredit area=5485 given=2 status=3
+? ok questcredit area=5485 given=3 status=1
 > .arpg test questcredit Arpgtest 27646 drop
 ? ok questcredit drop quest=27646 status=0
+# pass 7 (2026-12-11): quest items whose use spell had no script give their objective (13988 hands out Tonga's Totem on accept).
+> .arpg test questcredit Arpgtest 27669 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 27669 89314
+? ok questcredit spell=89314 credit=46283 cast=0 bound=1 status=1
+> .arpg test questcredit Arpgtest 27669 drop
+? ok questcredit drop quest=27669 status=0
+> .arpg test questcredit Arpgtest 26377 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 26377 80462
+? ok questcredit spell=80462 credit=43038 cast=0 bound=1 status=1
+> .arpg test questcredit Arpgtest 26377 drop
+? ok questcredit drop quest=26377 status=0
+> .arpg test questcredit Arpgtest 13988 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 13988 65751
+? ok questcredit spell=65751 credit=34631 cast=0 bound=1 status=1
+> .arpg test questcredit Arpgtest 13988 drop
+? ok questcredit drop quest=13988 status=0
