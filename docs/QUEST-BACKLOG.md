@@ -86,6 +86,8 @@ or an area (many have the auto-accept flag). Each needs its own start research (
 | 30677, 31530 | Shuttle Service (Krasarang daily), Mission: The Hozen Dozen | unknown |
 | 32205, 32492, 32622, 32720, 32721 | Isle of Thunder dailies / intro | daily-hub scripts (assignment choice) |
 
+Lower zones (checked 2026-12-11 with `wowhead_quests.py`, 148 quests): live with a Wowhead giver we have = 14018 (linked, pass 12); area-pushed kill quests 26105 / 26124 / 25542 / 25543 now offered by their hand-in NPC (pass 13). The rest are breadcrumbs / auto-pushed (13921, 27636, 28064, 28143, ZG portal 26552 / 26554, Signal the Attack 27498 / 27499 item) or placeholders.
+
 ## Cut by Blizzard (ignore)
 Wowhead: "no longer available within the game". Not worth fixing. The audit still lists them as broken.
 

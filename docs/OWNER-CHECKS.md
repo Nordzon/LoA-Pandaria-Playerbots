@@ -16,7 +16,7 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
-## BX. New 2026-12-11 morning - quest passes 11-12: simple scripts + approximations (optional)
+## BX. New 2026-12-11 morning - quest passes 11-13: simple scripts + approximations (optional)
 "APPROX" = a simpler stand-in for a scripted scene we do not have; the goal, NPCs and reward are the real ones.
 1. **26971 The Binding (Deepholm):** accept it from Earthcaller Torunscar; High Priestess Lorthuna appears ~27 yd south. Kill her.
    If she does not show up: abandon + accept again (she despawns 2 min after a fight).
@@ -37,7 +37,9 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 16. **29726 SI:7 Report: Hostile Natives (Jade Forest, pass 12):** talking to Little Lu gives the Suspicious Jade Statue step.
 17. **29898 Sacred Waters (Jade Forest, pass 12):** walk down to the pool at the bottom of the Den of Sorrow (where the green Emerald Fenflies hover); all four waters count.
 18. **14018 He Who Would Be Forgiven (Ashenvale, Alliance, pass 12):** Pelturas Whitemoon now offers it; hand in to Avrus Illwhisper.
-19. Not changed, the audit was wrong: 10565 Stones of Vekh'nir (the crystal changes itself at the circle) and 12516 Too Much of a
+19. **Area-pushed kill quests (pass 13):** the hand-in NPC now offers them too: Claim Korthun's End (Jorlan Trueblade) / Secure Seabrush
+    (Blood Guard Toldrek) in the Abyssal Depths; Circle the Wagons... er, Boats (Jinky Twizzlefixxit / Razzeric) in Thousand Needles.
+20. Not changed, the audit was wrong: 10565 Stones of Vekh'nir (the crystal changes itself at the circle) and 12516 Too Much of a
     Good Thing (throw the Mojo at the Prophet of Sseratus; he turns into the Muddled Prophet). Say if either does not work.
 > Result:
 
