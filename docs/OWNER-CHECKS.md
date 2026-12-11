@@ -18,6 +18,17 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BZ. New 2026-12-11 night - Mender Vow: a healer follower (start Wow-64-all.exe, client patch installed 22:40)
+1. On a DPS character (level 20+), companion > **Vows** > Mechanic tab > **Mender** > Swear: a small faerie dragon called Mender
+   follows a little behind you; your maximum health is 25% lower (the Vow buff shows Mender with a Greater Heal icon).
+2. Pull a pack: it puts **Shadow Word: Pain** on the attackers (up to 3), casts **Holy Smite**, and never runs into melee.
+3. Let your health drop under 60%: it casts **Greater Heal** (2.5 s) on you (35% of your health). It also heals your group,
+   pets, the Bodyguard and itself. Out of combat it tops you up under 85%.
+4. Its mana bar (100) runs low in long fights: it stops casting damage spells and saves the last 35 mana for a heal.
+5. Let it die: it stays dead; **Summon Mender** (in your spellbook, 8 s cast, 30% of your resource) brings it back.
+6. Tell me how it feels: too strong / too weak (heal size, damage, mana), and whether you'd like another look than the faerie dragon.
+> Result:
+
 ## BY. New 2026-12-11 evening - level up an alt + copy flight paths from the companion (m27, after the next rebuild)
 1. On a low alt (e.g. a new priest), right-click the companion > **Level up / catch up**: the first line shows the highest level on
    your account; below it "Raise to level 5, 10, ... " up to that level (and the level itself if it isn't a multiple of 5).

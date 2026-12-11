@@ -492,15 +492,17 @@ namespace
         void OnUpdate(Player* player, uint32 diff) override
         {
             Remind(player);
-            // Bodyguard Vow: keep its follower (or dismiss it once the Vow is gone); throttled to once a second inside.
+            // Bodyguard / Mender Vows: keep their follower (or dismiss it once the Vow is gone); throttled to once a second inside.
             {
-                bool bodyguard = false;
+                bool bodyguard = false, mender = false;
                 {
                     std::lock_guard<std::mutex> l(g_lock);
                     auto it = g_applied.find(Key(player));
                     bodyguard = it != g_applied.end() && it->second.mech.count("bodyguard") > 0;
+                    mender = it != g_applied.end() && it->second.mech.count("mender") > 0;
                 }
                 Arpg::Character::BodyguardTick(player, bodyguard);
+                Arpg::Character::MenderTick(player, mender);
             }
             if (g_damageVows.load())
             {

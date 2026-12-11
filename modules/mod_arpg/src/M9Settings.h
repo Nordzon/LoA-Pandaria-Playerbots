@@ -162,6 +162,28 @@ namespace Arpg
         int vowBodyguardEnergyPerSec = 10;        // BodyguardEnergyPerSec
         uint32_t vowBodyguardRespawnMs = 0;       // BodyguardRespawnMs (back by itself after dying; 0 = only Summon Bodyguard, owner 2026-12-07)
         int vowBodyguardSummonCostPct = 30;       // BodyguardSummonCostPct (Summon Bodyguard costs this % of the main resource)
+        // Mender Vow (owner 2026-12-11): a ranged healer follower (bolt, one DoT, one big heal) on its own mana, Arpg.Vow.Mender*
+        uint32_t vowMenderEntry = 1000012;        // MenderEntry (creature)
+        int vowMenderHealthPct = 60;              // MenderHealthPct (% of the owner's maximum health)
+        int vowMenderArmorPct = 100;              // MenderArmorPct (% of a normal creature's armor at that level)
+        float vowMenderRange = 28.0f;             // MenderRange (it fights from this far away; max 28, the DoT reaches 30)
+        int vowMenderManaMax = 100;               // MenderManaMax
+        int vowMenderManaPerSec = 3;              // MenderManaPerSec (in combat)
+        int vowMenderManaPerSecOoc = 10;          // MenderManaPerSecOoc (out of combat)
+        uint32_t vowMenderBoltSpell = 20695;      // MenderBoltSpell (Holy Smite, 1.5 s cast)
+        int vowMenderBoltCost = 10;               // MenderBoltCost (mana)
+        int vowMenderBoltPct = 100;               // MenderBoltPct (% of a normal creature's melee hit at the owner's level)
+        uint32_t vowMenderDotSpell = 27605;       // MenderDotSpell (Shadow Word: Pain, 18 s, a tick every 3 s)
+        int vowMenderDotCost = 15;                // MenderDotCost
+        int vowMenderDotTickPct = 40;             // MenderDotTickPct (% of that melee hit per tick)
+        int vowMenderDotTargets = 3;              // MenderDotTargets (enemies it keeps the DoT on)
+        uint32_t vowMenderHealSpell = 29564;      // MenderHealSpell (Greater Heal, 2.5 s cast)
+        int vowMenderHealCost = 35;               // MenderHealCost
+        int vowMenderHealPct = 35;                // MenderHealPct (% of the target's maximum health)
+        int vowMenderHealBelowPct = 60;           // MenderHealBelowPct (in combat: heals someone under this % health)
+        int vowMenderHealOocBelowPct = 85;        // MenderHealOocBelowPct (out of combat)
+        uint32_t vowMenderRespawnMs = 0;          // MenderRespawnMs (0 = only Summon Mender brings it back)
+        int vowMenderSummonCostPct = 30;          // MenderSummonCostPct
         int32_t vowBloodMagicPct = 50;      // Arpg.Vow.BloodMagicPct (share of a mana cost paid with health)
         int32_t vowBloodMagicHealth = 2;    // Arpg.Vow.BloodMagicHealthPerMana
         uint32_t vowFesterChance = 15;      // Arpg.Vow.FesterChance (percent per tick)
@@ -483,6 +505,27 @@ namespace Arpg
             vowBodyguardEnergyPerSec = std::clamp(f.GetInt("Arpg.Vow.BodyguardEnergyPerSec", 10), 0, 100);
             vowBodyguardRespawnMs = uint32_t(std::clamp(f.GetInt("Arpg.Vow.BodyguardRespawnMs", 0), 0, 3600000));
             vowBodyguardSummonCostPct = std::clamp(f.GetInt("Arpg.Vow.BodyguardSummonCostPct", 30), 0, 100);
+            vowMenderEntry = uint32_t(std::max(0, f.GetInt("Arpg.Vow.MenderEntry", 1000012)));
+            vowMenderHealthPct = std::clamp(f.GetInt("Arpg.Vow.MenderHealthPct", 60), 1, 1000);
+            vowMenderArmorPct = std::clamp(f.GetInt("Arpg.Vow.MenderArmorPct", 100), 0, 2000);
+            vowMenderRange = std::clamp(f.GetFloat("Arpg.Vow.MenderRange", 28.0f), 5.0f, 28.0f);
+            vowMenderManaMax = std::clamp(f.GetInt("Arpg.Vow.MenderManaMax", 100), 1, 100000);
+            vowMenderManaPerSec = std::clamp(f.GetInt("Arpg.Vow.MenderManaPerSec", 3), 0, 100000);
+            vowMenderManaPerSecOoc = std::clamp(f.GetInt("Arpg.Vow.MenderManaPerSecOoc", 10), 0, 100000);
+            vowMenderBoltSpell = uint32_t(std::max(0, f.GetInt("Arpg.Vow.MenderBoltSpell", 20695)));
+            vowMenderBoltCost = std::clamp(f.GetInt("Arpg.Vow.MenderBoltCost", 10), 0, 100000);
+            vowMenderBoltPct = std::clamp(f.GetInt("Arpg.Vow.MenderBoltPct", 100), 0, 5000);
+            vowMenderDotSpell = uint32_t(std::max(0, f.GetInt("Arpg.Vow.MenderDotSpell", 27605)));
+            vowMenderDotCost = std::clamp(f.GetInt("Arpg.Vow.MenderDotCost", 15), 0, 100000);
+            vowMenderDotTickPct = std::clamp(f.GetInt("Arpg.Vow.MenderDotTickPct", 40), 0, 5000);
+            vowMenderDotTargets = std::clamp(f.GetInt("Arpg.Vow.MenderDotTargets", 3), 0, 10);
+            vowMenderHealSpell = uint32_t(std::max(0, f.GetInt("Arpg.Vow.MenderHealSpell", 29564)));
+            vowMenderHealCost = std::clamp(f.GetInt("Arpg.Vow.MenderHealCost", 35), 0, 100000);
+            vowMenderHealPct = std::clamp(f.GetInt("Arpg.Vow.MenderHealPct", 35), 0, 100);
+            vowMenderHealBelowPct = std::clamp(f.GetInt("Arpg.Vow.MenderHealBelowPct", 60), 0, 100);
+            vowMenderHealOocBelowPct = std::clamp(f.GetInt("Arpg.Vow.MenderHealOocBelowPct", 85), 0, 100);
+            vowMenderRespawnMs = uint32_t(std::clamp(f.GetInt("Arpg.Vow.MenderRespawnMs", 0), 0, 3600000));
+            vowMenderSummonCostPct = std::clamp(f.GetInt("Arpg.Vow.MenderSummonCostPct", 30), 0, 100);
             vowBloodMagicPct = std::clamp(f.GetInt("Arpg.Vow.BloodMagicPct", 50), 0, 100);
             vowBloodMagicHealth = std::clamp(f.GetInt("Arpg.Vow.BloodMagicHealthPerMana", 2), 0, 20);
             vowContagionPct = std::clamp(f.GetInt("Arpg.Vow.ContagionPct", 20), 0, 200);

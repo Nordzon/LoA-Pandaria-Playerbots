@@ -7,4 +7,5 @@
 - [x] 5 Slice 2: ten mechanic Vows + Blood Magic (core hooks IgnoreBehind, PowerGain, RuneRegenRate, SpellPowerCost; Spellstride
       per-class helper spells 910151-910161; kill Vows in OnDamage; Purifier in the keep-alive tick; 77-vows checks)
 - [x] 6 Slice 3: Vow window (ArpgUI Vows.lua, ARPGV lines, player .vow data / swear, GM .arpg vow data); gossip pages kept as fallback
+- [x] 6b Mender Vow (44, owner 2026-12-11): healer follower, shared follower code, 77-vows checks, client patch for 910147/910148
 - [ ] 7 Full run, docs (VOWS.md, add-vow skill), OWNER-CHECKS, archive with m17-vows

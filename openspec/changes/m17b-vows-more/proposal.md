@@ -40,6 +40,11 @@ Plus **Blood Magic** (42, mana): spells cost half the mana | the other half is p
 Plus **Bodyguard** (43, mechanic, owner 2026-12-06 "something for the healers"): a Voidwalker-like follower (our creature
 1000011, AI npc_arpg_bodyguard, any class next to its own pet) at the character's level, health = 100% of the owner's, taunts
 (Suffering) an enemy on the owner / group / pets every 8 s, Torment for 40 energy | -25% maximum health. Arpg.Vow.Bodyguard*.
+Plus **Mender** (44, mechanic, owner 2026-12-11 "a healer pet for DPS that need help with content, mana constrained like an imp"):
+a ranged healer follower (our creature 1000012, a Faerie Dragon copy, AI npc_arpg_mender) at the character's level, health 60% of
+the owner's; Greater Heal (35% of the target's health) on the lowest of owner / group / pets under 60% (85% out of combat), Shadow
+Word: Pain on up to 3 enemies, Holy Smite; 100 mana, 3/s in combat, never spends the last heal's mana on damage | -25% maximum
+health, Summon Mender (910148) after a death. Shares the Bodyguard's summon / follow code. Arpg.Vow.Mender*.
 (First idea "out of mana, pay with health" is impossible: the client itself refuses a cast without enough mana.)
 Spellstride: "cast while moving" (aura 330) only affects spells of the aura spell's own class family, so each class gets a
 helper buff (910150 + class id) with that family and an all-ones class mask; the Vow buff carries the price.

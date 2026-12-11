@@ -3,6 +3,7 @@
 #include "Items/Binding.h"
 #include "Character/AccountProfessions.h"
 #include "Character/AltCatchUp.h"
+#include "Character/Bodyguard.h"
 #include "Loot/Workbench.h"
 #include "Loot/Exotic.h"
 #include "Loot/ItemLocks.h"
@@ -262,6 +263,8 @@ public:
             { "setskill", &HandleTestSetSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "ahpreview", &HandleTestAhPreview, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "heal",     &HandleTestHeal,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "hurt",     &HandleTestHurt,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "follower", &HandleTestFollower, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "aura",     &HandleTestAura,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "step",     &HandleTestStep,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "gather",   &HandleTestGather,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -2539,6 +2542,36 @@ public:
         }
         int32 gain = healer->DealHeal(p, uint32(std::strtoul(t[1].c_str(), nullptr, 10)));
         handler->PSendSysMessage("ok healed=%d health=%u/%u", gain, p->GetHealth(), p->GetMaxHealth());
+        return true;
+    }
+
+    // .arpg test hurt <char> <pct>   sets the character's health to pct % (at least 1) without a fight (Mender tests)
+    static bool HandleTestHurt(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test hurt <char> <pct>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld() || !p->IsAlive())
+            return Fail(handler, "character not online or dead");
+        uint32 const pct = std::min<uint32>(100, uint32(std::strtoul(t[1].c_str(), nullptr, 10)));
+        p->SetHealth(std::max<uint32>(1, uint32(uint64(p->GetMaxHealth()) * pct / 100u)));
+        handler->PSendSysMessage("ok hurt health=%u/%u", p->GetHealth(), p->GetMaxHealth());
+        return true;
+    }
+
+    // .arpg test follower <char> bodyguard|mender [mana <n>]   the Vow follower's state (the Mender's mana set first)
+    static bool HandleTestFollower(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if ((t.size() != 2 && t.size() != 4) || !IsNameLike(t[0]) || (t[1] != "bodyguard" && t[1] != "mender") ||
+            (t.size() == 4 && t[2] != "mana"))
+            return Fail(handler, "usage: .arpg test follower <char> bodyguard|mender [mana <n>]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        int const mana = t.size() == 4 ? std::atoi(t[3].c_str()) : -1;
+        handler->PSendSysMessage("ok follower %s %s", t[1].c_str(), Arpg::Character::DescribeFollower(p, t[1], mana).c_str());
         return true;
     }
 

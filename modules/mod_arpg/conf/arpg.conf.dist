@@ -888,6 +888,34 @@ Arpg.Vow.BodyguardEnergyPerSec = 10
 #    an 8 s cast) costing SummonCostPct % of the main resource. RespawnMs > 0 = back by itself after that long.
 Arpg.Vow.BodyguardRespawnMs = 0
 Arpg.Vow.BodyguardSummonCostPct = 30
+#    Mender Vow (owner 2026-12-11): a ranged healer follower at the owner's level for players who need help with content.
+#    Health = HealthPct % of the owner's maximum health, armor = ArmorPct % of a normal creature. It never melees: it stays
+#    about Range yards from its target and lives on its own mana (ManaMax, ManaPerSec in combat, ManaPerSecOoc out of it).
+#    Bolt (BoltSpell, BoltPct % of a normal creature's melee hit at that level, BoltCost mana), one DoT (DotSpell, DotTickPct %
+#    per tick, DotCost, kept on up to DotTargets enemies) and a big heal (HealSpell, HealPct % of the target's maximum health,
+#    HealCost) on the lowest of the owner, the group and their pets under HealBelowPct % (HealOocBelowPct % out of combat).
+#    It never spends the last HealCost mana on damage. After a death only Summon Mender (910148) brings it back (RespawnMs 0).
+Arpg.Vow.MenderEntry = 1000012
+Arpg.Vow.MenderHealthPct = 60
+Arpg.Vow.MenderArmorPct = 100
+Arpg.Vow.MenderRange = 28
+Arpg.Vow.MenderManaMax = 100
+Arpg.Vow.MenderManaPerSec = 3
+Arpg.Vow.MenderManaPerSecOoc = 10
+Arpg.Vow.MenderBoltSpell = 20695
+Arpg.Vow.MenderBoltCost = 10
+Arpg.Vow.MenderBoltPct = 100
+Arpg.Vow.MenderDotSpell = 27605
+Arpg.Vow.MenderDotCost = 15
+Arpg.Vow.MenderDotTickPct = 40
+Arpg.Vow.MenderDotTargets = 3
+Arpg.Vow.MenderHealSpell = 29564
+Arpg.Vow.MenderHealCost = 35
+Arpg.Vow.MenderHealPct = 35
+Arpg.Vow.MenderHealBelowPct = 60
+Arpg.Vow.MenderHealOocBelowPct = 85
+Arpg.Vow.MenderRespawnMs = 0
+Arpg.Vow.MenderSummonCostPct = 30
 Arpg.Vow.BloodMagicPct = 50
 Arpg.Vow.BloodMagicHealthPerMana = 2
 Arpg.Loot.MaterialMultMin = 2

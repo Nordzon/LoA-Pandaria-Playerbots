@@ -54,6 +54,8 @@ numbers in `arpg.conf` (`Arpg.Vow.*`).
 | 39 | **Chain Reaction** | a kill sends the overkill + 20% of the killing blow to the nearest enemy within 10 yd | -10% damage to elites and bosses | single-target specs in packs |
 | 40 | **Charger** | skill Charge for any class | -10% maximum health | no gap closer |
 | 41 | **Purifier** | every 8 s one harmful magic / curse / poison / disease on you is removed | -10% healing received | no self-dispel |
+| 43 | **Bodyguard** | a Voidwalker-like follower at your level: taunts what attacks you / your group, Torment on energy | -25% maximum health; Summon Bodyguard (8 s, 30% resource) after it dies | no tank |
+| 44 | **Mender** | a ranged healer follower at your level: Greater Heal on the lowest of you / group / pets, Shadow Word: Pain + Holy Smite, its own small mana pool (keeps a heal in reserve) | -25% maximum health; Summon Mender (8 s, 30% resource) after it dies | no healer (DPS in hard content) |
 
 ### Healer Vows
 | # | Vow | Boon | Price | Icon |

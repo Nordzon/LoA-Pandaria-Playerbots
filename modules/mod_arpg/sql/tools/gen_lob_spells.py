@@ -223,6 +223,12 @@ emit(910146, 'Summon Bodyguard', 'Calls your Bodyguard back after it died. Bodyg
      {17: CAST_8S, 19: 1, 23: misc_of(697)[23], 25: SHADOW}, [(EFFECT_DUMMY, 0, 0, 0, TARGET_UNIT_CASTER)],
      'Summon Bodyguard (m17 Bodyguard Vow)', interrupts=90)
 
+# Summon Mender 910148 (m17 Mender Vow, owner 2026-12-11): the same 8 s cast for the healer follower
+# (spell_arpg_mender_summon). Icon of Greater Heal.
+emit(910148, 'Summon Mender', 'Calls your Mender back after it died. Mender Vow.', '',
+     {17: CAST_8S, 19: 1, 23: misc_of(2060)[23], 25: HOLY}, [(EFFECT_DUMMY, 0, 0, 0, TARGET_UNIT_CASTER)],
+     'Summon Mender (m17 Mender Vow)', interrupts=90)
+
 # Siphon Ray 910182: thrown from each enemy Demonic Siphon hits to the warlock, fixed flight SIPHON_RAY_S. Owner picked the
 # look in game 2026-12-05: Soul Siphon (43591) from 6 candidates (910180-910185; the others are deleted below).
 SIPHON_RAY_S = 0.8

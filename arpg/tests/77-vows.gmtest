@@ -509,6 +509,57 @@
 > .arpg test events Arpgtest
 ? bodyguard dismissed
 
+# --- Mender (44, owner 2026-12-11): a ranged healer follower (Holy Smite, Shadow Word: Pain, Greater Heal) on its own
+# mana; price -25% maximum health. It heals the owner, keeps a heal's mana in reserve, DoTs and bolts what fights us.
+> .arpg test setup Arpgtest 20 mulgore-quiet
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg vow set Arpgtest 1 44 force
+? ok Arpgtest slot=1 vow=44 name=Mender
+> .arpg test events Arpgtest
+* mender summoned level=20 hp=[1-9]\d*
+> .arpg vow info Arpgtest
+? auras=910147:-25
+? taught=910148
+> .arpg test follower Arpgtest mender mana 100
+? ok follower mender summoned=1 alive=1 level=20 hp=\d+/\d+ power=100/100
+# A hurt owner gets the big heal.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test hurt Arpgtest 30
+? ok hurt
+> .arpg test events Arpgtest
+* mender heal who=Arpgtest pct=\d+ amount=[1-9]\d* mana=\d+
+# No mana, no heal (mana comes back slowly).
+~ 3000
+> .arpg test follower Arpgtest mender mana 0
+? power=0/100
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test hurt Arpgtest 30
+? ok hurt
+~ 1500
+> .arpg test events Arpgtest
+! mender heal who=Arpgtest
+# In a fight: the DoT, then bolts.
+> .arpg test hurt Arpgtest 100
+? ok hurt
+> .arpg test follower Arpgtest mender mana 100
+? power=100/100
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 2 aggro
+? spawned=2
+> .arpg test events Arpgtest
+* mender dot entry=49871 tick=[1-9]\d*
+> .arpg test events Arpgtest
+* mender bolt dmg=[1-9]\d*
+> .arpg vow set Arpgtest 1 0 force
+? ok Arpgtest slot=1 vow=0 name=none
+> .arpg test events Arpgtest
+* mender dismissed
+
 # Superuniques back to normal for the test characters.
 > .arpg config set Arpg.Superunique.TestNoSpawn 0
 ? ok

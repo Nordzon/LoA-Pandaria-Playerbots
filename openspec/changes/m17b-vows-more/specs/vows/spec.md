@@ -65,3 +65,21 @@ reason when not allowed, Swear / Give up); the gossip pages SHALL remain as a fa
 #### Scenario: Rogue opens the window
 - WHEN a Rogue picks "Vows" at the companion
 - THEN the window opens, the Mana tab shows Ascetic greyed with "needs a spec that uses mana", and Swear is disabled for it
+
+### Requirement: Mender Vow
+The Mender Vow (44) SHALL keep a healer follower at the character's level that heals the lowest of the character, the group and
+their pets under Arpg.Vow.MenderHealBelowPct (out of combat Arpg.Vow.MenderHealOocBelowPct) with a big heal, keeps one DoT on
+up to Arpg.Vow.MenderDotTargets enemies fighting them and bolts the target from range, all paid from its own mana; damage SHALL
+never spend the mana of the next heal. Price: -25% maximum health; after a death only Summon Mender brings it back.
+
+#### Scenario: hurt owner
+- WHEN a character with the Mender drops to 30% health
+- THEN the Mender casts its heal on the character
+
+#### Scenario: no mana
+- WHEN the Mender's mana is below the heal's cost
+- THEN it does not heal
+
+#### Scenario: fight
+- WHEN a pack attacks the character
+- THEN the Mender puts its DoT on an attacker and then bolts it
