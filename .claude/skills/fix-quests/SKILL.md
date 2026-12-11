@@ -42,7 +42,7 @@ see QUEST-BACKLOG "Not offered but live".
 | "use item X near NPC Y" (item spell has only a script effect) | `arpg_quest_spell_near_credit` row + re-bind `spell_arpg_quest_credit` from both tables | new SQL file |
 | "talk to NPC and pick an action" but no gossip menu | custom menu (ids 9102xx), SmartAI 62 GOSSIP_SELECT -> 33 credit, linked 72 close | new SQL file (pattern: pass 2, Ruthers) |
 | objective object missing | spawn object (generator `OBJECTS`, or a hand row in our gameobject guid range) | |
-| needs a real script (vehicle, event, phasing, duels) | **park it**: row in `docs/QUEST-BACKLOG.md` | |
+| needs a real script (vehicle, event, phasing, duels) | in a timed run: tier 2 (section 2b) once the cheap fixes are gone; else **park it** in `docs/QUEST-BACKLOG.md` | |
 
 Pin spawns: z from `.arpg test height <map> <x> <y>` on the running server (terrain under the pin); hand spawns use creature guids 9200100-199.
 Look up facts, don't guess: Wowhead (`wowhead_spawns.py` fetches + caches pins; quest/NPC page via the web-fetch agent),
@@ -53,6 +53,30 @@ script logic (`tcpp_ref.py`). Skip anything you would have to invent.
 listed there unless its "Next step" can now be done. Anything you park in this pass (needs a script, a new system, research)
 gets a row there: quest id, title, what is missing, why it is hard, the concrete next step. Group quests sharing one system
 (e.g. Sunsong farm). The owner tackles these later as their own changes.
+
+## 2b. Use all of the allotted time (owner rule, 2026-12-11)
+When the owner gives a time window ("until 8:30"), **all of it goes to fixing quests**. Running out of cheap fixes early is
+not a reason to stop. Work down these tiers and only move to the next one when the current one is empty for the zones in scope:
+1. **Tier 1: data fixes** from the table above (spawns, links, credit rows, gossip/hello credit, quest-log completion).
+2. **Tier 2: simple scripts** for parked quests (`QUEST-BACKLOG`, cheapest first). SmartAI first, since it needs no build:
+   - summon the missing NPC or wave when the player talks to someone or clicks something (action 12 SUMMON_CREATURE)
+   - short escorts as SmartAI waypoints, or credit on arrival with an area or pass credit
+   - an event chain as a few timed SmartAI steps: say, summon, credit
+   - an item a script should hand out: gossip option -> action 56 ADD_ITEM, gated by a QUEST_TAKEN condition
+
+   Use small generic C++ in `mod_arpg` only when SmartAI can't do it. Build it so it's reusable (a new `arpg_quest_*`
+   table, not one function per quest) and give it a unit test or gmtest.
+3. **Tier 3: approximate from online data.** When the real script is too big (vehicles, phasing, multi-stage events),
+   read what the quest asks of the player: Wowhead quest page and comments via the web-fetch agent, the TrinityCore C++
+   via `tcpp_ref.py`, TDB SmartAI rows. Then build a simpler version with the same goal, same NPCs and same reward,
+   e.g. "kill N on foot" instead of a vehicle, "walk to X" instead of a flight scene, a summoned boss instead of a scripted
+   battle. Mark each one `APPROX:` in its SQL comment, and list it in OWNER-CHECKS as an approximation with how it differs
+   from the real quest.
+
+Pacing: take the cheapest quest first in each tier, keep the check-in crons running until the end, and start the last batch
+early enough that its full green run, commit, push and report land before the deadline (allow about one full run plus
+15 min). Stop only when the deadline is that close, or when every in-scope quest is fixed or truly blocked; for a blocked
+one, its backlog row says why.
 
 ## 3. Fix
 - **Spawns + links:** extend the dicts in `gen_pandaria_quest_givers.py` (`entry: ('<quest> <title> giver/ender <name>', max spawns)`),
@@ -89,5 +113,6 @@ gets a row there: quest id, title, what is missing, why it is hard, the concrete
    PROGRESS **Now** + one Log line `quest pass: broken A->B, not offered C->D, <what>`; CODEMAP if a tool/file is new.
 3. Commit after the green run: `q4-pandaria-quests: <what, plain words>` + body (quests fixed, tests: "N GM files pass, M unit tests")
    + `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; `git push origin arpg`. Never commit TDB/Wowhead caches.
-4. Unattended: next batch if time/credits allow, else delete own check-in crons (keep the wrap-up) and stop.
+4. Unattended: start the next batch, moving down the tiers in 2b. Stop only near the deadline (2b "Pacing"), or when credits
+   run out. Then delete your own check-in crons, keep the wrap-up, and stop.
 5. Report to the owner: before/after numbers, what is live, what to try in game, what was added to the backlog + questions.
