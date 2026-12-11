@@ -1,0 +1,25 @@
+# m28-fast-crafting (owner 2026-12-11): profession spells that make items cast in Arpg.Craft.CastMs (50 ms) instead of
+# 1-5 s; other spells keep their cast time. Checked through the same cast-time hook chain Spell::prepare uses.
+> .arpg test setup Arpgtest 20 mulgore-quiet
+? ok
+> .arpg config set Arpg.Craft.CastMs 50
+? ok
+# Smelt Copper (Mining, 1.5 s), Linen Bandage (First Aid, 1 s), Enchant Bracer - Minor Health (Enchanting, 5 s)
+> .arpg test casttime Arpgtest 2657
+? ok casttime spell=2657 base=1500 final=50\b
+> .arpg test casttime Arpgtest 3275
+? ok casttime spell=3275 base=1000 final=50\b
+> .arpg test casttime Arpgtest 7418
+? ok casttime spell=7418 base=[1-9]\d* final=50\b
+# Not professions: Frostbolt and Hearthstone keep theirs.
+> .arpg test casttime Arpgtest 116
+? ok casttime spell=116 base=(\d+) final=\1\b
+> .arpg test casttime Arpgtest 8690
+? ok casttime spell=8690 base=(\d+) final=\1\b
+# -1 = normal crafting times again.
+> .arpg config set Arpg.Craft.CastMs -1
+? ok
+> .arpg test casttime Arpgtest 2657
+? ok casttime spell=2657 base=1500 final=1500\b
+> .arpg config set Arpg.Craft.CastMs 50
+? ok

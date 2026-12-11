@@ -373,6 +373,11 @@ Arpg.AltCatchUp.Enable = 1
 Arpg.AltCatchUp.Step = 5
 Arpg.AltCatchUp.CopyTaxi = 1
 
+#    m28 fast crafting (owner 2026-12-11): profession spells that make or change items (smelting, bandages, cooking,
+#    crafting, enchanting, prospecting, milling, disenchanting) cast in this many milliseconds. -1 = their normal time.
+#    Prospecting / milling / disenchanting keep their client-side global cooldown (1-1.5 s).
+Arpg.Craft.CastMs = 50
+
 # --- Sunsong Ranch farm (change q5-sunsong-farm, owner 2026-12-09) ------------------------------------------------
 #    Each character farms their own plots at Sunsong Ranch (Valley of the Four Winds). A planted crop is grown after
 #    GrowMinutes; then it is a problem to fix (ProblemChancePct: parched, infested, wiggling, alluring, smothered, wild,
@@ -893,8 +898,10 @@ Arpg.Vow.BodyguardSummonCostPct = 30
 #    about Range yards from its target and lives on its own mana (ManaMax, ManaPerSec in combat, ManaPerSecOoc out of it).
 #    Bolt (BoltSpell, BoltPct % of a normal creature's melee hit at that level, BoltCost mana), one DoT (DotSpell, DotTickPct %
 #    per tick, DotCost, kept on up to DotTargets enemies) and a big heal (HealSpell, HealPct % of the target's maximum health,
-#    HealCost) on the lowest of the owner, the group and their pets under HealBelowPct % (HealOocBelowPct % out of combat).
-#    It never spends the last HealCost mana on damage. After a death only Summon Mender (910148) brings it back (RespawnMs 0).
+#    HealCost) on the lowest of the owner, the group and their pets under HealBelowPct % (HealOocBelowPct % out of combat),
+#    and early a heal over time (HotSpell, HotTickPct % of the target's maximum health per tick, HotCost) on the lowest under
+#    HotBelowPct % that has none. Owner 2026-12-11 "mostly a healer": damage spells only while DamageReserve mana stays left.
+#    After a death only Summon Mender (910148) brings it back (RespawnMs 0).
 Arpg.Vow.MenderEntry = 1000012
 Arpg.Vow.MenderHealthPct = 60
 Arpg.Vow.MenderArmorPct = 100
@@ -913,7 +920,12 @@ Arpg.Vow.MenderHealSpell = 29564
 Arpg.Vow.MenderHealCost = 35
 Arpg.Vow.MenderHealPct = 35
 Arpg.Vow.MenderHealBelowPct = 60
-Arpg.Vow.MenderHealOocBelowPct = 85
+Arpg.Vow.MenderHealOocBelowPct = 60
+Arpg.Vow.MenderHotSpell = 11640
+Arpg.Vow.MenderHotCost = 15
+Arpg.Vow.MenderHotTickPct = 4
+Arpg.Vow.MenderHotBelowPct = 85
+Arpg.Vow.MenderDamageReserve = 70
 Arpg.Vow.MenderRespawnMs = 0
 Arpg.Vow.MenderSummonCostPct = 30
 Arpg.Vow.BloodMagicPct = 50

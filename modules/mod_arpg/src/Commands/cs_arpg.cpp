@@ -264,6 +264,7 @@ public:
             { "ahpreview", &HandleTestAhPreview, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "heal",     &HandleTestHeal,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "hurt",     &HandleTestHurt,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "casttime", &HandleTestCastTime, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "follower", &HandleTestFollower, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "aura",     &HandleTestAura,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "step",     &HandleTestStep,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -2557,6 +2558,24 @@ public:
         uint32 const pct = std::min<uint32>(100, uint32(std::strtoul(t[1].c_str(), nullptr, 10)));
         p->SetHealth(std::max<uint32>(1, uint32(uint64(p->GetMaxHealth()) * pct / 100u)));
         handler->PSendSysMessage("ok hurt health=%u/%u", p->GetHealth(), p->GetMaxHealth());
+        return true;
+    }
+
+    // .arpg test casttime <char> <spell>   (m28) the spell's cast time for the character through every ARPG cast-time hook
+    static bool HandleTestCastTime(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test casttime <char> <spell>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        uint32 const spell = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
+        int32 base = -1;
+        int32 const ct = Arpg::Character::CraftTestCastTime(p, spell, base);
+        if (base < 0)
+            return Fail(handler, "unknown spell");
+        handler->PSendSysMessage("ok casttime spell=%u base=%d final=%d", spell, base, ct);
         return true;
     }
 

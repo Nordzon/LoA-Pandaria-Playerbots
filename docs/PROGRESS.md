@@ -4,6 +4,7 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-11 23:45) m28-fast-crafting LIVE + committed; Mender gets Renew:** profession item spells (smelting, crafting, cooking, first aid, enchanting, prospect/mill/DE) cast in `Arpg.Craft.CastMs` 50 ms (prospect/mill/DE keep their client GCD); GM 92 ALL OK 23:42. Mender: Renew (15 mana, 4%/tick) on anyone under 85% without it, damage only while 70 mana stays left; 77-vows ALL OK 23:27 (reminder check now retries). **Next:** owner checks CA (Create All at 50 ms; 100 if the client stumbles) and BZ; then archive m28. **Blockers:** none.
 - **NOW (2026-12-11 22:40) Mender Vow (44) LIVE + committed (m17b task 6b):** ranged healer follower (Faerie Dragon copy 1000012, npc_arpg_mender): Greater Heal 35% on the lowest of owner / group / pets under 60% (85% OOC), Shadow Word: Pain on up to 3, Holy Smite from 28 yd; own 100 mana, keeps a heal in reserve; -25% max health, Summon Mender 910148 after death. Bodyguard + Mender share one follower code path. Client patch installed 22:40. Restart + 77-vows ALL OK 22:39. **Next:** owner check BZ (feel / numbers / look), then BY; archive m17/m17b after their checks. **Blockers:** none.
 - **NOW (2026-12-11 19:45) m27-alt-catchup LIVE + committed:** companion "Level up / catch up": raise an alt in 5-level steps up to the account's highest level, copy flight paths from an account mate (`Name (Class) Level XX`); also fixed Vow slot 2 opening the Bags page (shared gossip id). Full run ALL OK 19:41. **Next:** owner check BY, then merge the spec delta (character) and archive m27.
 - **NOW (2026-12-11 08:30) quest tracking moved out of openspec (owner):** quest checks -> `docs/OWNER-CHECKS-QUESTS.md` (optional); quest passes need no change folder and stay out of the master spec, tracked in `docs/QUEST-FIXES.md` (rules, credit tools, pass log); q2/q3/q4/q6 archived without merging deltas; fix-quests skill + CLAUDE.md updated. **Next:** owner checks BV/BT in OWNER-CHECKS, then archive m24 / m24b.
@@ -220,6 +221,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-11 23:45 m28-fast-crafting: profession crafts cast in 50 ms (`Arpg.Craft.CastMs`, `.arpg test casttime`, GM 92); Mender Renew + 70-mana damage reserve (77 green).
 - 2026-12-11 22:40 Mender Vow (44): healer follower (heal / DoT / bolt on own mana, Arpg.Vow.Mender*), follower code shared with Bodyguard, `.arpg test follower|hurt`; 77-vows ALL OK, client patch installed.
 - 2026-12-11 19:45 m27-alt-catchup: companion levels an alt to the account's level (steps of 5) + copies flight paths; Vow slot 2 / Bags id clash fixed; full run ALL OK 19:41, 4 new unit tests, gmtest 91.
 - 2026-12-11 08:30 quest fixes tracked outside openspec: OWNER-CHECKS-QUESTS.md, QUEST-FIXES.md (pass log); q2/q3/q4/q6 archived, deltas not merged.

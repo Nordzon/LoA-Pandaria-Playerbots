@@ -43,9 +43,9 @@
 ? ok
 > .arpg test events Arpgtest clear
 ? ok
-~ 5000
+# The companion may still be catching up after the teleport (2026-12-11: 997 yd away): retry instead of a fixed wait.
 > .arpg test events Arpgtest
-? vow reminder slot=1
+* vow reminder slot=1
 > .arpg config set Arpg.Vow.ReminderSeconds 60
 ? ok
 > .arpg test setup Arpgtest 19 mulgore-quiet
@@ -524,7 +524,17 @@
 ? taught=910148
 > .arpg test follower Arpgtest mender mana 100
 ? ok follower mender summoned=1 alive=1 level=20 hp=\d+/\d+ power=100/100
-# A hurt owner gets the big heal.
+# A little hurt: Renew early (heal over time).
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test hurt Arpgtest 75
+? ok hurt
+> .arpg test events Arpgtest
+* mender hot who=Arpgtest pct=\d+ tick=[1-9]\d* mana=\d+
+! mender heal who=Arpgtest
+# Badly hurt: the big heal.
+> .arpg test follower Arpgtest mender mana 100
+? power=100/100
 > .arpg test events Arpgtest clear
 ? ok
 > .arpg test hurt Arpgtest 30
@@ -553,6 +563,8 @@
 ? spawned=2
 > .arpg test events Arpgtest
 * mender dot entry=49871 tick=[1-9]\d*
+> .arpg test follower Arpgtest mender mana 100
+? power=
 > .arpg test events Arpgtest
 * mender bolt dmg=[1-9]\d*
 > .arpg vow set Arpgtest 1 0 force

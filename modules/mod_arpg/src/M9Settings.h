@@ -181,7 +181,12 @@ namespace Arpg
         int vowMenderHealCost = 35;               // MenderHealCost
         int vowMenderHealPct = 35;                // MenderHealPct (% of the target's maximum health)
         int vowMenderHealBelowPct = 60;           // MenderHealBelowPct (in combat: heals someone under this % health)
-        int vowMenderHealOocBelowPct = 85;        // MenderHealOocBelowPct (out of combat)
+        int vowMenderHealOocBelowPct = 60;        // MenderHealOocBelowPct (out of combat; Renew tops up above it)
+        uint32_t vowMenderHotSpell = 11640;       // MenderHotSpell (Renew, 15 s, a tick every 3 s)
+        int vowMenderHotCost = 15;                // MenderHotCost
+        int vowMenderHotTickPct = 4;              // MenderHotTickPct (% of the target's maximum health per tick)
+        int vowMenderHotBelowPct = 85;            // MenderHotBelowPct (Renew on someone under this % without it)
+        int vowMenderDamageReserve = 70;          // MenderDamageReserve (damage spells only while this much mana stays left)
         uint32_t vowMenderRespawnMs = 0;          // MenderRespawnMs (0 = only Summon Mender brings it back)
         int vowMenderSummonCostPct = 30;          // MenderSummonCostPct
         int32_t vowBloodMagicPct = 50;      // Arpg.Vow.BloodMagicPct (share of a mana cost paid with health)
@@ -292,6 +297,7 @@ namespace Arpg
         bool altCatchUp = true;              // Arpg.AltCatchUp.Enable (m27: companion raises an alt to the account's level)
         int altCatchUpStep = 5;              // Arpg.AltCatchUp.Step (level options in steps of this)
         bool altCatchUpTaxi = true;          // Arpg.AltCatchUp.CopyTaxi (m27: copy flight paths from an account mate)
+        int craftCastMs = 50;                // Arpg.Craft.CastMs (m28: profession crafts cast this fast; -1 = normal)
         // q5-sunsong-farm: the Sunsong Ranch farm (World/Farm, Core/Farm)
         bool farmEnabled = true;             // Arpg.Farm.Enable
         uint32_t farmArea = 6039;            // Arpg.Farm.Area (Sunsong Ranch)
@@ -523,7 +529,12 @@ namespace Arpg
             vowMenderHealCost = std::clamp(f.GetInt("Arpg.Vow.MenderHealCost", 35), 0, 100000);
             vowMenderHealPct = std::clamp(f.GetInt("Arpg.Vow.MenderHealPct", 35), 0, 100);
             vowMenderHealBelowPct = std::clamp(f.GetInt("Arpg.Vow.MenderHealBelowPct", 60), 0, 100);
-            vowMenderHealOocBelowPct = std::clamp(f.GetInt("Arpg.Vow.MenderHealOocBelowPct", 85), 0, 100);
+            vowMenderHealOocBelowPct = std::clamp(f.GetInt("Arpg.Vow.MenderHealOocBelowPct", 60), 0, 100);
+            vowMenderHotSpell = uint32_t(std::max(0, f.GetInt("Arpg.Vow.MenderHotSpell", 11640)));
+            vowMenderHotCost = std::clamp(f.GetInt("Arpg.Vow.MenderHotCost", 15), 0, 100000);
+            vowMenderHotTickPct = std::clamp(f.GetInt("Arpg.Vow.MenderHotTickPct", 4), 0, 100);
+            vowMenderHotBelowPct = std::clamp(f.GetInt("Arpg.Vow.MenderHotBelowPct", 85), 0, 100);
+            vowMenderDamageReserve = std::clamp(f.GetInt("Arpg.Vow.MenderDamageReserve", 70), 0, 100000);
             vowMenderRespawnMs = uint32_t(std::clamp(f.GetInt("Arpg.Vow.MenderRespawnMs", 0), 0, 3600000));
             vowMenderSummonCostPct = std::clamp(f.GetInt("Arpg.Vow.MenderSummonCostPct", 30), 0, 100);
             vowBloodMagicPct = std::clamp(f.GetInt("Arpg.Vow.BloodMagicPct", 50), 0, 100);
@@ -623,6 +634,7 @@ namespace Arpg
             altCatchUp = f.GetBool("Arpg.AltCatchUp.Enable", true);
             altCatchUpStep = std::clamp(f.GetInt("Arpg.AltCatchUp.Step", 5), 1, 90);
             altCatchUpTaxi = f.GetBool("Arpg.AltCatchUp.CopyTaxi", true);
+            craftCastMs = std::clamp(f.GetInt("Arpg.Craft.CastMs", 50), -1, 60000);
             farmEnabled = f.GetBool("Arpg.Farm.Enable", true);
             farmArea = uint32_t(std::clamp(f.GetInt("Arpg.Farm.Area", 6039), 0, 100000));
             farmGrowMinutes = uint32_t(std::clamp(f.GetInt("Arpg.Farm.GrowMinutes", 10), 0, 10080));
@@ -703,7 +715,7 @@ namespace Arpg
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
                                   "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",
-                                  "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi.", "Arpg.AltCatchUp.", "Arpg.Farm." })
+                                  "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi.", "Arpg.AltCatchUp.", "Arpg.Farm.", "Arpg.Craft." })
                 if (key.rfind(p, 0) == 0)
                     return true;
             return false;

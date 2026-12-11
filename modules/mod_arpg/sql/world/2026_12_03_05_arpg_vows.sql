@@ -168,7 +168,7 @@ INSERT INTO `arpg_vow` (`id`, `name`, `boon`, `price`, `sort`,
 (43, 'Bodyguard', 'a Voidwalker-like Bodyguard fights at your side: it levels with you, taunts what attacks you or your group and hits back with Torment (energy)', '-25% maximum health; after it dies only Summon Bodyguard brings it back (8 sec cast, 30% of your resource)', 430,
     '', 0, '', 0, '', 0, '', 0,
     43833, -25, 0, 0, 0, 0, 0, 217, 910145, 'bodyguard', 910146),
-(44, 'Mender', 'a Mender follows you: it levels with you, heals you, your group and pets (Greater Heal) and fights from range (Smite, Shadow Word: Pain) on a small mana pool', '-25% maximum health; after it dies only Summon Mender brings it back (8 sec cast, 30% of your resource)', 440,
+(44, 'Mender', 'a Mender follows you at your level: it heals you, your group and pets (Renew, Greater Heal) and helps from range (Smite, Shadow Word: Pain) on a small mana pool', '-25% maximum health; after it dies only Summon Mender brings it back (8 sec cast, 30% of your resource)', 440,
     '', 0, '', 0, '', 0, '', 0,
     43833, -25, 0, 0, 0, 0, 0, 241, 910147, 'mender', 910148);
 

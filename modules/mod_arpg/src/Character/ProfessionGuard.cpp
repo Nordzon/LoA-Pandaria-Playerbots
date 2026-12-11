@@ -14,6 +14,8 @@
 
 #include <algorithm>
 #include <cctype>
+#include <mutex>
+#include <unordered_set>
 #include <utility>
 
 namespace Arpg::Character
@@ -79,10 +81,72 @@ namespace Arpg::Character
         }
     }
 
+    // m28-fast-crafting (owner 2026-12-11: "smelting 600 copper will take years - as fast as possible, 0.1 or even 0.05 s"):
+    // a profession spell that makes or changes items casts in Arpg.Craft.CastMs. Profession spell = listed under a primary
+    // or secondary profession in SkillLineAbility (so a mage's Conjure Food or an item's create spell is untouched) with an
+    // item-making effect. Prospecting / milling / disenchanting also carry a client-side global cooldown, so they stay at
+    // least that slow.
+    static std::once_flag g_craftOnce;
+    static std::unordered_set<uint32> g_craftSpells;
+
+    static void BuildCraftSpells()
+    {
+        for (uint32 i = 0; i < sSkillLineAbilityStore.GetNumRows(); ++i)
+        {
+            SkillLineAbilityEntry const* sla = sSkillLineAbilityStore.LookupEntry(i);
+            if (!sla)
+                continue;
+            SkillLineEntry const* sl = sSkillLineStore.LookupEntry(sla->SkillLine);
+            if (!sl || (sl->CategoryID != SKILL_CATEGORY_PROFESSION && sl->CategoryID != SKILL_CATEGORY_SECONDARY))
+                continue;
+            SpellInfo const* si = sSpellMgr->GetSpellInfo(sla->Spell);
+            if (!si)
+                continue;
+            for (SpellEffects e : { SPELL_EFFECT_CREATE_ITEM, SPELL_EFFECT_CREATE_ITEM_2, SPELL_EFFECT_CREATE_RANDOM_ITEM,
+                                    SPELL_EFFECT_ENCHANT_ITEM, SPELL_EFFECT_ENCHANT_ITEM_PRISMATIC, SPELL_EFFECT_DISENCHANT,
+                                    SPELL_EFFECT_PROSPECTING, SPELL_EFFECT_MILLING })
+                if (si->HasEffect(e))
+                {
+                    g_craftSpells.insert(si->Id);
+                    break;
+                }
+        }
+        TC_LOG_INFO("server.loading", "[ARPG] fast crafting: %u profession spells cast in Arpg.Craft.CastMs", uint32(g_craftSpells.size()));
+    }
+
+    static bool IsCraftSpell(uint32 spellId)
+    {
+        std::call_once(g_craftOnce, BuildCraftSpells);
+        return g_craftSpells.count(spellId) > 0;
+    }
+
+    static ArpgHooks::CastTimeFn g_craftPrevCastTime = nullptr;
+    static void CraftCastTime(Unit* caster, uint32 spellId, int32& castTime)
+    {
+        if (g_craftPrevCastTime)
+            g_craftPrevCastTime(caster, spellId, castTime);
+        int32 const ms = sArpgConfig.Get().m9.craftCastMs;
+        if (ms < 0 || castTime <= ms || !caster || caster->GetTypeId() != TYPEID_PLAYER || !IsCraftSpell(spellId))
+            return;
+        castTime = ms;
+    }
+
     void InstallProfessionGuard()
     {
         ArpgHooks::SkillChanged = &OnSkillChanged;
         ArpgHooks::UnlearnSkillAllowed = &OnUnlearnSkill;
+        g_craftPrevCastTime = ArpgHooks::CastTime;   // the mechanics' / Vows' hooks keep running first
+        ArpgHooks::CastTime = &CraftCastTime;
+    }
+
+    int32 CraftTestCastTime(Player* player, uint32 spellId, int32& base)
+    {
+        SpellInfo const* si = sSpellMgr->GetSpellInfo(spellId);
+        base = si ? si->CalcCastTime(player->GetLevel()) : -1;
+        int32 ct = base;
+        if (si && ArpgHooks::CastTime)
+            ArpgHooks::CastTime(player, spellId, ct);
+        return ct;
     }
 
     uint32 ProfessionByName(std::string name)

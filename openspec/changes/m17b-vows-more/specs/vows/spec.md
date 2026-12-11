@@ -68,9 +68,14 @@ reason when not allowed, Swear / Give up); the gossip pages SHALL remain as a fa
 
 ### Requirement: Mender Vow
 The Mender Vow (44) SHALL keep a healer follower at the character's level that heals the lowest of the character, the group and
-their pets under Arpg.Vow.MenderHealBelowPct (out of combat Arpg.Vow.MenderHealOocBelowPct) with a big heal, keeps one DoT on
+their pets under Arpg.Vow.MenderHealBelowPct (out of combat Arpg.Vow.MenderHealOocBelowPct) with a big heal, puts a heal over
+time on the lowest under Arpg.Vow.MenderHotBelowPct that has none, keeps one DoT on
 up to Arpg.Vow.MenderDotTargets enemies fighting them and bolts the target from range, all paid from its own mana; damage SHALL
-never spend the mana of the next heal. Price: -25% maximum health; after a death only Summon Mender brings it back.
+only be cast while Arpg.Vow.MenderDamageReserve mana stays left. Price: -25% maximum health; after a death only Summon Mender brings it back.
+
+#### Scenario: a little hurt
+- WHEN a character with the Mender drops to 75% health
+- THEN the Mender puts its heal over time on the character, not the big heal
 
 #### Scenario: hurt owner
 - WHEN a character with the Mender drops to 30% health

@@ -18,6 +18,8 @@ class Player;
 namespace Arpg::Character
 {
     void InstallProfessionGuard();
+    // m28: the cast time of a spell for this character through the whole cast-time hook chain (base = the spell's own).
+    int32 CraftTestCastTime(Player* player, uint32 spellId, int32& base);
     // Skill id of a primary profession by name ("herbalism", "jewelcrafting", "jc" ...); 0 if unknown.
     uint32 ProfessionByName(std::string name);
     // Removes a primary profession on purpose. out = reply.

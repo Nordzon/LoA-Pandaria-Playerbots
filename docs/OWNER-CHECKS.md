@@ -18,13 +18,20 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## CA. New 2026-12-11 night - fast crafting (m28)
+1. Smelt your copper with **Create All** at a forge: each bar should take a blink (50 ms) instead of 1.5 s; 600 ore in well
+   under a minute. Same for bandages, cooking, crafting and enchanting.
+2. Prospecting / milling / disenchanting are faster too but keep their 1-1.5 s global cooldown (the client enforces it).
+3. If the client stumbles at 50 ms (stops after a few, errors), tell me: `.arpg config set Arpg.Craft.CastMs 100` tries 0.1 s.
+> Result:
+
 ## BZ. New 2026-12-11 night - Mender Vow: a healer follower (start Wow-64-all.exe, client patch installed 22:40)
 1. On a DPS character (level 20+), companion > **Vows** > Mechanic tab > **Mender** > Swear: a small faerie dragon called Mender
    follows a little behind you; your maximum health is 25% lower (the Vow buff shows Mender with a Greater Heal icon).
 2. Pull a pack: it puts **Shadow Word: Pain** on the attackers (up to 3), casts **Holy Smite**, and never runs into melee.
-3. Let your health drop under 60%: it casts **Greater Heal** (2.5 s) on you (35% of your health). It also heals your group,
-   pets, the Bodyguard and itself. Out of combat it tops you up under 85%.
-4. Its mana bar (100) runs low in long fights: it stops casting damage spells and saves the last 35 mana for a heal.
+3. Under 85% health it puts **Renew** on you early (4% of your health every 3 s for 15 s, 15 mana); under 60% it casts
+   **Greater Heal** (2.5 s, 35% of your health, 35 mana). It also heals your group, pets, the Bodyguard and itself.
+4. It is mostly a healer: it casts damage spells only while 70 of its 100 mana would stay left.
 5. Let it die: it stays dead; **Summon Mender** (in your spellbook, 8 s cast, 30% of your resource) brings it back.
 6. Tell me how it feels: too strong / too weak (heal size, damage, mana), and whether you'd like another look than the faerie dragon.
 > Result:

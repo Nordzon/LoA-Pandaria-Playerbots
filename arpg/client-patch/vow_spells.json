@@ -1449,8 +1449,8 @@
    ],
    "name": "Mender",
    "rank": "",
-   "desc": "Vow: a Mender follows you: it levels with you, heals you, your group and pets (Greater Heal) and fights from range (Smite, Shadow Word: Pain) on a small mana pool. Price: -25% maximum health; after it dies only Summon Mender brings it back (8 sec cast, 30% of your resource).",
-   "tooltip": "A Mender follows you: it levels with you, heals you, your group and pets (Greater Heal) and fights from range (Smite, Shadow Word: Pain) on a small mana pool. Price: -25% maximum health; after it dies only Summon Mender brings it back (8 sec cast, 30% of your resource)."
+   "desc": "Vow: a Mender follows you at your level: it heals you, your group and pets (Renew, Greater Heal) and helps from range (Smite, Shadow Word: Pain) on a small mana pool. Price: -25% maximum health; after it dies only Summon Mender brings it back (8 sec cast, 30% of your resource).",
+   "tooltip": "A Mender follows you at your level: it heals you, your group and pets (Renew, Greater Heal) and helps from range (Smite, Shadow Word: Pain) on a small mana pool. Price: -25% maximum health; after it dies only Summon Mender brings it back (8 sec cast, 30% of your resource)."
   },
   {
    "row": [

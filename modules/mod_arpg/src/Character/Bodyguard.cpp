@@ -280,13 +280,14 @@ namespace
     };
 
     // Mender (owner 2026-12-11): "a healer pet - ranged attacker with one DoT and one big heal, decent AI, mana constrained
-    // like a Warlock imp". Each think (0.4 s), in this order:
-    //   1. heal the lowest of owner / group / their pets / itself under HealBelowPct (HealOocBelowPct out of combat);
-    //   2. keep its DoT on the target and on up to DotTargets enemies fighting our side;
-    //   3. bolt the target.
-    // Damage never spends the last HealCost mana, so a heal is always ready. It never melees and never pulls: it attacks
-    // what the owner attacks or what fights our side, from MenderRange yards. Its mana is its own (the core's creature
-    // regeneration is overwritten every second).
+    // like a Warlock imp"; then "mostly a healer": a heal over time early, 70 mana kept for heals. Each think (0.4 s):
+    //   1. Greater Heal on the lowest of owner / group / their pets / itself under HealBelowPct (HealOocBelowPct out of combat);
+    //   2. Renew early on the lowest under HotBelowPct that has none of ours;
+    //   3. keep its DoT on the target and on up to DotTargets enemies fighting our side;
+    //   4. bolt the target.
+    // Damage only while DamageReserve mana stays left. It never melees and never pulls: it attacks what the owner attacks or
+    // what fights our side, from MenderRange yards. Its mana is its own (the core's creature regeneration is overwritten
+    // every second).
     struct MenderAI : public ScriptedAI
     {
         MenderAI(Creature* c) : ScriptedAI(c) { }
@@ -341,16 +342,16 @@ namespace
             return "entry" + std::to_string(u->GetEntry());
         }
 
-        bool TryHeal(Player* owner, Arpg::M9Settings const& m)
+        // The lowest of owner / group / their pets / itself under belowPct health and within reach; withoutHot: only units
+        // that do not carry its heal over time yet.
+        Unit* Lowest(Player* owner, float belowPct, uint32 withoutHot)
         {
-            if (!Known(m.vowMenderHealSpell) || mana < m.vowMenderHealCost)
-                return false;
-            bool const fight = me->IsInCombat() || owner->IsInCombat();
-            float bestPct = float(fight ? m.vowMenderHealBelowPct : m.vowMenderHealOocBelowPct);
+            uint64 const mine = me->GetGUID().GetRawValue();
             Unit* best = nullptr;
+            float bestPct = belowPct;
             auto consider = [&](Unit* u)
             {
-                if (!u || !u->IsAlive() || u->IsTotem() || !OnOurSide(owner, u))
+                if (!u || !u->IsAlive() || u->IsTotem() || !OnOurSide(owner, u) || (withoutHot && u->HasAura(withoutHot, mine)))
                     return;
                 float const pct = u->GetHealthPct();
                 if (pct < bestPct && InReach(u, HEAL_REACH))
@@ -362,15 +363,38 @@ namespace
             consider(me);
             for (Unit* u : UnitsNear(me, HEAL_REACH))
                 consider(u);
-            if (!best)
-                return false;
-            int32 const amount = std::max(1, int32(uint64(best->GetMaxHealth()) * uint64(m.vowMenderHealPct) / 100u));
-            me->StopMoving();
-            me->CastCustomSpell(m.vowMenderHealSpell, SPELLVALUE_BASE_POINT0, amount, best, CAST);
-            Spend(m.vowMenderHealCost);
-            Rec(owner, "mender heal who=" + Who(me, best) + " pct=" + std::to_string(int(bestPct)) + " amount=" +
-                std::to_string(amount) + " mana=" + std::to_string(mana));
-            return true;
+            return best;
+        }
+
+        // 1. Greater Heal on the lowest under HealBelowPct (HealOocBelowPct out of combat);
+        // 2. else (or without mana for it) Renew early on the lowest under HotBelowPct that has none of ours.
+        bool TryHeal(Player* owner, Arpg::M9Settings const& m)
+        {
+            bool const fight = me->IsInCombat() || owner->IsInCombat();
+            if (Known(m.vowMenderHealSpell) && mana >= m.vowMenderHealCost)
+                if (Unit* u = Lowest(owner, float(fight ? m.vowMenderHealBelowPct : m.vowMenderHealOocBelowPct), 0))
+                {
+                    int const pct = int(u->GetHealthPct());
+                    int32 const amount = std::max(1, int32(uint64(u->GetMaxHealth()) * uint64(m.vowMenderHealPct) / 100u));
+                    me->StopMoving();
+                    me->CastCustomSpell(m.vowMenderHealSpell, SPELLVALUE_BASE_POINT0, amount, u, CAST);
+                    Spend(m.vowMenderHealCost);
+                    Rec(owner, "mender heal who=" + Who(me, u) + " pct=" + std::to_string(pct) + " amount=" +
+                        std::to_string(amount) + " mana=" + std::to_string(mana));
+                    return true;
+                }
+            if (Known(m.vowMenderHotSpell) && mana >= m.vowMenderHotCost)
+                if (Unit* u = Lowest(owner, float(m.vowMenderHotBelowPct), m.vowMenderHotSpell))
+                {
+                    int const pct = int(u->GetHealthPct());
+                    int32 const tick = std::max(1, int32(uint64(u->GetMaxHealth()) * uint64(m.vowMenderHotTickPct) / 100u));
+                    me->CastCustomSpell(m.vowMenderHotSpell, SPELLVALUE_BASE_POINT0, tick, u, CAST);
+                    Spend(m.vowMenderHotCost);
+                    Rec(owner, "mender hot who=" + Who(me, u) + " pct=" + std::to_string(pct) + " tick=" +
+                        std::to_string(tick) + " mana=" + std::to_string(mana));
+                    return true;
+                }
+            return false;
         }
 
         // The victim if it lacks our DoT, else another enemy fighting our side without it while fewer than DotTargets have it.
@@ -447,7 +471,7 @@ namespace
                 return;
             }
 
-            int32 const reserve = m.vowMenderHealCost;
+            int32 const reserve = m.vowMenderDamageReserve;   // damage never dips into the heals' mana
             if (mana - m.vowMenderDotCost >= reserve)
                 if (Unit* d = DotTarget(owner, v, m, reach))
                 {
