@@ -16,6 +16,31 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BX. New 2026-12-11 morning - quest passes 11-12: simple scripts + approximations (optional)
+"APPROX" = a simpler stand-in for a scripted scene we do not have; the goal, NPCs and reward are the real ones.
+1. **26971 The Binding (Deepholm):** accept it from Earthcaller Torunscar; High Priestess Lorthuna appears ~27 yd south. Kill her.
+   If she does not show up: abandon + accept again (she despawns 2 min after a fight).
+2. **26193 Defending the Rift (Abyssal Depths):** Captain Taylor now stands next to Hydrius (underwater, z from Hydrius). Hand in there.
+3. **11022 Speak with Mog'dorg (Blade's Edge):** a friendly Bladespire Supplicant stands at the Circle of Blood (pin, terrain z) and offers it.
+4. **10168 What the Soul Sees (Auchenai Crypts):** D'ore stands 8 yd behind Exarch Maladaar's spot (the boss script summoned him at 0,0,0).
+5. **10911 Fire At Will! (Blade's Edge):** no cannon: walk within 30 yd of the South and the North Warp-Gate.
+6. **12270 Shred the Alliance (Grizzly Hills):** no driving: walk up to 3 different Broken-down Shredders.
+7. **25949 Blood and Thunder! (Kelp'thar):** kill one Zin'jatar Raider on the Immortal Coil.
+8. **28043 How to Maim Your Dragon (Twilight Highlands):** kill a Highland / Baited Black Drake at the roost.
+9. **27715 The Day that Deathwing Came: What Really Happened (Badlands):** just talk to Martek with the quest.
+10. **26629 Seeing Where Your Loyalties Lie (Booty Bay):** talk to Fleet Master Seahorn with the quest; he hands you his "head".
+11. **28486 Salhet's Gambit (Uldum):** no escort: walk up to Sunwatcher's Ridge (~200 yd from Salhet, where the Ramkahen Marksmen stand).
+12. **Not a Bug (Icecrown, x4):** gather the Dark Matter with the rod as usual, then walk up to the Dark Messenger at Aldur'thar.
+13. **Tirion's Gambit (Icecrown, 13364 / 13403):** no scene: reach the Cathedral of Darkness with the quest, then hand in to Tirion.
+14. **28598 Aiming High (Twilight Highlands):** no cannon ride: talk to Fargo Flintlocke with the quest; it completes.
+15. **28622 Three if by Air (Uldum):** real fix: use Harrison's Signal Flares at each of the three spots on the Temple of Uldum.
+16. **29726 SI:7 Report: Hostile Natives (Jade Forest, pass 12):** talking to Little Lu gives the Suspicious Jade Statue step.
+17. **29898 Sacred Waters (Jade Forest, pass 12):** walk down to the pool at the bottom of the Den of Sorrow (where the green Emerald Fenflies hover); all four waters count.
+18. **14018 He Who Would Be Forgiven (Ashenvale, Alliance, pass 12):** Pelturas Whitemoon now offers it; hand in to Avrus Illwhisper.
+19. Not changed, the audit was wrong: 10565 Stones of Vekh'nir (the crystal changes itself at the circle) and 12516 Too Much of a
+    Good Thing (throw the Mojo at the Prophet of Sseratus; he turns into the Muddled Prophet). Say if either does not work.
+> Result:
+
 ## BW. New 2026-12-11 night - quest passes 7-10 (Cataclysm, Northrend, Outland, old world; optional)
 Any you happen to pass. New spawns from TrinityCore coordinates: look whether they stand on the ground.
 1. Deepholm, Temple of Earth: **Therazane** (gives 26709 The Stone Throne) and **Maruut Stonebinder** (hands in 26833, gives 26875).

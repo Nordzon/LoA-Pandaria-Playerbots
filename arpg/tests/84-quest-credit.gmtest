@@ -258,3 +258,37 @@
 ? ok questcredit area=4968 given=1 status=3
 > .arpg test questcredit Arpgtest 25951 drop
 ? ok questcredit drop quest=25951 status=0
+# pass 11 (tier 2/3 approximations): Zin'jatar Raider kill = the Immortal Coil defense (25949); drake kill = captured (28043).
+> .arpg test questcredit Arpgtest 25949 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 25949 kill41781
+? ok questcredit kill=41781 given=1 status=[13]
+> .arpg test questcredit Arpgtest 25949 drop
+? ok questcredit drop quest=25949 status=0
+> .arpg test questcredit Arpgtest 28043 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 28043 kill47391
+? ok questcredit kill=47391 given=1 status=[13]
+> .arpg test questcredit Arpgtest 28043 drop
+? ok questcredit drop quest=28043 status=0
+# pass 11: reaching Sunwatcher's Ridge secures the higher ground (28486 complete).
+> .arpg test questcredit Arpgtest 28486 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 28486 area5665
+? ok questcredit area=5665 given=1 status=1
+> .arpg test questcredit Arpgtest 28486 drop
+? ok questcredit drop quest=28486 status=0
+# pass 11: Cathedral of Darkness = Tirion's Gambit met (13364 complete). (Martek / Fargo hello credits are SmartAI: owner check BX.)
+> .arpg test questcredit Arpgtest 13364 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 13364 area4521
+? ok questcredit area=4521 given=1 status=1
+> .arpg test questcredit Arpgtest 13364 drop
+? ok questcredit drop quest=13364 status=0
+# pass 11: Harrison's Signal Flares are bound; used away from the three flare spots -> no credit (28622).
+> .arpg test questcredit Arpgtest 28622 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 28622 91957
+? ok questcredit spell=91957 credit=0 cast=0 near=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 28622 drop
+? ok questcredit drop quest=28622 status=0

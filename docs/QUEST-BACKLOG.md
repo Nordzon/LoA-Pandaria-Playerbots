@@ -20,10 +20,10 @@ Status: **parked** (not started) · **research** (someone is finding out how it 
 | --- | --- | --- | --- |
 | 30800 | Stealing Their Thunder King | parked | object 211968 (Top Fragment of Lei Shen's Tablet) has no spawn. Wowhead only has dungeon-floor pins, which the pin tool can't convert. Next: read the coordinates from a floor map or a TrinityCore spawn. |
 | 31291 | Uncovering the Past | parked | 36 artifact spells give credit 64198, none with a source. Probably archaeology finds. Next: check whether our archaeology fires those spells. |
-| 29898 | Sacred Waters | parked | "collect water from the four Sacred Bowls in the Den of Sorrow": bowl objects not in our DB, no Wowhead pins. Next: find the bowl object ids. |
+| 29898 | Sacred Waters | **fixed pass 12 (APPROX)** | reaching the Den of Sorrow's bottom pool (Emerald Fenflies) gives all four bowls; the bowl objects are still unknown. |
 | 30317 | Water, Water Everywhere | parked | borrow a kite from Wing Nga and water 35 Dusty Spots (59574) from the air: vehicle quest. |
 | 31077 | Evie Stormstout | partly | pass 1: talking to Chen gives both credits. The retail eulogy scene (Evie's spirit 62965) is not played. |
-| 29726 | SI:7 Report: Hostile Natives | parked | "inspect" the Suspicious Jade Statue 55380 (not spawned, no pins); the Lifelike one 55378 is spawned. Next: find the statue's spot and how inspecting works (spellclick?). |
+| 29726 | SI:7 Report: Hostile Natives | **fixed pass 12 (APPROX)** | talking to Little Lu gives the Suspicious Jade Statue step (statue never spawned, no pins). |
 | 29713 | Standard Protocol | parked | collect 8 Unstable Solenoids (73782): one object 209578 (type 2, no loot) at the Hellscream gunship site; no Wowhead pins or loot data. Next: find the Sky Shark wreck and its loot. |
 | 29767 | Fish Fry | parked | 12 Battered Carp (74609) from Hozen Fishcatchers (55554, not spawned, no pins). Next: find where the fishcatchers stood. |
 | 30316 | Longshot | parked | 12 Spent Shado-Pan Arrows (79826) on the battlefield below the Golden Stair; no object, loot or pins in our data. |
@@ -43,11 +43,11 @@ Mathredis librams (4463-4484), Jediga / Kim'jael / Loh'atu deliveries.
 | 25285, 25289, 25295, 25393 | Gnomeregan training (In and Out, One Step Forward, Press Fire, Operation: Gnomeregan) | parked | vehicle training sim + battle event. |
 | 29096, 29109, 29111, 13975 | Mor'shan / Crossroads caravans | parked | kodo caravan escort (vehicle). |
 | 26388 | Twilight Skies | parked | zeppelin flight to Twilight Highlands (transport + phasing). |
-| 27715 | The Day that Deathwing Came | parked | three scripted flashback scenes (Martek). |
+| 27715 | The Day that Deathwing Came | **fixed pass 11 (APPROX)** | talking to Martek gives all four story credits; the flashback rides are not played. |
 | 28226 | Scrapped Golems | research | War Reaver Parts items have no loot source in the DB, but War Reaver runs C++ `npc_burning_steppes_war_reaver` (may drop the parts object with loot). Next: kill one in game. |
 | 27989 | Ruumbo Demands Honey | parked | Ruumbo's Honey Stick (88254) on the Deadwood hives makes the Honey Glob: spell target / item creation not scripted. |
-| 13906, 29034 | They Grow Up So Fast (Un'Goro, Winterspring) | parked | baby teeth / cub whiskers are shed by the pet over days: a timed pet system. |
-| 26629 | Seeing Where Your Loyalties Lie | parked | Head of Fleet Master Seahorn: event script. |
+| 13906, 29034 | They Grow Up So Fast (Un'Goro, Winterspring) | not broken (pass 11) | teeth / whiskers are rewards of the pet-care dailies (13889..., 29035...); the audit now counts quest reward items. |
+| 26629 | Seeing Where Your Loyalties Lie | **fixed pass 11 (APPROX)** | Seahorn hands you his head when you talk to him with the quest. |
 | 26811, 26813 | Through the Troll Hole, Plunging Into Zul'Gurub | parked | breadcrumbs into Zul'Gurub (credit bunnies at the instance portal). Next: pass credit at the ZG entrance. |
 | 28252, 28435, 28745, 26553, 29437, 27940 | The Kodocaller's Horn (x2), Screechy Keen, High Priestess Jeklik, The Fallen Guardian, Dirty Birds | **fixed 2026-12-11 (pass 10)** | no hand-in in our DB, TDB, TCPP or Wowhead: given QUEST_FLAGS_AUTO_SUBMIT (complete from the quest log). Owner check BW. |
 
@@ -56,18 +56,19 @@ What is still broken after pass 3 / 4 is listed in docs/OUTLAND-, NORTHREND-, CA
 vehicles (Fel Reaver, Fel Cannons, abomination control, wyrm, siege tanks), escorts / caravans and scripted events
 (Tirion's Gambit, Vashj'ir scouting with credit bunnies that have no spawns). Pass 5 (2026-12-10) gave the scouting ones area credits (no bunny spawns in our DB, TDB or Wowhead pins).
 
-Parked in pass 7 (2026-12-11, overnight):
+Parked in pass 7 (2026-12-11, overnight; most fixed in pass 11 the same morning, see the rows). Also fixed in pass 11: 28622 Three if by Air (flare spell near the three spawned flare spots, real fix), 13364 / 13403 Tirion's Gambit (reach the Cathedral of Darkness, APPROX), 28598 Aiming High (talk to Fargo, APPROX). Left: 13800 Get My Keys! (no source anywhere, giver chain 13799 not offered: probably cut), 25464 / 27922 (C++ handles them).
 
 | Quest | Title | What is missing | Next step |
 | --- | --- | --- | --- |
-| 26193 | Defending the Rift (Deepholm) | ender Captain Taylor 44490 is part of the Abyssal Breach battle event, not in TDB | script the event or move the hand-in |
-| 26971 | The Binding (Deepholm) | High Priestess Lorthuna 43837 appears only in a scripted encounter | port TrinityCore's encounter |
+| 26193 | Defending the Rift (Deepholm) | **fixed pass 11 (APPROX)**: Captain Taylor spawned next to Hydrius | owner check BX |
+| 26971 | The Binding (Deepholm) | **fixed pass 11 (APPROX)**: Torunscar summons Lorthuna on quest accept | owner check BX |
 | 27932 | The Axe of Earthly Sundering (Deepholm) | Sundered Emerald Colossus 44229: no spawn data anywhere | find spawn data (sniff / other core) |
-| 10168, 11022, 12516 | What the Soul Sees, Speak with Mog'dorg, Too Much of a Good Thing | givers / targets (D'ore 19412, Bladespire Supplicant 23053, Muddled Prophet 28151) are summoned by spells | port the summon scripts |
+| 10168, 11022, 12516 | What the Soul Sees, Speak with Mog'dorg, Too Much of a Good Thing | **fixed pass 11**: D'ore + Supplicant hand-spawned (APPROX); 12516 already worked (Prophet SmartAI update-template, audit now sees action 36) | owner check BX |
 | 27922 | Traitors! (Uldum) | nothing: C++ `go_neferset_frond` completes it on use; the audit cannot see C++ scripts (false positive) | none |
-| 10565, 13800, 26629, 13906, 29034 | Stones of Vekh'nir, Get My Keys!, Seeing Where Your Loyalties Lie, They Grow Up So Fast (x2) | item given by a script we do not have (charged crystal spell 37172, Dr. Fingers 33801 not spawned, Seahorn's head, pet-quest items); no loot rows in our DB, TDB or TCPP | look up how each item is obtained, then a loot row or a small spell script |
-| 13342, 13344, 13358, 13365 | Not a Bug (Icecrown, x4) | Dark Matter 44434 has no source and the Rod of Siphoning 60528 no script; the Dark Messenger summon is scripted | port TrinityCore's rod / summon script |
+| 13800 (13906 / 29034 not broken: daily rewards; 10565 + 26629 fixed pass 11: 10565 already worked via change-item spell, audit fixed; 26629 Seahorn hands the head on talk, APPROX) | Get My Keys!, They Grow Up So Fast (x2) | item given by a script we do not have (charged crystal spell 37172, Dr. Fingers 33801 not spawned, Seahorn's head, pet-quest items); no loot rows in our DB, TDB or TCPP | look up how each item is obtained, then a loot row or a small spell script |
+| 13342, 13344, 13358, 13365 | Not a Bug (Icecrown, x4) | **fixed pass 11 (APPROX)**: rod makes Dark Matter natively (trigger 60531); walking up to the standing Dark Messenger = summoned | owner check BX |
 | 25464 | The Return of Baron Geddon (Hyjal) | probably works: C++ `spell_weakening` + the staff's periodic trigger; the audit cannot see that | check in game |
+| 10911, 12270, 25949, 28043, 27715, 28486 | Fire At Will!, Shred the Alliance, Blood and Thunder!, How to Maim Your Dragon, TDDC: What Really Happened, Salhet's Gambit | **fixed pass 11 (APPROX)**: walk-up / kill / talk stand-ins for vehicles and scripted scenes | owner check BX |
 | (audit) | Flanis' / Kagrosh's Pack, Elder Kuruti's Response, Scrapped Golems parts, Deadwood Honey Glob | not broken: C++ scripts hand them out; the audit now counts item ids on C++ "item" lines (pass 8) | none |
 
 ## Not offered but live on Wowhead (checked 2026-12-09 with `wowhead_quests.py`)

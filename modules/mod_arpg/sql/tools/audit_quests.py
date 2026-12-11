@@ -91,7 +91,7 @@ def main():
             summons_go.add(misc)
         elif eff in (90, 134) and misc:
             credit_spells[misc].add(spell)
-        elif eff in (24, 157, 66) and e[11]:
+        elif eff in (24, 34, 157, 66) and e[11]:  # 34 = change item (e.g. Vekh'nir Crystal -> Charged)
             creates_item.add(e[11])
         if eff == 150 and misc:
             quest_start_spells[misc].add(spell)
@@ -103,7 +103,7 @@ def main():
     # --- what is spawned / summoned
     spawned_c = ints("SELECT DISTINCT id FROM creature")
     spawned_g = ints("SELECT DISTINCT id FROM gameobject")
-    smart_summon_c = ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 12")
+    smart_summon_c = ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type IN (12, 36)")   # SUMMON, UPDATE_TEMPLATE (a spawned NPC turns into it)
     smart_summon_g = ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 50")
     group_summon = ints("SELECT DISTINCT entry FROM creature_summon_groups WHERE summonType = 0") | \
         ints("SELECT DISTINCT entry FROM creature_summon_groups WHERE summonType <> 1")
@@ -140,6 +140,7 @@ def main():
                   'pickpocketing_loot_template', 'skinning_loot_template', 'fishing_loot_template', 'disenchant_loot_template',
                   'prospecting_loot_template', 'milling_loot_template', 'spell_loot_template'):
         item_src |= ints("SELECT DISTINCT item FROM %s" % table)
+    item_src |= ints("SELECT RewardItem1 FROM quest_template UNION SELECT RewardItem2 FROM quest_template UNION SELECT RewardItem3 FROM quest_template UNION SELECT RewardItem4 FROM quest_template")   # rewards of other quests (pet-care dailies)
     item_src |= ints("SELECT DISTINCT item FROM npc_vendor") | ints("SELECT StartItem FROM quest_template") | creates_item
     item_src |= ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 56")   # ADD_ITEM
 
