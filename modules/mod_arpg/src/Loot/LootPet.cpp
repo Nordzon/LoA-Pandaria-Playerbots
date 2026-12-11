@@ -427,7 +427,10 @@ namespace
         // so it waited for the reach timeout. Arrived (not moving any more) within reach + 2 yd counts too.
         // Plain distance (owner 2026-12-06, Silverpine): IsWithinDistInMap also compares phases, and in a phased zone the
         // companion stood ON the corpse (dist 0) yet counted as out of reach until the 3 s timeout.
-        float const dist = pet->GetDistance(corpse);
+        // 2026-12-12 crash: the corpse can be gone (despawned / removed) - no distance to a null corpse.
+        if (!corpse)
+            done = true;
+        float const dist = corpse ? pet->GetDistance(corpse) : 0.0f;
         bool const arrived = !done && pet->movespline->Finalized() && dist <= reach + 2.0f;
         if (!done && (arrived || dist <= reach || getMSTimeDiff(moveStart, now) > s.lootPetReachTimeoutMs))
         {
