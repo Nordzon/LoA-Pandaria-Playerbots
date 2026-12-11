@@ -16,7 +16,7 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
-## BW. New 2026-12-11 night - quest passes 7 + 8 (Cataclysm, Northrend, Outland, old world; optional)
+## BW. New 2026-12-11 night - quest passes 7, 8, 9 (Cataclysm, Northrend, Outland, old world; optional)
 Any you happen to pass. New spawns from TrinityCore coordinates: look whether they stand on the ground.
 1. Deepholm, Temple of Earth: **Therazane** (gives 26709 The Stone Throne) and **Maruut Stonebinder** (hands in 26833, gives 26875).
 2. Serpentshrine Cavern entrance (Zangarmarsh, under the pumping station): **Seer Olum** gives 10944 The Secret Compromised.
@@ -28,6 +28,7 @@ Any you happen to pass. New spawns from TrinityCore coordinates: look whether th
    - Twilight Highlands: 27516 = Thordun's "I'm ready. Let's go!" (then fly to Highbank yourself); 28378 = talk to Fanny Thundermar; 28413 = talk to Russell Brower again after accepting; 28409 / 28864 caravans = ride back into Kirthaven / Thundermar.
    - Hyjal: 25334 = talk to Farseer Gadra; 25514 = click the second Rod of Subjugation. Vashj'ir: 26219 / 26221 = reach Darkbreak Cove; 25587 = reach Smuggler's Scar.
    - Barrens: 13975 = reach the Crossroads; 29109 = reach Dreadmist Peak.
+7. Pass 9 (vehicle quests on foot): Icecrown 13264 / 13276 / 13288 / 13289 That's Abominable! = kill Icy Ghouls / Vicious Geists; Storm Peaks 13003 = kill a Wild Wyrm; Dragonblight 12326 Steamtank Surprise = walk up to 6 Plague Wagons, then into Wintergarde Mausoleum; Uldum 28497 = each Schnottz Infantryman counts 5, 27990 = kill 7 Decrepit Watchers then talk to Schnottz; Deepholm 26154 = first Twilight Devotee kill counts as "possessed"; Un'Goro 24695 = the gorilla lever counts. Borean Tundra 11595 The Defense of Warsong Hold now offered by Saurfang (Horde).
 > Result:
 
 ## BV. New 2026-12-11 - Crushing Blow tooltip (item locks closed)

@@ -231,3 +231,23 @@
 ? ok questcredit area=4976 given=1 status=3
 > .arpg test questcredit Arpgtest 26219 drop
 ? ok questcredit drop quest=26219 status=0
+# pass 9 (2026-12-11): Nablya's gorilla lever spell gives the gorilla observation (3 more levers -> incomplete).
+> .arpg test questcredit Arpgtest 24695 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 24695 72187
+? ok questcredit spell=72187 credit=38519 cast=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 24695 drop
+? ok questcredit drop quest=24695 status=0
+# pass 9: vehicle kills count on foot (28497: one infantryman = 5; 13264: ghoul / geist).
+> .arpg test questcredit Arpgtest 28497 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 28497 kill48629
+? ok questcredit kill=48629 given=5 status=3
+> .arpg test questcredit Arpgtest 28497 drop
+? ok questcredit drop quest=28497 status=0
+> .arpg test questcredit Arpgtest 13264 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 13264 kill31147
+? ok questcredit kill=31147 given=1 status=3
+> .arpg test questcredit Arpgtest 13264 drop
+? ok questcredit drop quest=13264 status=0

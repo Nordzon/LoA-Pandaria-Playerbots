@@ -178,7 +178,7 @@ def main():
     quests = {int(r[0]): (int(r[1]), r[2], int(r[3])) for r in
               q("SELECT ID, QuestSortID, LogTitle, Flags FROM quest_template WHERE QuestSortID IN (%s)" % zl)}
     # Not real quests: tracking / unavailable flags, Blizzard's placeholder titles.
-    skip_words = ('FLAG', 'NOT USED', '[DNT]', 'Reward Summary', 'Tracking', 'DEPRECATED', 'UNUSED', 'Test ', 'TEST')
+    skip_words = ('FLAG', 'NOT USED', '[DNT]', 'Reward Summary', 'Tracking', 'DEPRECATED', 'UNUSED', 'Test ', 'TEST', 'REUSE')
     quests = {k: v for k, v in quests.items() if not (v[2] & 0x400 or v[2] & 0x4000 or any(w in v[1] for w in skip_words))}
     disabled = ints("SELECT entry FROM disables WHERE sourceType = 1")
     c_start = collections.defaultdict(set)
