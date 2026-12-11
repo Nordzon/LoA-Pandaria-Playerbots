@@ -9,4 +9,4 @@
 - [x] 7. A Second Hand (59674): parked, no quest giver in the DB (offered at Tillers Best Friend), needs gossip on the 10 Tillers + a farm-hand NPC; row in QUEST-BACKLOG. (Weed War 30052 is not the farm: Gai Lan's field, Chen's storyline - stays in QUEST-BACKLOG.)
 - [x] 8. `Arpg.Farm.*` config + `.arpg reload`; GM command `.arpg farm`; GM test 85-farm.
 - [x] 9. Re-run the quest audit: the farm quests leave "broken"; move them to QUEST-BACKLOG "Fixed". Full run green, commit.
-- [ ] 10. Owner check in game (OWNER-CHECKS), archive.
+- [ ] 10. Owner check in game (OWNER-CHECKS-QUESTS BK), archive.

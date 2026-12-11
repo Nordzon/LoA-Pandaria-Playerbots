@@ -1,6 +1,6 @@
 ---
 name: fix-quests
-description: Repeatable quest-fixing pass (change q4-pandaria-quests and later ones) - audit the world DB for quests that cannot be picked up, finished or handed in, fix a batch (missing givers/enders/objects from Wowhead pins + TDB links, dummy-spell kill credit, SmartAI gossip credit), test, commit, push and report. Use when the owner asks to "run the quest fixes", "fix more quests", "do a quest pass" (Pandaria by default, or named zones), especially unattended while he is away.
+description: Repeatable quest-fixing pass (tracked in docs/QUEST-FIXES.md, no openspec change) - audit the world DB for quests that cannot be picked up, finished or handed in, fix a batch (missing givers/enders/objects from Wowhead pins + TDB links, dummy-spell kill credit, SmartAI gossip credit), test, commit, push and report. Use when the owner asks to "run the quest fixes", "fix more quests", "do a quest pass" (Pandaria by default, or named zones), especially unattended while he is away.
 ---
 
 # Quest-fixing pass
@@ -10,10 +10,9 @@ Built in the night of 2026-12-09 (q4: broken 161 -> 85, not offered 277 -> 181).
 PROGRESS current, so the next pass (or the owner) can start from it.
 
 ## 0. Before starting
-1. Session protocol from CLAUDE.md (CODEMAP, PROGRESS **Now**, the active change). Quest work belongs to the open change
-   `openspec/changes/q4-pandaria-quests/` (task 5b = what is still open). If q4 has been archived, open a new change
-   (`q6-quest-pass-<zones>` or similar) with proposal/tasks before writing SQL.
-2. Read OWNER-CHECKS: if the owner reported a spawn floating / underground or a fix not working, fix that first.
+1. Session protocol from CLAUDE.md (CODEMAP, PROGRESS **Now**). Quest passes have **no openspec change folder** and stay out
+   of the master spec (owner 2026-12-11): they are tracked in `docs/QUEST-FIXES.md` (rules, credit tools, pass log).
+2. Read `docs/OWNER-CHECKS-QUESTS.md`: if the owner reported a spawn floating / underground or a fix not working, fix that first.
 3. **Unattended (owner away):** create check-in crons (CLAUDE.md "Autonomous work": every 30 min at :13/:43 + one wrap-up
    before he is back) and run builds/tests only as detached scripts. Owner online as Nordon? Then **do not** restart the
    server (no kicks without asking) - do the audit + SQL + docs, and leave the run for later; note it in PROGRESS.
@@ -70,7 +69,7 @@ not a reason to stop. Work down these tiers and only move to the next one when t
    read what the quest asks of the player: Wowhead quest page and comments via the web-fetch agent, the TrinityCore C++
    via `tcpp_ref.py`, TDB SmartAI rows. Then build a simpler version with the same goal, same NPCs and same reward,
    e.g. "kill N on foot" instead of a vehicle, "walk to X" instead of a flight scene, a summoned boss instead of a scripted
-   battle. Mark each one `APPROX:` in its SQL comment, and list it in OWNER-CHECKS as an approximation with how it differs
+   battle. Mark each one `APPROX:` in its SQL comment, and list it in OWNER-CHECKS-QUESTS as an approximation with how it differs
    from the real quest.
 
 Pacing: take the cheapest quest first in each tier, keep the check-in crons running until the end, and start the last batch
@@ -91,14 +90,15 @@ one, its backlog row says why.
   (never edit an applied file's meaning). For credit rows: `DELETE ... WHERE spell_id IN (...)`, `INSERT`, then re-bind:
   `DELETE FROM spell_script_names WHERE ScriptName='spell_arpg_quest_credit'; INSERT ... SELECT spell_id, 'spell_arpg_quest_credit' FROM arpg_quest_spell_credit;`
   Comment every row with quest id + title + what the player does.
-- C++ only when no data route exists; follow CLAUDE.md code rules (module first, `// ARPG:` hooks).
+- C++ only when no data route exists; follow CLAUDE.md code rules (module first, `// ARPG:` hooks). A new generic credit
+  mechanism needs no change folder: add a row to "Credit tools" in `docs/QUEST-FIXES.md`, a test, and a CODEMAP row.
 - Python: raw strings for Windows paths / regex (memory: python-path-escapes). Never `.reload quest_template` on the live
   server with bots - restart instead (memory: no-live-quest-reload).
 
 ## 4. Test
 - Add 1-3 lines per new credit kind to `arpg/tests/84-quest-credit.gmtest`
   (`.arpg test questcredit <char> <quest> <spell>` -> `ok questcredit ... status=N`; `... drop`). Spawns/links have no
-  gmtest - the re-audit is their check, plus an OWNER-CHECKS line to look at them in game.
+  gmtest - the re-audit is their check, plus an OWNER-CHECKS-QUESTS line to look at them in game.
 - Kill tail.exe, back up the owner account (memory: owner-account-backup), then the full run, detached:
   `powershell.exe -NoProfile -Command "Start-Process pwsh -ArgumentList '-NoProfile','-File','D:\WoWMoPProject\LoA-Pandaria-Playerbots\arpg\scripts\rebuild-and-test.ps1','-Force' -WindowStyle Minimized"`
   (it applies module SQL via `apply-sql.ps1`; SQL-only change still needs the restart). Watchers per memory watch-servers-up.
@@ -109,10 +109,12 @@ one, its backlog row says why.
 
 ## 5. Finish (every pass, even a small one)
 1. Re-run the audit; numbers must not go up. Backlog rows fixed this pass -> move to its "Fixed" section with date.
-2. Tick tasks in the change's `tasks.md`; one OWNER-CHECKS section on top (what changed, spawns to eyeball for z, open questions);
-   PROGRESS **Now** + one Log line `quest pass: broken A->B, not offered C->D, <what>`; CODEMAP if a tool/file is new.
-3. Commit after the green run: `q4-pandaria-quests: <what, plain words>` + body (quests fixed, tests: "N GM files pass, M unit tests")
-   + `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; `git push origin arpg`. Never commit TDB/Wowhead caches.
+2. Add a row to the **Pass log** in `docs/QUEST-FIXES.md` (date, pass, what, broken before -> after, commit); one section on top
+   of `docs/OWNER-CHECKS-QUESTS.md` (what changed, spawns to eyeball for z, APPROX quests; optional for the owner, never in
+   `OWNER-CHECKS.md`); PROGRESS **Now** + one Log line `quest pass: broken A->B, not offered C->D, <what>`; CODEMAP if a tool/file is new.
+3. Commit **immediately** after the green run (no waiting for owner checks, nothing to archive): `quests: <what, plain words>`
+   + body (quests fixed, tests: "N GM files pass, M unit tests") + `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`;
+   `git push origin arpg`. Fill the commit id into the pass-log row with the next commit (never amend). Never commit TDB/Wowhead caches.
 4. Unattended: start the next batch, moving down the tiers in 2b. Stop only near the deadline (2b "Pacing"), or when credits
    run out. Then delete your own check-in crons, keep the wrap-up, and stop.
 5. Report to the owner: before/after numbers, what is live, what to try in game, what was added to the backlog + questions.

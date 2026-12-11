@@ -1,0 +1,63 @@
+# Quest fixes: how they are tracked
+
+Owner 2026-12-11: quest fixes are committed as soon as their run is green, are not kept in the master spec
+(`openspec/specs`), and their owner checks are optional (`OWNER-CHECKS-QUESTS.md`). This file replaces the change folders
+for quest work.
+
+| What | Where |
+| --- | --- |
+| How to run a pass | skill `.claude/skills/fix-quests/SKILL.md` |
+| Each pass (date, what, numbers, commit) | **Pass log** below, one row per pass |
+| Quests still broken, hard ones, cut ones | `QUEST-BACKLOG.md` |
+| Stopgaps (teleport instead of a ride) | `QUEST-STOPGAPS.md`; real vehicle / phasing fixes: `QUEST-FIX-PLAYBOOK.md` |
+| What to try in game (optional) | `OWNER-CHECKS-QUESTS.md` |
+| Audit reports | `PANDARIA-`, `CLASSIC-`, `OUTLAND-`, `NORTHREND-`, `CATA-QUEST-AUDIT.md` (`audit_quests.py`) |
+
+**Rules**
+- No openspec change folder for a quest pass. Each pass is one SQL file `sql/world/YYYY_MM_DD_NN_arpg_quest_fixes_<what>.sql`,
+  committed and pushed right after its green run, with the message `quests: <what>`.
+- A new generic credit mechanism (C++ table + hook) gets a line in **Credit tools**, a test in `arpg/tests/84-quest-credit.gmtest`,
+  and a CODEMAP row. No change folder needed. A larger quest *system* (e.g. the Sunsong farm) is still a normal change.
+- `APPROX:` in an SQL comment = the quest's goal, NPCs and reward kept, a scripted scene or vehicle replaced by something simpler.
+
+## Credit tools (what the code guarantees)
+All read at start and by `.arpg reload`. Code: `src/World/QuestCredit.{h,cpp}`, hook `ArpgHooks::TalkOnHello`. Test: 84-quest-credit.
+
+| Tool | Behaviour |
+| --- | --- |
+| `arpg_quest_spell_credit` | A dummy quest spell (item or clickable object) on its target gives the row's kill credit, plus its optional follow-up spell. A spell with no row gives nothing. |
+| `arpg_quest_spell_near_credit` | The spell used within `range` of the listed NPC gives the credit. After editing, re-bind `spell_arpg_quest_credit` from both spell tables. |
+| `arpg_quest_kill_credit` | Killing the creature gives `amount` of the credit to the killer and group members within 100 yd who have the quest open (stand-in for a scripted scene or vehicle). |
+| `arpg_quest_area_credit` | Entering the area gives the credit (only on area change). The key is (area, quest, credit). |
+| `arpg_quest_pass_credit` | Coming within `range` of a spawn gives the credit, once per spawn per player (optional `need_objective`). |
+| `Arpg.Quest.TalkOnHello` 1 | Opening an NPC's gossip or quest window counts for its "speak to" objectives. |
+| Vehicle quests (q3) | Quests whose vehicle nobody handed out: summoned on accept or from gossip (`2026_12_03_02/03_arpg_vehicle_quests*.sql`). |
+
+## Pass log
+Broken counts are from the audit of that region (before -> after).
+
+| Date | Pass | What | Broken | Commit |
+| --- | --- | --- | --- | --- |
+| 2026-12-02 | q1 | 25945 wagon quest handed in without the ride | - | 8a4b957f |
+| 2026-12-03 | q2 | 26058 Krom'gar guns, Bombers, phases (playbook case) | - | e65d3a84 .. 2c81c611 |
+| 2026-12-03 | q3 | 26082, 26649, 26697 + TCPP click port: vehicle handed out | - | ac963697 |
+| 2026-12-09 | q4 step 2 | dummy-spell credit, missing Pandaria givers | Pandaria 99 -> 85 | 0317d2e0 |
+| 2026-12-09 | pass 1 | 7 quests by SQL, backlog started | Pandaria 85 -> 75 | 92c49a40 |
+| 2026-12-09 | pass 2 | area / pass-by / spell-near credit tables, 8 quests | Pandaria 46 -> 38 | d907592d |
+| 2026-12-09 | pass 3 | Challenger's Ring, Forge Ahead!, Wowhead check tool | Pandaria 38 -> 34 | ded91a3d |
+| 2026-12-09 | pass 4 | 10 scripted quests simplified | Pandaria 33 -> 23 | aaa84cc7 |
+| 2026-12-09 | pass 5 | Weed War weeds, area and pass credits | Pandaria 23 -> 18 | 85129c04 |
+| 2026-12-10 | pass 6 | TalkOnHello hook, kill credit table, 7 simplified | Pandaria 18 -> 11 | 3608db51 |
+| 2026-12-10 | old world 1 | cut list (103), 10 quests credited | old world 141 -> 29 | 6f87d1b1 |
+| 2026-12-10 | old world 2 | item spells, manacles, survivors, Ritual Gems | old world 29 -> 19 | 11aeb482 |
+| 2026-12-10 | passes 3+4 | Outland, Northrend, Cataclysm credits (23 quests) | Outland 19 -> 9, Northrend 27 -> 16, Cata 54 -> 43 | 9917bae9 |
+| 2026-12-10 | pass 5 | scouting quests by area | old world 19 -> 17, Cata 43 -> 38 | 129cbbd1 |
+| 2026-12-11 | pass 7 | Therazane / Maruut / Seer Olum spawns, Lab Work, item spells | Cata 38 -> 32, Northrend 16 -> 15, Outland 9 -> 8, old world 17 -> 15 | 74758e29 |
+| 2026-12-11 | pass 8 | talk, reach and click credits (16 quests) | Cata 32 -> 18, Outland 8 -> 5, old world 15 -> 11 | e6319dae |
+| 2026-12-11 | pass 9 | vehicle quests on foot, Warsong Hold giver | Northrend 15 -> 8, Cata 18 -> 15, old world 11 -> 10 | c75b4de2 |
+| 2026-12-11 | pass 10 | complete from the log, defend and ride quests | Cata 15 -> 10, old world 10 -> 4 | d7085ec6 |
+| 2026-12-11 | passes 11-12 | tier 2/3: simple scripts and APPROX stand-ins | Cata 10 -> 2, Northrend 8 -> 0, Outland 5 -> 1, old world 4 -> 0, Pandaria 11 -> 9 | e2103c1a |
+| 2026-12-11 | pass 13 | hand-in NPC offers 4 area-pushed kill quests | - | cf2da3cb |
+
+## Archived change folders (spec deltas not merged, by owner decision)
+`openspec/changes/archive/2026-12-11-q2-tcpp-import`, `-q3-vehicle-quests`, `-q4-pandaria-quests`, `-q6-classic-quests`.

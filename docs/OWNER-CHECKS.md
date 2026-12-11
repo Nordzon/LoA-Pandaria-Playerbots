@@ -8,6 +8,8 @@ the chat box exactly as written.
 any weapon, character creation, catalysts, potion effects, mount purchase, client patch retest (0b), loot beam + Champion
 glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026-12-01 confirmed and removed: smaller shrines (Y "perfect size"), ground mechanics (X "loving it"), prices x3 + drop tables (W "may tune later"), potions v2 / account professions (U), shield + filter presets (T), no soulbound (S), low-level gear (R), "of Speed" (Q), ArpgUI alerts (P), quest loot (N), friendly Superuniques / goblins (M), Superunique squares (L), no level-up glow (K), loot filter rules (I), auction lines + respec (G), companion professions (F), gathering map (E), Champion camps (D), 999 stacks / trainer (C), shrines / goblins / rifts (B), any-weapon abilities (A), add-on files (1), Superuniques everywhere (2), companion windows (3), multi-player rules (6).
 
+Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OWNER-CHECKS-QUESTS.md` (optional, owner 2026-12-11).
+
 ## 0. Handy commands
 | What | Command |
 | --- | --- |
@@ -15,49 +17,6 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
-
-## BX. New 2026-12-11 morning - quest passes 11-13: simple scripts + approximations (optional)
-"APPROX" = a simpler stand-in for a scripted scene we do not have; the goal, NPCs and reward are the real ones.
-1. **26971 The Binding (Deepholm):** accept it from Earthcaller Torunscar; High Priestess Lorthuna appears ~27 yd south. Kill her.
-   If she does not show up: abandon + accept again (she despawns 2 min after a fight).
-2. **26193 Defending the Rift (Abyssal Depths):** Captain Taylor now stands next to Hydrius (underwater, z from Hydrius). Hand in there.
-3. **11022 Speak with Mog'dorg (Blade's Edge):** a friendly Bladespire Supplicant stands at the Circle of Blood (pin, terrain z) and offers it.
-4. **10168 What the Soul Sees (Auchenai Crypts):** D'ore stands 8 yd behind Exarch Maladaar's spot (the boss script summoned him at 0,0,0).
-5. **10911 Fire At Will! (Blade's Edge):** no cannon: walk within 30 yd of the South and the North Warp-Gate.
-6. **12270 Shred the Alliance (Grizzly Hills):** no driving: walk up to 3 different Broken-down Shredders.
-7. **25949 Blood and Thunder! (Kelp'thar):** kill one Zin'jatar Raider on the Immortal Coil.
-8. **28043 How to Maim Your Dragon (Twilight Highlands):** kill a Highland / Baited Black Drake at the roost.
-9. **27715 The Day that Deathwing Came: What Really Happened (Badlands):** just talk to Martek with the quest.
-10. **26629 Seeing Where Your Loyalties Lie (Booty Bay):** talk to Fleet Master Seahorn with the quest; he hands you his "head".
-11. **28486 Salhet's Gambit (Uldum):** no escort: walk up to Sunwatcher's Ridge (~200 yd from Salhet, where the Ramkahen Marksmen stand).
-12. **Not a Bug (Icecrown, x4):** gather the Dark Matter with the rod as usual, then walk up to the Dark Messenger at Aldur'thar.
-13. **Tirion's Gambit (Icecrown, 13364 / 13403):** no scene: reach the Cathedral of Darkness with the quest, then hand in to Tirion.
-14. **28598 Aiming High (Twilight Highlands):** no cannon ride: talk to Fargo Flintlocke with the quest; it completes.
-15. **28622 Three if by Air (Uldum):** real fix: use Harrison's Signal Flares at each of the three spots on the Temple of Uldum.
-16. **29726 SI:7 Report: Hostile Natives (Jade Forest, pass 12):** talking to Little Lu gives the Suspicious Jade Statue step.
-17. **29898 Sacred Waters (Jade Forest, pass 12):** walk down to the pool at the bottom of the Den of Sorrow (where the green Emerald Fenflies hover); all four waters count.
-18. **14018 He Who Would Be Forgiven (Ashenvale, Alliance, pass 12):** Pelturas Whitemoon now offers it; hand in to Avrus Illwhisper.
-19. **Area-pushed kill quests (pass 13):** the hand-in NPC now offers them too: Claim Korthun's End (Jorlan Trueblade) / Secure Seabrush
-    (Blood Guard Toldrek) in the Abyssal Depths; Circle the Wagons... er, Boats (Jinky Twizzlefixxit / Razzeric) in Thousand Needles.
-20. Not changed, the audit was wrong: 10565 Stones of Vekh'nir (the crystal changes itself at the circle) and 12516 Too Much of a
-    Good Thing (throw the Mojo at the Prophet of Sseratus; he turns into the Muddled Prophet). Say if either does not work.
-> Result:
-
-## BW. New 2026-12-11 night - quest passes 7-10 (Cataclysm, Northrend, Outland, old world; optional)
-Any you happen to pass. New spawns from TrinityCore coordinates: look whether they stand on the ground.
-1. Deepholm, Temple of Earth: **Therazane** (gives 26709 The Stone Throne) and **Maruut Stonebinder** (hands in 26833, gives 26875).
-2. Serpentshrine Cavern entrance (Zangarmarsh, under the pumping station): **Seer Olum** gives 10944 The Secret Compromised.
-3. Southern Barrens, 24591 Changing of the Gar'dul: walk up the northern tower to Gar'dul = both objectives; hand in to Warlord Bloodhilt there.
-4. Zul'Drak 12557 Lab Work: clicking Amberseed / Chilled Serpent Mucus now counts. Twilight Highlands 27646 Finding Beak: entering Dunwald Hovel gives all three searches.
-5. Using the quest item now gives the objective: 13988 Tonga's Totem (N. Barrens), 27669 Orbs of the Stars (Uldum), 26377 Jade Crystal Cluster (Deepholm).
-6. Pass 8 (talk / reach / click instead of the missing scripted scene):
-   - Uldum: 27969 Make Yourself Useful = pick "Enough slacking!" on a Slacking Laborer (6x, each walks off); 28267 Firing Squad = talk to Schnottz; 27778 = walk up to the Wibson Mainframe on the M.A.C. Diver; 27511 = enter the Chamber of the Stars.
-   - Twilight Highlands: 27516 = Thordun's "I'm ready. Let's go!" (then fly to Highbank yourself); 28378 = talk to Fanny Thundermar; 28413 = talk to Russell Brower again after accepting; 28409 / 28864 caravans = ride back into Kirthaven / Thundermar.
-   - Hyjal: 25334 = talk to Farseer Gadra; 25514 = click the second Rod of Subjugation. Vashj'ir: 26219 / 26221 = reach Darkbreak Cove; 25587 = reach Smuggler's Scar.
-   - Barrens: 13975 = reach the Crossroads; 29109 = reach Dreadmist Peak.
-7. Pass 9 (vehicle quests on foot): Icecrown 13264 / 13276 / 13288 / 13289 That's Abominable! = kill Icy Ghouls / Vicious Geists; Storm Peaks 13003 = kill a Wild Wyrm; Dragonblight 12326 Steamtank Surprise = walk up to 6 Plague Wagons, then into Wintergarde Mausoleum; Uldum 28497 = each Schnottz Infantryman counts 5, 27990 = kill 7 Decrepit Watchers then talk to Schnottz; Deepholm 26154 = first Twilight Devotee kill counts as "possessed"; Un'Goro 24695 = the gorilla lever counts. Borean Tundra 11595 The Defense of Warsong Hold now offered by Saurfang (Horde).
-8. Pass 10: no hand-in anywhere, so these now complete from the quest log (popup when done): Kodocaller's Horn (Burning Steppes), High Priestess Jeklik (Cape of Stranglethorn), The Fallen Guardian (Hyjal), Dirty Birds (Uldum), Screechy Keen (Winterspring). If the popup does not show, delete the client's Cache folder once. Also: 27468 Siege Tank Rescue = commander's line, then stay by the tank; 27622 = click a Salvageable Shredder and stay by it; 25951 = reach Quel'Dormir Terrace; 26388 Twilight Skies = reach Dragonmaw Port; 29111 = talk to Nagala, then reach the Mor'shan Rampart.
-> Result:
 
 ## BV. New 2026-12-11 - Crushing Blow tooltip (item locks closed)
 1. Hover an item with "of Crushing": "Crushing Blow damage N%: hits for X% of the target's current health (elites Y%)";
@@ -78,140 +37,6 @@ The client patch is already rebuilt and installed (new proc texts, gem texts, Ge
    new one replaces the old one (only one exotic enchant per item).
 5. **Feel:** are the procs too strong / too weak at 90 (rank 6: 70-80% chance, 150% of your higher of AP and SP)?
 > Result:
-
-## BS. New 2026-12-10 morning - Outland / Northrend / Cataclysm quest pass (q6; after the 05:17 rebuild)
-Simplified versions; try them when an alt gets there:
-- **Outland:** Arzeth's Demise (kill Arzeth the Merciless), The Fel and the Furious (Deathforged Infernal kill = 3 of 60, no Fel
-  Reaver), Ride the Lightning (Scalewing Serpent kill = 3 strikes), Dissension Amongst the Ranks (Crazed Colossus kills, no
-  disguise), On Spirit's Wings (walk near a Bloodmaul Taskmaster / Soothsayer), Getting Down to Business (Essence Gatherer near
-  a Nether Drake / Dragon).
-- **Northrend:** From Their Corpses, Rise! / Leave Our Mark (item on corpses), Hah... You're Not So Big Now!, The Perfect
-  Dissemblance, The Denouncement (item on the NPC), Lab Work (open the maggot / batwing containers).
-- **Scouting (pass 5):** in Vashj'ir, A Better Vantage / Gauging Success / Visions of the Past count when you enter Quel'Dormir
-  Gardens / Nar'shola Terrace / Quel'Dormir Temple; Twilight Highlands Finding Beak: entering Dunwald Hovel finds the two cellars;
-  Through the Troll Hole / Plunging Into Zul'Gurub: entering Zul'Gurub counts (Zanzil's Portal not scripted).
-- **Cataclysm:** Decompression (Breathstone near a prisoner), Slave Labor (rope near a miner), Fallen But Not Forgotten (talk to
-  a volunteer: they leave), Insurrection (talk to a Dragonmaw worker / merchant), Emergency Aid (talk to Gregor), Unlimited
-  Potential (Cavorting Pygmy kills).
-
-## BR. New 2026-12-10 early morning - old-world quest pass 1 (q6-classic-quests; after the 04:08 rebuild)
-Simplified versions (retail scenes not scripted here); worth a look when an alt passes by:
-- **Darkshore, Leave No Tracks / Stepping Up Surveillance:** just reach The Master's Glaive with the quest (no panther disguise).
-- **Un'Goro, Toxic Tolerance:** each Venomhide Ravasaur kill counts 2 of the 20 splashes.
-- **Azshara, The Offering to Azshara:** kill a Darkscale Priestess. **Furien's Footsteps / Elune's Gifts:** open the Cup of Elune.
-- **Hillsbrad, When Death is Not Enough:** Alliance Laborer kills count (no Val'kyr). **Silverpine, Rise, Forsaken:** Hillsbrad
-  Refugee kills on Fenris Isle count.
-- **Southern Barrens, Desolation Hold Inspection:** talk to Warlord Gar'dul. **Sabotage!:** walk up to the artillery shell at Bael'dun.
-- **Pass 2 (after the 04:29 rebuild):** Darkshore **Twice Removed** (Petrified Root on a dead Darkscale Scout), **A New Home**
-  (use the Murloc Manor Maker at Groff's flag), **In Defense of Darkshore** (walk up to 8 bears / moonstalkers / deer, no
-  hippogryph); Southern Barrens **Clap 'Em In Irons** (manacles near a Taurajo Looter), **Bael'dun Rescue** (talk to a survivor:
-  they leave); Winterspring cub **Smoked Meat** / **Cat Toy**; Ashenvale **Stopping the Rituals**: 12 Ritual Gems spawned from
-  Wowhead pins - check they sit on the ground.
-
-## BQ. New 2026-12-10 night - quest pass 6 (after the 03:13 rebuild)
-- **"Speak to X" objectives now count when you open the NPC** (gossip or quest window). Before, the core only counted them from
-  a spell click. If a "speak to" quest still does not tick, tell me the quest.
-- **The Poisoned Mind / Dark Skies (Dread Wastes, Xaril):** no flight on Xaril. Talk to him, then kill mantid anywhere in the
-  Dread Wastes (each kill counts 5 of the 200, so about 40) and 3 grown kunchong / Dread Behemoths. Too grindy or too quick?
-- **Bind the Glamour (Chief Rikkitun):** talking to him with the quest open enchants the blade.
-- **Fires and Fears of Old:** use the Ruining Fork near Iyyokuk the Lucid (west Dread Wastes, about 207, 4408); it counts the
-  fork and his escape (no escape fight).
-- **The Fabulous Miss Fanny (Valley of the Four Winds):** talk to Miss Fanny (she now has a talk option) = all three foods launched.
-- **A Visit with Lorewalker Cho (Jade Forest):** talk to Cho at his house = the three chores done.
-- **The Mariner's Revenge (Soggy's Gamble):** no harpoon boat: Jiao, the sea serpent west of the dock, is now hostile; kill it
-  for all the hits. Is it reachable and fair to fight in the water?
-
-## BO. New 2026-12-09 evening - quest pass 5 (after the 19:52 rebuild)
-- **30052 Weed War** (Valley of the Four Winds, Gai Lan's field): 14 Ugly / Nasty Weeds now grow there. With the quest, right-click
-  one: it should count "Weeds pulled", vanish, and grow back after 15 s. Check the weeds sit on the ground and the click works.
-- **29930 What's Mined Is Yours** (Jade Forest): no cart ride. Walking back to Emperor's Omen completes it.
-- **29744 Some "Pupil of Nature"**: entering the Woods of the Lost ticks it.
-- **31277 Surprise Attack!** (Townlong): walk up to Ban Bearheart outside Niuzao Temple. There's no battle; hand in at the garrison.
-- **30282 Burning Away the Filth** (Kun-Lai): every Shado-Pan Torch use counts one banner. Tell me if the torch won't cast.
-
-## BN. New 2026-12-09 evening - quest pass 4: simplified scripted quests (after the 16:31 rebuild)
-These quests needed retail scripts we don't have. Each now has a simpler route. Tell me if one feels too cheap.
-- **30921 The Motives of the Mantid / 30925 Niuzao's Price** (Townlong, Tai Ho / Ogo): kill mantid in Kri'vess / the Sra'thik
-  Incursion. Each kill has a 35% chance per clue or statuette piece, so about 6-8 kills. Tai Ho does not follow you.
-- **30240 / 30242 Survival Ring** (Kun-Lai, Yumi Goldenpaw): step into the ring of posts east of Yumi. That completes it (no
-  flames or blades).
-- **31022 Kypari Zar** (Dread Wastes): click the Sonar Tower. Both objectives complete (no Korven defense event).
-- **31186 Dog Food** (Dread Wastes): kill Rockshell Snapclaws. 14 new ones are spawned under water: check they sit on the seabed.
-- **29967 Boom Goes the Doonamite!**: kill Riverstride Jinyu. **29725 SI:7 Report**: talk to Sully.
-  **30930 Pick a Yak**: lasso a Wild Townlong Yak. **30795 Staying Connected**: use the Tongue of Ba-Shon.
-
-## BM. New 2026-12-09 afternoon - quest pass 3 (after the 15:06 rebuild)
-- **The Challenger's Ring** (Townlong Steppes, Shado-Pan Garrison, quests from Master Snowdrift, level 90): talk to Chao the
-  Voice / Lao-Chin / Hawkmaster Nurong / Tenwu standing in the garrison -> "I challenge you!" -> they attack; at 15% health they
-  yield and the quest completes. Check: the option shows only with the quest, the fight is fair, they reset afterwards.
-- **Forge Ahead!** (Isle of Thunder daily): Scout Captain Elsia (Alliance) / Daelin (Horde) now offer it.
-- Of the 181 quests nobody offers: Wowhead says 150 are cut / obsolete. The other 29 start from events / items / level-ups and
-  are listed in `docs/QUEST-BACKLOG.md`.
-
-## BL. New 2026-12-09 afternoon - quest pass 2 (after the 13:39 rebuild)
-- **33161 A Timeless Tour** (Timeless Isle): each of the 6 places ticks when you arrive (Old Pi'jiu, Red Stone Run, Croaking
-  Hollow, Cavern of Lost Spirits, The Misty Strand, Firewalker Ruins).
-- **30187 Flight Training / 30152 The Sky Race** (Jade Forest, Instructor Windblade): fly past each Race Flag (within ~30 yd) =
-  one checkpoint, each flag once. Several flags sit on the sea surface (our data says z 0; retail balloons float higher) - tell me
-  if they look wrong. The Finish Line (new, at The Arboretum, `.go xyz 1473.9 -2640.2 231 870`) counts after the 10 flags.
-- **30051 The Great Water Hunt** (Gilded Fan): walk up to a Swirling Pool -> 3 Gladewater (Mudmug doesn't need to follow).
-- **30929 Bad Yak** (Townlong Steppes): talk to Ruthers -> 4 options (pet / apple / nudge / mount), each ticks one line.
-- **31319 Emergency Response** (Jade Forest): use Cho's Fireworks next to Admiral Taylor (new spawn - check he stands on the
-  ground, not inside wreckage), Mishka and Sully.
-- **32684 / 32685 Ben of the Booming Voice** (Valley of the Four Winds, `.go xyz -625.9 559.7 149 870`): new spawn, gives / takes
-  the two fishing quests. Check z.
-- New GM helper for spawns: `.arpg test height <map> <x> <y>` prints the ground z.
-
-## BK. New 2026-12-09 - Sunsong Ranch farm (q5-sunsong-farm; after the next rebuild)
-Each character has their own plots at Sunsong Ranch (Valley of the Four Winds), seen only by them. A crop grows in 10 min,
-then it is Ripe / Plump / Bursting / Runty or has a problem to fix first. Teleport: `.go xyz -161.5 634 165.5 870` (or fly there).
-- **Learn and Grow tutorial** (from Farmer Yoon, 30254-30256): 2 plots appear. Right-click the soil to till (ticks
-  "Soil Tilled"), use the EZ-Gro seeds on it (ticks "Seeds Planted"), ~15 s later it is Parched: water it with the watering
-  can (right-click), then right-click to harvest -> EZ-Gro Green Cabbage. Check each step ticks.
-- **After 30257** the farm gives 4 plots. Buy seeds (e.g. Green Cabbage) from Merchant Greenfield, plant, come back after 10 min.
-  Problems: Parched = watering can, Infested = bug sprayer, Wiggling / Alluring / Occupied = a pest jumps out (kill it),
-  Smothered / Wild / Tangled = right-click to pull. Harvest gives produce (5, plump 8, bursting 2x8).
-- Is each plot at the right place and height (not floating / sunk)? Do the plants look right?
-- Leave and come back / log out and in: plots keep their state.
-- GM shortcuts: `.arpg farm Nordon status`, `.arpg farm Nordon unlock 16` (more plots, until relog), `.arpg farm Nordon grow <plot>`.
-- **Question:** which Tillers rank opens plots 5-16? Now Friendly / Honored / Revered (+4 each) - tell me if you remember it differently.
-- A Second Hand (hire a farm hand) is not in yet: it needs the Tillers Best Friend system (in the backlog).
-
-## BJ. New 2026-12-09 day - quest pass 1 (fix-quests skill; after the 09:37 rebuild)
-Hard / parked quests now live in `docs/QUEST-BACKLOG.md` (what's missing + next step for each). Broken 85 -> 75.
-- **30927 Give Them Peace** (Townlong Steppes): right-click a fallen Fear-Stricken Sentinel -> it counts and the body vanishes
-  (back in 5 min). Check: the click works on the "dead-looking" body at all.
-- **29733 SI:7 Report: Lost in the Woods** (Jade Forest): talking to Rell Nightwind ticks "Listen to Rell's report".
-- **31077 Evie Stormstout** (Dread Wastes, Sunset Brewgarden): talking to Chen Stormstout ticks both objectives (no eulogy scene).
-- **29951 Muddy Water** (Valley of the Four Winds): using a Muddy Water pool gives the Stoppered Vial.
-- **29900 An Ancient Legend** (Jade Forest, Den of Sorrow): the Shade of Ling Heartfist drops the Song of the Vale.
-- **29753 Back to Nature** (Jade Forest, Tideview Thicket): killing Raging Beast Spirits counts (8).
-- **30695 Ahead on the Way** (Krasarang, Temple of the Red Crane): killing the Maw of Despair in each pagoda cleanses it.
-- **31509 Fear Takes Root** and **32226/32528 Into the Crypts** should already have worked (the audit was wrong). Tell me if not.
-- 8 more quests turned out to be cut by Blizzard (Wowhead: "no longer available"): listed in the backlog, ignored.
-- Question: Ben of the Booming Voice (fishing quests 32684/32685) is missing. If you're ever near his Wowhead spot in the
-  Valley (Halfhill area), a `.gps` where he should stand lets me place him exactly.
-
-## BI. New 2026-12-09 overnight - Pandaria quests that were stuck (q4, after the next rebuild)
-Full list of what is still broken: `docs/PANDARIA-QUEST-AUDIT.md` (99 quests you can pick up but not finish, by zone).
-- **29932 The Temple of the Jade Serpent** (Jade Forest): talking to Elder Sage Wind-Yi at the temple now ticks "Wind-Yi spoken to".
-- **30797 It Was Almost Alive** (Kun-Lai, Tomb of Conquerors antechamber, next to the Torn Page): the open book "Curious Text" now
-  offers the quest, so Lorewalker Cho's Thunder King chain can start (30800 later still needs its tablet fragment - not fixed yet).
-- **31004 Preserved in Amber** (Dread Wastes): the Klaxxi Tuning Fork on the Ancient Amber Chunk completes the quest.
-- **30156 Feeding Time** (Jade Forest): Saltback Meat thrown to a hatchling counts.
-- **32305 / 32637 Overpowered** (Isle of Thunder): the Mana Crystal on a Mana Focus / Collector counts.
-- **New givers / hand-ins** (from TrinityCore's retail data + Wowhead map pins, file 2026_12_09_02): Rell Nightwind (29733, Jade
-  Forest), Anduin (30268 The Murksweats, Krasarang), Sully (30565), Scout Captains Elsia / Daelin (32292 / 32587 Forge Ahead!, Isle of
-  Thunder), the Sunsong Ranch **Work Orders** board + **Empty Crate** (16 farm work orders), 30 Pheromone Mines (31504 Ordnance
-  Disposal, Dread Wastes), and 186 missing quest-giver / hand-in links (e.g. Cho takes 31011 Enemies At Our Door; Celestial and Isle
-  of Thunder dailies now offered). Check that new NPCs / objects stand on the ground (z is copied from the nearest thing nearby).
-- **Question:** the Sunsong Ranch farm (Tillers: plant / harvest seeds on your plots) is not in the server at all - about 25 of the
-  85 still-broken Pandaria quests are farm quests (Work Orders, votes, "The Cabbage Test"...). Build it as its own change
-  (q5-sunsong-farm, a few evenings)? Answer here.
-- Still broken, needs research: the Shado-Pan Challenger's Ring dailies (31127, 31128, 31220, 31221) - each challenger has ~12
-  look-alike NPCs at the garrison and none is scripted; the Thunder King tablet fragment for 30800.
-- Note: you chose the TrinityCore world DB. It turned out to have almost no Pandaria spawns (552 creatures on the whole continent),
-  so spawn positions come from Wowhead map pins; TrinityCore gave the quest giver / hand-in links.
 
 ## BH. New 2026-12-09 - % spell power / % weapon damage on the sheet, Siphon tooltip (after the next rebuild + add-on install)
 - Equip the Energetic Rod "of the Magus" (+6% spell power): Spell Power on the character sheet goes up ~6%; DoTs hit harder too.
@@ -343,20 +168,6 @@ Doomspike (daggers), 7 agility leather pieces, 50 gold; Lorida's Horde flight pa
 4. Companion > Professions > **Profession tools (N missing)**: hands you the hammer / kit / rod / inking set etc. you lack.
    Tell me if a station looks wrong (model) or sits inside you - the distance is `Arpg.Stations.Distance`.
 
-## AS. New 2026-12-03 - vehicle quests that never gave you the vehicle (after the next world restart)
-1. **26082 To Battlescar!** (Stonetalon, General Grebo): accept it -> you sit in a Krom'gar Demolisher and drive it (1 = Hurl Boulder, aim on the
-   ground; 2 = Ram). Glaive Throwers and Alliance soldiers count. Step out -> it vanishes; Grebo's "I need a Krom'gar Demolisher" gives another.
-2. **26649 Drive-By Piracy** (Cape of Stranglethorn, after Ol' Blasty): the Bloodsail Oarsman outside the Crimson Veil -> "I need a boat with a
-   cannon" -> you steer the boat; "Fire!" on the Venture Co. Oil Workers on the shore counts.
-3. **26697 The Final Voyage of the Brashtide**: Kebok (Booty Bay flight master) -> "I need a wind rider and a sack of handbombs" -> you fly the
-   wind rider (space = up); the Brashtide boats are out at sea north-west of Booty Bay; each crewman or boat a handbomb hits dies and counts.
-   Tell me if the wind rider can't climb or the bombs hit nothing.
-
-4. **26074 Beginning of the End** (Overlord Krom'gar): "Send me to the Sludgewerks in the balloon" -> counts, then a flight to the Sludgewerks.
-   **26077 Final Delivery** (Jibbly Rakit): same, flight to Cliffwalker Post.
-5. Alliance / high level (only if you play there): 24939 Shore Battery (Southern Barrens) and 26708 Siege Tank (Redridge) can be mounted and
-   shoot; TCPP click data ported for Northrend / Hyjal / Deepholm / Twilight Highlands mounts and turrets (list in openspec q3 proposal).
-
 ## AR. New 2026-12-03 - Workbench brackets give their own level (after the next rebuild)
 1. Leatherworking Workbench, Level 10 bracket: craft a green Leather Helm -> item level 15 (was 35). Level 20 -> item level 25.
 2. Blacksmithing on Level 10: plate options say "not in this bracket" (plate is worn from 40).
@@ -394,11 +205,6 @@ Doomspike (daggers), 7 agility leather pieces, 50 gold; Lorida's Horde flight pa
 3. Cutscenes: after any cutscene (skip one too), attack something at once. If auto-attack/range is broken again, run
    `arpg\scripts\gm.ps1 ".arpg test unitstate <name>"` - `on_cinematic=1` or `viewpoint=` not `self` is the stuck camera;
    `... unitstate <name> fix` now ends it without a relog.
-
-## AI. New 2026-12-02 - Stonetalon wagon quest hand-in (live now, no restart)
-1. On Morda, go to Saurboz at the Fold. The "?" over him should be yellow (if grey: `/reload` or walk away and back).
-2. Hand in "We're Here to Do One Thing, Maybe Two..." - the next quest (25999) should be offered.
-3. Report: works yes/no; any other quest that only completes after a ride you skipped.
 
 ## AH. New 2026-12-01 - loot companion picks up your demon's kills (after the 17:4x restart)
 1. On the Warlock, let the demon land the killing blow on several mobs (and a few of your own).
@@ -474,12 +280,6 @@ Doomspike (daggers), 7 agility leather pieces, 50 gold; Lorida's Horde flight pa
    Uniques). Click an item, click a line: **Reroll line** (Enchanting 150, 5 essences + Lesser Catalyst), **Raise tier**
    (300, Greater Catalyst, up to your level's top tier). Pick an affix in the lower list: **Add affix** (450, Grand
    Catalyst, needs a free line). The other lines keep their values. `/imbue` opens it by hand.
-> Result:
-
-## O. New 2026-11-29 16:55 - quest rides (live, no restart)
-1. **Crisis at Splintertree:** talking to Gorka now also takes you to Kadrak at Mor'shan Ramparts.
-2. Same fix on Crossroads Caravan Pickup, Raging River Ride, SI:7 Drop, Kor'kron Drop, Up to the Citadel (if you get there).
-   "To the Summit" / "To New Thalanaar" already fly you (real flight paths).
 > Result:
 
 ## J. New 2026-11-28 23:40 - less profession grind (after the restart + client patch reinstall)

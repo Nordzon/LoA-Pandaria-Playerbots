@@ -41,6 +41,9 @@ The owner wants work to keep going without him. Every session SHALL:
 - No feature code without a change folder: `openspec/changes/<id>/` with `proposal.md` (why, scope),
   `tasks.md` (checklist), optional `design.md`, and spec deltas in `specs/<capability>/spec.md`
   (`## ADDED|MODIFIED|REMOVED Requirements`, each `### Requirement:` uses SHALL and has ≥1 `#### Scenario:` with WHEN/THEN).
+- **Exception, quest fixes (owner 2026-12-11):** quest passes (skill `fix-quests`) get no change folder and never go into the
+  master spec. Commit + push each pass right after its green run; track it in `docs/QUEST-FIXES.md`; owner checks go to
+  `docs/OWNER-CHECKS-QUESTS.md` (optional), never `OWNER-CHECKS.md`.
 - Implement task by task; tick `- [x]` as each is done.
 - When a change is complete and tested: merge its deltas into `openspec/specs/<capability>/spec.md`,
   move the folder to `openspec/changes/archive/YYYY-MM-DD-<id>/`, update PROGRESS.

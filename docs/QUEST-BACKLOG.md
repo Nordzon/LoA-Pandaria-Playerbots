@@ -1,7 +1,7 @@
 # Quest backlog: the hard ones
 
 Quests that a normal quest pass (skill `fix-quests`) **skips**, because they need a real script, a new system or research.
-Each one stays here until it is fixed. When you take one on, move it to the change that fixes it and mark it **fixed** with the date.
+Each one stays here until it is fixed. When a quest pass fixes one, move its row to "Fixed" with the date and pass (passes are logged in `docs/QUEST-FIXES.md`).
 `fix-quests` reads this file: anything listed here is not researched again unless the "Next step" has new information.
 Open items are also counted as "broken" in `docs/PANDARIA-QUEST-AUDIT.md`. That is expected.
 

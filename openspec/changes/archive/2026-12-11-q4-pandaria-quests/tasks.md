@@ -9,3 +9,5 @@
     - [x] pass 6 (2026-12-10, owner asleep): "speak to" objectives on gossip / quest hello (ArpgHooks::TalkOnHello), kill credit table arpg_quest_kill_credit (31211/31216 on foot), simplified 31084, 31085, 29912, 31130
 - [ ] 6. GM test for a sample of fixed quests (starter present, ender present), full run green, commit
 - [ ] 7. Wrap-up: audit before/after numbers in PROGRESS + OWNER-CHECKS (quests to try)
+
+**Archived 2026-12-11 (owner decision):** quest fixes are committed right away and tracked in `docs/QUEST-FIXES.md`; spec delta not merged into `openspec/specs`. Open items: quest checks in `docs/OWNER-CHECKS-QUESTS.md` (optional), hard quests in `docs/QUEST-BACKLOG.md`.

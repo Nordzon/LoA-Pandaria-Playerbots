@@ -13,3 +13,5 @@
 - [x] 3i. Pass 13 (2026-12-11 morning): Wowhead check of 148 lower-zone 'not offered' quests; the hand-in NPC also offers the area-pushed kill quests 26105, 26124, 25542, 25543 (APPROX).
 - [ ] 4. Full run green, commit + push per pass; OWNER-CHECKS section per pass.
 - [ ] 5. Owner check, archive.
+
+**Archived 2026-12-11 (owner decision):** quest fixes are committed right away and tracked in `docs/QUEST-FIXES.md`; spec delta not merged into `openspec/specs`. Open items: quest checks in `docs/OWNER-CHECKS-QUESTS.md` (optional), hard quests in `docs/QUEST-BACKLOG.md`.

@@ -22,6 +22,7 @@ What's where, and what we've touched. All paths below were checked against this 
 | `modules/mod_arpg/sql/tools/gen_supply_shop.py` | companion profession Supplies: recipe reagents sold by base vendors (SkillLineAbility -> Spell.dbc 19 -> SpellReagents.db2 x npc_vendor), hidden vendors 1,000,300+, `arpg_supply_shop` |
 | `modules/mod_arpg/sql/tools/gen_quest_rides.py` | m10-quest-rides: credit-only ride/escort quests get a taxi or a teleport to the hand-in (SQL 2026_11_29_01, rows id 90+ "ARPG quest ride") |
 | `modules/mod_arpg/sql/tools/tcpp_ref.py` | q2-tcpp-import: TCPP (TC 4.3.4 fork) world DB as SQLite reference (`build`, dump in ServerData/tcpp/tdb) + `quest <id>` ours-vs-theirs script comparison; read-only |
+| `docs/QUEST-FIXES.md`, `docs/OWNER-CHECKS-QUESTS.md` | quest fixes without openspec (owner 2026-12-11): rules, credit tools, pass log (one row per pass + commit); optional in-game quest checks |
 | `docs/QUEST-STOPGAPS.md` | Log of quests made completable by a stopgap (teleport / flag) instead of the real ride or event; add a row per new stopgap |
 | `modules/mod_arpg/src/Character/AccountProfessions.{h,cpp}` | account-wide professions (Arpg.Professions.AccountWide): login copies skills (best value/max) and profession spells from the account's other characters; `.arpg test accountprof` |
 | `modules/mod_arpg/src/Items/Binding.{h,cpp}` | no soulbound (Arpg.Items.NoBinding): template Bonding 1-3 -> 0 (not account-bound), bound items freed at login; client: Item-sparse.db2 in the client patch; `.arpg stacks bonding|bound` |
