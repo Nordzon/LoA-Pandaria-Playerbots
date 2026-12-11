@@ -1,0 +1,39 @@
+# m27-alt-catchup (owner 2026-12-11): the companion raises an alt in steps of 5 up to the account's highest level, and copies
+# flight paths from another character on the account. Needs Arpgtest online. The test account holds Arpgtest and Headlessone
+# (Human Warrior, level 1, the Alliance starting flight paths), so the account's highest level is given explicitly where
+# needed (the 3rd argument stands in for it).
+> .arpg test setup Arpgtest 20 elwynn-northshire
+? ok .*\(online\)
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+
+# --- Level options: steps of 5 above 20 up to 47, plus 47 itself; the account mate is listed as Name (Class) Level XX.
+> .arpg test altlevel Arpgtest list 47
+? ok altlevel Arpgtest level=20 accountmax=47 options=\[25,30,35,40,45,47\] mates=\[Headlessone \(Warrior\) Level \d+\]
+# The real account: nobody is above level 20, so nothing is offered and a raise is refused.
+> .arpg test altlevel Arpgtest list
+? ok altlevel Arpgtest level=20 accountmax=1 options=\[\]
+> .arpg test altlevel Arpgtest 30
+? error: refused: no character on this account is above your level
+# Not a step.
+> .arpg test altlevel Arpgtest 33 47
+? error: refused: level 33 is not offered
+# Raise to 35: level 35, no XP; the next options start above it.
+> .arpg test altlevel Arpgtest 35 47
+? ok altlevel Arpgtest level=35 xp=0
+> .arpg test altlevel Arpgtest list 47
+? ok altlevel Arpgtest level=35 accountmax=47 options=\[40,45,47\]
+
+# --- Flight paths: forget all, copy Headlessone's (Alliance, so none skipped), then the m22 catch-up adds the lower zones.
+> .arpg test alttaxi Arpgtest Headlessone clear
+? ok alttaxi Arpgtest added=[1-9]\d* copied=[1-9]\d* caughtup=\d+ otherfaction=0 known=[1-9]\d*
+# A second copy finds nothing new.
+> .arpg test alttaxi Arpgtest Headlessone
+? ok alttaxi Arpgtest added=0 copied=0 caughtup=0 otherfaction=0
+# Only the account's characters.
+> .arpg test alttaxi Arpgtest Nosuchalt
+? error: Nosuchalt is not another character on this account
+
+# Leave Arpgtest as the other tests expect it.
+> .arpg test setup Arpgtest 90 elwynn-northshire
+? ok .*\(online\)

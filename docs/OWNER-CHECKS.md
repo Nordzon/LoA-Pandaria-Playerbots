@@ -18,6 +18,15 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## BY. New 2026-12-11 evening - level up an alt + copy flight paths from the companion (m27, after the next rebuild)
+1. On a low alt (e.g. a new priest), right-click the companion > **Level up / catch up**: the first line shows the highest level on
+   your account; below it "Raise to level 5, 10, ... " up to that level (and the level itself if it isn't a multiple of 5).
+2. Pick **Raise to level 20** > confirm: you are 20 with the level's spells and talent points; the page now starts at 25.
+3. **Copy flight paths from another character**: your other characters show as `Name (Class) Level XX`; pick one of the same
+   faction -> "N new flight paths" in chat, and the flight master shows them. A character of the other faction copies none.
+4. Also fixed on the way: Vows, the **second** Vow slot's "[change]" opened the Bags page instead (the two shared an id).
+> Result:
+
 ## BV. New 2026-12-11 - Crushing Blow tooltip (item locks closed)
 1. Hover an item with "of Crushing": "Crushing Blow damage N%: hits for X% of the target's current health (elites Y%)";
    the Imbue window shows the same. Old items have their roll too (all 5 lines in the DB rolled at the 00:50 startup).

@@ -267,6 +267,9 @@ namespace Arpg
         // venom, embers, frost, shadow, radiance, storm (Core/Lob.h).
         int hearthCooldownSec = 120;         // Arpg.Hearthstone.CooldownSec (m21; 0 = the stock 30 min)
         bool taxiCatchUp = true;             // Arpg.Taxi.CatchUp (m22: a new flight path brings the lower zones' paths)
+        bool altCatchUp = true;              // Arpg.AltCatchUp.Enable (m27: companion raises an alt to the account's level)
+        int altCatchUpStep = 5;              // Arpg.AltCatchUp.Step (level options in steps of this)
+        bool altCatchUpTaxi = true;          // Arpg.AltCatchUp.CopyTaxi (m27: copy flight paths from an account mate)
         // q5-sunsong-farm: the Sunsong Ranch farm (World/Farm, Core/Farm)
         bool farmEnabled = true;             // Arpg.Farm.Enable
         uint32_t farmArea = 6039;            // Arpg.Farm.Area (Sunsong Ranch)
@@ -574,6 +577,9 @@ namespace Arpg
             suTestNoSpawn = f.GetBool("Arpg.Superunique.TestNoSpawn", false);
             hearthCooldownSec = std::clamp(f.GetInt("Arpg.Hearthstone.CooldownSec", 120), 0, 3600);
             taxiCatchUp = f.GetBool("Arpg.Taxi.CatchUp", true);
+            altCatchUp = f.GetBool("Arpg.AltCatchUp.Enable", true);
+            altCatchUpStep = std::clamp(f.GetInt("Arpg.AltCatchUp.Step", 5), 1, 90);
+            altCatchUpTaxi = f.GetBool("Arpg.AltCatchUp.CopyTaxi", true);
             farmEnabled = f.GetBool("Arpg.Farm.Enable", true);
             farmArea = uint32_t(std::clamp(f.GetInt("Arpg.Farm.Area", 6039), 0, 100000));
             farmGrowMinutes = uint32_t(std::clamp(f.GetInt("Arpg.Farm.GrowMinutes", 10), 0, 10080));
@@ -654,7 +660,7 @@ namespace Arpg
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
                                   "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",
-                                  "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi.", "Arpg.Farm." })
+                                  "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi.", "Arpg.AltCatchUp.", "Arpg.Farm." })
                 if (key.rfind(p, 0) == 0)
                     return true;
             return false;

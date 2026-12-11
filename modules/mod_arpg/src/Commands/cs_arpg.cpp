@@ -2,6 +2,7 @@
 #include "Items/Stacks.h"
 #include "Items/Binding.h"
 #include "Character/AccountProfessions.h"
+#include "Character/AltCatchUp.h"
 #include "Loot/Workbench.h"
 #include "Loot/Exotic.h"
 #include "Loot/ItemLocks.h"
@@ -276,6 +277,8 @@ public:
             { "questreward", &HandleTestQuestReward, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "rarescan", &HandleTestRareScan, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "accountprof", &HandleTestAccountProf, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "altlevel",    &HandleTestAltLevel,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "alttaxi",     &HandleTestAltTaxi,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "spellreq", &HandleTestSpellReq, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questproxy", &HandleTestQuestProxy, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "cantake",  &HandleTestCanTake,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -1996,6 +1999,73 @@ public:
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
         handler->PSendSysMessage("ok %s", Arpg::Character::SyncAccountProfessions(p).c_str());
+        return true;
+    }
+
+    // .arpg test altlevel <char> list|<level> [accountMax]   (m27-alt-catchup) the companion's level options / raise; accountMax
+    // stands in for the account's highest level (the test account has no character between 1 and 90).
+    static bool HandleTestAltLevel(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() < 2 || t.size() > 3 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test altlevel <char> list|<level> [accountMax]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        int const accountMax = t.size() == 3 ? std::atoi(t[2].c_str()) : -1;
+        if (t[1] == "list")
+        {
+            std::string list;
+            for (int level : Arpg::Character::AltLevelOptions(p, accountMax))
+                list += (list.empty() ? "" : ",") + std::to_string(level);
+            std::string mates;
+            for (Arpg::Character::AccountMate const& m : Arpg::Character::AccountMates(p))
+                mates += (mates.empty() ? "" : "; ") + m.Label();
+            handler->PSendSysMessage("ok altlevel %s level=%u accountmax=%d options=[%s] mates=[%s]", p->GetName().c_str(),
+                uint32(p->GetLevel()), accountMax < 0 ? Arpg::Character::AccountMaxLevel(p) : accountMax, list.c_str(), mates.c_str());
+            return true;
+        }
+        std::string why;
+        if (!Arpg::Character::RaiseAlt(p, std::atoi(t[1].c_str()), why, accountMax))
+            return Fail(handler, "refused: " + why);
+        handler->PSendSysMessage("ok altlevel %s level=%u xp=%u", p->GetName().c_str(), uint32(p->GetLevel()),
+            p->GetUInt32Value(PLAYER_FIELD_XP));
+        return true;
+    }
+
+    // .arpg test alttaxi <char> <fromChar> [clear]   (m27-alt-catchup) copies an account mate's flight paths; clear = forget every
+    // path first (all zero, not even the starting ones).
+    static bool HandleTestAltTaxi(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() < 2 || t.size() > 3 || !IsNameLike(t[0]) || !IsNameLike(t[1]))
+            return Fail(handler, "usage: .arpg test alttaxi <char> <fromChar> [clear]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        if (t.size() == 3 && t[2] == "clear")
+        {
+            std::string zeros;
+            for (int i = 0; i < TaxiMaskSize; ++i)
+                zeros += "0 ";
+            p->m_taxi.LoadTaxiMask(zeros);
+        }
+        std::string const from = NormalizeName(t[1]);
+        uint32 fromGuid = 0;
+        for (Arpg::Character::AccountMate const& m : Arpg::Character::AccountMates(p))
+            if (m.name == from)
+                fromGuid = m.guid;
+        if (!fromGuid)
+            return Fail(handler, from + " is not another character on this account");
+        std::string why;
+        int const added = Arpg::Character::CopyFlightPaths(p, fromGuid, why);
+        if (added < 0)
+            return Fail(handler, "refused: " + why);
+        uint32 known = 0;
+        for (uint32 node = 1; node <= TaxiMaskSize * 8; ++node)
+            if (sTaxiNodesStore.LookupEntry(node) && p->m_taxi.IsTaximaskNodeKnown(node))
+                ++known;
+        handler->PSendSysMessage("ok alttaxi %s added=%d %s known=%u", p->GetName().c_str(), added, why.c_str(), known);
         return true;
     }
 

@@ -2,6 +2,7 @@
 #include "Loot/Workbench.h"
 #include "Loot/Stations.h"
 #include "Character/Vows.h"
+#include "Character/AltCatchUp.h"
 #include "Dungeons/Rifts.h"
 
 #include "ArpgConfig.h"
@@ -464,10 +465,44 @@ namespace
     // Right-click on the companion: its owner gets a menu of the enabled roles; each opens the game's own window.
     enum CompanionAction : uint32 { ACT_VENDOR = 1, ACT_BANK = 2, ACT_MAIL = 3, ACT_LOOKS = 4, ACT_SALVAGE = 5, ACT_CATALYSTS = 6,
         ACT_BLANKS = 7, ACT_RIFT = 8, ACT_RIFT_CLOSE = 9, ACT_TRAINER = 10, ACT_RESET_SPEC = 11, ACT_RESET_TALENTS = 12, ACT_DUAL_SPEC = 13,
-        ACT_PROVING = 14, ACT_PROF_MENU = 15, ACT_PROF_BASE = 4000, ACT_PROFESSIONS = 16, ACT_IMBUE = 17, ACT_STATIONS = 18, ACT_TOOLS = 19, ACT_STATION_BASE = 8000, ACT_VOWS = 20, ACT_VOW_SLOT_BASE = 21, ACT_BAGS = 22, ACT_BAG_BUY = 23, ACT_BAG_UP_BASE = 600000, ACT_VOW_SET_BASE = 9000, ACT_PROF_SKILL_BASE = 5000,
+        ACT_PROVING = 14, ACT_PROF_MENU = 15, ACT_PROF_BASE = 4000, ACT_PROFESSIONS = 16, ACT_IMBUE = 17, ACT_STATIONS = 18, ACT_TOOLS = 19, ACT_STATION_BASE = 8000, ACT_VOWS = 20, ACT_VOW_SLOT_BASE = 21, ACT_BAGS = 26, ACT_BAG_BUY = 27,   /* 22 = Vow slot 2 */ ACT_BAG_UP_BASE = 600000, ACT_VOW_SET_BASE = 9000, ACT_PROF_SKILL_BASE = 5000,
         ACT_PROF_TRAIN_BASE = 6000, ACT_RECIPE_PAGE_BASE = 10000, ACT_SUPPLY_PAGE_BASE = 20000, ACT_WORKBENCH_BASE = 7000, ACT_RIFT_LEVEL_BASE = 400000, ACT_BLANK_SLOT_BASE = 2000, ACT_BLANK_BUY_BASE = 3000,   // buy: base + slot * 10 + quality
-        ACT_BUY_BASE = 50, ACT_MODEL_BASE = 100, ACT_MOUNT_PAGE_BASE = 500000, ACT_MOUNT_BUY_BASE = 1000000 };
+        ACT_BUY_BASE = 50, ACT_MODEL_BASE = 100, ACT_MOUNT_PAGE_BASE = 500000, ACT_MOUNT_BUY_BASE = 1000000,
+        ACT_ALT = 24, ACT_ALT_TAXI = 25, ACT_ALT_LEVEL_BASE = 700000, ACT_ALT_TAXI_BASE = 100000000 };   // m27: level + 700000, mate guid + 1e8
     uint32 const MountVendorEntry = 1000002;   // npc_vendor list of the mount shop (never spawned)
+
+    // m27-alt-catchup: "Level up / catch up" page - raise to a step up to the account's highest level, copy flight paths.
+    void ShowAltMenu(Player* player, Creature* creature)
+    {
+        ClearGossipMenuFor(player);
+        if (sArpgConfig.Get().m9.altCatchUp)
+        {
+            int const top = Arpg::Character::AccountMaxLevel(player);
+            std::vector<int> const options = Arpg::Character::AltLevelOptions(player, top);
+            AddGossipItemFor(player, GOSSIP_ICON_CHAT, options.empty() ?
+                "(No other character on your account is above level " + std::to_string(player->GetLevel()) + ")" :
+                "(Highest level on your account: " + std::to_string(top) + ")", GOSSIP_SENDER_MAIN, ACT_ALT);
+            for (int level : options)
+                AddGossipItemFor(player, GOSSIP_ICON_TRAINER, "Raise to level " + std::to_string(level), GOSSIP_SENDER_MAIN,
+                    ACT_ALT_LEVEL_BASE + uint32(level), "Raise " + player->GetName() + " to level " + std::to_string(level) +
+                    "? Levels can't be lowered again.", 0, false);
+        }
+        if (sArpgConfig.Get().m9.altCatchUpTaxi)
+            AddGossipItemFor(player, GOSSIP_ICON_TAXI, "Copy flight paths from another character", GOSSIP_SENDER_MAIN, ACT_ALT_TAXI);
+        SendGossipMenuFor(player, DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
+    }
+
+    void ShowAltTaxiMenu(Player* player, Creature* creature)
+    {
+        ClearGossipMenuFor(player);
+        std::vector<Arpg::Character::AccountMate> const mates = Arpg::Character::AccountMates(player);
+        if (mates.empty())
+            AddGossipItemFor(player, GOSSIP_ICON_CHAT, "(No other character on your account)", GOSSIP_SENDER_MAIN, ACT_ALT_TAXI);
+        for (size_t i = 0; i < mates.size() && i < 25; ++i)
+            AddGossipItemFor(player, GOSSIP_ICON_TAXI, mates[i].Label(), GOSSIP_SENDER_MAIN, ACT_ALT_TAXI_BASE + mates[i].guid);
+        AddGossipItemFor(player, GOSSIP_ICON_CHAT, "Back", GOSSIP_SENDER_MAIN, ACT_ALT);
+        SendGossipMenuFor(player, DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
+    }
 
     // m23-bag-upgrades: "Bags" page - upgrade each equipped pouch / Essence Bag, buy an Essence Bag.
     void ShowBagsMenu(Player* player, Creature* creature)
@@ -547,6 +582,8 @@ namespace
                 AddGossipItemFor(player, GOSSIP_ICON_TRAINER, "Professions", GOSSIP_SENDER_MAIN, ACT_PROFESSIONS);
             if (Arpg::Character::VowSlots(player) > 0)   // m17-vows
                 AddGossipItemFor(player, GOSSIP_ICON_BATTLE, "Vows (powers with a price)", GOSSIP_SENDER_MAIN, ACT_VOWS);
+            if (sArpgConfig.Get().m9.altCatchUp || sArpgConfig.Get().m9.altCatchUpTaxi)   // m27-alt-catchup
+                AddGossipItemFor(player, GOSSIP_ICON_TRAINER, "Level up / catch up (levels, flight paths)", GOSSIP_SENDER_MAIN, ACT_ALT);
             AddGossipItemFor(player, GOSSIP_ICON_TABARD, "Change appearance", GOSSIP_SENDER_MAIN, ACT_LOOKS);
             SendGossipMenuFor(player, DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
             return true;
@@ -555,6 +592,41 @@ namespace
         bool OnGossipSelect(Player* player, Creature* creature, uint32 /*sender*/, uint32 action) override
         {
             ClearGossipMenuFor(player);
+            // m27-alt-catchup (first: its action ids sit above the mount ranges)
+            if (action == ACT_ALT)
+            {
+                ShowAltMenu(player, creature);
+                return true;
+            }
+            if (action == ACT_ALT_TAXI)
+            {
+                ShowAltTaxiMenu(player, creature);
+                return true;
+            }
+            if (action >= ACT_ALT_TAXI_BASE)
+            {
+                CloseGossipMenuFor(player);
+                std::string why;
+                uint32 const from = action - ACT_ALT_TAXI_BASE;
+                std::string fromName = "that character";
+                for (Arpg::Character::AccountMate const& m : Arpg::Character::AccountMates(player))
+                    if (m.guid == from)
+                        fromName = m.name;
+                int const added = Arpg::Character::CopyFlightPaths(player, from, why);
+                ChatHandler(player->GetSession()).SendSysMessage(added < 0 ? ("Flight paths not copied: " + why).c_str() :
+                    ("|cff66ccff[ARPG]|r " + std::to_string(added) + " new flight path" + (added == 1 ? "" : "s") + " from " +
+                     fromName + " (" + why + ").").c_str());
+                return true;
+            }
+            if (action > ACT_ALT_LEVEL_BASE && action <= ACT_ALT_LEVEL_BASE + 255)
+            {
+                CloseGossipMenuFor(player);
+                std::string why;
+                int const level = int(action - ACT_ALT_LEVEL_BASE);
+                ChatHandler(player->GetSession()).SendSysMessage(Arpg::Character::RaiseAlt(player, level, why) ?
+                    ("|cff66ccff[ARPG]|r You are now level " + std::to_string(level) + ".").c_str() : ("Not raised: " + why).c_str());
+                return true;
+            }
             if (action == ACT_BAGS || action == ACT_BAG_BUY || (action >= ACT_BAG_UP_BASE && action < ACT_BAG_UP_BASE + 100))
             {
                 std::string why;
