@@ -16,13 +16,18 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
-## BW. New 2026-12-11 night - quest pass 7 (Cataclysm, Northrend, Outland, old world; optional)
+## BW. New 2026-12-11 night - quest passes 7 + 8 (Cataclysm, Northrend, Outland, old world; optional)
 Any you happen to pass. New spawns from TrinityCore coordinates: look whether they stand on the ground.
 1. Deepholm, Temple of Earth: **Therazane** (gives 26709 The Stone Throne) and **Maruut Stonebinder** (hands in 26833, gives 26875).
 2. Serpentshrine Cavern entrance (Zangarmarsh, under the pumping station): **Seer Olum** gives 10944 The Secret Compromised.
 3. Southern Barrens, 24591 Changing of the Gar'dul: walk up the northern tower to Gar'dul = both objectives; hand in to Warlord Bloodhilt there.
 4. Zul'Drak 12557 Lab Work: clicking Amberseed / Chilled Serpent Mucus now counts. Twilight Highlands 27646 Finding Beak: entering Dunwald Hovel gives all three searches.
 5. Using the quest item now gives the objective: 13988 Tonga's Totem (N. Barrens), 27669 Orbs of the Stars (Uldum), 26377 Jade Crystal Cluster (Deepholm).
+6. Pass 8 (talk / reach / click instead of the missing scripted scene):
+   - Uldum: 27969 Make Yourself Useful = pick "Enough slacking!" on a Slacking Laborer (6x, each walks off); 28267 Firing Squad = talk to Schnottz; 27778 = walk up to the Wibson Mainframe on the M.A.C. Diver; 27511 = enter the Chamber of the Stars.
+   - Twilight Highlands: 27516 = Thordun's "I'm ready. Let's go!" (then fly to Highbank yourself); 28378 = talk to Fanny Thundermar; 28413 = talk to Russell Brower again after accepting; 28409 / 28864 caravans = ride back into Kirthaven / Thundermar.
+   - Hyjal: 25334 = talk to Farseer Gadra; 25514 = click the second Rod of Subjugation. Vashj'ir: 26219 / 26221 = reach Darkbreak Cove; 25587 = reach Smuggler's Scar.
+   - Barrens: 13975 = reach the Crossroads; 29109 = reach Dreadmist Peak.
 > Result:
 
 ## BV. New 2026-12-11 - Crushing Blow tooltip (item locks closed)

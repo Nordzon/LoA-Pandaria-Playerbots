@@ -33,6 +33,8 @@
 # pass 2: fly-through credit (arpg_quest_pass_credit) - next to Race Flag 58484: one credit, and only once.
 > .arpg test setup Arpgtest 90 sky-race-flag
 ? ok .*\(online\)
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
 > .arpg test questcredit Arpgtest 30187 drop
 ? ok questcredit drop
 > .arpg test events Arpgtest clear
@@ -204,3 +206,28 @@
 ? ok questcredit spell=65751 credit=34631 cast=0 bound=1 status=1
 > .arpg test questcredit Arpgtest 13988 drop
 ? ok questcredit drop quest=13988 status=0
+# pass 8 (2026-12-11): area credits for script-driven "go to" objectives (each quest has other objectives -> incomplete).
+> .arpg test questcredit Arpgtest 27511 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 27511 area5431
+? ok questcredit area=5431 given=1 status=3
+> .arpg test questcredit Arpgtest 27511 drop
+? ok questcredit drop quest=27511 status=0
+> .arpg test questcredit Arpgtest 29109 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 29109 area384
+? ok questcredit area=384 given=1 status=3
+> .arpg test questcredit Arpgtest 29109 drop
+? ok questcredit drop quest=29109 status=0
+> .arpg test questcredit Arpgtest 13975 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 13975 area380
+? ok questcredit area=380 given=1 status=[13]
+> .arpg test questcredit Arpgtest 13975 drop
+? ok questcredit drop quest=13975 status=0
+> .arpg test questcredit Arpgtest 26219 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 26219 area4976
+? ok questcredit area=4976 given=1 status=3
+> .arpg test questcredit Arpgtest 26219 drop
+? ok questcredit drop quest=26219 status=0

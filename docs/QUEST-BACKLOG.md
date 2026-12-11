@@ -66,7 +66,11 @@ Parked in pass 7 (2026-12-11, overnight):
 | 10168, 11022, 12516 | What the Soul Sees, Speak with Mog'dorg, Too Much of a Good Thing | givers / targets (D'ore 19412, Bladespire Supplicant 23053, Muddled Prophet 28151) are summoned by spells | port the summon scripts |
 | 28745 | Screechy Keen (Winterspring) | ender Jez Goodgrind 49336 has no spawn in TDB or on Wowhead | find where Jez stands (Wowhead comments) |
 | 28252, 28435, 26553, 29437, 27940 | Kodocaller's Horn (x2), High Priestess Jeklik, The Fallen Guardian, Dirty Birds | no ender in TDB or Wowhead; probably a remote / pop-up turn-in without the auto-complete flag | check Wowhead comments; if remote, set QUEST_FLAGS_AUTO_COMPLETE |
-| many | Outland / old-world "item X: no source" (30567, 45600, 30658, 30659, 24573, 63333-6, 62820, 59146, 47196, 68644) | item given by a script; no loot rows in our DB, TDB or TCPP | look up how each item is obtained, then a loot row or spell credit |
+| 27922 | Traitors! (Uldum) | nothing: C++ `go_neferset_frond` completes it on use; the audit cannot see C++ scripts (false positive) | none |
+| 10565, 13800, 26629, 13906, 29034 | Stones of Vekh'nir, Get My Keys!, Seeing Where Your Loyalties Lie, They Grow Up So Fast (x2) | item given by a script we do not have (charged crystal spell 37172, Dr. Fingers 33801 not spawned, Seahorn's head, pet-quest items); no loot rows in our DB, TDB or TCPP | look up how each item is obtained, then a loot row or a small spell script |
+| 13342, 13344, 13358, 13365 | Not a Bug (Icecrown, x4) | Dark Matter 44434 has no source and the Rod of Siphoning 60528 no script; the Dark Messenger summon is scripted | port TrinityCore's rod / summon script |
+| 25464 | The Return of Baron Geddon (Hyjal) | probably works: C++ `spell_weakening` + the staff's periodic trigger; the audit cannot see that | check in game |
+| (audit) | Flanis' / Kagrosh's Pack, Elder Kuruti's Response, Scrapped Golems parts, Deadwood Honey Glob | not broken: C++ scripts hand them out; the audit now counts item ids on C++ "item" lines (pass 8) | none |
 
 ## Not offered but live on Wowhead (checked 2026-12-09 with `wowhead_quests.py`)
 Of the audit's 181 "not offered" quests, Wowhead marks 150 as cut / obsolete (ignore). 31 are live; 32722 / 32724 Forge Ahead!

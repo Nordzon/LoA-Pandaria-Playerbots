@@ -146,6 +146,7 @@ def main():
     # --- quest ids named in C++ scripts (core + module): a quest started / ended there is "scripted", not missing
     import re
     cpp_ids = set()
+    cpp_items = set()   # numbers on C++ lines that say "item" (StoreNewItem / AddItem / ITEM_* enums)
     for base in (os.path.join(ROOT, 'src', 'server', 'scripts'), os.path.join(ROOT, 'modules')):
         for dirpath, _, files in os.walk(base):
             for fn in files:
@@ -155,6 +156,10 @@ def main():
                     except OSError:
                         continue
                     cpp_ids.update(int(x) for x in re.findall(r'\b(\d{4,6})\b', text))
+                    for line in text.splitlines():
+                        if 'item' in line.lower():
+                            cpp_items.update(int(x) for x in re.findall(r'\b(\d{4,6})\b', line))
+    item_src |= cpp_items   # q6 pass 8: Flanis' / Kagrosh's Pack, Elder Kuruti's Response, Scrapped Golems parts come from C++
     smart_credit = ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 33")   # CALL_KILLEDMONSTER
     smart_credit |= ints("SELECT credit_entry FROM arpg_quest_spell_credit")   # q4: dummy quest spells (World/QuestCredit.cpp)
     smart_credit |= ints("SELECT plant_credit FROM arpg_farm_crop")   # q5: planting a crop (World/Farm.cpp)

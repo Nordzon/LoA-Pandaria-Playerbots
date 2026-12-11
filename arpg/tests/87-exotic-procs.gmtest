@@ -3,7 +3,8 @@
 # Rules, not rates: Arpg.Test.ForceProcs makes every chance proc pass its roll; the global cooldown still applies.
 
 # 2026-12-11: no Superunique spawns around the test character (one at elwynn-wilds kept hitting it and the DoT-tick
-# procs never showed); any already there is killed after each setup.
+# procs never showed); any already there is killed after each setup. The pack fights moved to mulgore-quiet (2026-12-11:
+# bots near elwynn-wilds still pulled a Superunique in, which the strike then hit instead of the pack).
 > .arpg config set Arpg.Superunique.TestNoSpawn 1
 ? ok
 > .arpg test setup Arpgtest 20 elwynn-northshire
@@ -53,7 +54,7 @@
 > .arpg test effect Arpgtest dot_proc_nova 3000
 ? ok effects .*dot_proc_nova=3000
 # Fresh start for each pack: alive, full health, the earlier packs left behind (they fight back).
-> .arpg test setup Arpgtest 20 elwynn-wilds
+> .arpg test setup Arpgtest 20 mulgore-quiet
 ? ok .*\(online\)
 > .arpg superunique kill Arpgtest
 ? (ok .*killed superunique|no live superunique)
