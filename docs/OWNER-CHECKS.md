@@ -16,7 +16,7 @@ glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
-## BW. New 2026-12-11 night - quest passes 7, 8, 9 (Cataclysm, Northrend, Outland, old world; optional)
+## BW. New 2026-12-11 night - quest passes 7-10 (Cataclysm, Northrend, Outland, old world; optional)
 Any you happen to pass. New spawns from TrinityCore coordinates: look whether they stand on the ground.
 1. Deepholm, Temple of Earth: **Therazane** (gives 26709 The Stone Throne) and **Maruut Stonebinder** (hands in 26833, gives 26875).
 2. Serpentshrine Cavern entrance (Zangarmarsh, under the pumping station): **Seer Olum** gives 10944 The Secret Compromised.
@@ -29,6 +29,7 @@ Any you happen to pass. New spawns from TrinityCore coordinates: look whether th
    - Hyjal: 25334 = talk to Farseer Gadra; 25514 = click the second Rod of Subjugation. Vashj'ir: 26219 / 26221 = reach Darkbreak Cove; 25587 = reach Smuggler's Scar.
    - Barrens: 13975 = reach the Crossroads; 29109 = reach Dreadmist Peak.
 7. Pass 9 (vehicle quests on foot): Icecrown 13264 / 13276 / 13288 / 13289 That's Abominable! = kill Icy Ghouls / Vicious Geists; Storm Peaks 13003 = kill a Wild Wyrm; Dragonblight 12326 Steamtank Surprise = walk up to 6 Plague Wagons, then into Wintergarde Mausoleum; Uldum 28497 = each Schnottz Infantryman counts 5, 27990 = kill 7 Decrepit Watchers then talk to Schnottz; Deepholm 26154 = first Twilight Devotee kill counts as "possessed"; Un'Goro 24695 = the gorilla lever counts. Borean Tundra 11595 The Defense of Warsong Hold now offered by Saurfang (Horde).
+8. Pass 10: no hand-in anywhere, so these now complete from the quest log (popup when done): Kodocaller's Horn (Burning Steppes), High Priestess Jeklik (Cape of Stranglethorn), The Fallen Guardian (Hyjal), Dirty Birds (Uldum), Screechy Keen (Winterspring). If the popup does not show, delete the client's Cache folder once. Also: 27468 Siege Tank Rescue = commander's line, then stay by the tank; 27622 = click a Salvageable Shredder and stay by it; 25951 = reach Quel'Dormir Terrace; 26388 Twilight Skies = reach Dragonmaw Port; 29111 = talk to Nagala, then reach the Mor'shan Rampart.
 > Result:
 
 ## BV. New 2026-12-11 - Crushing Blow tooltip (item locks closed)

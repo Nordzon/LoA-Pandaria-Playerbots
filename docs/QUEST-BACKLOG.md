@@ -49,7 +49,7 @@ Mathredis librams (4463-4484), Jediga / Kim'jael / Loh'atu deliveries.
 | 13906, 29034 | They Grow Up So Fast (Un'Goro, Winterspring) | parked | baby teeth / cub whiskers are shed by the pet over days: a timed pet system. |
 | 26629 | Seeing Where Your Loyalties Lie | parked | Head of Fleet Master Seahorn: event script. |
 | 26811, 26813 | Through the Troll Hole, Plunging Into Zul'Gurub | parked | breadcrumbs into Zul'Gurub (credit bunnies at the instance portal). Next: pass credit at the ZG entrance. |
-| 28252, 28435, 28745, 26553 | The Kodocaller's Horn, Screechy Keen, High Priestess Jeklik | parked | no hand-in listed anywhere (Wowhead neither); flags 0x800000 / AUTO_ACCEPT, not AUTO_SUBMIT. Next: try in game whether the client offers a hand-in. (27858/27898 Rheastrasza's Gift are AUTO_SUBMIT: fine, the audit now knows.) |
+| 28252, 28435, 28745, 26553, 29437, 27940 | The Kodocaller's Horn (x2), Screechy Keen, High Priestess Jeklik, The Fallen Guardian, Dirty Birds | **fixed 2026-12-11 (pass 10)** | no hand-in in our DB, TDB, TCPP or Wowhead: given QUEST_FLAGS_AUTO_SUBMIT (complete from the quest log). Owner check BW. |
 
 ## Outland / Northrend / Cataclysm zones (q6, 2026-12-10)
 What is still broken after pass 3 / 4 is listed in docs/OUTLAND-, NORTHREND-, CATA-QUEST-AUDIT.md (9 / 16 / 43); mostly
@@ -64,8 +64,6 @@ Parked in pass 7 (2026-12-11, overnight):
 | 26971 | The Binding (Deepholm) | High Priestess Lorthuna 43837 appears only in a scripted encounter | port TrinityCore's encounter |
 | 27932 | The Axe of Earthly Sundering (Deepholm) | Sundered Emerald Colossus 44229: no spawn data anywhere | find spawn data (sniff / other core) |
 | 10168, 11022, 12516 | What the Soul Sees, Speak with Mog'dorg, Too Much of a Good Thing | givers / targets (D'ore 19412, Bladespire Supplicant 23053, Muddled Prophet 28151) are summoned by spells | port the summon scripts |
-| 28745 | Screechy Keen (Winterspring) | ender Jez Goodgrind 49336 has no spawn in TDB or on Wowhead | find where Jez stands (Wowhead comments) |
-| 28252, 28435, 26553, 29437, 27940 | Kodocaller's Horn (x2), High Priestess Jeklik, The Fallen Guardian, Dirty Birds | no ender in TDB or Wowhead; probably a remote / pop-up turn-in without the auto-complete flag | check Wowhead comments; if remote, set QUEST_FLAGS_AUTO_COMPLETE |
 | 27922 | Traitors! (Uldum) | nothing: C++ `go_neferset_frond` completes it on use; the audit cannot see C++ scripts (false positive) | none |
 | 10565, 13800, 26629, 13906, 29034 | Stones of Vekh'nir, Get My Keys!, Seeing Where Your Loyalties Lie, They Grow Up So Fast (x2) | item given by a script we do not have (charged crystal spell 37172, Dr. Fingers 33801 not spawned, Seahorn's head, pet-quest items); no loot rows in our DB, TDB or TCPP | look up how each item is obtained, then a loot row or a small spell script |
 | 13342, 13344, 13358, 13365 | Not a Bug (Icecrown, x4) | Dark Matter 44434 has no source and the Rod of Siphoning 60528 no script; the Dark Messenger summon is scripted | port TrinityCore's rod / summon script |

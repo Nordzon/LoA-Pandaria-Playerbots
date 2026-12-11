@@ -5,6 +5,11 @@
 ? ok
 > .arpg config set Arpg.Scale.ZoneCapAbove 100
 ? ok
+# No per-monster level roll (00-smoke sets this too; needed when this file runs alone).
+> .arpg config set Arpg.Scale.LevelBelowMin 0
+? ok
+> .arpg config set Arpg.Scale.LevelBelowMax 0
+? ok
 > .arpg test party Arpgtest leave
 ? ok
 > .arpg test party Arpgtesttwo leave
