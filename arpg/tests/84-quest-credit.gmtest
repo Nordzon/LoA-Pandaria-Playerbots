@@ -350,3 +350,25 @@
 ? ok questcredit kill=54431 given=1 status=3
 > .arpg test questcredit Arpgtest 30097 drop
 ? ok questcredit drop quest=30097 status=0
+# quest pass 27: optional breadcrumbs. Easily Swayed (27774) needs To Fuselight Proper (27763) <- Fuselight, Ho! (27762),
+# both "go talk to X" breadcrumbs: offered anyway, and accepting it credits both (oldest first). A real quest still gates:
+# It's Goat Time (27776) needs the kill quest 27775.
+> .arpg questchain forget Arpgtest 27762 27763 27774 27764
+? ok forget 27762:0 27763:0 27774:0 27764:0
+> .arpg questchain skip Arpgtest 27763
+? ok skip quest=27763 breadcrumb=1 skippable=1 credit=27762 enabled=1
+> .arpg questchain skip Arpgtest 27774
+? ok skip quest=27774 breadcrumb=0 skippable=1 credit=27762,27763 enabled=1 cantake=1 status=0
+> .arpg questchain forget Arpgtest 27775 27776
+? ok forget
+> .arpg questchain skip Arpgtest 27776
+? ok skip quest=27776 breadcrumb=0 skippable=0 credit=- enabled=1 cantake=0 status=0
+# accepting 27774 (the reward command adds it first) credits both breadcrumbs
+> .arpg questchain reward Arpgtest 27774
+? ok rewarded quest=27774 status=6
+> .arpg questchain skip Arpgtest 27763
+? ok skip quest=27763 breadcrumb=1 skippable=0 credit=- enabled=1 cantake=0 status=6
+> .arpg questchain skip Arpgtest 27762
+? ok skip quest=27762 .* status=6
+> .arpg questchain forget Arpgtest 27762 27763 27774
+? ok forget

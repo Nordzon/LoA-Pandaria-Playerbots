@@ -8,6 +8,13 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CL. New 2026-12-12 afternoon - quest pass 27: lead-in quests (breadcrumbs) are optional everywhere
+A quest whose only missing prerequisites are "go talk to X" lead-ins is offered anyway; accepting it credits the lead-ins
+(chat line "Skipped lead-in quest credited: ...", with their XP and money). Kill / collect quests still gate their follow-ups.
+1. Go to a zone's hub without its lead-in quest (e.g. a new character straight to Fuselight, Badlands: Dolph Blastus offers
+   "Easily Swayed"). Accept it: two "Skipped lead-in" lines appear.
+> Result:
+
 ## CJ. New 2026-12-12 morning - quest pass 26: two dungeon quests (optional)
 APPROX: **Grim Batol 28852 Soften them Up** - kill troggs and Twilight minions yourself (no Red Drake ride);
 **End Time 30097 Archival Purposes** - each Echo boss you kill counts as archived.

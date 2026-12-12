@@ -161,6 +161,7 @@ ArpgHooks::ItemBonusesFn ArpgHooks::ItemBonuses = nullptr; // ARPG: set by mod_a
 ArpgHooks::RuneRegenRateFn ArpgHooks::RuneRegenRate = nullptr; // ARPG: set by mod_arpg (m17b Overdrive)
 ArpgHooks::ItemSellPriceFn ArpgHooks::ItemSellPrice = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::QuestClassAllowedFn ArpgHooks::QuestClassAllowed = nullptr; // ARPG: set by mod_arpg
+ArpgHooks::QuestPrereqSkippableFn ArpgHooks::QuestPrereqSkippable = nullptr; // ARPG: set by mod_arpg (optional breadcrumbs)
 ArpgHooks::SkillChangedFn ArpgHooks::SkillChanged = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::UnlearnSkillAllowedFn ArpgHooks::UnlearnSkillAllowed = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::CraftSkillRangeFn ArpgHooks::CraftSkillRange = nullptr; // ARPG: set by mod_arpg
@@ -17122,6 +17123,9 @@ bool Player::SatisfyQuestPreviousQuest(Quest const* qInfo, bool msg) const
     if (qInfo->GetPrevQuestId() < 0 && GetQuestStatus(prevId) != QUEST_STATUS_NONE)
         return true;
 
+    if (ArpgHooks::QuestPrereqSkippable && ArpgHooks::QuestPrereqSkippable(this, qInfo->GetQuestId()))   // ARPG: optional breadcrumbs
+        return true;
+
     // Has only positive prev. quests in non-rewarded state
     // and negative prev. quests in non-active state
     if (msg)
@@ -17181,6 +17185,8 @@ bool Player::SatisfyQuestDependentPreviousQuests(Quest const* qInfo, bool msg) c
     }
 
     // Has only prev. quests in non-rewarded state
+    if (ArpgHooks::QuestPrereqSkippable && ArpgHooks::QuestPrereqSkippable(this, qInfo->GetQuestId()))   // ARPG: optional breadcrumbs
+        return true;
     if (msg)
     {
         SendCanTakeQuestResponse(QUEST_ERR_NONE);

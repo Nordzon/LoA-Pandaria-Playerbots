@@ -72,6 +72,10 @@ namespace ArpgHooks
     // it (new race/class pairs borrow their starting zone's Warrior quests, m6-start-quests). Return true to allow.
     using QuestClassAllowedFn = bool (*)(Player const* player, uint32 questId);
     TC_GAME_API extern QuestClassAllowedFn QuestClassAllowed;
+    // Player::SatisfyQuestPreviousQuest / SatisfyQuestDependentPreviousQuests, when a prerequisite is not done: mod_arpg
+    // returns true when every missing prerequisite of questId is a breadcrumb it credits on accept (quest pass 27).
+    using QuestPrereqSkippableFn = bool (*)(Player const* player, uint32 questId);
+    TC_GAME_API extern QuestPrereqSkippableFn QuestPrereqSkippable;
     // Player::SetSkill: every skill add / change / removal (old value 0 = learned, new value 0 = removed). mod_arpg logs
     // profession changes (m9-stacks-trainer, owner 2026-11-28: professions went missing).
     using SkillChangedFn = void (*)(Player* player, uint32 skill, uint32 oldValue, uint32 newValue);

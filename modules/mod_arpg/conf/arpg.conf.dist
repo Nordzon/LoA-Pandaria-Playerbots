@@ -100,6 +100,14 @@ Arpg.AnyWeapon.MainHandSpells = 1329 60103 100130
 #             starting zone (table arpg_quest_proxy); steps at a class trainer complete on accept
 Arpg.StartQuests.Enabled = 1
 
+# --- Optional breadcrumbs (quest pass 27, owner 2026-12-12) -------------------------------------
+#    SkipBreadcrumbs    1 = a quest whose only missing prerequisites are breadcrumbs ("go talk to X": no objectives, no item
+#                       or spell reward, no exclusive group) is offered anyway; the breadcrumbs are credited when it is accepted.
+#                       Real work (kill / collect quests) still gates.
+#    BreadcrumbRewards  1 = credited breadcrumbs give their XP and money; 0 = only marked done
+Arpg.Quest.SkipBreadcrumbs = 1
+Arpg.Quest.BreadcrumbRewards = 1
+
 # --- Catalysts (SPEC 4.8, change m6-custom-items) ---------------------------------------------
 #    A Champion leader / Superunique drops a catalyst of its tier band (Lesser T1-T2, Greater T3-T4, Grand T5+) with
 #    this % chance. Catalysts are a chosen ingredient (m11-crafting: Workbench blue/epic, Enchanting Imbue). AutoUse 1 = the
@@ -355,6 +363,11 @@ Arpg.Mechanic.Reduction = 1
 #    The interrupt itself always stops the cast.
 Arpg.Superunique.CcReduction = "70,90,99"
 Arpg.Superunique.CcWindowMs = 10000
+#    Crowd control ON PLAYERS (m31, owner 2026-12-12): a Superunique's first stun / root / snare / fear ... on a player is full;
+#    every later one from the same Superunique within CcOnPlayerWindowMs of that first one is CcOnPlayerPct % shorter.
+#    After the window the next one is full again. CcOnPlayerWindowMs = 0 turns it off.
+Arpg.Superunique.CcOnPlayerWindowMs = 30000
+Arpg.Superunique.CcOnPlayerPct = 50
 
 # --- Hearthstone (change m21-hearthstone, owner 2026-12-05) -----------------------------------------------------
 #    Cooldown in seconds after a Hearthstone (6948 / spell 8690) cast; 0 = the stock 30 minutes. The client timer follows.

@@ -36,6 +36,7 @@
 #include "World/FlightCatchUp.h"
 #include "World/Farm.h"
 #include "World/QuestCredit.h"
+#include "World/QuestBreadcrumbs.h"
 #include "Loot/LootPet.h"
 #include "Character/AnyWeapon.h"
 #include "Character/SwingLog.h"
@@ -101,6 +102,7 @@ namespace
             Arpg::Character::LoadDeathKnight();
             Arpg::Character::ApplyAnyWeaponSkills();
             Arpg::Character::LoadStartQuests();
+            Arpg::World::LoadQuestBreadcrumbs();
             Arpg::Charms::LoadCharmData();
             Arpg::Charms::LoadBagTiers();
             Arpg::World::LoadShrineData();
@@ -143,6 +145,7 @@ void AddSC_mod_arpg()
     Arpg::World::InstallQuestSparkle();        // owner 2026-12-08: quest summon objects (Bad Corn) sparkle
     Arpg::World::InstallFlightCatchUp();       // m22: a new flight path brings the lower zones' paths
     Arpg::World::InstallQuestCredit();         // q4: dummy quest spells give their kill credit
+    Arpg::World::InstallQuestBreadcrumbs();    // quest pass 27: missing breadcrumbs never gate a quest
     Arpg::World::InstallFarm();                // q5: Sunsong Ranch farm
     Arpg::Loot::InstallLootPet();
     Arpg::Loot::InstallBlanks();

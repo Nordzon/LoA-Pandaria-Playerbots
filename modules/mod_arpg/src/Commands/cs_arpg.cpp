@@ -42,6 +42,7 @@
 #include "Dungeons/LfgSolo.h"
 #include "World/Farm.h"
 #include "World/QuestCredit.h"
+#include "World/QuestBreadcrumbs.h"
 #include "World/FlightCatchUp.h"
 #include "Loot/ZoneLevels.h"
 
@@ -447,6 +448,8 @@ public:
         {
             { "info",   &HandleQuestChainInfo,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "reward", &HandleQuestChainReward, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "skip",   &HandleQuestChainSkip,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "forget", &HandleQuestChainForget, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> imbueTable =
         {
@@ -606,7 +609,7 @@ public:
         std::string mounts = Arpg::Loot::LoadMountShop();
         std::string blanks = Arpg::Loot::LoadBlanks() + ", " + Arpg::Loot::LoadQuestChainRewards() + ", " + Arpg::Character::LoadDeathKnight();
         std::string wskills = Arpg::Character::ApplyAnyWeaponSkills();
-        std::string squests = Arpg::Character::LoadStartQuests();
+        std::string squests = Arpg::Character::LoadStartQuests() + ", " + Arpg::World::LoadQuestBreadcrumbs();
         std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::Charms::LoadBagTiers() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " +
             Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Loot::LoadWorkbench() + ", " + Arpg::Loot::LoadExotic() + ", " + Arpg::Loot::LoadStations() + ", " + Arpg::Character::LoadVows() + ", " + Arpg::Character::LoadProfessionShop() +
             ", " + Arpg::Character::LoadGatherNodes() + ", " + Arpg::World::LoadQuestCredit() + ", " + Arpg::World::LoadFarmData();
@@ -1819,6 +1822,44 @@ public:
     }
 
     // .arpg questchain info <questId>   is it a chain end (m14), its zone, quality, chain length
+    // .arpg questchain skip <char> <questId>: which skipped breadcrumbs accepting the quest would credit (quest pass 27)
+    static bool HandleQuestChainSkip(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg questchain skip <char> <questId>");
+        if (!p || t.size() != 2)
+            return p ? Fail(handler, "usage: .arpg questchain skip <char> <questId>") : false;
+        uint32 id = uint32(atoi(t[1].c_str()));
+        Quest const* quest = sObjectMgr->GetQuestTemplate(id);
+        if (!quest)
+            return Fail(handler, "no such quest");
+        handler->PSendSysMessage("ok skip %s cantake=%u status=%u", Arpg::World::DescribeBreadcrumbSkip(p, id).c_str(),
+            p->CanTakeQuest(quest, false) ? 1u : 0u, uint32(p->GetQuestStatus(id)));
+        return true;
+    }
+
+    // .arpg questchain forget <char> <questId> [questId...]: drop the quests from the log and from the done list (tests)
+    static bool HandleQuestChainForget(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg questchain forget <char> <questId> [questId...]");
+        if (!p || t.size() < 2)
+            return p ? Fail(handler, "usage: .arpg questchain forget <char> <questId> [questId...]") : false;
+        std::string out;
+        for (size_t i = 1; i < t.size(); ++i)
+        {
+            uint32 id = uint32(atoi(t[i].c_str()));
+            if (!sObjectMgr->GetQuestTemplate(id))
+                return Fail(handler, "no such quest");
+            if (p->GetQuestStatus(id) != QUEST_STATUS_NONE)
+                p->RemoveActiveQuest(id, true, true);
+            p->RemoveRewardedQuest(id);
+            out += " " + std::to_string(id) + ":" + std::to_string(uint32(p->GetQuestStatus(id)));
+        }
+        handler->PSendSysMessage("ok forget%s", out.c_str());
+        return true;
+    }
+
     static bool HandleQuestChainInfo(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
@@ -2583,13 +2624,13 @@ public:
     static bool HandleTestFollower(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
-        if ((t.size() != 2 && t.size() != 4) || !IsNameLike(t[0]) || (t[1] != "bodyguard" && t[1] != "mender") ||
-            (t.size() == 4 && t[2] != "mana"))
-            return Fail(handler, "usage: .arpg test follower <char> bodyguard|mender [mana <n>]");
+        if ((t.size() < 2 || t.size() > 4) || !IsNameLike(t[0]) || (t[1] != "bodyguard" && t[1] != "mender") ||
+            (t.size() == 4 && t[2] != "mana") || (t.size() == 3 && t[2] != "kill"))
+            return Fail(handler, "usage: .arpg test follower <char> bodyguard|mender [mana <n> | kill]");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
-        int const mana = t.size() == 4 ? std::atoi(t[3].c_str()) : -1;
+        int const mana = t.size() == 4 ? std::atoi(t[3].c_str()) : (t.size() == 3 ? -2 : -1);
         handler->PSendSysMessage("ok follower %s %s", t[1].c_str(), Arpg::Character::DescribeFollower(p, t[1], mana).c_str());
         return true;
     }
