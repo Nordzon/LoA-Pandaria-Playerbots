@@ -8,6 +8,11 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CH. New 2026-12-12 morning - quest pass 23 (optional)
+1. **Monk (Nordisha):** Master Hight on the Peak of Serenity now offers 31833 Continue Your Training: Master Woo (its
+   prerequisite was a cut quest).
+2. **Isle of Thunder:** you can hand in 32296 Treasures of the Thunder King to Taoshi.
+
 ## CG. New 2026-12-12 morning - quest pass 22: Rise of the Zandalari, Stranglethorn (optional, level 85)
 All APPROX (Bwemba's scenes are not scripted): Bwemba's Spirit = walk up to Bwemba at Zul'Gurub's gate; Spirits Are With Us =
 reach Fort Livingston; Serpents and Poison = click the poisoned adventurers at the fort (the same one may count again);

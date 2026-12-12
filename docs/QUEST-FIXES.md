@@ -67,6 +67,7 @@ Broken counts are from the audit of that region (before -> after).
 | 2026-12-12 | pass 20 | Landfall (Horde) Daxil "The Gem" Oregrind spawned (32140 hand-in, 32141 giver); Energized Iron Ore Chunk object: template from TDB (was empty), loot, 6 spawns | (see pass 19) | 5c6638f0 |
 | 2026-12-12 | pass 21 | first audit of the Firelands invasion / Argent Tournament / Darkmoon / no-category quests (623, 21 broken); APPROX Molten Front + Hyjal dailies: 4 by kills (29164, 29192, 29297, 29299), 6 story steps by reaching the place (29201, 29216, 29249, 29205, 29206, 29210); 6 promo / removed-event quests marked cut | new report EVENTS-MISC 21 -> 5 | 9dac596b |
 | 2026-12-12 | pass 22 | Rise of the Zandalari (Stranglethorn, A + H, 18 quests): APPROX area credits (Fort Livingston, Digsite, Hardwrench Hideaway), walk-up (Bwemba, Grent in Mauti's lair), kills (Mauti, digsite zombies), adventurer click heals; first audit of holidays / legendary / Brawler's Guild categories (1799 quests) | new report HOLIDAY-OTHER 69 -> 51 | 9dac596b |
+| 2026-12-12 | pass 23 | DBErrors.log + PrevQuest re-check: Taoshi 70320 hand-in flag (32296 Treasures of the Thunder King); 31833 Continue Your Training: Master Woo unlocked (prereq 31855 is cut) | - | (next commit) |
 
 ## Archived change folders (spec deltas not merged, by owner decision)
 `openspec/changes/archive/2026-12-11-q2-tcpp-import`, `-q3-vehicle-quests`, `-q4-pandaria-quests`, `-q6-classic-quests`.
