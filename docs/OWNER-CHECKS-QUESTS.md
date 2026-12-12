@@ -8,6 +8,19 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CE. New 2026-12-12 morning - quest pass 19: targets that were never spawned (optional)
+Placed from Wowhead's map pins (z checked against the ground, spots in water / on cliff edges dropped). Look for floating /
+sunken ones:
+1. **Krasarang Landfall:** Horde Supply Crates (Alliance 32144 Under Pressure, 7), Dominance Shamans (32148 Attack! Move!, 9),
+   Domination Point Supply Carts (32150 Supply Block, 8).
+2. **Kun-Lai, Korune ruins (~3600, 1300):** Korune Sha-weavers (32378 Clearing a Path, 7), Mutilators (5), Shan Kien
+   (32384, next to Fanlyr Silverthorn); the Orders / Sealed Artifact drop (32379; the third item, Legacy of the Korune, still
+   has no source).
+3. **Northern Barrens:** Kor'kron Overseers / Subjugators (Horde rebels 32372 De-Subjugation).
+4. **Krasarang:** Chief Ingoo Ingoo XVII drops the Mallet Handle (32336).
+5. **Landfall (Horde), pass 20:** Daxil "The Gem" Oregrind stands by the Refining Specialist (-2052, 1889): 32140 Work
+   Order: Iron hand-in, 32141 Power Metal; the Energized Iron Ore Chunks (6, small rocks) can be opened by anyone.
+
 ## CD. New 2026-12-12 night - quest pass 18: kill credits, hand-ins, Landfall drops (optional)
 1. **Scarlet Halls 31490 / 31495 Rank and File:** every Scarlet crusader in the dungeon counts now (was: nothing did).
 2. **Battle-pet trainers** (Julia Stevens, Zunta, ... Audrey Burnhep, Varzok, Sara Finkleswitch): you can now *hand in*
