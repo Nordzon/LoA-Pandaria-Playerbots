@@ -14,6 +14,11 @@ Status: **parked** (not started) · **research** (someone is finding out how it 
 | --- | --- | --- |
 | 30534 | A Second Hand | **fixed pass 14 (APPROX)**: talking to a Best Friend Tiller with the quest gives the credit (no farm-hand NPC). Was: no quest giver in the DB (retail: offered once a Tiller is Best Friend); then gossip "help on my farm" on that Tiller -> credit 59674, and a farm-hand NPC on the ranch. Not in q5 (needs Best Friend tracking + 10 gossip options) |
 
+### Pet battle tamers (2026-12-12)
+| Quest | Title | What is missing |
+| --- | --- | --- |
+| (group) | Pet battle tamers: "Grand Master X" (objective type 11, ~30 quests), Pandaren Spirit Tamer, Beasts of Fable, Grand Master Trixxy / Hyuna (not spawned) | the core only has wild pet battles (`HandlePetBattleRequestWild`); there is no NPC-tamer battle (team of 3 scripted pets). Givers / hand-ins are linked (passes 14-18) but the "defeat X" step cannot be done. Next: own change (tamer teams from TDB / Wowhead, request handler, win -> quest credit). |
+
 ## Single quests
 
 | Quest | Title | Status | Why it is hard / next step |
@@ -87,10 +92,12 @@ Parked in pass 7 (2026-12-11, overnight; most fixed in pass 11 the same morning,
 | (98 ids) | not yet checked on Wowhead | research | Wowhead answered 403 after ~400 pages (2026-12-12 04:00). Next: rerun `wowhead_quests.py --ids` on the audit's broken + not-offered ids with `WH_DELAY=6` another day, add cut ones to quest_cut_ids.txt. |
 | (group) | Alterac Valley (~30 live: supplies, Call of Air, stables, towers) | parked | battleground NPCs / credit markers: PvP system, not single-player content. |
 | (group) | Icecrown Citadel Ashen Verdict rings (A Change of Heart, Path of X) | parked | raid: Ashen Band items come from the Ashen Verdict reputation chain; not checked. |
-| (group) | Tol Barad Peninsula Alliance hub (Commander Stevens, Sergeant Parker, 2nd Lt. Wansworth) | parked | givers not spawned; Tol Barad control / phasing. |
+| (group) | Tol Barad Peninsula Alliance hub (Commander Stevens, Sergeant Parker, 2nd Lt. Wansworth) | parked | givers are spawned by the core's Tol Barad battlefield (`BattlefieldTB.h`: Parker / Zanoth always + one of three per cell block, keep courtyard ~(-1229, 975, 121)), but `TolBarad.Enable = 0` in worldserver.conf. Owner question (OWNER-CHECKS-QUESTS): turn the battlefield on (battles every 150 min) or spawn the 8 givers statically? |
 | 13151 | A Royal Escort (Culling of Stratholme) | parked | Chromie at the end is spawned by the instance script (probably fine; check in game). |
 | 11537 | The Battle Must Go On (Isle of Quel'Danas) | parked | Emissary of Hate credit from an unsourced spell (Sunwell event). |
 | 13538, 13539 | Southern Sabotage, Toppling the Towers (Wintergrasp) | parked | PvP tower kill credits. |
+| 32338 | The Harmonic Ointment (campaign) | parked | Wowhead: the Ointment drops from The Blade 61010, which is friendly here (faction 35; TDB 14) and stands at Kun-Lai/Townlong (3255, 3493). Next: check in game / Wowhead whether The Blade is meant to be fought, then faction 14 + quest drop. |
+| 27829, 27894, 28329 | The Wrath of a Dragonflight (Badlands), Angry Scrubbing Bubbles | parked | TDB lists hostile mobs (Kalaran 46859, Darkflight Soldier 46915, Angry Blight Slime 48319) as givers: retail starts them on kill / by item. Next: find the start item or auto-accept area on Wowhead. |
 
 ## Not offered but live on Wowhead (checked 2026-12-09 with `wowhead_quests.py`)
 Of the audit's 181 "not offered" quests, Wowhead marks 150 as cut / obsolete (ignore). 31 are live; 32722 / 32724 Forge Ahead!

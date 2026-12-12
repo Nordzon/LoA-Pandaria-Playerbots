@@ -42,6 +42,9 @@ Wowhead "cut" ids go into `sql/tools/quest_cut_ids.txt` (audit lists them as Cut
   NOT_SELECTABLE (cannot be clicked; check `creature.unit_flags` per-spawn overrides too). Compare with the TDB template.
 - *DBErrors.log* after each restart (`D:\WoWMoPProject\ServerData\logs`): grep `wrong spawn mask` (our hand spawns in raids /
   dungeons need the map's difficulty mask, copy it from another spawn on that map), `questender`, `objective`, `SmartScript`.
+- *TDB links for all zones (pass 17):* quests with no spawned giver / hand-in in our DB whose TDB relation names an NPC
+  that is spawned here -> INSERT IGNORE the TDB link (retail still has it = quest is live). Skip flags 0x4000 / 0x400 and,
+  for hand-ins, quests nobody can reach. Script: compare `creature_queststarter/ender.tsv` with ours.
 - *Factions:* spawned quest NPCs whose template faction is hostile (14 / 16 / 90 ..., or to the side the quest is for) while
   TDB's is friendly (FactionTemplate.dbc hostileMask; pass 16). Skip bosses whose script switches faction.
 - *Before spawning a "missing" dungeon NPC:* grep the instance script for `UpdateEntry(` - Cataclysm dungeons turn the Horde

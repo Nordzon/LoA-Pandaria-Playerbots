@@ -224,6 +224,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-12 05:08 check-in: run 5 (pass 17) at GM 60, all green; pass 18 SQL applied to DB (kill credits, 66 hand-ins, Landfall drops/mounds, 2 APPROX), needs run 6; Wowhead recheck of 98 ids running.
 - 2026-12-12 02:15 m30-arpgui-fonts: ArpgUI /fonts quest|ui <pct> (MoveAnything scales windows only), installed; m29 Uldaman seal compiled, restart waits for owner.
 - 2026-12-12 00:42 crash fix: loot companion measured the distance to a vanished corpse (LootPet Tick, null corpse) -> worldserver crash 00:33; Healthstone / Soulstone unaffected by fast crafting (class spells, 3 s kept); GM 92 OK.
 - 2026-12-11 23:50 m28-fast-crafting confirmed by owner ("smelting works, way faster now"): delta merged into specs/crafting, archived.

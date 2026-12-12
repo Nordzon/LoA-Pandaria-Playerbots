@@ -8,9 +8,35 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CD. New 2026-12-12 night - quest pass 18: kill credits, hand-ins, Landfall drops (optional)
+1. **Scarlet Halls 31490 / 31495 Rank and File:** every Scarlet crusader in the dungeon counts now (was: nothing did).
+2. **Battle-pet trainers** (Julia Stevens, Zunta, ... Audrey Burnhep, Varzok, Sara Finkleswitch): you can now *hand in*
+   Learning the Ropes / On The Mend / Got one! and the "Battle Pet Tamers" quests there.
+3. **Krasarang Landfall dailies:** hand-ins at the hub NPCs; Beastmaster's Hunt: the three Mounds of Dirt are spawned
+   (look: on the ground, not floating? Crane -2048,1110 / Tiger -1292,2339 / Crab -1320,201) and the beasts drop the items.
+   Jungle Shredders drop Scrap Metal (32446).
+4. **APPROX Krasarang 30271 Sha Can Awe:** every Haunt / Incarnation of Despair you kill counts as a monk inspired.
+5. **APPROX Isle of Thunder 32220 / 32526 Soul Surrender:** talk to a captive scout in the crypts = rescued, it leaves.
+
+## CB. New 2026-12-12 night - quest pass 17: givers / hand-ins from TrinityCore (optional)
+133 quest links that TrinityCore has and we lacked, all on NPCs that stand in our world. Worth a look:
+1. **Battle pets:** the pet trainers (e.g. Julia Stevens / Zunta, Audrey Burnhep / Varzok) offer Learning the Ropes, Got one!,
+   On The Mend, Level Up!, Battle Pet Tamers: <continent>, Beasts of Fable. Before none of them were offered.
+2. **Krasarang Landfall (90):** Lion's Landing / Domination Point dailies are offered by their NPCs. All at once, not the
+   retail rotation.
+3. **Landfall (Horde): Zino "The Shredder" Quickchop** (32139 Stacked!) is friendly now (he had the monster faction) - can you talk to him?
+4. **Horde 29612 The Art of War (Orgrimmar, General Nazgrim):** the Horde start to Pandaria.
+5. **Tempest Keep dungeons (Mechanar / Botanica):** hand in 29658 / 29667 / 29669 at A'dal in Shattrath.
+6. Proving Grounds, Heroic Deeds, Noodle Time (Nomi), Monkey King steps, A Return to Krasarang.
+
+**Question (Tol Barad dailies, 24 quests, level 85):** the keep quest givers (Commander Stevens, Sergeant Parker, Commander
+Zanoth, ...) are spawned by the core's Tol Barad battlefield, which is off (`TolBarad.Enable = 0` in worldserver.conf).
+Options: (a) turn it on - a PvP battle every 150 min, keep owner flips with the result; (b) Claude spawns the 8 givers
+statically in the keep courtyard, all dailies always offered; (c) leave it. Answer here: `> Result: a/b/c`.
+
 ## CA. New 2026-12-12 night - quest pass 16: quest NPCs you could not talk to (optional)
 These were hostile monsters (red) in our data but friendly in TrinityCore's:
-1. **Pandaren Spirit pet tamers** (Flowing / Burning / Thundering / Whispering): pet battles + their quests.
+1. **Pandaren Spirit pet tamers** (Flowing / Burning / Thundering / Whispering): you can talk to them and take / hand in their quests. (Correction 2026-12-12: battles against tamers are not in the core, only wild pet battles - see QUEST-BACKLOG "Pet battle tamers".)
 2. **Lorewalker Cho (Timeless Isle, 33138 Why Do We Fight?)**, **Ben of the Booming Voice (32684 / 32685)**,
    **Scout Captain Daelin (32587, Forge Ahead! 32724)**, **Lor'themar Theron at the Ruins of Korune (32378 / 32379 / 32384)**.
 3. **Card Trader Leila (Brawler's Guild, Horde):** friendly, with the card-trader script her Alliance twin Ami has.
