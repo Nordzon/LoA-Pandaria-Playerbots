@@ -172,6 +172,8 @@ def main():
                     for name, val in re.findall(r'\b(NPC_\w+)\s*=\s*(\d+)', text):
                         npc_const.setdefault(name, set()).add(int(val))
                     swap_refs.update(re.findall(r'UpdateEntry\(\s*(NPC_\w+|\d+)', text))
+                    # pass 18: NPCs a script summons (Scholomance: Spirit of Lord Alexei Barov after the last boss)
+                    swap_refs.update(re.findall(r'(?:SummonCreature|DoSummon)\(\s*(NPC_\w+|\d+)', text))
     for ref in swap_refs:
         reachable_c |= {int(ref)} if ref.isdigit() else npc_const.get(ref, set())
     smart_credit = ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 33")   # CALL_KILLEDMONSTER

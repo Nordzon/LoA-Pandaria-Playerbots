@@ -308,3 +308,10 @@
 ? ok questcredit kill=54938 given=1 status=1
 > .arpg test questcredit Arpgtest 30105 drop
 ? ok questcredit drop quest=30105 status=0
+# pass 18: a Haunt of Despair killed inspires a Hopeless Monk (30271 Sha Can Awe, 1 of 10).
+> .arpg test questcredit Arpgtest 30271 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 30271 kill59236
+? ok questcredit kill=59236 given=1 status=3
+> .arpg test questcredit Arpgtest 30271 drop
+? ok questcredit drop quest=30271 status=0
