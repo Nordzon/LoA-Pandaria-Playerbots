@@ -343,3 +343,10 @@
 ? ok questcredit kill=52870 given=1 status=3
 > .arpg test questcredit Arpgtest 29150 drop
 ? ok questcredit drop quest=29150 status=0
+# pass 26: an Echo killed in End Time is archived (30097 Archival Purposes, 1 of 2).
+> .arpg test questcredit Arpgtest 30097 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 30097 kill54431
+? ok questcredit kill=54431 given=1 status=3
+> .arpg test questcredit Arpgtest 30097 drop
+? ok questcredit drop quest=30097 status=0

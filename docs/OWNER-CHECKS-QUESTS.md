@@ -8,6 +8,10 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CJ. New 2026-12-12 morning - quest pass 26: two dungeon quests (optional)
+APPROX: **Grim Batol 28852 Soften them Up** - kill troggs and Twilight minions yourself (no Red Drake ride);
+**End Time 30097 Archival Purposes** - each Echo boss you kill counts as archived.
+
 ## CI. New 2026-12-12 morning - quest pass 24: missing hand-in NPCs (optional)
 1. **Sky Admiral Rogers** (Alliance Landfall, 32451 / 32452) stands next to the Sky Marshal at (-2583, 2179) - that spot is over
    the sea at z 0 like the Sky Marshal: is there a ship deck, or is he standing in the water?

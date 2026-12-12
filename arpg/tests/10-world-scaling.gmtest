@@ -86,6 +86,9 @@
 > .arpg test setup Arpgtest 5 westfall-sentinelhill
 ? ok .*\(online\)
 ~ 8000
+# a Champion roll on this spawn (random, kept through respawns) would scale it: clear it first (2026-12-12 run 13)
+> .arpg champion clear Arpgtest 308244
+*75 ok
 > .arpg test respawn Arpgtest 308244
 ? ok respawn spawn=308244
 > .arpg scale probe Arpgtest 308244
