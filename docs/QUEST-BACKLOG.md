@@ -81,6 +81,17 @@ Parked in pass 7 (2026-12-11, overnight; most fixed in pass 11 the same morning,
 | (category) | Pandaren Campaign (-397, 18 broken), Landfall / Krasarang 5.1 (-396, 29), The Zandalari 4.1 (-380, 18), Brawler's Guild (-399, 14), Legendary cloak / Atiesh (-344, 7) | parked | event / faction systems: scripted scenes, vehicles, scenario credits, Brawler rank items; each is a change of its own. Audit: `audit_quests.py --zones -397,-396,-380,-399,-344 --out <file>`. Owner to pick if wanted (Landfall = Krasarang level-90 dailies). |
 | 31308 ... 31591 | Learning the Ropes (12 battle-pet tutorial variants) | **fixed pass 14** | a won PvE pet battle now gives credit 65355 (`// ARPG:` line in PetBattle.cpp next to upstream's "Got one!" capture credit). |
 
+## Capitals / dungeons / raids / PvP (first audit 2026-12-12, docs/OTHER-ZONES-QUEST-AUDIT.md)
+| Quest | Title | Status | Why it is hard / next step |
+| --- | --- | --- | --- |
+| (98 ids) | not yet checked on Wowhead | research | Wowhead answered 403 after ~400 pages (2026-12-12 04:00). Next: rerun `wowhead_quests.py --ids` on the audit's broken + not-offered ids with `WH_DELAY=6` another day, add cut ones to quest_cut_ids.txt. |
+| (group) | Alterac Valley (~30 live: supplies, Call of Air, stables, towers) | parked | battleground NPCs / credit markers: PvP system, not single-player content. |
+| (group) | Icecrown Citadel Ashen Verdict rings (A Change of Heart, Path of X) | parked | raid: Ashen Band items come from the Ashen Verdict reputation chain; not checked. |
+| (group) | Tol Barad Peninsula Alliance hub (Commander Stevens, Sergeant Parker, 2nd Lt. Wansworth) | parked | givers not spawned; Tol Barad control / phasing. |
+| 13151 | A Royal Escort (Culling of Stratholme) | parked | Chromie at the end is spawned by the instance script (probably fine; check in game). |
+| 11537 | The Battle Must Go On (Isle of Quel'Danas) | parked | Emissary of Hate credit from an unsourced spell (Sunwell event). |
+| 13538, 13539 | Southern Sabotage, Toppling the Towers (Wintergrasp) | parked | PvP tower kill credits. |
+
 ## Not offered but live on Wowhead (checked 2026-12-09 with `wowhead_quests.py`)
 Of the audit's 181 "not offered" quests, Wowhead marks 150 as cut / obsolete (ignore). 31 are live; 32722 / 32724 Forge Ahead!
 got their giver link (pass 3). The rest have no giver on Wowhead either: they start from an event, an item, a level-up push

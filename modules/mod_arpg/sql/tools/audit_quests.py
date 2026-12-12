@@ -161,6 +161,19 @@ def main():
                         if 'item' in line.lower():
                             cpp_items.update(int(x) for x in re.findall(r'\b(\d{4,6})\b', line))
     item_src |= cpp_items   # q6 pass 8: Flanis' / Kagrosh's Pack, Elder Kuruti's Response, Scrapped Golems parts come from C++
+    # pass 15: instance scripts turn the Horde quest NPC into the Alliance one (creature->UpdateEntry(NPC_X, ALLIANCE)):
+    # the Alliance entry has no spawn of its own but is in the world (Uldaman, BRD, SFK, Hellfire dungeons, ...).
+    npc_const, swap_refs = {}, set()
+    for base in (os.path.join(ROOT, 'src', 'server', 'scripts'),):
+        for dirpath, _, files in os.walk(base):
+            for fn in files:
+                if fn.endswith(('.cpp', '.h')):
+                    text = open(os.path.join(dirpath, fn), encoding='utf-8', errors='replace').read()
+                    for name, val in re.findall(r'\b(NPC_\w+)\s*=\s*(\d+)', text):
+                        npc_const.setdefault(name, set()).add(int(val))
+                    swap_refs.update(re.findall(r'UpdateEntry\(\s*(NPC_\w+|\d+)', text))
+    for ref in swap_refs:
+        reachable_c |= {int(ref)} if ref.isdigit() else npc_const.get(ref, set())
     smart_credit = ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 33")   # CALL_KILLEDMONSTER
     smart_credit |= ints("SELECT credit_entry FROM arpg_quest_spell_credit")   # q4: dummy quest spells (World/QuestCredit.cpp)
     smart_credit |= ints("SELECT plant_credit FROM arpg_farm_crop")   # q5: planting a crop (World/Farm.cpp)

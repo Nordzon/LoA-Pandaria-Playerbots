@@ -28,6 +28,20 @@ Read-only (world DB + DBCs). Note the two headline numbers (**broken**, **not of
 Check them in bulk: `python -I modules/mod_arpg/sql/tools/wowhead_quests.py` (reads the audit's "Not offered" list; TSV: cut/live,
 Wowhead giver / hand-in and whether we have them; cached pages; `WH_DELAY=5` if Wowhead answers 403). Already checked 2026-12-09:
 see QUEST-BACKLOG "Not offered but live".
+Regions: no flag = Pandaria, `--classic`, `--outland`, `--northrend`, `--cata`; class + profession categories and every other
+zone (capitals, dungeons, PvP) have their own reports (CLASS-PROF- / OTHER-ZONES-QUEST-AUDIT.md, `--zones` lists in QUEST-FIXES.md).
+Wowhead "cut" ids go into `sql/tools/quest_cut_ids.txt` (audit lists them as Cut, not broken). Wowhead blocks (403) after
+~400 pages in a row: batch them, and leave the rest for another night.
+
+**Checks the audit does not do (pass 14/15, 2026-12-12; rerun them each pass, all SQL against the world DB):**
+- *Chain push gaps:* `Player::GetNextQuest` pushes `RewardNextQuest` only when the NPC that took the previous quest also
+  *starts* the next one. A next quest with no starter anywhere -> link the previous quest's ender as starter (pass 14, 3 live).
+- *Locked behind a cut quest:* an offered quest whose `quest_template_addon.PrevQuestID` is cut / unreachable -> drop the lock
+  if Wowhead shows none (pass 14: 28126, 24573).
+- *NPC flags:* spawned quest starters / enders without npcflag 2 (client hides their quests), or with unit_flags 0x02000000
+  NOT_SELECTABLE (cannot be clicked; check `creature.unit_flags` per-spawn overrides too). Compare with the TDB template.
+- *Before spawning a "missing" dungeon NPC:* grep the instance script for `UpdateEntry(` - Cataclysm dungeons turn the Horde
+  NPC into the Alliance one on entry (the audit knows this now; a missing pair is a one-line `// ARPG:` case, e.g. BRD Seymour).
 
 ## 2. Pick a batch (10-20 quests, cheapest kinds first)
 | Audit line | Fix | Tool / file |

@@ -222,6 +222,10 @@ public:
                     if (teamInInstance == ALLIANCE)
                         creature->UpdateEntry(NPC_MARSHAL_MAXWELL, ALLIANCE);
                     break;
+                case 45820: // ARPG: Razal'blade -> Prospector Seymour 45894 (Alliance hand-in of 27568, giver of 27569 was missing)
+                    if (teamInInstance == ALLIANCE)
+                        creature->UpdateEntry(45894, ALLIANCE);
+                    break;
             }
         }
 

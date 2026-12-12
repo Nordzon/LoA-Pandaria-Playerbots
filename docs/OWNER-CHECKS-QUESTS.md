@@ -8,6 +8,16 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## BZ. New 2026-12-12 night - quest pass 15: capitals and dungeons audited (optional)
+1. **Blackrock Depths, Alliance:** Prospector Seymour (where Razal'blade stands for the Horde) takes 27568 Infiltrating
+   Shadowforge City and offers 27569 Dark Iron Tacticians.
+2. **26830 Traitor's Bait (Orgrimmar, APPROX):** talk to Sauranok the Mystic with the quest; it completes (no unmasking fight).
+3. **30105 The Twilight Prophet (Hour of Twilight, APPROX):** killing Archbishop Benedictus completes it.
+4. **25153 Bael'dun Rescue (Southern Barrens):** every Bael'dun Survivor can now be clicked (talk = rescued); before only one could.
+   **4295 Rocknot's Ale (BRD):** Private Rocknot can be clicked to hand in.
+5. Note: Uldaman / BRD / Shadowfang / Hellfire dungeon quest NPCs for the Alliance looked missing in the audit, but the
+   instance scripts turn the Horde NPCs into them when an Alliance group enters - nothing to fix.
+
 ## BY. New 2026-12-12 night - quest pass 14: pushes we did not have (optional)
 1. **Monk only - The Peak of Serenity - Continue Your Training (levels 40/50/60/70/80, Complete at 90):** any monk trainer
    (capitals, Wandering Isle) or Master Hight now offers it; it unlocks the Peak's "Continue Your Training: Master X" quests.

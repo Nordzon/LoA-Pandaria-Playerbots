@@ -131,6 +131,7 @@ M mechanics, O, P Paragon, R rifts, S, T professions, U, V loot preview / Vows, 
 Every edit outside `modules/mod_arpg/`. Keep this list short; each entry is a merge-conflict risk.
 | File | Why | Marker | Change |
 | --- | --- | --- | --- |
+| `src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/instance_blackrock_depths.cpp` OnCreatureCreate | Razal'blade 45820 becomes Prospector Seymour 45894 for Alliance groups, like the other Horde/Alliance pairs (27568 hand-in, 27569 giver) | `ARPG:` | quest pass 15 |
 | `src/server/game/BattlePet/PetBattle.cpp` battle end | a won PvE pet battle gives credit 65355 ("Learning the Ropes" x12; upstream only had the "Got one!" capture credit) | `ARPG:` | quest pass 14 |
 | `src/server/game/Handlers/NPCHandler.cpp` gossip hello + `QuestHandler.cpp` quest giver hello + `ArpgHooks.h` | `ArpgHooks::TalkOnHello`: opening an NPC calls `TalkedToCreature` ("speak to" objectives; upstream had the gossip line commented out) | `ARPG:` | q4 pass 6 |
 | `src/server/game/Handlers/TaxiHandler.cpp` SendLearnNewTaxiNode + `ArpgHooks.h` | `ArpgHooks::TaxiNodeLearned`: after a flight master taught a path, mod_arpg adds the lower zones' paths | `ARPG:` | m22 |

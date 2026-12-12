@@ -301,3 +301,10 @@
 ? ok questcredit pass given=35 status=1
 > .arpg test questcredit Arpgtest 30317 drop
 ? ok questcredit drop quest=30317 status=0
+# pass 15: killing Archbishop Benedictus unmasks the Twilight Prophet (30105 complete).
+> .arpg test questcredit Arpgtest 30105 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 30105 kill54938
+? ok questcredit kill=54938 given=1 status=1
+> .arpg test questcredit Arpgtest 30105 drop
+? ok questcredit drop quest=30105 status=0
