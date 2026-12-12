@@ -8,6 +8,12 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CI. New 2026-12-12 morning - quest pass 24: missing hand-in NPCs (optional)
+1. **Sky Admiral Rogers** (Alliance Landfall, 32451 / 32452) stands next to the Sky Marshal at (-2583, 2179) - that spot is over
+   the sea at z 0 like the Sky Marshal: is there a ship deck, or is he standing in the water?
+2. **Sezik Steampot** (Horde Domination Point, 32197 / 32199) and **Thrall** (Northern Barrens rebels' camp, 32319 Find Thrall!).
+3. **APPROX 32156 It's Only Right** (Horde): talk to a Fallen Shieldwall Soldier = his dog tag, the body goes.
+
 ## CH. New 2026-12-12 morning - quest pass 23 (optional)
 1. **Monk (Nordisha):** Master Hight on the Peak of Serenity now offers 31833 Continue Your Training: Master Woo (its
    prerequisite was a cut quest).

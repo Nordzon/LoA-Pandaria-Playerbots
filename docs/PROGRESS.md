@@ -225,6 +225,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-12 07:26 check-in: pass 23 committed 01e6ae58 (30-champions flake rerun green); run 11 (pass 24: Rogers / Sezik / Thrall hand-ins, dog tags APPROX) testing.
 - 2026-12-12 06:56 check-in: passes 21-22 committed 9dac596b (run 9 + GM 84 rerun green); run 10 (pass 23) testing.
 - 2026-12-12 06:26 check-in: passes 19-20 committed 5c6638f0 (run 7 ALL OK); run 8 (pass 21 Firelands APPROX) running; pass 22 (Zandalari STV APPROX) applied, waits for run 9.
 - 2026-12-12 05:56 check-in: pass 18 committed ea9484d0 (run 6 ALL OK); passes 19 (47 Landfall/Korune/Barrens spawns + 7 crates) and 20 (Daxil + ore chunks) applied, run 7 testing.
