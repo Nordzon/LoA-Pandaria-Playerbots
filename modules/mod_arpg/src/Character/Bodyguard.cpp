@@ -708,6 +708,8 @@ namespace Arpg::Character
         if (setMana >= 0 && k == KIND_MENDER)
             if (MenderAI* ai = dynamic_cast<MenderAI*>(c->AI()))
                 ai->SetMana(setMana);
+        if (setMana == -2 && c->IsAlive())   // tests: the follower dies (then only the summon spell brings it back)
+            c->Kill(c, false);
         return "summoned=1 alive=" + std::string(c->IsAlive() ? "1" : "0") + " level=" + std::to_string(c->GetLevel()) +
             " hp=" + std::to_string(c->GetHealth()) + "/" + std::to_string(c->GetMaxHealth()) + " power=" +
             std::to_string(c->GetPower(pw)) + "/" + std::to_string(c->GetMaxPower(pw)) + " dist=" +

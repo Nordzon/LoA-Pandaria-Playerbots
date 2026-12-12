@@ -137,6 +137,15 @@ namespace Arpg::Core
         return int32_t(std::max<int64_t>(left, std::min<int64_t>(minMs, ms)));
     }
 
+    int PlayerCcPct(PlayerCcWindow& w, uint32_t nowMs, uint32_t windowMs, int pct)
+    {
+        if (w.open && uint32_t(nowMs - w.startMs) < windowMs)
+            return std::clamp(pct, 0, 100);
+        w.open = true;
+        w.startMs = nowMs;
+        return 0;
+    }
+
     std::vector<int> ParsePctList(char const* text)
     {
         std::vector<int> out;

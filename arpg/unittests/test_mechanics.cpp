@@ -152,3 +152,23 @@ TEST(mechanics_hit_reduced_by_damage_taken_effects)
     CHECK_EQ(ReducedHit(500, 0.6f, 0xFFFFFFFFu), 300u);         // small skill: no cap
     CHECK_EQ(ReducedHit(500, -1.0f, 0xFFFFFFFFu), 0u);          // clamped
 }
+
+TEST(mechanics_player_cc_window)
+{
+    // Frostbolt (15 s slow) every 12 s from one Superunique: full, then halved while the 30 s window is open.
+    PlayerCcWindow w;
+    CHECK_EQ(PlayerCcPct(w, 1000, 30000, 50), 0);       // first: full, opens the window
+    CHECK_EQ(PlayerCcPct(w, 13000, 30000, 50), 50);
+    CHECK_EQ(PlayerCcPct(w, 25000, 30000, 50), 50);
+    CHECK_EQ(PlayerCcPct(w, 30999, 30000, 50), 50);     // still inside (29.999 s after the first)
+    CHECK_EQ(PlayerCcPct(w, 31000, 30000, 50), 0);      // window over: full again, new window
+    CHECK_EQ(PlayerCcPct(w, 40000, 30000, 50), 50);
+    CHECK_EQ(CcReducedMs(15000, PlayerCcPct(w, 41000, 30000, 50), 50), 7500);
+
+    PlayerCcWindow wrap;                                  // getMSTime() wraps around
+    CHECK_EQ(PlayerCcPct(wrap, 0xFFFFF000u, 30000, 50), 0);
+    CHECK_EQ(PlayerCcPct(wrap, 0x00001000u, 30000, 50), 50);
+    PlayerCcWindow off;
+    CHECK_EQ(PlayerCcPct(off, 5, 0, 50), 0);              // window 0 = rule off
+    CHECK_EQ(PlayerCcPct(off, 6, 0, 50), 0);
+}

@@ -75,3 +75,4 @@ numbers live in SQL / `arpg.conf`, never in code. Catalogue + recorded ideas: `o
 - **Client DBC rows must be appended sorted by id** (build-client-patch.py `append_dbc_records` sorts now): the client
   binary-searches Spell.dbc, so one row out of order shifts every later Vow's name / tooltip to a neighbour's
   (2026-12-04: Flanker showed Overdrive's text).
+- **`spell_dbc` is read by column POSITION** (SELECT *, CustomSpellEntryfmt): column `SpellLevelsId` lands in the interrupts slot and `SpellInterruptsId` in the target-restrictions slot. An interrupts row (e.g. 90) goes in `SpellLevelsId`; in `SpellInterruptsId` it gave Summon Mender "Invalid target" (2026-12-12). Check a spell with `.arpg vow check <char> <spell>` (result 0 = castable).

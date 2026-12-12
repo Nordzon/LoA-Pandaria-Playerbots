@@ -567,6 +567,27 @@
 ? power=
 > .arpg test events Arpgtest
 * mender bolt dmg=[1-9]\d*
+# Mender dies: it stays dead; Summon Mender passes the server's cast check (owner 2026-12-12: "Invalid target") and brings it back.
+> .arpg test follower Arpgtest mender kill
+? ok follower mender summoned=1 alive=0
+~ 2500
+> .arpg test follower Arpgtest mender
+? ok follower mender summoned=0
+> .arpg vow check Arpgtest 910148
+? ok vowcheck spell=910148 result=255 known=1
+> .arpg test events Arpgtest clear
+? ok
+# (Arpgtest is a Warrior with no rage: the 30% summon cost is waived for the test)
+> .arpg config set Arpg.Vow.MenderSummonCostPct 0
+? ok
+> .arpg vow cast Arpgtest 910148
+? cast spell=910148
+> .arpg test events Arpgtest
+* mender resummoned cost=\d+
+> .arpg test follower Arpgtest mender
+? ok follower mender summoned=1 alive=1
+> .arpg config set Arpg.Vow.MenderSummonCostPct 30
+? ok
 > .arpg vow set Arpgtest 1 0 force
 ? ok Arpgtest slot=1 vow=0 name=none
 > .arpg test events Arpgtest

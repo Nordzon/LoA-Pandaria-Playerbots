@@ -54,6 +54,12 @@ namespace Arpg::Core
     // tier list (e.g. 70, 90, 99; beyond the list the last). Empty list = 0. And the remaining duration (at least minMs).
     int CcReductionPct(uint32_t index, std::vector<int> const& tiers);
     int32_t CcReducedMs(int32_t ms, int pct, int32_t minMs);
+    // m31: crowd control from one Superunique on one player (owner 2026-12-12: "during a 30 second window, every subsequent
+    // CC from the same superunique on the player will be reduced by 50%"). The first one opens the window and is full;
+    // every later one while the window (windowMs from that first one) is open is `pct` % shorter. After it closes, the next
+    // one is full again and opens a new window. Returns the reduction (0 or pct). Times are getMSTime() values (wrap-safe).
+    struct PlayerCcWindow { bool open = false; uint32_t startMs = 0; };
+    int PlayerCcPct(PlayerCcWindow& w, uint32_t nowMs, uint32_t windowMs, int pct);
     // Parses "70,90,99" (values clamped 0-100; junk skipped).
     std::vector<int> ParsePctList(char const* text);
 }

@@ -18,6 +18,14 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## CK. New 2026-12-12 afternoon - Superunique slows / stuns fade (m31) + Mender summon
+1. Fight a Superunique that casts Frostbolt or Cone of Cold (or a stun). The first slow on you is full length; every next one
+   from the same Superunique in the following 30 s lasts half as long (Frostbolt: 15 s, then 7.5 s). Is it playable now?
+   Too much / too little: tell me the % (`Arpg.Superunique.CcOnPlayerPct`, now 50) or the window (now 30 s).
+2. Mender Vow (44): let the Mender die, cast Summon Mender with nothing targeted. Does it still say "Invalid target"?
+   (The server-side check now passes in the GM test; if the client still refuses, it is the client patch.)
+> Result:
+
 ## CC. New 2026-12-12 - bigger text (ArpgUI, installed; start WoW fresh)
 1. Type `/fonts quest 140` and open the quest log / talk to a quest giver: the quest text is bigger. Try 120-160.
 2. `/fonts ui 115` makes the general text (buttons, lists, tooltips, the objectives tracker) bigger too; `/fonts` shows both,

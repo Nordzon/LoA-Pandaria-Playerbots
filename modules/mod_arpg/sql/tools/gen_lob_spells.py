@@ -120,9 +120,13 @@ def emit(sid, name, desc, tooltip, misc_changes, effects, comment, class_options
         erow[28] = idx
         client['effect'].append({'row': erow})
     sql.append("DELETE FROM `spell_dbc` WHERE `Id` = %d;" % sid)
+    # The core reads spell_dbc with SELECT * by POSITION (DBCDatabaseLoader, CustomSpellEntryfmt): the 7th column
+    # (`SpellLevelsId`) lands in SpellEntry::SpellInterruptsId and the 9th (`SpellInterruptsId`) in
+    # SpellTargetRestrictionsId. So the interrupts row goes into `SpellLevelsId`; putting it into `SpellInterruptsId`
+    # gave Summon Mender / Bodyguard target restriction 90 (gameobject/item targets) = "Invalid target" (2026-12-12).
     sql.append("INSERT INTO `spell_dbc` (`Id`, `SpellAuraOptionsId`, `SpellCastingRequirementsId`, `SpellCategoriesId`, "
                "`SpellClassOptionsId`, `SpellEquippedItemsId`, `SpellLevelsId`, `SpellTargetRestrictionsId`, `SpellInterruptsId`, "
-               "`SpellMiscId`, `Comment`) VALUES (%d, %d, 0, 0, %d, 0, 0, 0, %d, %d, %s);" % (sid, aura_options, class_options, interrupts, sid, sql_str('mod_arpg Lob: ' + comment)))
+               "`SpellMiscId`, `Comment`) VALUES (%d, %d, 0, 0, %d, 0, %d, 0, 0, %d, %s);" % (sid, aura_options, class_options, interrupts, sid, sql_str('mod_arpg Lob: ' + comment)))
     sql.append("DELETE FROM `spellmisc_dbc` WHERE `Id` = %d;" % sid)
     sql.append("INSERT INTO `spellmisc_dbc` (`Id`, `Attributes`, `AttributesEx`, `AttributesEx2`, `AttributesEx3`, `AttributesEx4`, "
                "`AttributesEx5`, `AttributesEx6`, `AttributesEx7`, `AttributesEx8`, `AttributesEx9`, `AttributesEx10`, `AttributesEx11`, "

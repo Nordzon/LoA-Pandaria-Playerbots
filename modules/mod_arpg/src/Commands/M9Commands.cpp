@@ -25,6 +25,8 @@
 #include "Player.h"
 #include "ScriptMgr.h"
 
+#include "Spell.h"
+
 #include <cctype>
 #include <cstdlib>
 #include <sstream>
@@ -383,6 +385,43 @@ namespace
 
     // .arpg vow cast <char> <spellId> [nearest [entry]]   the character casts the spell (triggered: no cost / cooldown) on itself or on
     // the nearest enemy within 30 yd; prints the aura it left (duration in ms) - Tumbler's Roll, Warden's crowd control.
+    // .arpg vow check <char> <spellId>: the server's own cast check for a player cast on himself (not triggered, nothing is
+    // cast) - 0 = ok, else the SpellCastResult the client would be told (owner 2026-12-12: Summon Mender said "Invalid target").
+    bool HandleVowCheck(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg vow check <char> <spellId>");
+        if (!p || t.size() != 2)
+            return p ? Fail(handler, "usage: .arpg vow check <char> <spellId>") : false;
+        SpellInfo const* si = sSpellMgr->GetSpellInfo(Num(t[1]));
+        if (!si)
+            return Fail(handler, "no such spell");
+        Spell* spell = new Spell(p, si, TRIGGERED_NONE);
+        SpellCastTargets targets;
+        targets.SetUnitTarget(p);
+        spell->InitExplicitTargets(targets);
+        WorldObject* obj = spell->m_targets.GetObjectTarget();
+        uint32 const explicitRes = uint32(si->CheckExplicitTarget(p, obj, nullptr));
+        SpellCastResult const r = spell->CheckCast(true);
+        delete spell;
+        // the same with no target at all (what a client sends for a self-only spell)
+        Spell* bare = new Spell(p, si, TRIGGERED_NONE);
+        SpellCastTargets none;
+        bare->InitExplicitTargets(none);
+        SpellCastResult const rBare = bare->CheckCast(true);
+        delete bare;
+        std::string eff;
+        for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+            if (si->Effects[i].Effect)
+                eff += " eff" + std::to_string(i) + "=" + std::to_string(si->Effects[i].Effect) + "/" +
+                    std::to_string(si->Effects[i].TargetA.GetTarget()) + "/" + std::to_string(si->Effects[i].TargetB.GetTarget());
+        handler->PSendSysMessage("ok vowcheck spell=%u result=%u known=%u | bare=%u mask=%u targets=%u positive=%u obj=%s explicit=%u range=%u%s",
+            si->Id, uint32(r), p->HasSpell(si->Id) ? 1u : 0u, uint32(rBare), si->GetExplicitTargetMask(), si->Targets,
+            si->IsPositive() ? 1u : 0u, obj ? (obj == p ? "self" : "other") : "none", explicitRes,
+            si->RangeEntry ? si->RangeEntry->ID : 0u, eff.c_str());
+        return true;
+    }
+
     bool HandleVowCast(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
@@ -854,6 +893,7 @@ namespace Arpg::Commands
             { "info", &HandleVowInfo, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "list", &HandleVowList, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "cast", &HandleVowCast, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "check", &HandleVowCheck, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "data", &HandleVowData, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         return t;

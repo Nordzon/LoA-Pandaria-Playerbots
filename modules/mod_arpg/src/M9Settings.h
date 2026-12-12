@@ -288,6 +288,8 @@ namespace Arpg
         bool mechReductionOn = true;        // Arpg.Mechanic.Reduction (m19b: "damage taken %" cooldowns / passives reduce the hits)
         std::string suCcTiers = "70,90,99"; // Arpg.Superunique.CcReduction (m18: % shorter crowd control, 1st / 2nd / 3rd+ in a row)
         uint32_t suCcWindowMs = 10000;      // Arpg.Superunique.CcWindowMs (no crowd control this long -> back to the first step)
+        uint32_t suCcPlayerWindowMs = 30000; // Arpg.Superunique.CcOnPlayerWindowMs (m31: window after a Superunique's first CC on a player; 0 = off)
+        int suCcPlayerPct = 50;             // Arpg.Superunique.CcOnPlayerPct (m31: % shorter, every later CC in that window)
         bool suTestNoSpawn = false;         // Arpg.Superunique.TestNoSpawn (owner 2026-12-06: the test characters Arpgtest* pull in
                                             // no Superuniques - fight tests at the quiet spot got attacked by a square's spawn)
         // m19-superunique-lob: a thrown missile (fixed flight) leaving a coloured pool; lists are in colour order
@@ -629,6 +631,8 @@ namespace Arpg
             mechReductionOn = f.GetBool("Arpg.Mechanic.Reduction", true);
             suCcTiers = f.GetString("Arpg.Superunique.CcReduction", "70,90,99");
             suCcWindowMs = uint32_t(std::clamp(f.GetInt("Arpg.Superunique.CcWindowMs", 10000), 0, 120000));
+            suCcPlayerWindowMs = uint32_t(std::clamp(f.GetInt("Arpg.Superunique.CcOnPlayerWindowMs", 30000), 0, 600000));
+            suCcPlayerPct = std::clamp(f.GetInt("Arpg.Superunique.CcOnPlayerPct", 50), 0, 100);
             suTestNoSpawn = f.GetBool("Arpg.Superunique.TestNoSpawn", false);
             hearthCooldownSec = std::clamp(f.GetInt("Arpg.Hearthstone.CooldownSec", 120), 0, 3600);
             taxiCatchUp = f.GetBool("Arpg.Taxi.CatchUp", true);

@@ -20,6 +20,8 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "SpellAuras.h"
+
+#include <map>
 #include "SpellScript.h"
 #include "TemporarySummon.h"
 #include "AreaTrigger.h"
@@ -359,6 +361,8 @@ namespace
     // it. Counts stuns, fears, roots, snares, confuses (polymorph, sap), silences and interrupt lockouts.
     struct CcTrack { uint32 lastMs = 0; uint32 count = 0; };
     std::unordered_map<uint64, CcTrack> g_cc;
+    // m31: per (Superunique, player) window of crowd control on the player.
+    std::map<std::pair<uint64, uint64>, Arpg::Core::PlayerCcWindow> g_ccOnPlayer;
 
     // The reduction for the next crowd control on this Superunique (and counts it).
     int NextCcPct(uint64 key)
@@ -404,6 +408,11 @@ namespace
 
         void OnAuraApply(Unit* unit, Aura* aura) override
         {
+            if (unit && aura && unit->GetTypeId() == TYPEID_PLAYER)
+            {
+                OnPlayer(unit->ToPlayer(), aura);
+                return;
+            }
             if (!unit || !aura || unit->GetTypeId() != TYPEID_UNIT || aura->GetMaxDuration() <= 0 || aura->GetCasterGUID() == unit->GetGUID())
                 return;
             SpellInfo const* si = aura->GetSpellInfo();
@@ -419,7 +428,38 @@ namespace
                     Rec(p, "superunique cc spell=" + std::to_string(si->Id) + " pct=" + std::to_string(pct) + " dur=" +
                         std::to_string(before) + "->" + std::to_string(dur));
         }
+
+        static void OnPlayer(Player* p, Aura* aura);
     };
+
+    // m31 (owner 2026-12-12): crowd control a Superunique puts on a player (new or refreshed aura). The first in a window is
+    // full; every later one from the same Superunique while CcOnPlayerWindowMs is open is CcOnPlayerPct % shorter. The spell's
+    // own duration is the base, so a refresh of an already shortened aura is measured from the full length.
+    void ArpgSuperuniqueCcScript::OnPlayer(Player* p, Aura* aura)
+    {
+        Arpg::M9Settings const m = M();
+        if (!m.suCcPlayerWindowMs || m.suCcPlayerPct <= 0 || aura->GetCasterGUID() == p->GetGUID())
+            return;
+        SpellInfo const* si = aura->GetSpellInfo();
+        uint64 const su = aura->GetCasterGUID().GetRawValue();
+        if (si->IsPositive() || !IsCc(si) || !Arpg::Monsters::IsLiveSuperunique(su))
+            return;
+        int32 const base = si->GetMaxDuration() > 0 ? si->GetMaxDuration() : aura->GetMaxDuration();
+        if (base <= 0)
+            return;
+        int pct = 0;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            if (g_ccOnPlayer.size() > 500)
+                g_ccOnPlayer.clear();
+            pct = Arpg::Core::PlayerCcPct(g_ccOnPlayer[{ su, p->GetGUID().GetRawValue() }], getMSTime(), m.suCcPlayerWindowMs, m.suCcPlayerPct);
+        }
+        int32 const dur = Arpg::Core::CcReducedMs(base, pct, 50);
+        aura->SetMaxDuration(dur);
+        aura->SetDuration(dur);
+        Rec(p, "superunique cc on player spell=" + std::to_string(si->Id) + " pct=" + std::to_string(pct) + " dur=" +
+            std::to_string(base) + "->" + std::to_string(dur));
+    }
 
     void InterruptLockoutHook(Unit* victim, int32& durationMs)
     {
