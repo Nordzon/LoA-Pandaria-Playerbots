@@ -408,6 +408,33 @@ namespace
     public:
         ArpgSuperuniqueCcScript() : UnitScript("arpg_superunique_cc") { }
 
+        // Diagnostic (owner 2026-12-12: "Superuniques autoattack while casting the ground spells"): with the event recorder on,
+        // a melee hit from a Superunique whose ground skill is running is noted on the player, with its cast state.
+        void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
+        {
+            if (!Arpg::TestEvents::Enabled() || !target || !attacker || target->GetTypeId() != TYPEID_PLAYER ||
+                attacker->GetTypeId() != TYPEID_UNIT)
+                return;
+            bool active = false, completed = false;
+            uint32 carrier = 0;
+            std::string shape;
+            {
+                std::lock_guard<std::mutex> l(g_lock);
+                auto it = g_state.find(attacker->GetGUID().GetRawValue());
+                if (it == g_state.end() || !it->second.active)
+                    return;
+                active = true;
+                completed = it->second.completed;
+                carrier = it->second.carrier;
+                shape = it->second.shape;
+            }
+            Spell const* cur = attacker->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+            Rec(target->ToPlayer(), "mechanic melee during skill shape=" + shape + " dmg=" + std::to_string(damage) +
+                " active=" + std::to_string(active) + " completed=" + std::to_string(completed) + " casting_state=" +
+                std::to_string(attacker->HasUnitState(UNIT_STATE_CASTING) ? 1 : 0) + " current_spell=" +
+                std::to_string(cur ? cur->GetSpellInfo()->Id : 0) + " carrier=" + std::to_string(carrier));
+        }
+
         void OnAuraApply(Unit* unit, Aura* aura) override
         {
             if (unit && aura && unit->GetTypeId() == TYPEID_PLAYER)

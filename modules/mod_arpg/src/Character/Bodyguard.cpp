@@ -125,7 +125,14 @@ namespace
     float BaseHit(Creature* c)
     {
         if (CreatureBaseStats const* bs = sObjectMgr->GetCreatureBaseStats(c->GetLevel(), 1))
-            return bs->GenerateBaseDamage(c->GetCreatureTemplate()) * 1.25f;   // middle of min .. 1.5 x min, like the Bodyguard
+        {
+            // The Mender's template is expansion 3, a column that is 0 below level 85 in creature_classlevelstats
+            // (2026-12-12: every bolt and tick came out as 1): fall back to the base column then.
+            float d = bs->GenerateBaseDamage(c->GetCreatureTemplate());
+            if (d <= 0.0f)
+                d = bs->BaseDamage[0];
+            return d * 1.25f;   // middle of min .. 1.5 x min, like the Bodyguard
+        }
         return 1.0f;
     }
 
@@ -716,8 +723,57 @@ namespace Arpg::Character
             std::to_string(int(c->GetDistance(p)));
     }
 
+    // The Mender's spells are borrowed priest spells (Smite, Shadow Word: Pain, Greater Heal, Renew) with spell scaling: the
+    // core recomputes their base points from the caster's level and ignores the value we cast them with (2026-12-12: Smite
+    // and Pain hit for 1200-3000 at level 46). These hooks put our amounts back; they run only for the Mender's own spells.
+    class ArpgMenderAmountUnitScript : public UnitScript
+    {
+    public:
+        ArpgMenderAmountUnitScript() : UnitScript("arpg_mender_amounts") { }
+
+        static Creature* Mender(Unit* u)
+        {
+            Creature* c = u ? u->ToCreature() : nullptr;
+            return c && c->AI() && dynamic_cast<MenderAI*>(c->AI()) ? c : nullptr;
+        }
+
+        void ModifySpellDamageTaken(Unit* /*target*/, Unit* attacker, int32& damage, SpellInfo const* si) override
+        {
+            Creature* c = si && damage > 0 ? Mender(attacker) : nullptr;
+            if (!c)
+                return;
+            Arpg::M9Settings const m = M();
+            if (si->Id == m.vowMenderBoltSpell)
+                damage = std::max(1, int32(BaseHit(c) * float(m.vowMenderBoltPct) / 100.0f));
+        }
+
+        void ModifyPeriodicDamageAurasTick(Unit* /*target*/, Unit* attacker, int32& damage, SpellInfo const* si) override
+        {
+            Creature* c = si && damage > 0 ? Mender(attacker) : nullptr;
+            if (!c)
+                return;
+            Arpg::M9Settings const m = M();
+            if (si->Id == m.vowMenderDotSpell)
+                damage = std::max(1, int32(BaseHit(c) * float(m.vowMenderDotTickPct) / 100.0f));
+        }
+
+        void ModifyHealReceived(Unit* target, Unit* healer, uint32& heal, SpellInfo const* si) override
+        {
+            Creature* c = si && target && heal > 0 ? Mender(healer) : nullptr;
+            if (!c)
+                return;
+            Arpg::M9Settings const m = M();
+            uint64 const maxHp = target->GetMaxHealth();
+            if (si->Id == m.vowMenderHealSpell)
+                heal = uint32(std::max<uint64>(1, maxHp * uint64(m.vowMenderHealPct) / 100u));
+            else if (si->Id == m.vowMenderHotSpell)
+                heal = uint32(std::max<uint64>(1, maxHp * uint64(m.vowMenderHotTickPct) / 100u));
+        }
+    };
+
     void InstallBodyguard()
     {
+        new ArpgMenderAmountUnitScript();
         new ArpgBodyguardCreatureScript();
         new ArpgMenderCreatureScript();
         new ArpgBodyguardPlayerScript();

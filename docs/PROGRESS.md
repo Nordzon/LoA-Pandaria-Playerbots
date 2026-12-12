@@ -228,6 +228,10 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-12 22:52 restart + full run ALL OK (65 GM files, 186 unit): Mender amounts fix, Superunique melee probe, `.arpg test corpse`, pass 28 (c7794623) live; recorder on for the probe.
+- 2026-12-12 22:26 quest pass 28 (SQL applied, live after restart): 27885/27886 statue puzzles unscripted -> slab use = solved; Superunique melee-during-skill probe compiled (Rec "mechanic melee during skill").
+- 2026-12-12 22:07 Mender hit mobs for 1200-3000 at 46: its borrowed priest spells have spell scaling (core ignores our base points) + BaseHit was 1 (template exp 3 = 0 column). Fix compiled (amount hooks + BaseHit fallback), live after restart; stopgap override MenderBoltCost/DotCost 1000 (no Mender damage) until then - reset it after the restart.
+- 2026-12-12 22:00 my manual 78-lob steps left live overrides (Champion camps 0, Mechanic.Enabled 0, Lob timers 600000) -> owner saw no Champions/Superunique skills; `.arpg config reset` (0 overrides). Ranira whelp quest loot: UNIT_FLAG_LOOTING stuck (0x408), cleared by itself; `.arpg test corpse <char>` written (uncommitted, live after next restart).
 - 2026-12-12 19:05 shared-vision crash fix committed (8ec66b8b, culprit: intro-cinematic camera); 78-lob full-run-only failure probed (not 77 state).
 - 2026-12-12 17:40 m32 + SmallSizePct 60 + Lob 6 yd committed (4125f4b8); run 7 with the shared-vision crash fix started.
 - 2026-12-12 17:10 run 5: 93 rounding fail (fixed), test-dk crashed the world in core visibility (pre-existing, as 12-01); run 6 started with m32 + small skills 60% + Lob 6 yd.

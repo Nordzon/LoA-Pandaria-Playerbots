@@ -72,6 +72,7 @@ Broken counts are from the audit of that region (before -> after).
 | 2026-12-12 | pass 25 | 32318 Regeneration Takes Time: 10 Summit Sprites / Sinister Needles spawned (Wowhead pins, z = measured ground) + Sturdy Needle drop; hand creature guid range 9200100-199 now full | pets/Landfall/campaign 50 -> 49 | ceac2ff4 |
 | 2026-12-12 | pass 26 | APPROX dungeon quests by kills: 28852 Soften them Up (Grim Batol, no Red Drake: troggs + Twilight minions on foot), 30097 Archival Purposes (End Time: each Echo killed = archived) | other zones 93 -> 91 | b683124c |
 | 2026-12-12 | pass 27 | Optional breadcrumbs everywhere (owner: "bounce around zones and start chains wherever"): a quest whose only missing prerequisites are breadcrumbs is offered, and the breadcrumbs are credited (XP + money) on accept; real kill/collect quests still gate. Core hook + `World/QuestBreadcrumbs`. Found at Fuselight (Ranira) | - | 114b169a |
+| 2026-12-12 | 28 | Badlands 27885 Warden's Game / 27886 Sentinel's Game: puzzles unscripted (no pawns anywhere) -> using the slab again counts the game solved (tier 3) | - | c7794623 |
 
 ## Archived change folders (spec deltas not merged, by owner decision)
 `openspec/changes/archive/2026-12-11-q2-tcpp-import`, `-q3-vehicle-quests`, `-q4-pandaria-quests`, `-q6-classic-quests`.

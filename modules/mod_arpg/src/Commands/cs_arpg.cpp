@@ -314,6 +314,7 @@ public:
             { "probeitem", &HandleTestProbeItem, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "strike",   &HandleTestStrike,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "struck",   &HandleTestStruck,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "corpse",   &HandleTestCorpse,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "respawn",  &HandleTestRespawn,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "effect",   &HandleTestEffect,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "procline", &HandleTestProcLine, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -3247,6 +3248,61 @@ public:
         for (int i = 0; i < n && c->IsAlive(); ++i)
             p->AttackerStateUpdate(c, true);
         handler->PSendSysMessage("ok strike entry=%u hp %u -> %u alive=%s", c->GetEntry(), before, c->GetHealth(), c->IsAlive() ? "yes" : "no");
+        return true;
+    }
+
+    // .arpg test corpse <char>   read-only (owner 2026-12-12: quest items on Scalding Whelps could not be looted): the
+    // character's selected dead creature, else the nearest within 10 yd, and its loot as the server holds it - items and
+    // quest items (L looted, Q needs quest, P personal, F free for all, rp random property), who may loot, the character's
+    // quest slots on it and his loot state.
+    static bool HandleTestCorpse(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg test corpse <char>");
+        if (!p)
+            return false;
+        Creature* c = nullptr;
+        if (Unit* sel = p->GetSelectedUnit())
+            c = sel->ToCreature();
+        if (!c || c->IsAlive())
+        {
+            c = nullptr;
+            std::list<Unit*> units;
+            Trinity::AnyDeadUnitCheck check;
+            Trinity::UnitListSearcher<Trinity::AnyDeadUnitCheck> searcher(p, units, check);
+            Cell::VisitAllObjects(p, searcher, 10.0f);
+            for (Unit* u : units)
+                if (Creature* cc = u->ToCreature())
+                    if (!c || p->GetExactDist2d(cc) < p->GetExactDist2d(c))
+                        c = cc;
+        }
+        if (!c)
+            return Fail(handler, "no dead creature selected or within 10 yd");
+        ::Loot& loot = c->loot;
+        std::string items, quest;
+        for (LootItem const& li : loot.items)
+            items += " " + std::to_string(li.itemid) + "x" + std::to_string(li.count) + (li.is_looted ? "L" : "") +
+                (li.needs_quest ? "Q" : "") + (li.personal ? "P" : "") + (li.freeforall ? "F" : "") + (li.is_blocked ? "B" : "") +
+                (li.randomPropertyId ? "rp" + std::to_string(li.randomPropertyId) : "");
+        for (LootItem const& li : loot.quest_items)
+            quest += " " + std::to_string(li.itemid) + "x" + std::to_string(li.count) + (li.is_looted ? "L" : "") +
+                (li.AllowedForPlayer(p, c) ? "" : "!allowed") + (p->HasQuestForItem(li.itemid) ? "" : "!quest");
+        auto const& pq = loot.GetPlayerQuestItems();
+        auto it = pq.find(p->GetGUID().GetCounter());
+        std::string slots = "none";
+        if (it != pq.end() && it->second)
+        {
+            slots.clear();
+            for (QuestItem const& qi : *it->second)
+                slots += std::to_string(qi.index) + (qi.is_looted ? "L" : "") + ",";
+        }
+        handler->PSendSysMessage("ok corpse entry=%u guid=%u dist=%.1f lootable_flag=%u may_loot=%u gold=%u unlooted=%u is_looted=%u"
+            " | items:%s | quest_items:%s | my_quest_slots=%s | char_loot=%s looting_flag=%u looter=%u",
+            c->GetEntry(), c->GetGUID().GetCounter(), p->GetExactDist2d(c), c->HasFlag(OBJECT_FIELD_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE) ? 1u : 0u,
+            p->IsAllowedToLoot(c) ? 1u : 0u, loot.gold, uint32(loot.unlootedCount), loot.isLooted() ? 1u : 0u,
+            items.empty() ? " -" : items.c_str(), quest.empty() ? " -" : quest.c_str(), slots.c_str(),
+            p->GetLootGUID() == c->GetGUID() ? "this" : (p->GetLootGUID().IsEmpty() ? "none" : "other"),
+            p->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_LOOTING) ? 1u : 0u, loot.HasLooter(p->GetGUID()) ? 1u : 0u);
         return true;
     }
 
