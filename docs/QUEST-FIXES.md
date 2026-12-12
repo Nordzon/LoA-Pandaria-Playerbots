@@ -70,7 +70,7 @@ Broken counts are from the audit of that region (before -> after).
 | 2026-12-12 | pass 23 | DBErrors.log + PrevQuest re-check: Taoshi 70320 hand-in flag (32296 Treasures of the Thunder King); 31833 Continue Your Training: Master Woo unlocked (prereq 31855 is cut) | - | 01e6ae58 |
 | 2026-12-12 | pass 24 | hand-ins TDB names but nobody spawned (Wowhead pins): Sky Admiral Rogers (32451, 32452), Sezik Steampot (32197, 32199), Thrall in the Barrens (32319 Find Thrall!); APPROX 32156 It's Only Right: talk to a Fallen Shieldwall Soldier = dog tag | pets/Landfall/campaign 56 -> 50 | d3090b79 |
 | 2026-12-12 | pass 25 | 32318 Regeneration Takes Time: 10 Summit Sprites / Sinister Needles spawned (Wowhead pins, z = measured ground) + Sturdy Needle drop; hand creature guid range 9200100-199 now full | pets/Landfall/campaign 50 -> 49 | ceac2ff4 |
-| 2026-12-12 | pass 26 | APPROX dungeon quests by kills: 28852 Soften them Up (Grim Batol, no Red Drake: troggs + Twilight minions on foot), 30097 Archival Purposes (End Time: each Echo killed = archived) | other zones 93 -> 91 | (next commit) |
+| 2026-12-12 | pass 26 | APPROX dungeon quests by kills: 28852 Soften them Up (Grim Batol, no Red Drake: troggs + Twilight minions on foot), 30097 Archival Purposes (End Time: each Echo killed = archived) | other zones 93 -> 91 | b683124c |
 
 ## Archived change folders (spec deltas not merged, by owner decision)
 `openspec/changes/archive/2026-12-11-q2-tcpp-import`, `-q3-vehicle-quests`, `-q4-pandaria-quests`, `-q6-classic-quests`.
