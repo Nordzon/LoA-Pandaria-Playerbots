@@ -8,6 +8,22 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## BY. New 2026-12-12 night - quest pass 14: pushes we did not have (optional)
+1. **Monk only - The Peak of Serenity - Continue Your Training (levels 40/50/60/70/80, Complete at 90):** any monk trainer
+   (capitals, Wandering Isle) or Master Hight now offers it; it unlocks the Peak's "Continue Your Training: Master X" quests.
+2. **30587 Yakity Yak, 30596 A Zandalari Troll? (Kun-Lai), 32461 The Order of the Cloud Serpent:** offered by the NPC you hand
+   them in to (Lao Muskpaw, Mishka, Instructor Skythorn) - retail pushed them on entering the area / looting.
+3. **30317 Water, Water Everywhere (Farmer Fung daily, APPROX):** no kite: walk up to Wing Nga in Halfhill with the quest = all 35 spots watered.
+4. **30534 A Second Hand (Tillers Shrine, APPROX):** talk to any Tiller you are Best Friend with while you have the quest.
+5. **Chain follow-ups that never popped up:** 32335 The Greatest Prank (The Monkey King), 13825 Clamlette Surprise (Dirge,
+   Gadgetzan), 27636 Just You and Mathias (Mathias Shaw, Twilight Highlands): the NPC who takes the previous quest now offers the next.
+6. **Learning the Ropes (battle-pet tutorial):** winning a wild pet battle now completes it (before: nothing counted). Also
+   **13826 Nat Pagle, Angler Extreme:** Nat Pagle (Dustwallow Marsh) offers it.
+7. **28126 Dousing the Flames of Protection (Felwood), 24573 Honoring the Dead (Southern Barrens):** no longer locked behind a
+   quest Blizzard removed; their giver offers them at level.
+8. **32683 So You Want to Be a Blacksmith... (Vale, Cullen Hammerbrow), 31679 Extending Our Coverage (Dread Wastes, Zer'ik):**
+   the NPC had no quest-giver flag, so the quest never showed; now it does.
+
 ## BX. New 2026-12-11 morning - quest passes 11-13: simple scripts + approximations (optional)
 "APPROX" = a simpler stand-in for a scripted scene we do not have; the goal, NPCs and reward are the real ones.
 1. **26971 The Binding (Deepholm):** accept it from Earthcaller Torunscar; High Priestess Lorthuna appears ~27 yd south. Kill her.

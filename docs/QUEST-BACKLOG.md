@@ -12,23 +12,24 @@ Status: **parked** (not started) · **research** (someone is finding out how it 
 ### Sunsong Ranch farm - change q5-sunsong-farm (farm built 2026-12-09; only this one left)
 | Quest | Title | What is missing |
 | --- | --- | --- |
-| 30534 | A Second Hand | no quest giver in the DB (retail: offered once a Tiller is Best Friend); then gossip "help on my farm" on that Tiller -> credit 59674, and a farm-hand NPC on the ranch. Not in q5 (needs Best Friend tracking + 10 gossip options) |
+| 30534 | A Second Hand | **fixed pass 14 (APPROX)**: talking to a Best Friend Tiller with the quest gives the credit (no farm-hand NPC). Was: no quest giver in the DB (retail: offered once a Tiller is Best Friend); then gossip "help on my farm" on that Tiller -> credit 59674, and a farm-hand NPC on the ranch. Not in q5 (needs Best Friend tracking + 10 gossip options) |
 
 ## Single quests
 
 | Quest | Title | Status | Why it is hard / next step |
 | --- | --- | --- | --- |
-| 30800 | Stealing Their Thunder King | parked | object 211968 (Top Fragment of Lei Shen's Tablet) has no spawn. Wowhead only has dungeon-floor pins, which the pin tool can't convert. Next: read the coordinates from a floor map or a TrinityCore spawn. |
+| 30800 | Stealing Their Thunder King | parked | (2026-12-12 wiki: giver = Image of Cho summoned with the Tongue of Ba-Shon inside the Tomb of Conquerors micro-dungeon, Kun-Lai 48.8,47.3; Top Fragment on the right wall of the last room; no coordinates anywhere) object 211968 (Top Fragment of Lei Shen's Tablet) has no spawn. Wowhead only has dungeon-floor pins, which the pin tool can't convert. Next: read the coordinates from a floor map or a TrinityCore spawn. |
 | 31291 | Uncovering the Past | parked | 36 artifact spells give credit 64198, none with a source. Probably archaeology finds. Next: check whether our archaeology fires those spells. |
 | 29898 | Sacred Waters | **fixed pass 12 (APPROX)** | reaching the Den of Sorrow's bottom pool (Emerald Fenflies) gives all four bowls; the bowl objects are still unknown. |
-| 30317 | Water, Water Everywhere | parked | borrow a kite from Wing Nga and water 35 Dusty Spots (59574) from the air: vehicle quest. |
+| 30317 | Water, Water Everywhere | **fixed pass 14 (APPROX)** | walking up to Wing Nga gives the 35 Dusty Spots (no kite, no spot positions anywhere). |
 | 31077 | Evie Stormstout | partly | pass 1: talking to Chen gives both credits. The retail eulogy scene (Evie's spirit 62965) is not played. |
 | 29726 | SI:7 Report: Hostile Natives | **fixed pass 12 (APPROX)** | talking to Little Lu gives the Suspicious Jade Statue step (statue never spawned, no pins). |
-| 29713 | Standard Protocol | parked | collect 8 Unstable Solenoids (73782): one object 209578 (type 2, no loot) at the Hellscream gunship site; no Wowhead pins or loot data. Next: find the Sky Shark wreck and its loot. |
-| 29767 | Fish Fry | parked | 12 Battered Carp (74609) from Hozen Fishcatchers (55554, not spawned, no pins). Next: find where the fishcatchers stood. |
-| 30316 | Longshot | parked | 12 Spent Shado-Pan Arrows (79826) on the battlefield below the Golden Stair; no object, loot or pins in our data. |
-| 30641 | Battle Helm of the Thunder King | parked | item 80222 + "Enter the Hall of Tiles" (64889): Wowhead says the source was removed. |
-| 30234 | Vicejaw | parked | giver/ender Ren Firetongue 59343 is not spawned and has no Wowhead pins. |
+| 29713 | Standard Protocol | cut | Wowhead "no longer available" (Wowhead 2026-12-12, quest_cut_ids.txt) |
+| 29767 | Fish Fry | cut | Wowhead "no longer available" (Wowhead 2026-12-12) |
+| 30316 | Longshot | cut | Wowhead "no longer available" (Wowhead 2026-12-12) |
+| 30641 | Battle Helm of the Thunder King | cut | Wowhead "no longer available" (Wowhead 2026-12-12) |
+| 30765 / 30751 | Regaining Honor -> A Terrible Sacrifice (Kun-Lai, Shado-Pan) | parked | 30751 needs 30765, which nobody offers and nobody takes (pushed after Shado-Master Zhen dies in a scripted event; no ender in any data). Next: find the Zhen event / the ender (TrinityCore, Wowhead comments). |
+| 30234 | Vicejaw | cut | Wowhead "no longer available" (Wowhead 2026-12-12) |
 
 ## Old world (q6-classic-quests, `audit_quests.py --classic` -> docs/CLASSIC-QUEST-AUDIT.md)
 Wowhead check 2026-12-10: of 141 broken, 71 are cut. Treated as cut too (givers have no spawns since Cataclysm, Wowhead page
@@ -70,6 +71,15 @@ Parked in pass 7 (2026-12-11, overnight; most fixed in pass 11 the same morning,
 | 25464 | The Return of Baron Geddon (Hyjal) | probably works: C++ `spell_weakening` + the staff's periodic trigger; the audit cannot see that | check in game |
 | 10911, 12270, 25949, 28043, 27715, 28486 | Fire At Will!, Shred the Alliance, Blood and Thunder!, How to Maim Your Dragon, TDDC: What Really Happened, Salhet's Gambit | **fixed pass 11 (APPROX)**: walk-up / kill / talk stand-ins for vehicles and scripted scenes | owner check BX |
 | (audit) | Flanis' / Kagrosh's Pack, Elder Kuruti's Response, Scrapped Golems parts, Deadwood Honey Glob | not broken: C++ scripts hand them out; the audit now counts item ids on C++ "item" lines (pass 8) | none |
+
+## Class / profession categories (first audit 2026-12-12, docs/CLASS-PROF-QUEST-AUDIT.md)
+| Quest | Title | Status | Why it is hard / next step |
+| --- | --- | --- | --- |
+| 32295, 32307, 32758 | An Unusual Tome, Reader for the Dead Tongue (warlock Green Fire chain, level 90) | parked | the tome item that starts 32295 is not linked (no item with startquest) and the Language / Purpose credits 67944 / 67945 have no source; the chain continues into Throne of Thunder. A change of its own if the owner wants Green Fire. |
+| 9362, 9364 | Warlord Krellian, Fragmented Magic (mage) | parked | Wowhead "live" but lists no giver; our giver Archmage Xylem 8379 has no spawn (Azshara changed in Cataclysm). Probably dead; next: Wowhead comments. |
+| 33021 / 33139 | Secrets Lost, Forever? (cooking, Lin family noodle recipe) | parked | pushed after 33107 (recipe item); 33107 is not reachable here. Next: find the item that starts 33107. |
+| (category) | Pandaren Campaign (-397, 18 broken), Landfall / Krasarang 5.1 (-396, 29), The Zandalari 4.1 (-380, 18), Brawler's Guild (-399, 14), Legendary cloak / Atiesh (-344, 7) | parked | event / faction systems: scripted scenes, vehicles, scenario credits, Brawler rank items; each is a change of its own. Audit: `audit_quests.py --zones -397,-396,-380,-399,-344 --out <file>`. Owner to pick if wanted (Landfall = Krasarang level-90 dailies). |
+| 31308 ... 31591 | Learning the Ropes (12 battle-pet tutorial variants) | **fixed pass 14** | a won PvE pet battle now gives credit 65355 (`// ARPG:` line in PetBattle.cpp next to upstream's "Got one!" capture credit). |
 
 ## Not offered but live on Wowhead (checked 2026-12-09 with `wowhead_quests.py`)
 Of the audit's 181 "not offered" quests, Wowhead marks 150 as cut / obsolete (ignore). 31 are live; 32722 / 32724 Forge Ahead!

@@ -11,7 +11,7 @@ for quest work.
 | Quests still broken, hard ones, cut ones | `QUEST-BACKLOG.md` |
 | Stopgaps (teleport instead of a ride) | `QUEST-STOPGAPS.md`; real vehicle / phasing fixes: `QUEST-FIX-PLAYBOOK.md` |
 | What to try in game (optional) | `OWNER-CHECKS-QUESTS.md` |
-| Audit reports | `PANDARIA-`, `CLASSIC-`, `OUTLAND-`, `NORTHREND-`, `CATA-QUEST-AUDIT.md` (`audit_quests.py`) |
+| Audit reports | `PANDARIA-`, `CLASSIC-`, `OUTLAND-`, `NORTHREND-`, `CATA-QUEST-AUDIT.md` (`audit_quests.py`); class + profession categories: `CLASS-PROF-QUEST-AUDIT.md` (`--zones -61,-81,...` negative QuestSortIDs, list in the file's pass-14 log row) |
 
 **Rules**
 - No openspec change folder for a quest pass. Each pass is one SQL file `sql/world/YYYY_MM_DD_NN_arpg_quest_fixes_<what>.sql`,
@@ -58,6 +58,7 @@ Broken counts are from the audit of that region (before -> after).
 | 2026-12-11 | pass 10 | complete from the log, defend and ride quests | Cata 15 -> 10, old world 10 -> 4 | d7085ec6 |
 | 2026-12-11 | passes 11-12 | tier 2/3: simple scripts and APPROX stand-ins | Cata 10 -> 2, Northrend 8 -> 0, Outland 5 -> 1, old world 4 -> 0, Pandaria 11 -> 9 | e2103c1a |
 | 2026-12-11 | pass 13 | hand-in NPC offers 4 area-pushed kill quests | - | cf2da3cb |
+| 2026-12-12 | pass 14 | 154 more cut quests marked (Wowhead), monk Peak breadcrumbs, pushed quests at the hand-in NPC, 30317 / 30534 APPROX, 3 chain follow-ups the core never pushed | Pandaria 9 -> 1 (6 cut), not offered: Pandaria 177 -> 20, lower zones 168 -> 25; class/profession categories audited first time: 66 unoffered -> 5 (57 cut), Nat Pagle link | (this pass) |
 
 ## Archived change folders (spec deltas not merged, by owner decision)
 `openspec/changes/archive/2026-12-11-q2-tcpp-import`, `-q3-vehicle-quests`, `-q4-pandaria-quests`, `-q6-classic-quests`.

@@ -292,3 +292,12 @@
 ? ok questcredit spell=91957 credit=0 cast=0 near=0 bound=1 status=3
 > .arpg test questcredit Arpgtest 28622 drop
 ? ok questcredit drop quest=28622 status=0
+# pass 14 (2026-12-12): next to Wing Nga = all 35 Dusty Spots watered (30317 complete), once per spawn.
+> .arpg test setup Arpgtest 90 halfhill-wing-nga
+? ok .*
+> .arpg test questcredit Arpgtest 30317 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 30317 pass
+? ok questcredit pass given=35 status=1
+> .arpg test questcredit Arpgtest 30317 drop
+? ok questcredit drop quest=30317 status=0
