@@ -8,6 +8,19 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CG. New 2026-12-12 morning - quest pass 22: Rise of the Zandalari, Stranglethorn (optional, level 85)
+All APPROX (Bwemba's scenes are not scripted): Bwemba's Spirit = walk up to Bwemba at Zul'Gurub's gate; Spirits Are With Us =
+reach Fort Livingston; Serpents and Poison = click the poisoned adventurers at the fort (the same one may count again);
+Follow That Cat = reach Grent in Mauti's lair; Mauti = kill Mauti; To the Digsite / Hardwrench Hideaway and Bad Supplies =
+reach the place; Voodoo Zombies = put down the zombie survivors. Worth one try: does clicking an adventurer count?
+
+## CF. New 2026-12-12 morning - quest pass 21: Firelands invasion dailies (optional, level 85)
+All APPROX (the retail scenes are not scripted here):
+1. **Molten Front story:** 29201 / 29216 complete when you reach Malfurion's Breach (29249 Planting Season too); 29205 at
+   the Forlorn Spire; 29206 at the Molten Flow; 29210 counts reaching the Igneous Depths (the 8 runes stay).
+2. **Dailies by kills:** 29164 Perfecting Your Howl (invaders in Hyjal's Regrowth), 29192 The Wardens are Watching and
+   29297 Bye Bye Burdy (Druids of the Flame), 29299 Some Like It Hot (Emberspit Scorpions).
+
 ## CE. New 2026-12-12 morning - quest pass 19: targets that were never spawned (optional)
 Placed from Wowhead's map pins (z checked against the ground, spots in water / on cliff edges dropped). Look for floating /
 sunken ones:

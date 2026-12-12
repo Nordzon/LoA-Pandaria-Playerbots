@@ -315,3 +315,31 @@
 ? ok questcredit kill=59236 given=1 status=3
 > .arpg test questcredit Arpgtest 30271 drop
 ? ok questcredit drop quest=30271 status=0
+# pass 21: an Emberspit Scorpion killed = an Ember Pool drunk (29299 Some Like It Hot, 1 of 6).
+> .arpg test questcredit Arpgtest 29299 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 29299 kill53240
+? ok questcredit kill=53240 given=1 status=3
+> .arpg test questcredit Arpgtest 29299 drop
+? ok questcredit drop quest=29299 status=0
+# pass 21: reaching Malfurion's Breach secures the foothold (29201 Through the Gates of Hell, complete).
+> .arpg test questcredit Arpgtest 29201 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 29201 area5738
+? ok questcredit area=5738 given=1 status=1
+> .arpg test questcredit Arpgtest 29201 drop
+? ok questcredit drop quest=29201 status=0
+# pass 22: clicking a poisoned Fort Livingston Adventurer heals him (29103 Serpents and Poison, 1 of 10 + serpents).
+> .arpg test questcredit Arpgtest 29103 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 29103 99467
+? ok questcredit spell=99467 credit=52307 cast=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 29103 drop
+? ok questcredit drop quest=29103 status=0
+# pass 22: putting down a Digsite Zombie Survivor rescues him (29150 Voodoo Zombies, 1 of 10).
+> .arpg test questcredit Arpgtest 29150 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 29150 kill52870
+? ok questcredit kill=52870 given=1 status=3
+> .arpg test questcredit Arpgtest 29150 drop
+? ok questcredit drop quest=29150 status=0

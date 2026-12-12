@@ -827,3 +827,10 @@
 32504
 32630
 33110
+# 2026-12-12 06:20 not Wowhead-checked: iCoke promo vouchers, 1.x mount replacement swaps, Scourge Invasion cauldron (event removed in 4.0)
+8024
+9273
+9353
+7675
+7678
+9029

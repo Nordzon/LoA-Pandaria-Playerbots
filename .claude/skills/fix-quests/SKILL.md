@@ -109,7 +109,8 @@ one, its backlog row says why.
   `gen_pandaria_quest_givers.pick(kind, entry, limit)` for the spots (hand ranges: creature 9200100-199, gameobject 9300100-199).
 - **Dummy-spell credit / SmartAI:** a NEW idempotent file `modules/mod_arpg/sql/world/YYYY_MM_DD_NN_arpg_quest_fixes_<what>.sql`
   (never edit an applied file's meaning). For credit rows: `DELETE ... WHERE spell_id IN (...)`, `INSERT`, then re-bind:
-  `DELETE FROM spell_script_names WHERE ScriptName='spell_arpg_quest_credit'; INSERT ... SELECT spell_id, 'spell_arpg_quest_credit' FROM arpg_quest_spell_credit;`
+  `DELETE FROM spell_script_names WHERE ScriptName='spell_arpg_quest_credit'; INSERT ... SELECT spell_id, 'spell_arpg_quest_credit' FROM arpg_quest_spell_credit UNION SELECT spell_id, 'spell_arpg_quest_credit' FROM arpg_quest_spell_near_credit;`
+  **Always both tables** (2026-12-12 pass 22: the single-table rebind unbound 5 near-credit spells, GM 84 went red).
   Comment every row with quest id + title + what the player does.
 - C++ only when no data route exists; follow CLAUDE.md code rules (module first, `// ARPG:` hooks). A new generic credit
   mechanism needs no change folder: add a row to "Credit tools" in `docs/QUEST-FIXES.md`, a test, and a CODEMAP row.

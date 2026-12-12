@@ -224,6 +224,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-12 06:26 check-in: passes 19-20 committed 5c6638f0 (run 7 ALL OK); run 8 (pass 21 Firelands APPROX) running; pass 22 (Zandalari STV APPROX) applied, waits for run 9.
 - 2026-12-12 05:56 check-in: pass 18 committed ea9484d0 (run 6 ALL OK); passes 19 (47 Landfall/Korune/Barrens spawns + 7 crates) and 20 (Daxil + ore chunks) applied, run 7 testing.
 - 2026-12-12 05:26 check-in: pass 17 committed e1a7a431 (run 5 ALL OK, 65 GM); run 6 (pass 18) at GM 50; Wowhead recheck done: 16 more cut; audit counts script summons (other zones broken 104 -> 93).
 - 2026-12-12 05:08 check-in: run 5 (pass 17) at GM 60, all green; pass 18 SQL applied to DB (kill credits, 66 hand-ins, Landfall drops/mounds, 2 APPROX), needs run 6; Wowhead recheck of 98 ids running.
