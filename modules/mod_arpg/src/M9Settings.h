@@ -298,6 +298,7 @@ namespace Arpg
         int altCatchUpStep = 5;              // Arpg.AltCatchUp.Step (level options in steps of this)
         bool altCatchUpTaxi = true;          // Arpg.AltCatchUp.CopyTaxi (m27: copy flight paths from an account mate)
         int craftCastMs = 50;                // Arpg.Craft.CastMs (m28: profession crafts cast this fast; -1 = normal)
+        int scriptUldamanIronayaSealMs = 4000;   // Arpg.Script.UldamanIronayaSealMs (Keystone -> Ironaya awake; stock 27000, -1 = stock)
         // q5-sunsong-farm: the Sunsong Ranch farm (World/Farm, Core/Farm)
         bool farmEnabled = true;             // Arpg.Farm.Enable
         uint32_t farmArea = 6039;            // Arpg.Farm.Area (Sunsong Ranch)
@@ -635,6 +636,7 @@ namespace Arpg
             altCatchUpStep = std::clamp(f.GetInt("Arpg.AltCatchUp.Step", 5), 1, 90);
             altCatchUpTaxi = f.GetBool("Arpg.AltCatchUp.CopyTaxi", true);
             craftCastMs = std::clamp(f.GetInt("Arpg.Craft.CastMs", 50), -1, 60000);
+            scriptUldamanIronayaSealMs = std::clamp(f.GetInt("Arpg.Script.UldamanIronayaSealMs", 4000), -1, 120000);
             farmEnabled = f.GetBool("Arpg.Farm.Enable", true);
             farmArea = uint32_t(std::clamp(f.GetInt("Arpg.Farm.Area", 6039), 0, 100000));
             farmGrowMinutes = uint32_t(std::clamp(f.GetInt("Arpg.Farm.GrowMinutes", 10), 0, 10080));
@@ -715,7 +717,7 @@ namespace Arpg
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
                                   "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",
-                                  "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi.", "Arpg.AltCatchUp.", "Arpg.Farm.", "Arpg.Craft." })
+                                  "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi.", "Arpg.AltCatchUp.", "Arpg.Farm.", "Arpg.Craft.", "Arpg.Script." })
                 if (key.rfind(p, 0) == 0)
                     return true;
             return false;

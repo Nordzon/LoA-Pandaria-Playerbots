@@ -378,6 +378,10 @@ Arpg.AltCatchUp.CopyTaxi = 1
 #    Prospecting / milling / disenchanting keep their client-side global cooldown (1-1.5 s).
 Arpg.Craft.CastMs = 50
 
+#    Stock dungeon script waits (owner 2026-12-12). Uldaman: after the Keystone, Ironaya wakes and her seal opens after this
+#    many ms (stock 27000; the animation is a few seconds). -1 = the script's own time.
+Arpg.Script.UldamanIronayaSealMs = 4000
+
 # --- Sunsong Ranch farm (change q5-sunsong-farm, owner 2026-12-09) ------------------------------------------------
 #    Each character farms their own plots at Sunsong Ranch (Valley of the Four Winds). A planted crop is grown after
 #    GrowMinutes; then it is a problem to fix (ProblemChancePct: parched, infested, wiggling, alluring, smothered, wild,

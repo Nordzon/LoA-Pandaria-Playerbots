@@ -190,8 +190,20 @@ namespace Arpg::Dungeons
         return std::to_string(five.size() + raid.size()) + " party scale rows, " + std::to_string(tiers.size()) + " raid tiers";
     }
 
+    // Stock instance scripts' waits from arpg.conf (Arpg.Script.*; -1 = the script's own).
+    static uint32 ScriptTimerMsHook(char const* name, uint32 def)
+    {
+        if (std::string(name) == "uldaman_ironaya_seal")
+        {
+            int const ms = sArpgConfig.Get().m9.scriptUldamanIronayaSealMs;
+            return ms < 0 ? def : uint32(ms);
+        }
+        return def;
+    }
+
     void InstallInstanceScaling()
     {
+        ArpgHooks::ScriptTimerMs = &ScriptTimerMsHook;
         ArpgHooks::InstanceScale = &InstanceScaleHook;
         ArpgHooks::InstanceLevel = &InstanceLevelHook;
         new ArpgInstanceUnitScript();

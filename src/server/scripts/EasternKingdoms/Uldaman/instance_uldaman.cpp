@@ -25,6 +25,7 @@ EndScriptData */
 #include "ScriptMgr.h"
 #include "InstanceScript.h"
 #include "uldaman.h"
+#include "ArpgHooks.h"   // ARPG: Ironaya seal wait from arpg.conf
 
 enum Spells
 {
@@ -62,6 +63,8 @@ class instance_uldaman : public InstanceMapScript
                 archaedasAltarGUID = ObjectGuid::Empty;
 
                 ironayaSealDoorTimer = 27000; //animation time
+                if (ArpgHooks::ScriptTimerMs)   // ARPG: Arpg.Script.UldamanIronayaSealMs (owner 2026-12-12: shorter wait)
+                    ironayaSealDoorTimer = ArpgHooks::ScriptTimerMs("uldaman_ironaya_seal", ironayaSealDoorTimer);
                 keystoneCheck = false;
             }
 

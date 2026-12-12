@@ -154,6 +154,10 @@ namespace ArpgHooks
     // the lower-level zones on that continent).
     using TaxiNodeLearnedFn = void (*)(Player* player, uint32 node);
     TC_GAME_API extern TaxiNodeLearnedFn TaxiNodeLearned;
+    // A stock instance script's wait (ms) by name, so mod_arpg can shorten it from arpg.conf (owner 2026-12-12: Uldaman's
+    // Ironaya seal "uldaman_ironaya_seal" waited 27 s after a few seconds of animation). Returns def when not overridden.
+    using ScriptTimerMsFn = uint32 (*)(char const* name, uint32 def);
+    TC_GAME_API extern ScriptTimerMsFn ScriptTimerMs;
     // Gossip hello / quest giver hello: true = opening the NPC counts as "speak to" (QUEST_OBJECTIVE_TALKTO; upstream credits
     // that only from a spell click, so 25 "Speak to X" objectives could not be done; q4 quest pass 6, Arpg.Quest.TalkOnHello).
     using TalkOnHelloFn = bool (*)(Player* player, Creature* creature);

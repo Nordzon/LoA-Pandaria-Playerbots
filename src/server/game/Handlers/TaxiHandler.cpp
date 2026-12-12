@@ -244,6 +244,7 @@ void WorldSession::SendDoFlight(uint32 mountDisplayId, uint32 path, uint32 pathN
 }
 
 ArpgHooks::TaxiNodeLearnedFn ArpgHooks::TaxiNodeLearned = nullptr; // ARPG: set by mod_arpg (m22-flight-catchup)
+ArpgHooks::ScriptTimerMsFn ArpgHooks::ScriptTimerMs = nullptr;     // ARPG: set by mod_arpg (instance script waits, 2026-12-12)
 
 bool WorldSession::SendLearnNewTaxiNode(Creature* unit)
 {
