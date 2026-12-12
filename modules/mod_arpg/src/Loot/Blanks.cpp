@@ -278,6 +278,7 @@ namespace Arpg::Loot
             return false;
         }
         BlankShopSlot const& ss = slots[size_t(slot)];
+        PlayerLevelLootScope const ownLevel;   // bought, not dropped: base and affixes at the player's level, any zone
         int level = LootLevelFor(player);
         uint32 sub = ss.subclass >= 0 ? uint32(ss.subclass) : uint32(Core::ArmorSubclassForClass(player->GetClass(), int(player->GetLevel())));
         uint32 blank = BlankFor(ss.inventoryType, ss.itemClass, sub, quality, level, SpecMainStat(player));
@@ -311,7 +312,8 @@ namespace Arpg::Loot
         std::string why;
         int n = RollForItem(player, item, ItemPickupSourceType::Command, why);
         player->SendNewItem(item, 1, true, false);
-        out = "bought blank item=" + std::to_string(blank) + " for essences=" + std::to_string(cost) + " affixes=" + std::to_string(n);
+        out = "bought blank item=" + std::to_string(blank) + " for essences=" + std::to_string(cost) + " affixes=" + std::to_string(n) +
+            " req=" + std::to_string(item->GetTemplate()->RequiredLevel) + " level=" + std::to_string(level);
         Rec(player, out);
         return true;
     }

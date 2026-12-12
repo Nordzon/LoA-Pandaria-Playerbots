@@ -59,5 +59,18 @@
 > .arpg test events Arpgtest
 ? blank crafted from=3488 to=7\d{5}
 
+# Owner 2026-12-12: the shop ignores the zone. A level 45 character in Northshire (a 1-5 zone, loot ceiling ~10) gets a
+# blank made for level 45 (bought: player level), not one of the zone's: the 41-50 bracket (required level 41).
+> .arpg test setup Arpgtest 45 elwynn-northshire
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test give Arpgtest 700010
+? item=700010
+> .arpg test give Arpgtest 700010
+? item=700010
+> .arpg blank buy Arpgtest 2 3
+? ok bought blank item=7\d{5} for essences=2 affixes=3 req=41 level=45\b
+
 > .arpg reload
 ? ok .*blank bases=\d+

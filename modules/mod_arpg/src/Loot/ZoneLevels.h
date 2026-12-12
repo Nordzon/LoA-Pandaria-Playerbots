@@ -24,6 +24,16 @@ namespace Arpg::Loot
     // Level loot is made for at the player's current position (zone ceiling; instances: player level).
     int LootLevelFor(Player* player);
 
+    // While one lives on this thread, LootLevelFor is the player's own level: things the player buys (companion blank
+    // shop) ignore the zone ceiling (owner 2026-12-12: "the zone should not matter").
+    struct PlayerLevelLootScope
+    {
+        PlayerLevelLootScope();
+        ~PlayerLevelLootScope();
+        PlayerLevelLootScope(PlayerLevelLootScope const&) = delete;
+        PlayerLevelLootScope& operator=(PlayerLevelLootScope const&) = delete;
+    };
+
 }
 
 #endif

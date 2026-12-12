@@ -228,6 +228,10 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-13 01:06 run ALL OK except 78-lob flake (passes alone): blank shop at player level + highest wearable bracket + Workbench level=bracket committed.
+- 2026-12-13 00:42 run: 71-workbench broke (Workbench asked for bracket+9, now the next bracket under the new pick) -> level = bracket; 78-lob flake again. Rerun started.
+- 2026-12-13 00:25 run: 36 failed on req=31 (bracket pick = highest bracket not above the level: a 45 got the 31-40 items) -> highest wearable bracket (SPEC updated); 78-lob full-run flake again (Superunique not in combat). Rebuild + run next.
+- 2026-12-12 23:52 blank shop ignored the character's level in low zones (Mordo 45 in Valley of Trials got ilvl 25): bought blanks now use the player level (PlayerLevelLootScope), buy output shows req/level, 36-blank-bases checks it; sent Mordo 300 essences; run started.
 - 2026-12-12 22:52 restart + full run ALL OK (65 GM files, 186 unit): Mender amounts fix, Superunique melee probe, `.arpg test corpse`, pass 28 (c7794623) live; recorder on for the probe.
 - 2026-12-12 22:26 quest pass 28 (SQL applied, live after restart): 27885/27886 statue puzzles unscripted -> slab use = solved; Superunique melee-during-skill probe compiled (Rec "mechanic melee during skill").
 - 2026-12-12 22:07 Mender hit mobs for 1200-3000 at 46: its borrowed priest spells have spell scaling (core ignores our base points) + BaseHit was 1 (template exp 3 = 0 column). Fix compiled (amount hooks + BaseHit fallback), live after restart; stopgap override MenderBoltCost/DotCost 1000 (no Mender damage) until then - reset it after the restart.

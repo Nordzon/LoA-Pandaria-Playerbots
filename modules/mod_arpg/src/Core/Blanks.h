@@ -7,8 +7,9 @@
 
 namespace Arpg::Core
 {
-    // Brackets are the top RequiredLevel of 10-level groups (10, 20, ... 90). The blank for `level` is the highest bracket
-    // not above it (the character can wear it); below the lowest bracket, the lowest. 0 when there are none.
+    // Brackets are the top RequiredLevel of 10-level groups (10, 20, ... 90; bracket b's items require b-9). The blank for
+    // `level` is the highest bracket the character can wear (b-9 <= level: level 45 -> 50, owner 2026-12-12 - before, the
+    // highest not above the level gave a level 45 the 31-40 items); below the lowest bracket, the lowest. 0 when none.
     int PickBlankBracket(std::vector<int> const& brackets, int level);
 
     // The variant with the wanted main stat (ITEM_MOD id) if there is one, else the first. 0 when the list is empty.

@@ -46,8 +46,14 @@ namespace Arpg::Loot
         return it == g_zones.end() ? Core::ZoneLevels{} : it->second;
     }
 
+    namespace { thread_local int t_playerLevelScopes = 0; }
+    PlayerLevelLootScope::PlayerLevelLootScope() { ++t_playerLevelScopes; }
+    PlayerLevelLootScope::~PlayerLevelLootScope() { --t_playerLevelScopes; }
+
     int LootLevelFor(Player* player)
     {
+        if (t_playerLevelScopes > 0)
+            return int(player->GetLevel());
         Arpg::Settings s = sArpgConfig.Get();
         bool instance = player->GetMap() && player->GetMap()->Instanceable();
         return Core::LootLevel(int(player->GetLevel()), ZoneLevelsFor(player->GetZoneId(), player->GetAreaId()),

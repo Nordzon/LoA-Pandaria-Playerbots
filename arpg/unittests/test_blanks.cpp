@@ -4,12 +4,14 @@
 
 using namespace Arpg::Core;
 
-TEST(blank_bracket_highest_not_above_level)              // Scenario: blank mapping follows the loot level
+TEST(blank_bracket_highest_wearable)                     // Scenario: blank mapping follows the loot level
 {
     std::vector<int> b = { 10, 20, 30, 90 };
     CHECK_EQ(PickBlankBracket(b, 20), 20);
-    CHECK_EQ(PickBlankBracket(b, 29), 20);
-    CHECK_EQ(PickBlankBracket(b, 85), 30);
+    CHECK_EQ(PickBlankBracket(b, 21), 30);                 // bracket 30 = required level 21
+    CHECK_EQ(PickBlankBracket(b, 29), 30);
+    CHECK_EQ(PickBlankBracket(b, 80), 30);
+    CHECK_EQ(PickBlankBracket(b, 85), 90);
     CHECK_EQ(PickBlankBracket(b, 90), 90);
     CHECK_EQ(PickBlankBracket(b, 4), 10);                  // below the lowest: the lowest
     CHECK_EQ(PickBlankBracket({}, 50), 0);

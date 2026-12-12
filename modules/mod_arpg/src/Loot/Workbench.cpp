@@ -66,7 +66,9 @@ namespace
     // above the character's level makes an item it cannot wear yet (alts, auction house, disenchanting).
     uint32 BlankOf(Player* p, Option const& o, uint32 quality, int bracket)
     {
-        int const level = bracket >= 90 ? 90 : bracket + 9;   // the bracket's own blanks, never the next bracket's
+        // The bracket's own blanks, never the next bracket's: blank bracket b is worn from b-9, so level = bracket picks b =
+        // bracket (2026-12-13: PickBlankBracket now takes the highest wearable bracket; bracket + 9 would reach the next one).
+        int const level = bracket >= 90 ? 90 : std::max(1, bracket);
         uint32 const blank = Arpg::Loot::BlankFor(o.inv, o.cls, o.sub, quality, level, Arpg::Loot::SpecMainStat(p));
         ItemTemplate const* bp = blank ? sObjectMgr->GetItemTemplate(blank) : nullptr;
         // Never a higher bracket's item (owner 2026-12-03: a Level 10 leather helm came out at item level 35 because the

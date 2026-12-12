@@ -12,7 +12,7 @@ namespace Arpg::Core
         {
             if (!lowest || b < lowest)
                 lowest = b;
-            if (b <= level && b > best)
+            if (b - 9 <= level && b > best)   // bracket b = required levels b-9 .. b: the one the level is in
                 best = b;
         }
         return best ? best : lowest;
