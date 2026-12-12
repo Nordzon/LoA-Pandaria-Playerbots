@@ -13,6 +13,8 @@ something simpler (walk up, kill, talk). They are listed in each pass section.
    the sea at z 0 like the Sky Marshal: is there a ship deck, or is he standing in the water?
 2. **Sezik Steampot** (Horde Domination Point, 32197 / 32199) and **Thrall** (Northern Barrens rebels' camp, 32319 Find Thrall!).
 3. **APPROX 32156 It's Only Right** (Horde): talk to a Fallen Shieldwall Soldier = his dog tag, the body goes.
+4. **Pass 25, Horde campaign 32318 Regeneration Takes Time:** Summit Sprites / Sinister Needles in the mountains around
+   (1700-1890, -380..85) drop Sturdy Needles. Placed on measured ground of steep slopes: any stuck in rock?
 
 ## CH. New 2026-12-12 morning - quest pass 23 (optional)
 1. **Monk (Nordisha):** Master Hight on the Peak of Serenity now offers 31833 Continue Your Training: Master Woo (its
