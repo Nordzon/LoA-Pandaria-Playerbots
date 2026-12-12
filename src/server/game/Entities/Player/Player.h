@@ -2833,6 +2833,9 @@ public:
         m_seer = target;
     }
     void SetViewpoint(WorldObject* target, bool apply);
+    // ARPG: units whose shared-vision list holds this player; RemoveFromWorld takes it off all of them (a stale entry crashed
+    // the world in Unit::VisibilityUpdateTask when the unit was later removed, 2026-12-01 / 2026-12-12)
+    std::set<Unit*> ArpgVisionUnits;
     WorldObject* GetViewpoint() const;
     void StopCastingCharm();
     void StopCastingBindSight();

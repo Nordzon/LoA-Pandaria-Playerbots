@@ -9797,12 +9797,14 @@ void Unit::AddPlayerToVision(Player* player)
         SetWorldObject(true);
     }
     m_sharedVision.push_back(player);
+    player->ArpgVisionUnits.insert(this);   // ARPG: see Player::ArpgVisionUnits
 }
 
 // only called in Player::SetSeer
 void Unit::RemovePlayerFromVision(Player* player)
 {
     m_sharedVision.remove(player);
+    player->ArpgVisionUnits.erase(this);    // ARPG: see Player::ArpgVisionUnits
     if (m_sharedVision.empty())
     {
         setActive(false, ActiveFlags::SharedVision);

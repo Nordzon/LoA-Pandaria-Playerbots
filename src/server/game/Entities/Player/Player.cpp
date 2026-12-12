@@ -2306,6 +2306,20 @@ void Player::RemoveFromWorld()
             SetViewpoint(viewpoint, false);
         }
     }
+
+    // ARPG: never leave this player on a unit's shared-vision list (a unit keeps a raw pointer; when it is removed later it
+    // updates visibility for every player on the list). Units stay valid while the player is listed (~Unit asserts it).
+    if (!ArpgVisionUnits.empty())
+    {
+        std::vector<Unit*> const units(ArpgVisionUnits.begin(), ArpgVisionUnits.end());
+        for (Unit* unit : units)
+        {
+            TC_LOG_ERROR("entities.player", "ARPG: player %s left the world still in the shared vision of %u (type %u) - removed",
+                GetName().c_str(), unit->GetEntry(), unit->GetTypeId());
+            unit->RemovePlayerFromVision(this);
+        }
+        ArpgVisionUnits.clear();
+    }
 }
 
 void Player::RegenerateAll()
@@ -27567,7 +27581,13 @@ void Player::SetViewpoint(WorldObject* target, bool apply)
 
         // Clear existing farsight object before setting a new one
         if (ObjectGuid oldFarsight = GetGuidValue(PLAYER_FIELD_FARSIGHT_OBJECT))
+        {
+            // ARPG: also take this player off the old viewpoint's shared-vision list (only the field was cleared: the old
+            // unit kept a pointer to the player, which crashed the world once the player was gone)
+            if (Unit* oldUnit = Object::ToUnit(GetViewpoint()); oldUnit && oldUnit != target && oldUnit != GetVehicleBase())
+                oldUnit->RemovePlayerFromVision(this);
             SetGuidValue(PLAYER_FIELD_FARSIGHT_OBJECT, ObjectGuid());
+        }
 
         if (!AddGuidValue(PLAYER_FIELD_FARSIGHT_OBJECT, target->GetGUID()))
         {
