@@ -43,6 +43,7 @@ Mathredis librams (4463-4484), Jediga / Kim'jael / Loh'atu deliveries.
 
 | Quest | Title | Status | Why it is hard / next step |
 | --- | --- | --- | --- |
+| 27885, 27886 | The Warden's Game, The Sentinel's Game (Badlands) | approximated (pass 28) | real statue puzzles: pawns 46344 / 46395 / 46397, controllers 46339 / 46396 and their click spells exist nowhere (ours, TCPP). Next: Wowhead pins for the pawn square + C++ puzzle (click rotates / moves a pawn, all inward / beam connects -> credit). |
 | 13988 | A Growing Problem | parked | "bring Tonga's Eyes to Thunderhead Summit": credit 34631 (spell 65773) has no spot in AreaTable or Wowhead pins. Next: find the summit coordinates (Wowhead quest map). |
 | 24591 | Changing of the Gar'dul | parked | no hand-in listed anywhere (Wowhead too); top-of-tower credit 37843. |
 | 24695 | Ever Watching From Above | parked | Nablya's lever tests: an event script. |
