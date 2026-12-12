@@ -204,6 +204,9 @@ namespace Arpg
         int materialMultMin = 2;            // Arpg.Loot.MaterialMultMin (trade goods in loot x min..max, rolled per stack)
         int materialMultMax = 4;            // Arpg.Loot.MaterialMultMax
         bool dkLevelOne = true;             // Arpg.DeathKnight.LevelOne (m15: DK spell levels, plate at 40, quest skip, outfit)
+        bool dkWeaponScaling = true;        // Arpg.DeathKnight.WeaponScaling (m32: weapon-blind DK damage x weapon factor)
+        uint32_t dkWeaponFloorPct = 50;     // Arpg.DeathKnight.WeaponFloorPct (m32: safety floor of the factor, %)
+        uint32_t dkWeaponCapPct = 200;      // Arpg.DeathKnight.WeaponCapPct (m32: safety cap of the factor, %)
         int nextTierMin = 1;                // Arpg.Gather.NextTierMin (m10b: next tier's material from a gather / skin)
         int nextTierMax = 4;                // Arpg.Gather.NextTierMax (0 = off)
         uint32_t craftYellowExtend = 25;    // Arpg.Craft.YellowExtend (recipes stay yellow this many skill points longer)
@@ -284,6 +287,7 @@ namespace Arpg
         int mechStunLevel = 60;             // Arpg.Mechanic.StunLevel (player level for the 5th, stun skill)
         bool mechSmallOn = true;            // Arpg.Mechanic.Small (m18: two small, fast, interruptible skills between the big ones)
         uint32_t mechSmallCastMs = 2500;    // Arpg.Mechanic.SmallCastMs
+        uint32_t mechSmallSizePct = 60;     // Arpg.Mechanic.SmallSizePct (owner 2026-12-12: small skills' shapes at 60% of the big size)
         int mechSmallHitPct = 50;           // Arpg.Mechanic.SmallHitPct (% of MAXIMUM health)
         bool mechReductionOn = true;        // Arpg.Mechanic.Reduction (m19b: "damage taken %" cooldowns / passives reduce the hits)
         std::string suCcTiers = "70,90,99"; // Arpg.Superunique.CcReduction (m18: % shorter crowd control, 1st / 2nd / 3rd+ in a row)
@@ -354,7 +358,7 @@ namespace Arpg
         uint32_t lobEveryMaxMs = 10000;
         uint32_t lobFlightMs = 2500;        // Arpg.Lob.FlightMs (server side; the missile spells' Speed must say the same)
         uint32_t lobPoolMs = 10000;         // Arpg.Lob.PoolMs (pool life)
-        float lobPoolRadius = 8.0f;         // Arpg.Lob.PoolRadius (yd; 8 = the big Earthquake circle, 16 across)
+        float lobPoolRadius = 6.0f;         // Arpg.Lob.PoolRadius (yd; owner 2026-12-12: 8 -> 6, slightly smaller pools)
         int lobTickPct = 10;                // Arpg.Lob.TickPct (% of maximum health per second inside)
         int lobPetPct = 50;                 // Arpg.Lob.PetPct (% of that for pets and guardians)
         uint32_t lobScanMs = 500;           // Arpg.Lob.ScanMs (enter / leave check)
@@ -558,6 +562,9 @@ namespace Arpg
             materialMultMin = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMin", 2), 1, 20);
             materialMultMax = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMax", 4), materialMultMin, 20);
             dkLevelOne = f.GetBool("Arpg.DeathKnight.LevelOne", true);
+            dkWeaponScaling = f.GetBool("Arpg.DeathKnight.WeaponScaling", true);
+            dkWeaponFloorPct = uint32_t(std::clamp(f.GetInt("Arpg.DeathKnight.WeaponFloorPct", 50), 0, 100));
+            dkWeaponCapPct = uint32_t(std::clamp(f.GetInt("Arpg.DeathKnight.WeaponCapPct", 200), 100, 1000));
             nextTierMin = std::clamp(f.GetInt("Arpg.Gather.NextTierMin", 1), 1, 50);
             nextTierMax = std::clamp(f.GetInt("Arpg.Gather.NextTierMax", 4), 0, 50);
             craftYellowExtend = uint32_t(std::clamp(f.GetInt("Arpg.Craft.YellowExtend", 25), 0, 600));
@@ -627,6 +634,7 @@ namespace Arpg
             mechStunLevel = std::clamp(f.GetInt("Arpg.Mechanic.StunLevel", 60), 1, 100);
             mechSmallOn = f.GetBool("Arpg.Mechanic.Small", true);
             mechSmallCastMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.SmallCastMs", 2500), 500, 10000));
+            mechSmallSizePct = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.SmallSizePct", 60), 20, 100));
             mechSmallHitPct = std::clamp(f.GetInt("Arpg.Mechanic.SmallHitPct", 50), 0, 100);
             mechReductionOn = f.GetBool("Arpg.Mechanic.Reduction", true);
             suCcTiers = f.GetString("Arpg.Superunique.CcReduction", "70,90,99");
@@ -691,7 +699,7 @@ namespace Arpg
             lobEveryMaxMs = std::max(lobEveryMinMs, uint32_t(std::clamp(f.GetInt("Arpg.Lob.EveryMaxMs", 10000), 1000, 600000)));
             lobFlightMs = uint32_t(std::clamp(f.GetInt("Arpg.Lob.FlightMs", 2500), 0, 10000));
             lobPoolMs = uint32_t(std::clamp(f.GetInt("Arpg.Lob.PoolMs", 10000), 1000, 60000));
-            lobPoolRadius = std::clamp(f.GetFloat("Arpg.Lob.PoolRadius", 8.0f), 2.0f, 30.0f);
+            lobPoolRadius = std::clamp(f.GetFloat("Arpg.Lob.PoolRadius", 6.0f), 2.0f, 30.0f);
             lobTickPct = std::clamp(f.GetInt("Arpg.Lob.TickPct", 10), 0, 100);
             lobPetPct = std::clamp(f.GetInt("Arpg.Lob.PetPct", 50), 0, 100);
             lobScanMs = uint32_t(std::clamp(f.GetInt("Arpg.Lob.ScanMs", 500), 100, 2000));

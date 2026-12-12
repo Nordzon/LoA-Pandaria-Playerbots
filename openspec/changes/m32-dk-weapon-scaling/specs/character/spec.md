@@ -3,8 +3,8 @@
 ### Requirement: Weapon-blind Death Knight damage follows the weapon
 Damage from a Death Knight spell that does not use weapon damage, and from the Death Knight's pets, SHALL be multiplied
 by the weapon factor: the main hand's damage % modifier x (normalized weapon damage + attack power part) / (reference
-weapon's normalized damage for the Death Knight's level + attack power part), clamped to `Arpg.DkWeapon.Floor` and
-`Arpg.DkWeapon.Cap`. Heals, absorbs and spells that already use weapon damage SHALL be unchanged.
+weapon's normalized damage for the Death Knight's level + attack power part), clamped to `Arpg.DeathKnight.WeaponFloorPct` and
+`Arpg.DeathKnight.WeaponCapPct`. Heals, absorbs and spells that already use weapon damage SHALL be unchanged.
 
 #### Scenario: Reference weapon
 - WHEN a Death Knight with the reference weapon of his level and no weapon damage % casts Death Coil

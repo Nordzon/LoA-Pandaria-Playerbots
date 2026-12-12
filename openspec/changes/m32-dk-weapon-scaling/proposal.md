@@ -20,7 +20,7 @@ On this server (research 2026-12-12, chat tables + `design.md`):
   the DK's normalized weapon hit divided by the normalized hit of a **reference weapon** for the DK's level.
   - Reference gear = today's damage, unchanged (no buff at the reference, so no new baseline to balance).
   - Better weapon / Cruel = the same % gain a weapon strike (Obliterate, Mortal Strike) gets from it, no more.
-  - Floor `Arpg.DkWeapon.Floor` and cap `Arpg.DkWeapon.Cap` (pct) as a safety net; `Arpg.DkWeapon.Enable`.
+  - Floor `Arpg.DeathKnight.WeaponFloorPct` and cap `Arpg.DeathKnight.WeaponCapPct` (pct) as a safety net; `Arpg.DeathKnight.WeaponScaling`.
 - Reference weapon per level: table `arpg_weapon_ref` (level, 2H dps, 1H dps), generated from item_template + ItemDamage
   DBCs by a tool script; editable, `.arpg reload` picks it up.
 - Not in scope: heals and absorbs (Death Strike, Death Coil on allies, Anti-Magic Shell), spells that already use weapon
@@ -30,5 +30,5 @@ On this server (research 2026-12-12, chat tables + `design.md`):
 ## Owner decisions (2026-12-12)
 1. Reference weapon = the blue (rare) weapon of the level.
 2. Floor: "Same logic as warrior, basically weapon dictates a larger portion of damage than AP" - no 90% floor: a weaker
-   weapon lowers the weapon-blind skills exactly as it lowers a Warrior's strikes. `Arpg.DkWeapon.Floor` stays only as a
-   safety net (default 50%, e.g. no weapon at all); `Arpg.DkWeapon.Cap` 200%.
+   weapon lowers the weapon-blind skills exactly as it lowers a Warrior's strikes. `Arpg.DeathKnight.WeaponFloorPct` stays only as a
+   safety net (default 50%, e.g. no weapon at all); `Arpg.DeathKnight.WeaponCapPct` 200%.

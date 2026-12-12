@@ -352,6 +352,9 @@ Arpg.Mechanic.StunLevel = 60
 Arpg.Mechanic.Small = 1
 #    Owner 2026-12-04: 2.5 s (2 s was too fast to walk out, especially backwards); live: .arpg config set Arpg.Mechanic.SmallCastMs <ms>
 Arpg.Mechanic.SmallCastMs = 2500
+#    Owner 2026-12-12: small skills' shapes at SmallSizePct % of the big size (circle 8 -> 4.8 yd radius, triangle way out
+#    7 -> 4.2 yd), so they can be left in 2.5 s even when slowed. Lane / half-moon still reach past the player.
+Arpg.Mechanic.SmallSizePct = 60
 Arpg.Mechanic.SmallHitPct = 50
 #    m19b (owner 2026-12-04): Reduction = 1: the ground skills' hit (big and small) is multiplied by the target's
 #    "damage taken" effects that cover physical damage - general and physical-only cooldowns or passives, one after the
@@ -466,7 +469,7 @@ Arpg.Warlock.SiphonRay = 910182
 #    On its own timer (EveryMinMs-EveryMaxMs, the first one too) a fighting Superunique throws a missile at the player's
 #    spot: no cast bar, not interruptible, lands FlightMs later from any distance (the missile spells' client Speed says the
 #    same: sql/tools/gen_lob_spells.py FLIGHT_S). It goes first when a ground skill is due too, never during a ground skill's
-#    cast. Where it lands a pool PoolRadius yd lies PoolMs; players inside carry the colour's debuff (TickPct % of maximum
+#    cast. Where it lands a pool PoolRadius yd (owner 2026-12-12: 8 -> 6) lies PoolMs; players inside carry the colour's debuff (TickPct % of maximum
 #    health per second in its magic school - resistances and magic damage reduction count - plus: frost 50% slower, shadow
 #    silenced, radiance 50% less hit chance, storm disarmed); pets PetPct % of that. Leaving the pool removes it (checked
 #    every ScanMs). One colour per Superunique (name words, then creature type). Lists below are in colour order:
@@ -477,7 +480,7 @@ Arpg.Lob.EveryMinMs = 5000
 Arpg.Lob.EveryMaxMs = 10000
 Arpg.Lob.FlightMs = 2500
 Arpg.Lob.PoolMs = 10000
-Arpg.Lob.PoolRadius = 8
+Arpg.Lob.PoolRadius = 6
 Arpg.Lob.TickPct = 10
 Arpg.Lob.PetPct = 50
 Arpg.Lob.ScanMs = 500
@@ -759,6 +762,14 @@ Arpg.Loot.ClassDropPct = 25
 #    (gen_dk_spell_levels.py), Plate Mail from 40, Deathknell class-only steps skipped (arpg_dk_quest_skip), the race's Warrior
 #    outfit at creation. Level 1 start itself: StartHeroicPlayerLevel 1 (write-confs) + playercreateinfo (SQL).
 Arpg.DeathKnight.LevelOne = 1
+#    Arpg.DeathKnight.WeaponScaling (m32, owner 2026-12-12) 1 = damage of Death Knight spells that do not use weapon damage
+#    (Death Coil, Howling Blast, diseases, Death and Decay, Blood Boil...) and of the DK's Ghoul / Gargoyle / Army x the
+#    weapon factor: weapon damage % (Cruel) x (main-hand dps + AP/14) / (reference blue dps of the level + AP/14).
+#    Reference weapon = arpg_weapon_ref (gen_weapon_ref.py); spells / pets = arpg_dk_weapon_scaling. A weaker weapon lowers
+#    the factor like a Warrior's strikes (owner); WeaponFloorPct / WeaponCapPct are only a safety net.
+Arpg.DeathKnight.WeaponScaling = 1
+Arpg.DeathKnight.WeaponFloorPct = 50
+Arpg.DeathKnight.WeaponCapPct = 200
 Arpg.Gather.NextTierMin = 1
 Arpg.Gather.NextTierMax = 4
 Arpg.Gather.AnySkill = 1

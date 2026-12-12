@@ -2,7 +2,11 @@
 
 #include "ArpgConfig.h"
 #include "ArpgHooks.h"
+#include "Core/AffixEffects.h"
+#include "Core/WeaponScaling.h"
+#include "Loot/AffixEffects.h"
 #include "Test/TestEvents.h"
+#include "Timer.h"
 
 #include "DatabaseEnv.h"
 #include "DBCStores.h"
@@ -15,9 +19,12 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 
+#include <cstdio>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <set>
+#include <unordered_set>
 #include <vector>
 
 namespace Arpg::Character
@@ -197,6 +204,184 @@ namespace Arpg::Character
                     RunDeathKnightQuestSkip(player);
             }
         };
+        // ---- m32-dk-weapon-scaling (owner 2026-12-12): weapon-blind DK damage x the weapon factor ----------------------
+        struct WeaponData
+        {
+            std::unordered_set<uint32> spells;      // DK spells scaled (rule + includes - excludes)
+            std::unordered_set<uint32> creatures;   // pet / guardian entries scaled
+            std::vector<Arpg::Core::WeaponRefRow> ref;
+        };
+        std::mutex g_wLock;
+        std::shared_ptr<WeaponData const> g_wData = std::make_shared<WeaponData>();
+
+        std::shared_ptr<WeaponData const> WData()
+        {
+            std::lock_guard<std::mutex> l(g_wLock);
+            return g_wData;
+        }
+
+        // Settings snapshot per thread, refreshed each second (the config copy is too heavy for every hit).
+        struct WeaponCfg { bool on = false; uint32 floorPct = 50, capPct = 200; uint32 stamp = 0; bool init = false; };
+        WeaponCfg const& WCfg()
+        {
+            thread_local WeaponCfg c;
+            uint32 const now = getMSTime();
+            if (!c.init || getMSTimeDiff(c.stamp, now) > 1000)
+            {
+                auto const s = sArpgConfig.Get();
+                c.on = s.m9.dkWeaponScaling;
+                c.floorPct = s.m9.dkWeaponFloorPct;
+                c.capPct = s.m9.dkWeaponCapPct;
+                c.stamp = now;
+                c.init = true;
+            }
+            return c;
+        }
+
+        bool UsesWeapon(SpellInfo const* info)
+        {
+            for (SpellEffectInfo const& e : info->GetEffects())
+                switch (e.Effect)
+                {
+                    case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL: case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+                    case SPELL_EFFECT_WEAPON_DAMAGE: case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+                        return true;
+                    default:
+                        break;
+                }
+            return false;
+        }
+
+        bool Damages(SpellInfo const* info)
+        {
+            for (SpellEffectInfo const& e : info->GetEffects())
+            {
+                if (e.Effect == SPELL_EFFECT_SCHOOL_DAMAGE || e.Effect == SPELL_EFFECT_HEALTH_LEECH)
+                    return true;
+                if (e.Effect == SPELL_EFFECT_APPLY_AURA &&
+                    (e.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE || e.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH ||
+                     e.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE_PERCENT))
+                    return true;
+            }
+            return false;
+        }
+
+        struct FactorParts { double dps = 0, refDps = 0, ap = 0, weaponPct = 1.0, factor = 1.0; bool twoHand = false; };
+
+        FactorParts ComputeFactor(Player* p, WeaponData const& d, WeaponCfg const& c)
+        {
+            FactorParts f;
+            if (Item* mh = p->GetWeaponForAttack(BASE_ATTACK, true))
+            {
+                f.dps = mh->GetTemplate()->DPS;
+                f.twoHand = mh->GetTemplate()->InventoryType == INVTYPE_2HWEAPON;
+            }
+            f.ap = p->GetTotalAttackPowerValue(BASE_ATTACK);
+            f.refDps = Arpg::Core::ReferenceDps(d.ref, p->GetLevel(), f.twoHand);
+            f.weaponPct = 1.0 + double(Arpg::Loot::EffectTotal(p, Arpg::Core::Effect::WeaponDmgPct)) / 10000.0;
+            f.factor = Arpg::Core::WeaponFactor(f.dps, f.twoHand, f.ap, f.refDps, f.weaponPct, c.floorPct, c.capPct);
+            return f;
+        }
+
+        // The DK whose damage this is, or null: the DK himself casting a listed spell, or his listed pet / guardian.
+        Player* ScaledOwner(Unit* attacker, SpellInfo const* spell, WeaponData const& d)
+        {
+            if (!attacker)
+                return nullptr;
+            if (Player* p = attacker->ToPlayer())
+                return p->GetClass() == CLASS_DEATH_KNIGHT && spell && d.spells.count(spell->Id) ? p : nullptr;
+            Creature* c = attacker->ToCreature();
+            if (!c || !d.creatures.count(c->GetEntry()))
+                return nullptr;
+            Player* owner = c->GetCharmerOrOwnerPlayerOrPlayerItself();
+            return owner && owner->GetClass() == CLASS_DEATH_KNIGHT ? owner : nullptr;
+        }
+
+        template <class T> void ScaleDamage(Unit* attacker, SpellInfo const* spell, T& damage, char const* kind)
+        {
+            if (damage <= 0 || !attacker || Arpg::Loot::InOurDamage())
+                return;
+            // Cheap exits first: this runs for every hit in the world.
+            if (Player* p = attacker->ToPlayer())
+            {
+                if (p->GetClass() != CLASS_DEATH_KNIGHT || !spell)
+                    return;
+            }
+            else if (!attacker->ToCreature() || attacker->GetOwnerGUID().IsEmpty())
+                return;
+            WeaponCfg const& c = WCfg();
+            if (!c.on)
+                return;
+            std::shared_ptr<WeaponData const> d = WData();
+            Player* dk = ScaledOwner(attacker, spell, *d);
+            if (!dk)
+                return;
+            FactorParts const f = ComputeFactor(dk, *d, c);
+            T const before = damage;
+            damage = T(double(damage) * f.factor + 0.5);
+            if (Arpg::TestEvents::Enabled())
+            {
+                char buf[160];
+                std::snprintf(buf, sizeof(buf), "dk weapon %s spell=%u dmg=%lld->%lld factor=%.3f", kind, spell ? spell->Id : 0,
+                    (long long)before, (long long)damage, f.factor);
+                Rec(dk, buf);
+            }
+        }
+
+        class DkWeaponUnitScript : public UnitScript
+        {
+        public:
+            DkWeaponUnitScript() : UnitScript("arpg_dk_weapon_scaling") { }
+
+            void ModifySpellDamageTaken(Unit* /*target*/, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+            {
+                ScaleDamage(attacker, spellInfo, damage, "spell");
+            }
+
+            void ModifyPeriodicDamageAurasTick(Unit* /*target*/, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+            {
+                ScaleDamage(attacker, spellInfo, damage, "tick");
+            }
+
+            void ModifyMeleeDamage(Unit* /*target*/, Unit* attacker, uint32& damage) override
+            {
+                if (attacker && !attacker->ToPlayer())   // pets only: the DK's own swings already use his weapon
+                    ScaleDamage(attacker, nullptr, damage, "melee");
+            }
+        };
+
+        std::string LoadWeaponScaling()
+        {
+            auto d = std::make_shared<WeaponData>();
+            if (QueryResult r = WorldDatabase.Query("SELECT level, dps_2h, dps_1h FROM arpg_weapon_ref"))
+                do
+                {
+                    Field* f = r->Fetch();
+                    d->ref.push_back({ f[0].GetUInt8(), double(f[1].GetFloat()), double(f[2].GetFloat()) });
+                } while (r->NextRow());
+            std::set<uint32> include, exclude;
+            if (QueryResult r = WorldDatabase.Query("SELECT kind, id, mode FROM arpg_dk_weapon_scaling"))
+                do
+                {
+                    Field* f = r->Fetch();
+                    std::string const kind = f[0].GetString(), mode = f[2].GetString();
+                    uint32 const id = f[1].GetUInt32();
+                    if (kind == "creature" && mode == "include")
+                        d->creatures.insert(id);
+                    else if (kind == "spell")
+                        (mode == "exclude" ? exclude : include).insert(id);
+                } while (r->NextRow());
+            for (uint32 i = 0; i < sSpellMgr->GetSpellInfoStoreSize(); ++i)
+                if (SpellInfo const* info = sSpellMgr->GetSpellInfo(i))
+                    if ((include.count(i) || (info->SpellFamilyName == SPELLFAMILY_DEATHKNIGHT && Damages(info) && !UsesWeapon(info)))
+                        && !exclude.count(i))
+                        d->spells.insert(i);
+            std::string const out = "dk weapon: spells=" + std::to_string(d->spells.size()) + " pets=" +
+                std::to_string(d->creatures.size()) + " ref_levels=" + std::to_string(d->ref.size());
+            std::lock_guard<std::mutex> l(g_wLock);
+            g_wData = d;
+            return out;
+        }
     }
 
     std::string LoadDeathKnight()
@@ -236,7 +421,7 @@ namespace Arpg::Character
             g_acherusItems = acherus;
         }
         if (!Enabled())
-            return "death knights: level 55 (off)";
+            return LoadWeaponScaling() + ", death knights: level 55 (off)";
         uint32 changed = 0;
         for (auto const& [spell, level] : levels)
             ForEachVariant(spell, [&](SpellInfo* info)
@@ -255,7 +440,7 @@ namespace Arpg::Character
                     g_plateOriginal = e->ReqLevel;
                     g_plateRow->ReqLevel = PlateMailLevel;
                 }
-        return "death knights: level 1, spells=" + std::to_string(levels.size()) + " (" + std::to_string(changed) +
+        return LoadWeaponScaling() + ", death knights: level 1, spells=" + std::to_string(levels.size()) + " (" + std::to_string(changed) +
             " infos), acherus_items=" + std::to_string(acherus.size()) + ", skips=" + std::to_string(skips.size()) + (g_plateRow ? ", plate at 40" : ", plate row not found");
     }
 
@@ -263,6 +448,7 @@ namespace Arpg::Character
     {
         ArpgHooks::ClassTaxiNodes = &ClassTaxiNodes;
         new DeathKnightPlayerScript();
+        new DkWeaponUnitScript();       // m32
     }
 
     int RunDeathKnightQuestSkip(Player* player)
@@ -331,5 +517,27 @@ namespace Arpg::Character
             " presence_aura=" + (player->HasAura(48266) ? "frost" : player->HasAura(48263) ? "blood" : player->HasAura(48265) ? "unholy" : "none") +
             " death_grip=" + (player->HasSpell(49576) ? "1" : "0") + " death_gate=" + (player->HasSpell(50977) ? "1" : "0") +
             " skipped=" + (skipped.empty() ? "none" : skipped) + " taxi_nodes=" + std::to_string(KnownTaxiNodes(player));
+    }
+}
+
+namespace Arpg::Character
+{
+    std::string DescribeDkWeapon(Player* player)
+    {
+        WeaponCfg const& c = WCfg();
+        std::shared_ptr<WeaponData const> d = WData();
+        FactorParts const f = ComputeFactor(player, *d, c);
+        // base = the weapon part alone (no weapon damage %, no clamp): 1 at the reference weapon
+        double const base = Arpg::Core::WeaponFactor(f.dps, f.twoHand, f.ap, f.refDps, 1.0, 0, 1000);
+        char buf[288];
+        std::snprintf(buf, sizeof(buf), "dkweapon on=%u level=%u dps=%.1f twohand=%u ap=%.0f ref=%.1f base=%.3f weaponpct=%.2f factor=%.3f spells=%u pets=%u",
+            c.on ? 1u : 0u, uint32(player->GetLevel()), f.dps, f.twoHand ? 1u : 0u, f.ap, f.refDps, base, f.weaponPct, f.factor,
+            uint32(d->spells.size()), uint32(d->creatures.size()));
+        return buf;
+    }
+
+    bool DkWeaponScales(uint32 spellId)
+    {
+        return WData()->spells.count(spellId) > 0;
     }
 }

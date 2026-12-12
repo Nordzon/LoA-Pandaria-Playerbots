@@ -3,4 +3,5 @@
 ? ok class=6 level=1 map=0 zone=(1|6176) plate=0 
 ? plague_strike=1 presence_aura=none death_grip=0
 ? kit_early=0 
-? taxi_nodes=([0-9]|[12][0-9])(?![0-9])
+# Alt catch-up (Arpg.AltCatchUp.CopyTaxi) copies the account's other characters' flight paths: under 100, not all.
+? taxi_nodes=([0-9]|[1-9][0-9])(?![0-9])

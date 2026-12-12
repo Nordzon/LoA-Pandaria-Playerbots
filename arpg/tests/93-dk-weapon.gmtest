@@ -1,0 +1,43 @@
+# m32-dk-weapon-scaling (owner 2026-12-12): Death Knight spells that do not use weapon damage (and the DK's pets) are
+# multiplied by the weapon factor = weapon damage % x (main-hand dps + AP/14) / (blue reference dps of the level + AP/14).
+# Arpgtest is a Warrior: the factor and the spell list are the same for any class; the live Death Coil hit is in
+# dk/75a-dk-undead.gmtest (test-dk.ps1).
+> .arpg test setup Arpgtest 30 mulgore-quiet
+? ok
+> .arpg config set Arpg.DeathKnight.WeaponScaling 1
+? ok
+# Spell list: Death Coil, Blood Plague, Howling Blast scaled; Obliterate, Frost Strike (weapon damage) and the Scourge
+# Strike shadow part (a share of the physical hit) not.
+> .arpg dk weapon Arpgtest 47632
+? spell=47632 scaled=1
+> .arpg dk weapon Arpgtest 55078
+? spell=55078 scaled=1
+> .arpg dk weapon Arpgtest 49184
+? spell=49184 scaled=1
+> .arpg dk weapon Arpgtest 49020
+? spell=49020 scaled=0
+> .arpg dk weapon Arpgtest 49143
+? spell=49143 scaled=0
+> .arpg dk weapon Arpgtest 70890
+? spell=70890 scaled=0
+# The reference weapon of level 30 (blue, item level 35: Corpsemaker): weapon part 1 = today's damage. (test equip rolls
+# affixes like loot: a rolled Cruel shows in weaponpct, so the weapon part is checked alone.)
+> .arpg test equip Arpgtest 6687
+? ok
+~ 500
+> .arpg dk weapon Arpgtest
+? ok dkweapon on=1 level=30 dps=30\.2 twohand=1 .* ref=30\.2 base=1\.000 
+? pets=3
+# Cruel 25% on top: weapon damage % 1.25 (+ up to 15% if the axe rolled Cruel), as on Obliterate.
+> .arpg test effect Arpgtest weapon_dmg_pct 2500
+? ok
+> .arpg dk weapon Arpgtest
+? base=1\.000 weaponpct=1\.(2[5-9]|3\d|40) factor=1\.(2[5-9]|3\d|40)0
+> .arpg test effect Arpgtest weapon_dmg_pct -2500
+? ok
+# A green item level 25 axe: lower, like a Warrior's strike with it (owner: no gameplay floor).
+> .arpg test equip Arpgtest 1461
+? ok
+~ 500
+> .arpg dk weapon Arpgtest
+? twohand=1 .* base=0\.(6[5-9]|[78]\d|9[0-5])\d

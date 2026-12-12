@@ -59,7 +59,7 @@ def main():
              ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='mod_arpg m32: reference weapon dps by level';",
              "DELETE FROM `arpg_weapon_ref`;",
              "INSERT INTO `arpg_weapon_ref` (`level`, `dps_2h`, `dps_1h`) VALUES"]
-    vals = ["(%d, %.1f, %.1f)" % (lv, d[True], d[False]) for lv, d in sorted(out.items()) if True in d and False in d]
+    vals = ["(%d, %.3f, %.3f)" % (lv, d[True], d[False]) for lv, d in sorted(out.items()) if True in d and False in d]
     lines.append(',\n'.join(vals) + ';')
     open(OUT, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
     print('wrote %s: %d levels' % (OUT, len(vals)))

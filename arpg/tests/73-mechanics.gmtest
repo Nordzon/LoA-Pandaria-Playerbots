@@ -100,6 +100,8 @@
 ? ok
 > .arpg superunique mechanic Arpgtest circle s
 ? ok mechanic shape=circle interruptible=1 circles=1 casting=1 carrier=24995 cast_ms=2500 small=1
+# Owner 2026-12-12: small shapes at SmallSizePct 60% of the big size (circle 16 -> 10 across).
+? small=1 size=10\b
 ~ 3300
 > .arpg test events Arpgtest
 ? mechanic hit shape=circle dmg=[1-9]\d* small=1
@@ -123,7 +125,7 @@
 > .arpg test events Arpgtest clear
 ? ok
 > .arpg superunique mechanic Arpgtest square s
-? ok mechanic shape=square interruptible=1 .* small=1
+? ok mechanic shape=square interruptible=1 .* small=1 size=12\b
 ~ 600
 > .arpg superunique interrupt Arpgtest
 ? ok interrupted=1

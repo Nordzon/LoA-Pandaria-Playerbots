@@ -39,6 +39,9 @@
 ? ok
 > .arpg test events Arpgtest clear
 ? ok
+# Re-engage right before the throw (full runs 2026-12-12: twice "not in combat" here, never alone).
+> .arpg superunique fight Arpgtest
+? ok Arpgtest fighting
 > .arpg lob throw Arpgtest shadow
 ? ok lob colour=shadow missile=910203 debuff=910213 .* flight_ms=2500
 ~ 1200

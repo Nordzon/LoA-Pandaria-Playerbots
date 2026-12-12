@@ -443,6 +443,7 @@ public:
         {
             { "info", &HandleDkInfo, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "skip", &HandleDkSkip, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "weapon", &HandleDkWeapon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> questChainTable =
         {
@@ -1807,6 +1808,28 @@ public:
         if (!p)
             return false;
         handler->PSendSysMessage("ok %s", Arpg::Character::DescribeDeathKnight(p).c_str());
+        return true;
+    }
+
+    // .arpg dk weapon <char> [spellId]   m32: weapon factor and its parts; with a spell id also whether it is scaled
+    static bool HandleDkWeapon(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() == 2)
+        {
+            uint32 const spell = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
+            t.pop_back();
+            Player* p = OnlineChar(handler, t, "usage: .arpg dk weapon <char> [spellId]");
+            if (!p)
+                return false;
+            handler->PSendSysMessage("ok %s spell=%u scaled=%u", Arpg::Character::DescribeDkWeapon(p).c_str(), spell,
+                Arpg::Character::DkWeaponScales(spell) ? 1u : 0u);
+            return true;
+        }
+        Player* p = OnlineChar(handler, t, "usage: .arpg dk weapon <char> [spellId]");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok %s", Arpg::Character::DescribeDkWeapon(p).c_str());
         return true;
     }
 

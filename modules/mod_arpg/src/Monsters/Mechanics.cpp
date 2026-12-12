@@ -152,6 +152,8 @@ namespace
         Placed pl;
         float const angle = c->GetAngle(p);
         float size = def.size;
+        if (isSmall)   // owner 2026-12-12: small skills at SmallSizePct % (60) of the big size - escapable in 2.5 s even slowed
+            size *= float(m.mechSmallSizePct) / 100.0f;
         Arpg::Core::ShapeAnchor const anchor = Arpg::Core::AnchorOf(def.shape);
         if (def.shape == Arpg::Core::GroundShape::Cone)
             size = Arpg::Core::ConeLengthFor(c->GetExactDist2d(p), 8.0f, 40.0f);
@@ -259,7 +261,7 @@ namespace
         SendLine(p, "ARPGM|start|" + std::string(interruptible ? "1" : "0") + "|" + std::to_string(castMs) + "|" + def.name + "|" + name);
         out = "mechanic shape=" + def.name + " interruptible=" + (interruptible ? "1" : "0") + " circles=" +
             std::to_string(markers.size()) + " casting=" + (casting ? "1" : "0") + " carrier=" + std::to_string(carrier) +
-            " cast_ms=" + std::to_string(castTime) + " small=" + (isSmall ? "1" : "0");
+            " cast_ms=" + std::to_string(castTime) + " small=" + (isSmall ? "1" : "0") + " size=" + std::to_string(int(size + 0.5f));
         Rec(p, "mechanic start " + out);
         return true;
     }
