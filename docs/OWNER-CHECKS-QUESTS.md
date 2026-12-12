@@ -8,6 +8,18 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CA. New 2026-12-12 night - quest pass 16: quest NPCs you could not talk to (optional)
+These were hostile monsters (red) in our data but friendly in TrinityCore's:
+1. **Pandaren Spirit pet tamers** (Flowing / Burning / Thundering / Whispering): pet battles + their quests.
+2. **Lorewalker Cho (Timeless Isle, 33138 Why Do We Fight?)**, **Ben of the Booming Voice (32684 / 32685)**,
+   **Scout Captain Daelin (32587, Forge Ahead! 32724)**, **Lor'themar Theron at the Ruins of Korune (32378 / 32379 / 32384)**.
+3. **Card Trader Leila (Brawler's Guild, Horde):** friendly, with the card-trader script her Alliance twin Ami has.
+4. **Grundig Darkcloud (Stonetalon, 25847 / 25848 / 25851)**, **Lord Banehollow** (hand-in).
+5. **32248 A Little Patience (Alliance campaign):** hand it in to King Varian Wrynn.
+6. **Kill targets that were friendly:** Sra'thik Subjugates (Dread Wastes, 31609 / 31211), Eddy + Fizzy Yellow Alemental
+   (30078 Cleaning House), Osul Treelauncher (30991 Do a Barrel Roll!) can be attacked now.
+7. **10944 The Secret Compromised (Serpentshrine Cavern):** Seer Olum (pass 7 spawn) was never loaded (wrong difficulty mask); fixed.
+
 ## BZ. New 2026-12-12 night - quest pass 15: capitals and dungeons audited (optional)
 1. **Blackrock Depths, Alliance:** Prospector Seymour (where Razal'blade stands for the Horde) takes 27568 Infiltrating
    Shadowforge City and offers 27569 Dark Iron Tacticians.

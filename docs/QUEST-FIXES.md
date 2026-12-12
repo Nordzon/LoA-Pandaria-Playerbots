@@ -59,7 +59,8 @@ Broken counts are from the audit of that region (before -> after).
 | 2026-12-11 | passes 11-12 | tier 2/3: simple scripts and APPROX stand-ins | Cata 10 -> 2, Northrend 8 -> 0, Outland 5 -> 1, old world 4 -> 0, Pandaria 11 -> 9 | e2103c1a |
 | 2026-12-11 | pass 13 | hand-in NPC offers 4 area-pushed kill quests | - | cf2da3cb |
 | 2026-12-12 | pass 14 | 154 more cut quests marked (Wowhead), monk Peak breadcrumbs, pushed quests at the hand-in NPC, 30317 / 30534 APPROX, 3 chain follow-ups the core never pushed | Pandaria 9 -> 1 (6 cut), not offered: Pandaria 177 -> 20, lower zones 168 -> 25; class/profession categories audited first time: 66 unoffered -> 5 (57 cut), Nat Pagle link | 55610529 |
-| 2026-12-12 | pass 15 | first audit of capitals / dungeons / raids / PvP (OTHER-ZONES); audit sees instance-script Horde->Alliance NPC swaps; 333 more cut; BRD Seymour swap (C++), 26830 / 30105 APPROX | other zones 304 -> 113 (rest: Alterac Valley, ICC, Tol Barad, raids, 98 not yet checked on Wowhead), not offered 206 -> 39 | (this pass) |
+| 2026-12-12 | pass 15 | first audit of capitals / dungeons / raids / PvP (OTHER-ZONES); audit sees instance-script Horde->Alliance NPC swaps; 333 more cut; BRD Seymour swap (C++), 26830 / 30105 APPROX | other zones 304 -> 113 (rest: Alterac Valley, ICC, Tol Barad, raids, 98 not yet checked on Wowhead), not offered 206 -> 39 | 59a92853 |
+| 2026-12-12 | pass 16 | quest NPCs hostile here but friendly in TDB (pet tamers, Lor'themar, Lorewalker Cho, Ben, Daelin, Card Trader Leila + script, Grundig, Banehollow); 32248 hand-in King Varian | (no audit change: the audit does not read factions) | (this pass) |
 
 ## Archived change folders (spec deltas not merged, by owner decision)
 `openspec/changes/archive/2026-12-11-q2-tcpp-import`, `-q3-vehicle-quests`, `-q4-pandaria-quests`, `-q6-classic-quests`.

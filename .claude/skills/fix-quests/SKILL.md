@@ -40,6 +40,10 @@ Wowhead "cut" ids go into `sql/tools/quest_cut_ids.txt` (audit lists them as Cut
   if Wowhead shows none (pass 14: 28126, 24573).
 - *NPC flags:* spawned quest starters / enders without npcflag 2 (client hides their quests), or with unit_flags 0x02000000
   NOT_SELECTABLE (cannot be clicked; check `creature.unit_flags` per-spawn overrides too). Compare with the TDB template.
+- *DBErrors.log* after each restart (`D:\WoWMoPProject\ServerData\logs`): grep `wrong spawn mask` (our hand spawns in raids /
+  dungeons need the map's difficulty mask, copy it from another spawn on that map), `questender`, `objective`, `SmartScript`.
+- *Factions:* spawned quest NPCs whose template faction is hostile (14 / 16 / 90 ..., or to the side the quest is for) while
+  TDB's is friendly (FactionTemplate.dbc hostileMask; pass 16). Skip bosses whose script switches faction.
 - *Before spawning a "missing" dungeon NPC:* grep the instance script for `UpdateEntry(` - Cataclysm dungeons turn the Horde
   NPC into the Alliance one on entry (the audit knows this now; a missing pair is a one-line `// ARPG:` case, e.g. BRD Seymour).
 
