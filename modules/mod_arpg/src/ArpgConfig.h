@@ -22,6 +22,7 @@ namespace Arpg
     struct Settings
     {
         Core::ScaleSettings scale;
+        uint32_t respawnMinSeconds = 180;          // Arpg.Respawn.MinSeconds (open-world minimum respawn; 0 = off)
         float scaleRadius = 100.0f;      // Arpg.Scale.Radius (yards)
         uint32_t scaleTickMs = 1000;     // Arpg.Scale.TickMs
         bool recordEvents = false;       // Arpg.Test.RecordEvents (event recorder for tests)

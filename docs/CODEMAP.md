@@ -122,6 +122,7 @@ M mechanics, O, P Paragon, R rifts, S, T professions, U, V loot preview / Vows, 
 | Hook | Our handler | Change |
 | --- | --- | --- |
 | `ArpgHooks::CreatureLevel` (our hook in `Creature::SelectLevel`) | `WorldScaling.cpp` `CreatureLevelHook` | m1 |
+| `ArpgHooks::RespawnDelay` (our hook in `Creature::LoadFromDB`) | `WorldScaling.cpp` `RespawnDelayHook` (`Arpg.Respawn.MinSeconds`, open world) | 2026-12-13 |
 | `ArpgHooks::InstanceScale` / `InstanceLevel` (in `Maps/AutoBalanceLevelScaling.cpp` ComputeCreatureMultipliers / RecountPlayers) | `Dungeons/InstanceScaling.cpp` | m5 |
 | `ArpgHooks::ItemPickup` (in `ScriptMgr::OnItemPickup`) | `Loot/AffixRoller.cpp` `PickupHook` | m2 |
 | `ArpgHooks::ItemBonuses` (in `Player::_ApplyItemBonuses`) + `PlayerScript::OnLogout` | `Loot/AffixStats.cpp` | m2 |
@@ -146,10 +147,10 @@ Every edit outside `modules/mod_arpg/`. Keep this list short; each entry is a me
 | `src/server/game/Spells/Spell.cpp` + `ArpgHooks.h` | `ArpgHooks::CastTime` definition + one call in `Spell::prepare` after the cast time is computed (mechanic carrier casts = `Arpg.Mechanic.CastMs`) | `ARPG:` | m13 |
 | `src/server/game/Entities/AreaTrigger/AreaTrigger.{h,cpp}` | Ground markers: `SetArpgOverrides(scale, durationMs)` read by `CreateAreaTrigger` before the object is added (client never sees scale 1); used by `.arpg test marker … at` | `ARPG:` | m13 |
 | `modules/mod_playerbots/src/Mgr/Item/StatsWeightCalculator.{h,cpp}` | Bots score affixes: `inline static ExtraItemStats` hook pointer (h) + one call after `CalculateRandomProperty` in `CalculateItem` (cpp); set by mod_arpg `Bots/BotItemScore` | `ARPG:` | m7 |
-| `src/server/game/Entities/Creature/ArpgHooks.h` (new) | Function-pointer hook declarations (CreatureLevel m1, ItemPickup m2, ItemBonuses m2, LootMoney m2, LootFilled m2, ItemSellPrice m2, InstanceScale/InstanceLevel m5, AuctionBotItem m7, CraftedItem m6, QuestClassAllowed m6, QuestPrereqSkippable q27), null unless mod_arpg sets them | `ARPG:` | m1, m2, m5, m7 |
+| `src/server/game/Entities/Creature/ArpgHooks.h` (new) | Function-pointer hook declarations (CreatureLevel m1, ItemPickup m2, ItemBonuses m2, LootMoney m2, LootFilled m2, ItemSellPrice m2, InstanceScale/InstanceLevel m5, AuctionBotItem m7, CraftedItem m6, QuestClassAllowed m6, QuestPrereqSkippable q27, RespawnDelay 2026-12-13), null unless mod_arpg sets them | `ARPG:` | m1, m2, m5, m7 |
 | `src/server/game/Spells/SpellEffects.cpp` | Blank bases: `ArpgHooks::CraftedItem(player, spellId, itemId)` at the top of `Spell::DoCreateItem` (+ include) | `ARPG:` | m6 |
 | `src/server/game/AuctionHouseBot/AuctionHouseBotSeller.cpp` | Living AH: `ArpgHooks::AuctionBotItem(item, buyout, bid)` after `SetPricesOfItem` (+ include) | `ARPG:` | m7 |
-| `src/server/game/Entities/Creature/Creature.cpp` | include + hook definition (top); `SelectLevel` calls `ArpgHooks::CreatureLevel` after AutoBalance | `// ARPG:` | m1 |
+| `src/server/game/Entities/Creature/Creature.cpp` | include + hook definition (top); `SelectLevel` calls `ArpgHooks::CreatureLevel` after AutoBalance; `LoadFromDB` calls `ArpgHooks::RespawnDelay` (minimum respawn) | `// ARPG:` | m1, 2026-12-13 |
 | `src/server/game/Scripting/ScriptMgr.cpp` | include + `ArpgHooks::ItemPickup` definition (top); `OnItemPickup` calls it first (new item for a player: loot, quest, craft…) | `// ARPG:` | m2 |
 | `src/server/game/Entities/Player/Player.cpp` | include + `ArpgHooks::ItemBonuses` definition (top); `_ApplyItemBonuses` calls it (not for the level-scale-only pass) | `// ARPG:` | m2 |
 | `src/server/game/Handlers/LootHandler.cpp` | include + `ArpgHooks::LootMoney` definition (top, outside the Eluna block); `HandleLootMoneyOpcode` calls it after AutoBalance (gold find) | `// ARPG:` | m2 |

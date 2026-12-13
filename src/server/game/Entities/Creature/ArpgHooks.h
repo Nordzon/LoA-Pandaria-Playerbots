@@ -31,6 +31,11 @@ namespace ArpgHooks
     using CreatureLevelFn = uint8 (*)(Creature* creature, uint8 level);
     TC_GAME_API extern CreatureLevelFn CreatureLevel;
 
+    // Creature::LoadFromDB, right after the spawn's respawn delay is read: mod_arpg may raise it (open-world minimum respawn,
+    // owner 2026-12-13: 20 s respawns refilled the Badlands behind the player). Covers death and early corpse removal.
+    using RespawnDelayFn = void (*)(Creature* creature, uint32& delay, uint32& delayMax);
+    TC_GAME_API extern RespawnDelayFn RespawnDelay;
+
     // Player::_ApplyItemBonuses (not the level-scale-only pass): an equipped item's stats are applied or removed
     // (equip, unequip, login, break/repair, item-level rescale). mod_arpg adds/removes the item's affix stats.
     using ItemBonusesFn = void (*)(Player* player, Item const* item, uint8 slot, bool apply);

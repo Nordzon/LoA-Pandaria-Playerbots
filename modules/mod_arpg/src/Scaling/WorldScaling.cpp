@@ -293,11 +293,45 @@ namespace
     };
 }
 
+namespace
+{
+    // Arpg.Respawn.MinSeconds, re-read at most once a second per thread (grid loads call the hook for every spawn).
+    uint32 RespawnMinSeconds()
+    {
+        thread_local uint32 value = 0, readAt = 0;
+        uint32 const now = getMSTime();
+        if (!readAt || getMSTimeDiff(readAt, now) > 1000)
+        {
+            value = sArpgConfig.Get().respawnMinSeconds;
+            readAt = now ? now : 1;
+        }
+        return value;
+    }
+
+    // Owner 2026-12-13: open-world spawns respawning after 20 s (30,000 of them in the world data) refilled an area behind
+    // the player; at least Arpg.Respawn.MinSeconds (180). Instances, critters, triggers and NPCs with a function keep theirs;
+    // only ever raised.
+    void RespawnDelayHook(Creature* c, uint32& delay, uint32& delayMax)
+    {
+        uint32 const min = RespawnMinSeconds();
+        if (!min || !c || delay >= min)
+            return;
+        Map* map = c->GetMap();
+        CreatureTemplate const* t = c->GetCreatureTemplate();
+        if (!map || map->Instanceable() || !t || t->type == CREATURE_TYPE_CRITTER || t->npcflag || t->npcflag2 || c->IsTrigger())
+            return;
+        delay = min;
+        if (delayMax && delayMax < delay)
+            delayMax = delay;
+    }
+}
+
 namespace Arpg::Scaling
 {
     void Install()
     {
         ArpgHooks::CreatureLevel = &CreatureLevelHook;
+        ArpgHooks::RespawnDelay = &RespawnDelayHook;
         new ArpgScalingPlayerScript();
     }
 
@@ -368,10 +402,11 @@ namespace Arpg::Scaling
         CreatureTemplate const* t = c->GetCreatureTemplate();
         char buf[512];
         std::snprintf(buf, sizeof(buf),
-            "%s entry=%u spawn=%u level=%u template=%u-%u original=%u scaled=%s hp=%u tier_pct=%d",
+            "%s entry=%u spawn=%u level=%u template=%u-%u original=%u scaled=%s hp=%u tier_pct=%d respawn=%u",
             c->GetName().c_str(), c->GetEntry(), c->GetDBTableGUIDLow(), uint32(c->GetLevel()),
             t ? uint32(t->minlevel) : 0u, t ? uint32(t->maxlevel) : 0u, scaled ? uint32(e.original) : uint32(c->GetLevel()),
-            scaled ? std::to_string(e.target).c_str() : "none", c->GetMaxHealth(), scaled ? int(e.tier * 100 + 0.5f) : 100);
+            scaled ? std::to_string(e.target).c_str() : "none", c->GetMaxHealth(), scaled ? int(e.tier * 100 + 0.5f) : 100,
+            c->GetRespawnDelay());
         return buf;
     }
 

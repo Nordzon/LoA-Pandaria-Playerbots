@@ -3,7 +3,8 @@
 # (contrib\headless-client\headless.py --cmd play --char <guid> --hold 420) while the tests run.
 # Test spots live in arpg_test_spot (SQL). Probes use fixed spawns: Blackrock Spy 178359 (Northshire, level 1-2) and
 # Defias Pillager 308244 (Westfall, 13-14) - "nearest" can be a wandering critter.
-# The Spy can be killed by a leveling bot (60 s respawn): probes on it retry up to 75 s ("*75").
+# The Spy can be killed by a leveling bot (respawn 180 s since 2026-12-13, Arpg.Respawn.MinSeconds): probes on it retry up
+# to 220 s ("*220").
 
 > .arpg version
 ? mod_arpg
@@ -29,12 +30,15 @@
 # teleport + grid load + one scaling tick (Arpg.Scale.TickMs)
 ~ 6000
 > .arpg champion clear Arpgtest 178359
-*75 ok
+*220 ok
 ~ 3000
 > .arpg test respawn Arpgtest 178359
 ? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
-*75 scaled=85\b
+*220 scaled=85\b
+# Open-world minimum respawn (owner 2026-12-13): the Spy's spawn row says 20 s, it respawns after 180.
+> .arpg scale probe Arpgtest 178359
+? respawn=180\b
 
 > .arpg test setup Arpgtest 30 elwynn-northshire
 ? ok .*\(online\)
@@ -42,7 +46,7 @@
 > .arpg test respawn Arpgtest 178359
 ? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
-*75 scaled=30\b
+*220 scaled=30\b
 
 > .arpg test setup Arpgtest 60 elwynn-northshire
 ? ok .*\(online\)
@@ -50,7 +54,7 @@
 > .arpg test respawn Arpgtest 178359
 ? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
-*75 scaled=60\b
+*220 scaled=60\b
 
 # --- Level offset (Arpg.Scale.LevelOffset) ----------------------------------------------
 > .arpg config set Arpg.Scale.LevelOffset 2
@@ -59,14 +63,14 @@
 > .arpg test respawn Arpgtest 178359
 ? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
-*75 scaled=62\b
+*220 scaled=62\b
 > .arpg config set Arpg.Scale.LevelOffset -2
 ? ok
 ~ 4000
 > .arpg test respawn Arpgtest 178359
 ? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
-*75 scaled=58\b
+*220 scaled=58\b
 
 # Level cap: 90 + offset 5 is clamped to the server cap (90).
 > .arpg config set Arpg.Scale.LevelOffset 5
@@ -77,7 +81,7 @@
 > .arpg test respawn Arpgtest 178359
 ? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
-*75 scaled=90\b
+*220 scaled=90\b
 > .arpg config set Arpg.Scale.LevelOffset 0
 ? ok
 
@@ -88,7 +92,7 @@
 ~ 8000
 # a Champion roll on this spawn (random, kept through respawns) would scale it: clear it first (2026-12-12 run 13)
 > .arpg champion clear Arpgtest 308244
-*75 ok
+*220 ok
 > .arpg test respawn Arpgtest 308244
 ? ok respawn spawn=308244
 > .arpg scale probe Arpgtest 308244
@@ -103,7 +107,7 @@
 > .arpg test respawn Arpgtest 178359
 ? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
-*75 scaled=30\b
+*220 scaled=30\b
 > .arpg scale combat Arpgtest 178359 on
 ? ok combat on spawn=178359 incombat=1
 > .arpg test setup Arpgtest 60 elwynn-northshire
@@ -113,7 +117,7 @@
 ? incombat=1 victim=299\b
 # no respawn here: it would evade the Spy and end the fight this checks (it is unkillable while "on")
 > .arpg scale probe Arpgtest 178359
-*75 scaled=30\b
+*220 scaled=30\b
 > .arpg scale combat Arpgtest 178359 off
 ? ok combat off
 > .arpg test respawn Arpgtest 178359
@@ -144,7 +148,7 @@
 > .arpg test respawn Arpgtest 178359
 ? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
-*75 scaled=20\b
+*220 scaled=20\b
 
 # Zones in Arpg.Scale.UncappedZones scale to any level (the Vale of Eternal Blossoms in play; Northshire here as a stand-in).
 > .arpg config set Arpg.Scale.UncappedZones 5840,6170,9
@@ -153,7 +157,7 @@
 > .arpg test respawn Arpgtest 178359
 ? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
-*75 scaled=60\b
+*220 scaled=60\b
 > .arpg config set Arpg.Scale.UncappedZones 5840
 ? ok
 > .arpg config set Arpg.Champion.Chance 0

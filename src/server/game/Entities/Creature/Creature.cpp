@@ -20,6 +20,7 @@
 #include "ArpgHooks.h"                // ARPG: mod_arpg hook points
 
 ArpgHooks::CreatureLevelFn ArpgHooks::CreatureLevel = nullptr; // ARPG: set by mod_arpg (open-world scaling)
+ArpgHooks::RespawnDelayFn ArpgHooks::RespawnDelay = nullptr; // ARPG: set by mod_arpg (minimum open-world respawn)
 #include "BattlegroundMgr.h"
 #include "CellImpl.h"
 #include "ChaseMovementGenerator.h"
@@ -1627,6 +1628,8 @@ bool Creature::LoadCreatureFromDB(uint32 guid, Map* map, bool addToMap)
 
     m_respawnDelay = data->spawntimesecs;
     m_respawnDelayMax = data->spawntimesecs_max;
+    if (ArpgHooks::RespawnDelay)   // ARPG: open-world minimum respawn
+        ArpgHooks::RespawnDelay(this, m_respawnDelay, m_respawnDelayMax);
 
     m_WalkMode = data->WalkMode;
 

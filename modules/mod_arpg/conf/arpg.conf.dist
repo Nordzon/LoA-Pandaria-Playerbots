@@ -302,6 +302,12 @@ Arpg.Paragon.MagicFindCap = 10000
 #    to the client). Arpg.Potion.DropMult multiplies every drop chance (1 = as the table says).
 Arpg.Potion.DropMult = 1
 
+# --- Open-world respawn (owner 2026-12-13) ----------------------------------------------
+#    MinSeconds: open-world monsters respawn after at least this many seconds (the world data has ~30,000 spawns at 20 s,
+#    which refilled an area behind the player). Instances, critters, triggers and NPCs with a function keep their own time;
+#    never lowered. 0 = off. Takes effect for spawns loaded after a change (restart).
+Arpg.Respawn.MinSeconds = 180
+
 # --- Superuniques (SPEC 4.3, BALANCE §14) ---------------------------------------------
 #    Zones with a pool (arpg_superunique) keep PerZone alive while a real player is in the zone; RespawnDelay seconds after a
 #    kill a DIFFERENT one spawns at one of its points. Kill: 40% orb + one item from DropTable.
