@@ -3953,7 +3953,11 @@ public:
         Player* p = OnlineChar(handler, t, "usage: .arpg superunique fight <char>");
         if (!p)
             return false;
-        Creature* c = Arpg::Monsters::ZoneSuperunique(p);
+        // The nearest one, like .arpg lob throw / mechanic (2026-12-13: with several alive in the zone the "first" one was
+        // another Superunique - 78-lob's throw then came from one that was not fighting: "not in combat").
+        Creature* c = Arpg::Monsters::NearestSuperunique(p, 80.0f);
+        if (!c)
+            c = Arpg::Monsters::ZoneSuperunique(p);
         if (!c || !c->IsAlive())
             return Fail(handler, "no live superunique in reach");
         p->SetHealth(p->GetMaxHealth());

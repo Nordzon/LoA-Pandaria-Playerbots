@@ -228,6 +228,8 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-13 22:34 run green: 78-lob passes (fight tool = nearest Superunique), 54-bots pinned its level spread (random -2..+1 gave 29/59); pass 29 committed (1bc8f000).
+- 2026-12-13 22:03 quest pass 29: Rhea missing at New Kargath (27889) -> spawn 9200199 (SQL applied, live after restart). Hand creature guid range 9200100-199 is now full: next pass widens it.
 - 2026-12-13 17:18 indoor fix run: all pass but 78-lob (fails alone too now). Root cause: .arpg superunique fight engaged the zone's FIRST live Superunique, lob throw the NEAREST -> fight tool now takes the nearest (compiled, uncommitted, live at next restart).
 - 2026-12-13 16:46 Superuniques indoors (owner: Anathemus bigger than the room): borrowed square spots must be outdoors (Map::IsOutdoors), indoor lair spawns skip the x1.4; spawn output shows outdoors/scale, 94 checks it. Compiled, waits for a restart.
 - 2026-12-13 13:40 m33-superunique-drops archived (owner happy with the drops); delta merged into specs/champions.

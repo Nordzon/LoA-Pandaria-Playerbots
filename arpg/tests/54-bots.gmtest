@@ -5,6 +5,12 @@
 # Northshire's zone cap (max level + 15 = 20) would hold its mobs at 20: lifted for the test, as in 10-world-scaling.
 > .arpg config set Arpg.Scale.ZoneCapAbove 100
 ? ok
+# Monsters land a random -2 .. +1 levels around the player (LevelBelowMin/Max): pinned to exactly the player's level here,
+# as in 10-world-scaling (2026-12-13: the Spy came out at 29 / 59 instead of 30 / 60).
+> .arpg config set Arpg.Scale.LevelBelowMin 0
+? ok
+> .arpg config set Arpg.Scale.LevelBelowMax 0
+? ok
 > .arpg test bot Arpgtest leave
 ? ok
 > .arpg test setup Arpgtest 30 westfall-sentinelhill
