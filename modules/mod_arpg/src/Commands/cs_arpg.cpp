@@ -1905,6 +1905,10 @@ public:
         Quest const* quest = sObjectMgr->GetQuestTemplate(id);
         if (!quest)
             return Fail(handler, "no such quest");
+        // Clear the quest's log slot first: RemoveActiveQuest alone leaves it, and AddQuest then shows a second copy.
+        for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+            if (p->GetQuestSlotQuestId(slot) == id)
+                p->SetQuestSlot(slot, 0);
         p->RemoveActiveQuest(id, false);
         p->RemoveRewardedQuest(id);
         p->AddQuest(quest, nullptr);
