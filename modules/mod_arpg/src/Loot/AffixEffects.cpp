@@ -730,9 +730,12 @@ namespace
                     if (r.triggered)
                     {
                         damage = r.damage;
+                        // Tuning() takes g_lock itself: read it first (2026-12-13 crash - locking it twice on one thread
+                        // throws resource_deadlock_would_occur and stopped the world server).
+                        uint32 const cooldown = std::max<uint32>(1000, Tuning(Effect::PhoenixHealPct).cooldownMs);
                         {
                             std::lock_guard<std::mutex> l(g_lock);
-                            g_fx[v->GetGUID().GetCounter()].phoenixReadyAt = now + std::max<uint32>(1000, Tuning(Effect::PhoenixHealPct).cooldownMs);
+                            g_fx[v->GetGUID().GetCounter()].phoenixReadyAt = now + cooldown;
                         }
                         Heal(v, v, r.heal, 0);
                         Record(v, "phoenix heal=" + std::to_string(r.heal));
