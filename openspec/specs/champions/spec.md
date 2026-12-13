@@ -37,19 +37,31 @@ A Champion kill SHALL restore `orb_pct` (20%) of the killer's max health and max
 - THEN the character is at 50% health right after the kill
 
 ### Requirement: Champion and Superunique drops follow a level table
-Every Champion or Superunique kill SHALL drop one item per real player in reach whose quality is drawn from that kind's
-table at the player's level: green / blue / Unique percentages set at levels (default Superunique 1:90/9/1, 50:80/15/5,
-90:70/20/10; Champion 1:95/5/0, 50:90/9/1, 90:80/15/5) and interpolated linearly between them (fractional rates). A Unique
-SHALL come as a base of its slot that becomes the Unique on pickup (a Superunique's own Unique, else a random one). There
-SHALL be no bad-luck counter for these kills.
+Every Champion or Superunique kill SHALL drop items per real player in reach whose quality is drawn from that kind's
+table at the player's level, percentages set at levels and interpolated linearly between them (fractional rates); text
+form `level:green/blue/unique[/epic]`. Champions: one roll on 1:95/5/0, 50:90/9/1, 90:80/15/5 (green / blue / Unique).
+Superuniques (owner 2026-12-13): `Arpg.Superunique.DropCount` (3) rolls on green / blue / purple 1:90/9/0/1,
+50:82/15/0/3, 90:75/20/0/5, each roll SHALL give an item (a missing purple base gives a blue, a missing blue a green);
+plus one separate Unique roll on `Arpg.Superunique.UniqueTable` (1:1, 50:5, 90:10 %) and Salvaged Essences from
+`EssencesAtLevel1` (1) to `EssencesAtLevel90` (3), linear, and one catalyst whose tier comes from
+`Arpg.Superunique.CatalystTable` (lesser/greater/grand 1:100/0/0, 30:60/40/0, 60:20/50/30, 90:0/40/60). A Unique SHALL come as a base of its slot that becomes the
+Unique on pickup (the Superunique's own Unique, else a random one). There SHALL be no bad-luck counter for these kills.
 
 #### Scenario: Interpolated rates
 - WHEN the player is level 70
-- THEN a Superunique drops green 75%, blue 17.5%, Unique 7.5% (unit test droptable_interpolates_fractional_rates)
+- THEN a Superunique item roll is green 78.5%, blue 17.5%, purple 4% and the Unique roll 7.5% (unit test droptable_epic_column)
 
-#### Scenario: Forced outcomes
-- WHEN the table is set to a single point "1:0/100/0" (or "1:0/0/100") and a Champion / Superunique is killed
-- THEN the corpse holds one blue (or a Unique base) and the kill event says drop=blue (drop=unique) (GM tests 30, 31)
+#### Scenario: Three items, every kill
+- WHEN a Superunique is killed (default tables)
+- THEN the kill event says drops=3 with three item ids, essences=N >= 1 and a catalyst (GM test 94)
+
+#### Scenario: Catalyst tier by level
+- WHEN a level 45 character's catalyst is rolled
+- THEN it is Lesser 40%, Greater 45%, Grand 15% (unit test droptable_catalyst_spread)
+
+#### Scenario: Unique bonus at level 45
+- WHEN the Unique table is forced to 100% and a level 45 character kills a Superunique
+- THEN the corpse holds 3 items + a Unique base, and looting it gives the Unique (GM test 94)
 
 #### Scenario: No counter
 - WHEN a Superunique is killed without a Unique

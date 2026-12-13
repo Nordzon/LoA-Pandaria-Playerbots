@@ -228,6 +228,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-13 13:40 m33-superunique-drops archived (owner happy with the drops); delta merged into specs/champions.
 - 2026-12-13 12:21 m33 green: full run + reruns (94/55/51 pass; 30 lootpreview raced the loot companion -> lootpet off in 30); 55 forced the old 3-column Superunique table (left a 2nd Unique roll) -> UniqueTable. Commit. Next: owner check m33, then archive.
 - 2026-12-13 11:48 world crash 11:27 (Phoenix affix: g_lock taken twice in OnDamage -> std::system_error; pre-existing) fixed; m33 catalyst per share (lesser/greater/grand by level, 188 unit); full run relaunched.
 - 2026-12-13 11:10 m33-superunique-drops (owner): 3 item rolls green/blue/purple (purple 1->5%), Unique its own roll (1/5/10%), essences 1->3 per share; tasks 1-4 done, compiled (187 unit); new 94 (level 45 Unique, Badlands spot) + 31 updated; full run started.
