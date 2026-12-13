@@ -154,7 +154,9 @@ namespace
         float const maxMod = s.m9.specialMaxHealthMod;
         float const modCap = (maxMod > 0.0f && c->GetCreatureTemplate()->ModHealth > maxMod) ? maxMod / c->GetCreatureTemplate()->ModHealth : 1.0f;
         Arpg::Scaling::Pin(c, level, band.healthMult * modCap, band.damageMult);
-        if (s.superuniqueScale > 0.0f)
+        // Bigger than its kin outdoors only: indoors (a lair inside a building or cave) it keeps its normal size.
+        bool const outdoors = map->IsOutdoors(pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ() + 1.0f);
+        if (s.superuniqueScale > 0.0f && outdoors)
             c->SetObjectScale(c->GetObjectScale() * s.superuniqueScale);
         Live live;
         live.id = id;
@@ -181,7 +183,8 @@ namespace
         }
         out = std::string(square ? "square " : "") + "superunique id=" + std::to_string(id) + " entry=" + std::to_string(def.entry) + " level=" + std::to_string(level) +
             " band=" + std::to_string(band.minPlayerLevel) + " hp=" + std::to_string(c->GetMaxHealth()) + " abilities=" +
-            std::to_string(live.abilities.size()) + " " + Arpg::Monsters::DescribeMechanics(id);
+            std::to_string(live.abilities.size()) + " " + Arpg::Monsters::DescribeMechanics(id) + " outdoors=" + (outdoors ? "1" : "0") +
+            " scale=" + std::to_string(c->GetObjectScale()).substr(0, 4);
         Rec(p, "spawn " + out);
         // Zone announce (m3 3.4): everyone in the zone learns a Superunique is about.
         if (sArpgConfig.Get().superuniqueAnnounce)
@@ -285,6 +288,10 @@ namespace
             // Only monsters standing on the ground give a spot.
             float ground = c->GetMap()->GetHeight(c->GetPhaseMask(), c->GetPositionX(), c->GetPositionY(), c->GetPositionZ() + 2.0f);
             if (ground == INVALID_HEIGHT || std::fabs(c->GetPositionZ() - ground) > 4.0f || c->IsFlying())
+                continue;
+            // Owner 2026-12-13: Anathemus (a giant, x1.4) appeared inside a building, bigger than the room. A borrowed spot
+            // has to be outdoors (no WMO roof); the rare's own lair points may still be indoors.
+            if (!c->GetMap()->IsOutdoors(c->GetPositionX(), c->GetPositionY(), c->GetPositionZ() + 1.0f))
                 continue;
             spots.push_back(c);
         }

@@ -12,7 +12,9 @@
 > .arpg config set Arpg.Superunique.UniqueTable 1:0/0/100
 ? ok
 > .arpg superunique spawn Arpgtest 1000
-? ok Arpgtest superunique id=1000 entry=2744
+? ok Arpgtest superunique id=1000 entry=2744 .* outdoors=1 scale=1\.[1-9]
+# (owner 2026-12-13: outdoors it is x1.4 bigger than its kin; indoors - a lair in a building - it keeps its own size, and
+# spots borrowed from a nearby monster must be outdoors)
 ~ 1500
 > .arpg test events Arpgtest clear
 ? ok
