@@ -2,6 +2,10 @@
 #include "Monsters/Mechanics.h"
 #include "Monsters/Lob.h"
 #include "Monsters/Champions.h"
+#include "Core/DropTable.h"
+
+#include <algorithm>
+#include <cmath>
 
 #include "ArpgConfig.h"
 #include "Core/LootSubstitution.h"
@@ -647,45 +651,80 @@ namespace
                 auto d = g_defs.find(lv.id);
                 ownUnique = d != g_defs.end() ? d->second.uniqueId : 0;
             }
-            // m24b (owner 2026-12-10): DropCount rolls per share, so a Superunique is worth more than a Champion pack. At most one
-            // Unique per share (the pending Unique is one per player and kill): after it, the Unique share of the table goes to blue.
-            std::vector<Arpg::Core::DropPoint> noUnique = s.superuniqueDrops;
-            for (Arpg::Core::DropPoint& d : noUnique)
-            {
-                d.blue += d.unique;
-                d.unique = 0.0;
-            }
+            // m24b / m33 (owner 2026-12-10, 2026-12-13): DropCount item rolls per share on green / blue / purple, each one an
+            // item (a missing base falls back a quality); then one separate roll for a Unique (own, else a random one) and
+            // Salvaged Essences scaled by level.
+            std::vector<Arpg::Core::DropPoint> const forcedUnique = { Arpg::Core::DropPoint{ 1, 0.0, 0.0, 100.0, 0.0 } };
             auto share = [&](Player* p, bool intoCorpse)
             {
-                std::string firstQuality, items;
+                std::string firstQuality, items, qualities;
                 uint32 firstItem = 0, dropped = 0;
-                bool gotUnique = false;
+                auto give = [&](uint32 item, uint32 count)
+                {
+                    if (intoCorpse)
+                    {
+                        Arpg::Monsters::AddLootItem(killed->loot, item, count);
+                        killed->SetFlag(OBJECT_FIELD_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
+                    }
+                    else
+                        for (uint32 c = 0; c < count; ++c)
+                            Arpg::Loot::AddPersonalItem(p, killed, item);
+                };
                 for (uint32 i = 0; i < s.superuniqueDropCount; ++i)
                 {
                     std::string quality;
-                    uint32 item = Arpg::Monsters::DropTableItem(p, killed, gotUnique ? noUnique : s.superuniqueDrops, ownUnique, quality);
-                    gotUnique = gotUnique || quality == "unique";
+                    uint32 item = Arpg::Monsters::DropTableItem(p, killed, s.superuniqueDrops, ownUnique, quality);
+                    if (!item)   // "make sure we get 3 items": nothing at that quality and level -> a green
+                    {
+                        item = Arpg::Monsters::FloorItem(p, ITEM_QUALITY_UNCOMMON);
+                        quality = item ? "green" : "none";
+                    }
                     if (i == 0)
                     {
                         firstQuality = quality;
                         firstItem = item;
                     }
+                    qualities += (qualities.empty() ? "" : ",") + quality;
                     if (!item)
                         continue;
                     ++dropped;
                     items += (items.empty() ? "" : ",") + std::to_string(item);
-                    if (intoCorpse)
-                    {
-                        Arpg::Monsters::AddLootItem(killed->loot, item);
-                        killed->SetFlag(OBJECT_FIELD_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
-                    }
-                    else
-                        Arpg::Loot::AddPersonalItem(p, killed, item);
+                    give(item, 1);
                 }
+                // The Unique: its own roll (the pending Unique is one per player and kill).
+                uint32 uniqueBase = 0;
+                if (Arpg::Core::RollDropQuality(Arpg::Core::DropRatesAt(s.superuniqueUniques, int(p->GetLevel())), rand_norm()) ==
+                    Arpg::Core::DropQuality::Unique)
+                {
+                    std::string quality;
+                    uniqueBase = Arpg::Monsters::DropTableItem(p, killed, forcedUnique, ownUnique, quality);
+                    if (quality != "unique")   // no base for its slot: DropTableItem gave a blue instead - keep it as a bonus
+                        Rec(p, "superunique unique fallback quality=" + quality + " item=" + std::to_string(uniqueBase));
+                    if (uniqueBase)
+                        give(uniqueBase, 1);
+                }
+                // Essences.
+                int const lvl = std::clamp(int(p->GetLevel()), 1, 90);
+                uint32 const essences = uint32(std::lround(double(s.superuniqueEssences1) +
+                    (double(s.superuniqueEssences90) - double(s.superuniqueEssences1)) * double(lvl - 1) / 89.0));
+                if (essences)
+                    give(Arpg::Monsters::SalvagedEssenceItem, essences);
+                // One catalyst: Lesser / Greater / Grand by the level table (green / blue / unique columns).
+                uint32 catalyst = 0;
+                switch (Arpg::Core::RollDropQuality(Arpg::Core::DropRatesAt(s.superuniqueCatalysts, int(p->GetLevel())), rand_norm()))
+                {
+                    case Arpg::Core::DropQuality::Green: catalyst = 700001; break;    // Lesser Catalyst
+                    case Arpg::Core::DropQuality::Blue: catalyst = 700002; break;     // Greater Catalyst
+                    case Arpg::Core::DropQuality::Unique: catalyst = 700003; break;   // Grand Catalyst
+                    default: break;
+                }
+                if (catalyst)
+                    give(catalyst, 1);
                 Rec(p, "superunique " + std::string(intoCorpse ? "killed" : "share") + " id=" + std::to_string(lv.id) + " entry=" +
                     std::to_string(baseEntry) + " tag=" + killed->GetName() + (intoCorpse ? " orb_health=" + std::to_string(heal) : "") +
                     " drop=" + firstQuality + " item=" + std::to_string(firstItem) + " drops=" + std::to_string(dropped) + " items=" + items +
-                    " unique=" + (gotUnique ? "1" : "0"));
+                    " qualities=" + qualities + " unique=" + (uniqueBase ? "1" : "0") + " unique_item=" + std::to_string(uniqueBase) +
+                    " essences=" + std::to_string(essences) + " catalyst=" + std::to_string(catalyst));
             };
             share(killer, true);
             for (Player* m : Arpg::Loot::PersonalRecipients(killer, killed))

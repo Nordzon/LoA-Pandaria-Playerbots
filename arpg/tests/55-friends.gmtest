@@ -65,17 +65,17 @@
 ~ 2500
 > .arpg superunique spawn Arpgtest 1
 ? ok Arpgtest superunique id=1
-> .arpg config set Arpg.Superunique.DropTable 1:0/0/100
+> .arpg config set Arpg.Superunique.UniqueTable 1:0/0/100
 ? ok
 > .arpg test events Arpgtesttwo clear
 ? ok
 > .arpg superunique kill Arpgtest
 ? ok Arpgtest killed superunique
 > .arpg test events Arpgtesttwo
-? superunique share id=1 entry=99 .* drop=unique item=[1-9]\d*
+? superunique share id=1 entry=99 .* drops=3 .* unique=1 unique_item=[1-9]\d*
 ? personal loot from=\d+ items=[1-9]\d* mailed=0
 ? affix item=\d+ .*unique=
-> .arpg config set Arpg.Superunique.DropTable 1:90/9/1,50:80/15/5,90:70/20/10
+> .arpg config set Arpg.Superunique.UniqueTable 1:0/0/1,50:0/0/5,90:0/0/10
 ? ok
 > .arpg pity set Arpgtest unique superunique 0
 ? ok

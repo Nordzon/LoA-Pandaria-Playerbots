@@ -154,6 +154,11 @@ namespace Arpg::Monsters
             quality = "blue";   // no base for that Unique's slot: a blue instead
             return FloorItem(p, ITEM_QUALITY_RARE);
         }
+        if (q == Arpg::Core::DropQuality::Epic)   // m33: FloorItem falls back to a blue when the level has no purple base
+        {
+            quality = "purple";
+            return FloorItem(p, ITEM_QUALITY_EPIC);
+        }
         if (q == Arpg::Core::DropQuality::Blue)
         {
             quality = "blue";
@@ -200,11 +205,11 @@ namespace Arpg::Monsters
         return 0;
     }
 
-    void AddLootItem(::Loot& loot, uint32 itemId)
+    void AddLootItem(::Loot& loot, uint32 itemId, uint32 count)
     {
         LootItem li;
         li.itemid = itemId;
-        li.count = 1;
+        li.count = uint8(std::clamp<uint32>(count, 1, 255));
         li.is_world_drop = false;
         li.personal = false;
         loot.items.push_back(li);

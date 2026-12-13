@@ -28,7 +28,7 @@ namespace
         "Arpg.Dungeon.Enabled", "Arpg.Dungeon.SoloNonTankDamage", "Arpg.Dungeon.SoloTankDamageDealt",
         "Arpg.Dungeon.SoloHealerDamageDealt", "Arpg.Dungeon.RaidTierStep",
         "Arpg.Paragon.Enabled", "Arpg.Paragon.XpBase", "Arpg.Paragon.XpGrowth", "Arpg.Paragon.QuestXpPct",
-        "Arpg.Paragon.WorldTierPct", "Arpg.Paragon.WorldTierCapPct", "Arpg.Paragon.WorldTierMode", "Arpg.Superunique.DropTable", "Arpg.Party.PersonalLoot", "Arpg.Party.PersonalLootRange", "Arpg.Paragon.StatPctPerPoint", "Arpg.Paragon.RatingPerPoint", "Arpg.Paragon.ArmorPctPerPoint",
+        "Arpg.Paragon.WorldTierPct", "Arpg.Paragon.WorldTierCapPct", "Arpg.Paragon.WorldTierMode", "Arpg.Superunique.DropTable", "Arpg.Superunique.UniqueTable", "Arpg.Superunique.EssencesAtLevel1", "Arpg.Superunique.EssencesAtLevel90", "Arpg.Superunique.CatalystTable", "Arpg.Party.PersonalLoot", "Arpg.Party.PersonalLootRange", "Arpg.Paragon.StatPctPerPoint", "Arpg.Paragon.RatingPerPoint", "Arpg.Paragon.ArmorPctPerPoint",
         "Arpg.Paragon.MoveSpeedPerPoint", "Arpg.Paragon.MoveSpeedCap", "Arpg.Paragon.FindPerPoint", "Arpg.Paragon.MagicFindCap",
         "Arpg.Superunique.Enabled", "Arpg.Superunique.PerZone", "Arpg.Superunique.RespawnDelay", 
         "Arpg.Champion.DropTable", "Arpg.Superunique.Scale", "Arpg.Champion.EntryOffset", "Arpg.Superunique.EntryOffset",
@@ -167,9 +167,17 @@ namespace Arpg
         s.superuniqueRespawnDelaySec = uint32_t(std::max(0, file.GetInt("Arpg.Superunique.RespawnDelay", 300)));
         s.superuniqueDropCount = uint32_t(std::clamp(file.GetInt("Arpg.Superunique.DropCount", 3), 1, 10));
         {
-            std::vector<Arpg::Core::DropPoint> t = Arpg::Core::ParseDropTable(file.GetString("Arpg.Superunique.DropTable", "1:90/9/1, 50:80/15/5, 90:70/20/10"));
+            std::vector<Arpg::Core::DropPoint> t = Arpg::Core::ParseDropTable(file.GetString("Arpg.Superunique.DropTable", "1:90/9/0/1, 50:82/15/0/3, 90:75/20/0/5"));
             if (!t.empty())
                 s.superuniqueDrops = t;
+            t = Arpg::Core::ParseDropTable(file.GetString("Arpg.Superunique.UniqueTable", "1:0/0/1, 50:0/0/5, 90:0/0/10"));
+            if (!t.empty())
+                s.superuniqueUniques = t;
+            t = Arpg::Core::ParseDropTable(file.GetString("Arpg.Superunique.CatalystTable", "1:100/0/0, 30:60/40/0, 60:20/50/30, 90:0/40/60"));
+            if (!t.empty())
+                s.superuniqueCatalysts = t;
+            s.superuniqueEssences1 = uint32_t(std::clamp(file.GetInt("Arpg.Superunique.EssencesAtLevel1", 1), 0, 100));
+            s.superuniqueEssences90 = uint32_t(std::clamp(file.GetInt("Arpg.Superunique.EssencesAtLevel90", 3), 0, 100));
             t = Arpg::Core::ParseDropTable(file.GetString("Arpg.Champion.DropTable", "1:95/5/0, 50:90/9/1, 90:80/15/5"));
             if (!t.empty())
                 s.championDrops = t;

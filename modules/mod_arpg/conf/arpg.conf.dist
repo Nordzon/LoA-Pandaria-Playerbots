@@ -308,12 +308,21 @@ Arpg.Potion.DropMult = 1
 Arpg.Superunique.Enabled = 1
 Arpg.Superunique.PerZone = 3
 Arpg.Superunique.RespawnDelay = 300
-#    DropTable: the one item a kill gives each player, "level:green/blue/unique" in percent, linear between the levels
-#    (fractional rates; outside them the nearest point). Unique = this Superunique's own Unique. No bad-luck counter.
-Arpg.Superunique.DropTable = "1:95/4/1, 50:80/15/5, 90:70/20/10"
-#    DropCount: equipment rolls per player share on the table above (m24b, owner 2026-12-10: "3 equipment drops"; 1-10).
-#    At most one of them is her own Unique; another Unique roll becomes a blue.
+#    DropTable: each item roll of a player's share, "level:green/blue/unique/purple" in percent, linear between the levels
+#    (fractional rates; outside them the nearest point). m33 (owner 2026-12-13): purple 1% at 1 to 5% at 90, blue as before,
+#    Unique 0 here (its own roll below). Every roll gives an item: no purple base -> a blue, no blue -> a green. No bad-luck counter.
+Arpg.Superunique.DropTable = "1:90/9/0/1, 50:82/15/0/3, 90:75/20/0/5"
+#    DropCount: item rolls per player share on the table above (m24b, owner 2026-12-10: "3 equipment drops"; 1-10).
 Arpg.Superunique.DropCount = 3
+#    UniqueTable: one extra roll per share for this Superunique's own Unique (else a random one), third column in percent.
+Arpg.Superunique.UniqueTable = "1:0/0/1, 50:0/0/5, 90:0/0/10"
+#    Salvaged Essences per share: EssencesAtLevel1 at level 1 to EssencesAtLevel90 at 90, linear (rounded).
+Arpg.Superunique.EssencesAtLevel1 = 1
+Arpg.Superunique.EssencesAtLevel90 = 3
+#    CatalystTable: one catalyst per share, its tier by level, "level:lesser/greater/grand" in percent, linear between the
+#    levels (owner 2026-12-13: "a scaling drop rate % spread between Lesser and Greater and etc."). Below 100% in total = a
+#    chance of none.
+Arpg.Superunique.CatalystTable = "1:100/0/0, 30:60/40/0, 60:20/50/30, 90:0/40/60"
 
 # --- Superunique ground mechanics (change m13-superunique-mechanics) ------------------------------
 #    Two per Superunique (one interruptible, one not; shapes in arpg_mechanic_shape), a CastMs cast bar on the Superunique

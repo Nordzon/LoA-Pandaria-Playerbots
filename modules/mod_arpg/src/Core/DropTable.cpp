@@ -19,8 +19,18 @@ namespace Arpg::Core
             DropPoint p{};
             char colon = 0, s1 = 0, s2 = 0;
             std::stringstream is(item);
-            if (!(is >> p.level >> colon >> p.green >> s1 >> p.blue >> s2 >> p.unique) || colon != ':' || s1 != '/' || s2 != '/' ||
-                p.green < 0 || p.blue < 0 || p.unique < 0 || p.green + p.blue + p.unique > 100.0001)
+            if (!(is >> p.level >> colon >> p.green >> s1 >> p.blue >> s2 >> p.unique) || colon != ':' || s1 != '/' || s2 != '/')
+                return {};
+            char s3 = 0;
+            if (is >> s3)   // optional 4th column: epic
+            {
+                if (s3 != '/' || !(is >> p.epic))
+                    return {};
+                char rest = 0;
+                if (is >> rest)
+                    return {};
+            }
+            if (p.green < 0 || p.blue < 0 || p.unique < 0 || p.epic < 0 || p.green + p.blue + p.unique + p.epic > 100.0001)
                 return {};
             out.push_back(p);
         }
@@ -31,11 +41,11 @@ namespace Arpg::Core
     DropPoint DropRatesAt(std::vector<DropPoint> const& t, int level)
     {
         if (t.empty())
-            return DropPoint{ level, 0, 0, 0 };
+            return DropPoint{ level, 0, 0, 0, 0 };
         if (level <= t.front().level)
-            return DropPoint{ level, t.front().green, t.front().blue, t.front().unique };
+            return DropPoint{ level, t.front().green, t.front().blue, t.front().unique, t.front().epic };
         if (level >= t.back().level)
-            return DropPoint{ level, t.back().green, t.back().blue, t.back().unique };
+            return DropPoint{ level, t.back().green, t.back().blue, t.back().unique, t.back().epic };
         for (size_t i = 1; i < t.size(); ++i)
             if (level <= t[i].level)
             {
@@ -43,9 +53,9 @@ namespace Arpg::Core
                 DropPoint const& b = t[i];
                 double const f = b.level == a.level ? 1.0 : double(level - a.level) / double(b.level - a.level);
                 return DropPoint{ level, a.green + (b.green - a.green) * f, a.blue + (b.blue - a.blue) * f,
-                                  a.unique + (b.unique - a.unique) * f };
+                                  a.unique + (b.unique - a.unique) * f, a.epic + (b.epic - a.epic) * f };
             }
-        return DropPoint{ level, t.back().green, t.back().blue, t.back().unique };
+        return DropPoint{ level, t.back().green, t.back().blue, t.back().unique, t.back().epic };
     }
 
     DropQuality RollDropQuality(DropPoint const& r, double u)
@@ -53,9 +63,11 @@ namespace Arpg::Core
         double const x = u * 100.0;
         if (x < r.unique)
             return DropQuality::Unique;
-        if (x < r.unique + r.blue)
+        if (x < r.unique + r.epic)
+            return DropQuality::Epic;
+        if (x < r.unique + r.epic + r.blue)
             return DropQuality::Blue;
-        if (x < r.unique + r.blue + r.green)
+        if (x < r.unique + r.epic + r.blue + r.green)
             return DropQuality::Green;
         return DropQuality::None;
     }

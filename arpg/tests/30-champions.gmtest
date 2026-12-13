@@ -12,6 +12,10 @@
 ~ 5000
 > .arpg superunique kill Arpgtest
 ? (ok .*killed superunique|no live superunique)
+# The loot companion stays home: it would loot the Champion corpse during the preview check below (2026-12-13 flake,
+# more Superunique corpse loot since m33 changed its timing). 34-loot-pet turns it on again.
+> .arpg lootpet off Arpgtest
+? ok lootpet off
 > .arpg superunique kill Arpgtest
 ? (ok .*killed superunique|no live superunique)
 > .arpg test clearbags Arpgtest

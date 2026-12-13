@@ -52,7 +52,8 @@ namespace Arpg::Monsters
     // extra item added to a corpse's loot (before the loot window opens).
     uint32 ArmorSubclassFor(Player* p);
     uint32 FloorItem(Player* p, uint32 quality);
-    void AddLootItem(::Loot& loot, uint32 itemId);
+    void AddLootItem(::Loot& loot, uint32 itemId, uint32 count = 1);
+    uint32 const SalvagedEssenceItem = 700010;   // Salvaged Essence (salvage currency; m33: Superunique kills give some)
     // m12-drop-tables: the one item a Champion / Superunique kill gives this player, drawn from the level table (green or
     // blue floor item, or a Unique base: uniqueId, 0 = a random Unique, set pending for the pickup). quality = "green",
     // "blue", "unique" or "none". 0 = nothing.

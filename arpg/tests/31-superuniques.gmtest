@@ -50,20 +50,21 @@
 ? superunique ability spell=\d+ kind=[012] casting=[01] target=me
 ? superunique hit spell=\d+ dmg=[1-9]
 
-# Kill with a Unique-only drop table (m12-drop-tables): 40% orb (from 50% health), her Unique base in the loot.
+# Kill with the Unique roll forced (m33: the Unique is its own roll on Arpg.Superunique.UniqueTable): 40% orb (from 50%
+# health), 3 item rolls on green / blue / purple, her Unique base and the essences in the loot.
 # Her hits may have killed the character during the 6 s above (a dead character gets no orb): bring it back first.
 > .revive Arpgtest
 # No bad-luck counter any more (owner 2026-11-30): the table alone decides.
-> .arpg config set Arpg.Superunique.DropTable 1:0/0/100
+> .arpg config set Arpg.Superunique.UniqueTable 1:0/0/100
 ? ok
 > .arpg test events Arpgtest clear
 ? ok
 > .arpg superunique kill Arpgtest
-? ok Arpgtest killed superunique entry=99 health_pct=([89]\d|100) loot_items=([2-9]|\d\d)
+? ok Arpgtest killed superunique entry=99 health_pct=([89]\d|100) loot_items=([5-9]|\d\d)
 > .arpg test events Arpgtest
-? superunique killed id=1 entry=99 tag=Unique Morgaine the Sly orb_health=[1-9]\d* drop=unique item=[1-9]\d*
-# m24b: three equipment rolls per share (Arpg.Superunique.DropCount 3), one Unique at most - the other two become blues.
-? superunique killed id=1 .* drops=3 items=\d+,\d+,\d+ unique=1
+? superunique killed id=1 entry=99 tag=Unique Morgaine the Sly orb_health=[1-9]\d* drop=(green|blue|purple) item=[1-9]\d*
+# m24b / m33: three item rolls per share (Arpg.Superunique.DropCount 3), each an item; the Unique on top; essences (level 22: 1).
+? superunique killed id=1 .* drops=3 items=\d+,\d+,\d+ qualities=(green|blue|purple),(green|blue|purple),(green|blue|purple) unique=1 unique_item=[1-9]\d* essences=1 catalyst=70000[12]\b
 ! misses=
 # The Unique is decided at the kill: the loot window already shows "<base> - <Unique name>" (suffix 31000 + unique id).
 # Her own Unique (arpg_superunique_unique): Twin Fangs of Venomspite (3).
@@ -80,7 +81,7 @@
 > .arpg superunique info Arpgtest
 ? alive=[1-3] (?!.*\[id=1 entry=99)\[id=[2-5] entry=
 
-> .arpg config set Arpg.Superunique.DropTable 1:90/9/1,50:80/15/5,90:70/20/10
+> .arpg config set Arpg.Superunique.UniqueTable 1:0/0/1,50:0/0/5,90:0/0/10
 ? ok
 > .arpg config set Arpg.Superunique.RespawnDelay 300
 ? ok

@@ -216,7 +216,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   **Targeting (owner 2026-11-22):** abilities and caster affixes go at whoever holds the monster's aggro: the player, a bot tank
   in the player's party, a pet. The full kit is used on the tank-at-the-time, damage always as a % of *that* target's max
   health. They only act while a real player is near (~100 yd).
-  Loot: three items from the Superunique drop table (`Arpg.Superunique.DropCount` 3, owner 2026-12-10, change `m24b`; below; the Unique is its own, at most one per kill).
+  Loot: three items from the Superunique drop table (`Arpg.Superunique.DropCount` 3, owner 2026-12-10, change `m24b`), plus a separate Unique roll, essences and a catalyst (m33, below).
 - **Ground mechanics (change `m13-superunique-mechanics`, owner 2026-11-30):** two per Superunique (one interruptible, one
   not; which goes off is random), shapes drawn only with circles of Earthquake art (circle, cone mob->player, square,
   triangle, nova with a centre circle, checkers, X, spiral, lane, half-moon, meteors); cast + countdown 5.0 s at level 10,
@@ -229,6 +229,10 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   Superunique 90/9/1 at 1, 80/15/5 at 50, 70/20/10 at 90; Champion 95/5/0, 90/9/1, 80/15/5. A Unique comes on a base of its
   slot (Champion: a random Unique). **No bad-luck counter** (boss ladders and crafting pity stay). `Arpg.Champion.DropTable`,
   `Arpg.Superunique.DropTable` ("1:90/9/1, 50:80/15/5, 90:70/20/10").
+  **Superuniques since m33 (owner 2026-12-13):** each share = 3 guaranteed items on green / blue / purple (90/9/1 at 1,
+  82/15/3 at 50, 75/20/5 at 90; a missing base falls back a quality), a separate Unique roll (1% / 5% / 10%,
+  `Arpg.Superunique.UniqueTable`), 1-3 Salvaged Essences (`EssencesAtLevel1/90`) and one catalyst whose tier moves up with
+  level (lesser/greater/grand 100/0/0 at 1, 60/40/0 at 30, 20/50/30 at 60, 0/40/60 at 90; `Arpg.Superunique.CatalystTable`).
 
 ### 4.3c Shrines and Treasure Goblins (owner 2026-11-28, changes m9-shrines, m9-goblins)
 - **Shrines:** a real player's kill raises a shrine at the corpse with `Arpg.Shrine.KillChance` (1%), at most every

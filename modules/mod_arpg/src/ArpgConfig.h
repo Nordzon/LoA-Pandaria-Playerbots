@@ -61,7 +61,13 @@ namespace Arpg
         uint32_t superuniqueRespawnDelaySec = 300; // Arpg.Superunique.RespawnDelay
         uint32_t superuniqueDropCount = 3;        // Arpg.Superunique.DropCount (m24b: equipment rolls per share)
         // Arpg.Superunique.DropTable (m12-drop-tables, no bad-luck counter)
-        std::vector<Arpg::Core::DropPoint> superuniqueDrops = Arpg::Core::ParseDropTable("1:95/4/1, 50:80/15/5, 90:70/20/10");
+        // m33 (owner 2026-12-13): item rolls green / blue / - / purple; the Unique is its own roll; essences per share.
+        std::vector<Arpg::Core::DropPoint> superuniqueDrops = Arpg::Core::ParseDropTable("1:90/9/0/1, 50:82/15/0/3, 90:75/20/0/5");
+        std::vector<Arpg::Core::DropPoint> superuniqueUniques = Arpg::Core::ParseDropTable("1:0/0/1, 50:0/0/5, 90:0/0/10");
+        uint32_t superuniqueEssences1 = 1;        // Arpg.Superunique.EssencesAtLevel1
+        uint32_t superuniqueEssences90 = 3;       // Arpg.Superunique.EssencesAtLevel90 (linear in between)
+        // Arpg.Superunique.CatalystTable: one catalyst per share, "level:lesser/greater/grand" % (owner 2026-12-13).
+        std::vector<Arpg::Core::DropPoint> superuniqueCatalysts = Arpg::Core::ParseDropTable("1:100/0/0, 30:60/40/0, 60:20/50/30, 90:0/40/60");
         float superuniqueScale = 1.4f;             // Arpg.Superunique.Scale
         float superuniquePatrolRadius = 15.0f;     // Arpg.Superunique.PatrolRadius (yards around its point; 0 = stand)
         bool superuniqueAnnounce = true;           // Arpg.Superunique.Announce (zone message on spawn)

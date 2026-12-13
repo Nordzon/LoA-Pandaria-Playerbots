@@ -228,6 +228,9 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-13 12:21 m33 green: full run + reruns (94/55/51 pass; 30 lootpreview raced the loot companion -> lootpet off in 30); 55 forced the old 3-column Superunique table (left a 2nd Unique roll) -> UniqueTable. Commit. Next: owner check m33, then archive.
+- 2026-12-13 11:48 world crash 11:27 (Phoenix affix: g_lock taken twice in OnDamage -> std::system_error; pre-existing) fixed; m33 catalyst per share (lesser/greater/grand by level, 188 unit); full run relaunched.
+- 2026-12-13 11:10 m33-superunique-drops (owner): 3 item rolls green/blue/purple (purple 1->5%), Unique its own roll (1/5/10%), essences 1->3 per share; tasks 1-4 done, compiled (187 unit); new 94 (level 45 Unique, Badlands spot) + 31 updated; full run started.
 - 2026-12-13 01:06 run ALL OK except 78-lob flake (passes alone): blank shop at player level + highest wearable bracket + Workbench level=bracket committed.
 - 2026-12-13 00:42 run: 71-workbench broke (Workbench asked for bracket+9, now the next bracket under the new pick) -> level = bracket; 78-lob flake again. Rerun started.
 - 2026-12-13 00:25 run: 36 failed on req=31 (bracket pick = highest bracket not above the level: a 45 got the 31-40 items) -> highest wearable bracket (SPEC updated); 78-lob full-run flake again (Superunique not in combat). Rebuild + run next.
