@@ -214,7 +214,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | Item | Value |
 | --- | --- |
 | Repo | `D:\WoWMoPProject\LoA-Pandaria-Playerbots` |
-| MySQL | 8.0.45, Server only, service `MySQL80`, port **3307**, StartType Manual |
+| MySQL | 8.0.45, Server only, service `MySQL80`, port **3307**, StartType Manual; data folder **`D:\WoWMoPProject\ServerData\mysql-data`** (moved from C:\ProgramData 2026-12-14, `arpg/scripts/move-mysql-data.ps1`), binary logs OFF (`skip-log-bin` in `C:\ProgramData\MySQL\MySQL Server 8.0\my.ini`; old my.ini in `ServerData\pipeline\my.ini.pre-move`) |
 | OpenSSL for the build | `C:/Program Files/OpenSSL-Win64-3.0` (3.0.22 full; libs in `lib/VC/x64/MD`); 4.0.0 in `OpenSSL-Win64` for other work — don't use. System32 has OpenSSL 3.5.2 DLLs (other app) → copy 3.0 DLLs next to server exes |
 | Boost | 1.87.0 at `C:/local/boost_1_87_0` (= upstream CI; static libs; `BOOST_ROOT` only in `.vscode/settings.json`). 1.84 at `C:/local/boost_1_84_0` unused |
 | Python | 3.14.10 via Python install manager (`py`) |
@@ -229,6 +229,8 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-14 10:45 health check after the MySQL move: full run 64/66 (84 spider hurt found no full-health spider, 94 looted=0), both pass alone. Uncommitted: npcnear hurt takes the nearest attackable spider above the target % (compiled, live at next restart).
+- 2026-12-14 09:56 C: was full (0 MB): MySQL binlogs were 32 GB (30-day expiry). Moved the data folder to D:\WoWMoPProject\ServerData\mysql-data (1.8 GB) with binlogs off (move-mysql-data.ps1, elevated; 2 failed tries rolled back: my.ini backup on full C:, $ini/$Ini name clash); row counts equal; C: free 37.7 GB.
 - 2026-12-14 09:21 pass 31 follow-up: Glassweb Spiders hit during Spider Rider stayed unkillable at 10% after an evade (phase dropped, floor kept) -> reset clears the floor; npcnear evade; 74 + 84 ALL OK. Margol horn: not a bug (bags full, quest item left on corpse) - gave Mordo 10005.
 - 2026-12-14 07:55 quest pass 31: Lunk's Spider Rider (27959) - spiders no longer immune without the quest; with it they give up at 50% and credit (Lunk is a private summon the spider cannot find, so the script keys on the player). 74 + 84 ALL OK. Seen in test: Arpgtest got 2 Lunk followers (owner check).
 - 2026-12-14 00:08 restart: pass 30 (Rhea credit) live; questchain reward clears the log slot (duplicate quest entry fix); 74 + 84 ALL OK.
