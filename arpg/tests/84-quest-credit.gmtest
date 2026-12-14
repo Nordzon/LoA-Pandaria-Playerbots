@@ -34,6 +34,20 @@
 ? hurt spawn=\d+ hp_pct=40
 > .arpg test questcredit Arpgtest 27959 info
 *8 ok questcredit info status=3 obj253507=2/7
+~ 4000
+# a spider hit by the quest holder but leashed before 50% (evade drops phase 1) must be killable again (owner 2026-12-14)
+> .arpg test pack Arpgtest 5856 1
+? ok Arpgtest pack entry=5856 spawned=1
+> .arpg test npcnear Arpgtest 5856 15 hurt 70
+? hurt spawn=\d+ hp_pct=70
+> .arpg test npcnear Arpgtest 5856 15 evade
+? evaded [1-9]
+~ 1500
+# quest gone (as when it is finished): no new floor from the hit, the old one went with the reset
+> .arpg test questcredit Arpgtest 27959 drop
+? ok questcredit drop quest=27959 status=0
+> .arpg test npcnear Arpgtest 5856 15 killall
+? ok npcnear entry=5856 found=\d+ alive=0
 > .arpg test questcredit Arpgtest 27959 drop
 ? ok questcredit drop quest=27959 status=0
 

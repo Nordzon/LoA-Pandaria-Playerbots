@@ -2942,21 +2942,23 @@ public:
         return true;
     }
 
-    // .arpg test npcnear <char> <entry> [range] [hurt <pct>|killall]   live state of the creatures of one entry around a
+    // .arpg test npcnear <char> <entry> [range] [hurt <pct>|killall|evade]   live state of the creatures of one entry around a
     // character (quest pass 31, Lunk's spiders): alive, health %, faction, immune flags, in combat, rider, owner. "hurt <pct>":
     // the character first damages the nearest living one at FULL health down to pct % (a real hit: health events of its SmartAI
-    // run). "killall": the character kills every living one in range (death events run, e.g. kill credit).
+    // run). "killall": the character hits every living one in range for its full health (death events run, e.g. kill credit;
+    // a SmartAI health floor still holds). "evade": every living one in combat drops the fight (EnterEvadeMode, as a leash).
     static bool HandleTestNpcNear(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
         if (t.size() < 2 || !IsNameLike(t[0]))
-            return Fail(handler, "usage: .arpg test npcnear <char> <entry> [range] [hurt <pct>|killall]");
+            return Fail(handler, "usage: .arpg test npcnear <char> <entry> [range] [hurt <pct>|killall|evade]");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
         uint32 entry = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
-        float range = t.size() >= 3 && t[2] != "hurt" && t[2] != "killall" ? float(std::atof(t[2].c_str())) : 60.0f;
+        float range = t.size() >= 3 && t[2] != "hurt" && t[2] != "killall" && t[2] != "evade" ? float(std::atof(t[2].c_str())) : 60.0f;
         bool const killAll = t.back() == "killall";
+        bool const evade = t.back() == "evade";
         int hurtPct = -1;
         for (size_t i = 2; i + 1 < t.size(); ++i)
             if (t[i] == "hurt")
@@ -2981,6 +2983,17 @@ public:
             if (target->GetHealth() > want)
                 p->DealDamage(target, uint32(target->GetHealth() - want));
             handler->PSendSysMessage("hurt spawn=%u hp_pct=%.0f", target->GetDBTableGUIDLow(), target->GetHealthPct());
+        }
+        if (evade)
+        {
+            uint32 n = 0;
+            for (Creature* c : list)
+                if (c->IsAlive() && c->IsInCombat() && c->AI())
+                {
+                    c->AI()->EnterEvadeMode();
+                    ++n;
+                }
+            handler->PSendSysMessage("evaded %u", n);
         }
         if (killAll)
         {
