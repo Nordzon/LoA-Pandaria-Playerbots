@@ -1,3 +1,42 @@
+# quest pass 31: Lunk's Adventure: Spider Rider (27959). Without the quest a Glassweb Spider at
+# 40% keeps fighting (faction 2111, not immune) and dies normally. With it, Lunk (spell_area 88166) follows; a spider hit
+# by the quest holder and brought to 40% turns friendly + immune, credits "Spiders ridden" and despawns.
+> .arpg test setup Arpgtest 48 searing-spiders
+? ok .*\(online\)
+> .arpg test questcredit Arpgtest 27959 drop
+? ok questcredit drop quest=27959
+> .arpg test pack Arpgtest 5856 1
+? ok Arpgtest pack entry=5856 spawned=1
+> .arpg test npcnear Arpgtest 5856 15 hurt 40
+? hurt spawn=\d+ hp_pct=40
+~ 2500
+> .arpg test npcnear Arpgtest 5856 15
+? npc spawn=\d+ dist=\S+ alive=1 hp_pct=\d+ faction=2111 immune=0
+> .arpg test npcnear Arpgtest 5856 15 killall
+? ok npcnear entry=5856 found=\d+ alive=0
+> .arpg test questcredit Arpgtest 27959 talk1
+? ok questcredit talk on=1 status=3
+> .arpg test npcnear Arpgtest 47281 40
+*10 ok npcnear entry=47281 found=[1-9] alive=[1-9]
+> .arpg test pack Arpgtest 5856 1
+? ok Arpgtest pack entry=5856 spawned=1
+> .arpg test npcnear Arpgtest 5856 15 hurt 40
+? hurt spawn=\d+ hp_pct=40
+> .arpg test npcnear Arpgtest 5856 15
+*5 npc spawn=\d+ dist=\S+ alive=1 hp_pct=\d+ faction=35 immune=1
+> .arpg test questcredit Arpgtest 27959 info
+*8 ok questcredit info status=3 obj253507=1/7
+# let the friendly spider despawn before the next one
+~ 4000
+> .arpg test pack Arpgtest 5856 1
+? ok Arpgtest pack entry=5856 spawned=1
+> .arpg test npcnear Arpgtest 5856 15 hurt 40
+? hurt spawn=\d+ hp_pct=40
+> .arpg test questcredit Arpgtest 27959 info
+*8 ok questcredit info status=3 obj253507=2/7
+> .arpg test questcredit Arpgtest 27959 drop
+? ok questcredit drop quest=27959 status=0
+
 # Quest credit from dummy quest spells (change q4-pandaria-quests). A quest item / clickable object casts a dummy spell on its
 # proper target; spell_arpg_quest_credit (bound in spell_script_names, table arpg_quest_spell_credit) turns the cast into the
 # objective's kill credit. Status: 1 complete, 3 incomplete. 31004 needs 1 credit, 32305 needs 7.

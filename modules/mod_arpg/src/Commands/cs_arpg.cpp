@@ -16,6 +16,7 @@
 #include "Character/Gathering.h"
 #include "Loot/LootPet.h"
 #include "Opcodes.h"
+#include "Vehicle.h"
 #include "ArpgConfig.h"
 #include "ArpgHooks.h"
 #include "Scaling/WorldScaling.h"
@@ -255,6 +256,7 @@ public:
             { "unlearnskill", &HandleTestUnlearnSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "abandon", &HandleTestAbandon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "gonear",  &HandleTestGoNear,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "npcnear", &HandleTestNpcNear, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "taxi",    &HandleTestTaxi,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "sheet",   &HandleTestSheet,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "turnin",  &HandleTestTurnIn,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -2748,7 +2750,7 @@ public:
     {
         std::vector<std::string> t = Tokens(args);
         if (t.size() != 3 || !IsNameLike(t[0]))
-            return Fail(handler, "usage: .arpg test questcredit <char> <questId> <spellId>|area<areaId>|kill<entry>|talk<entry>|pass|drop");
+            return Fail(handler, "usage: .arpg test questcredit <char> <questId> <spellId>|area<areaId>|kill<entry>|talk<entry>|pass|drop|info");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
@@ -2767,6 +2769,15 @@ public:
             p->RemoveActiveQuest(quest->GetQuestId(), false);
             p->RemoveRewardedQuest(quest->GetQuestId());
             handler->PSendSysMessage("ok questcredit drop quest=%u status=%u", quest->GetQuestId(), uint32(p->GetQuestStatus(quest->GetQuestId())));
+            return true;
+        }
+        if (t[2] == "info")
+        {
+            // Read-only: quest status and every objective's counter ("Spiders ridden 3/7").
+            std::string objs;
+            for (QuestObjective const& o : quest->GetObjectives())
+                objs += " obj" + std::to_string(o.ID) + "=" + std::to_string(p->GetQuestObjectiveCounter(o.ID)) + "/" + std::to_string(o.Amount);
+            handler->PSendSysMessage("ok questcredit info status=%u%s", uint32(p->GetQuestStatus(quest->GetQuestId())), objs.c_str());
             return true;
         }
         if (t[2] == "pass")
@@ -2928,6 +2939,71 @@ public:
                 respawnIn, go->GetRespawnDelay(), vis ? 1 : 0);
         }
         handler->PSendSysMessage("ok gonear entry=%u found=%u spawned=%u seen=%u", entry, uint32(list.size()), spawned, seen);
+        return true;
+    }
+
+    // .arpg test npcnear <char> <entry> [range] [hurt <pct>|killall]   live state of the creatures of one entry around a
+    // character (quest pass 31, Lunk's spiders): alive, health %, faction, immune flags, in combat, rider, owner. "hurt <pct>":
+    // the character first damages the nearest living one at FULL health down to pct % (a real hit: health events of its SmartAI
+    // run). "killall": the character kills every living one in range (death events run, e.g. kill credit).
+    static bool HandleTestNpcNear(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() < 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test npcnear <char> <entry> [range] [hurt <pct>|killall]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        uint32 entry = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
+        float range = t.size() >= 3 && t[2] != "hurt" && t[2] != "killall" ? float(std::atof(t[2].c_str())) : 60.0f;
+        bool const killAll = t.back() == "killall";
+        int hurtPct = -1;
+        for (size_t i = 2; i + 1 < t.size(); ++i)
+            if (t[i] == "hurt")
+                hurtPct = std::atoi(t[i + 1].c_str());
+        std::list<Creature*> list;
+        p->GetCreatureListWithEntryInGrid(list, entry, range);
+        list.sort([p](Creature* a, Creature* b) { return p->GetDistance(a) < p->GetDistance(b); });
+        if (hurtPct >= 0)
+        {
+            Creature* target = nullptr;
+            for (Creature* c : list)
+                if (c->IsAlive() && c->IsFullHealth())
+                {
+                    target = c;
+                    break;
+                }
+            if (!target)
+                return Fail(handler, "no living creature of that entry at full health in range");
+            uint64 want = target->CountPctFromMaxHealth(std::max(1, hurtPct));
+            if (!target->IsInCombat() && target->AI())
+                target->AI()->AttackStart(p);
+            if (target->GetHealth() > want)
+                p->DealDamage(target, uint32(target->GetHealth() - want));
+            handler->PSendSysMessage("hurt spawn=%u hp_pct=%.0f", target->GetDBTableGUIDLow(), target->GetHealthPct());
+        }
+        if (killAll)
+        {
+            uint32 killed = 0;
+            for (Creature* c : list)
+                if (c->IsAlive())
+                {
+                    p->DealDamage(c, uint32(c->GetHealth()));
+                    ++killed;
+                }
+            handler->PSendSysMessage("killed %u", killed);
+        }
+        uint32 alive = 0;
+        for (Creature* c : list)
+        {
+            alive += c->IsAlive() ? 1 : 0;
+            Unit* rider = c->GetVehicleKit() ? c->GetVehicleKit()->GetPassenger(0) : nullptr;
+            handler->PSendSysMessage("npc spawn=%u dist=%.1f alive=%d hp_pct=%.0f faction=%u immune=%d combat=%d rider=%u owner=%s",
+                c->GetDBTableGUIDLow(), p->GetDistance(c), c->IsAlive() ? 1 : 0, c->GetHealthPct(), c->GetFaction(),
+                c->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC) ? 1 : 0, c->IsInCombat() ? 1 : 0, rider ? rider->GetEntry() : 0,
+                c->GetOwnerGUID() == p->GetGUID() ? "me" : (c->GetOwnerGUID() ? "other" : "none"));
+        }
+        handler->PSendSysMessage("ok npcnear entry=%u found=%u alive=%u", entry, uint32(list.size()), alive);
         return true;
     }
 

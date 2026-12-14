@@ -229,6 +229,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-14 07:55 quest pass 31: Lunk's Spider Rider (27959) - spiders no longer immune without the quest; with it they give up at 50% and credit (Lunk is a private summon the spider cannot find, so the script keys on the player). 74 + 84 ALL OK. Seen in test: Arpgtest got 2 Lunk followers (owner check).
 - 2026-12-14 00:08 restart: pass 30 (Rhea credit) live; questchain reward clears the log slot (duplicate quest entry fix); 74 + 84 ALL OK.
 - 2026-12-13 23:28 open-world respawn floor 180 s (owner: Badlands too dense, 698 spawns there at 20 s): RespawnDelay hook + Arpg.Respawn.MinSeconds; B (density cap) and C (TCPP spawn counts) parked for later.
 - 2026-12-13 22:34 run green: 78-lob passes (fight tool = nearest Superunique), 54-bots pinned its level spread (random -2..+1 gave 29/59); pass 29 committed (1bc8f000).
