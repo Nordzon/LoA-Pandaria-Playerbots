@@ -353,6 +353,10 @@ namespace Arpg
         float siphonArtRadius = 10.0f;      // ArtRadius (yd the art covers at scale 1)
         uint32_t siphonArtMs = 1000;        // ArtMs
         uint32_t siphonRay = 910182;        // Ray (missile thrown from each enemy hit to the warlock; 0 = none)
+        // m20c-warlock-tank-dps (owner 2026-12-15): single-target damage for the Dark Apotheosis tank.
+        uint32_t warlockSlashRechargeMs = 3000; // Arpg.Warlock.SlashRechargeMs (Demonic Slash charge refill; 0 = stock 4500)
+        int warlockMoltenCoreCastPct = 100;     // Arpg.Warlock.MoltenCoreCastPct (Soul Fire cast time cut; 100 = instant, 0 = stock 50)
+        bool warlockMoltenCoreNormalCrit = true; // Arpg.Warlock.MoltenCoreNormalCrit (an instant Molten Core Soul Fire rolls crit normally)
         bool lobOn = true;                  // Arpg.Lob.Enabled
         uint32_t lobEveryMinMs = 5000;      // Arpg.Lob.EveryMinMs / EveryMaxMs: own timer, the first one too
         uint32_t lobEveryMaxMs = 10000;
@@ -694,6 +698,9 @@ namespace Arpg
             siphonArtRadius = std::clamp(f.GetFloat("Arpg.Warlock.SiphonArtRadius", 10.0f), 0.5f, 40.0f);
             siphonArtMs = uint32_t(std::clamp(f.GetInt("Arpg.Warlock.SiphonArtMs", 1000), 100, 10000));
             siphonRay = uint32_t(std::max(0, f.GetInt("Arpg.Warlock.SiphonRay", 910182)));
+            warlockSlashRechargeMs = uint32_t(std::clamp(f.GetInt("Arpg.Warlock.SlashRechargeMs", 3000), 0, 60000));
+            warlockMoltenCoreCastPct = std::clamp(f.GetInt("Arpg.Warlock.MoltenCoreCastPct", 100), 0, 100);
+            warlockMoltenCoreNormalCrit = f.GetInt("Arpg.Warlock.MoltenCoreNormalCrit", 1) != 0;
             lobOn = f.GetBool("Arpg.Lob.Enabled", true);
             lobEveryMinMs = uint32_t(std::clamp(f.GetInt("Arpg.Lob.EveryMinMs", 5000), 1000, 600000));
             lobEveryMaxMs = std::max(lobEveryMinMs, uint32_t(std::clamp(f.GetInt("Arpg.Lob.EveryMaxMs", 10000), 1000, 600000)));

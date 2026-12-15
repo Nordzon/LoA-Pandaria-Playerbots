@@ -58,4 +58,9 @@ namespace Arpg::Core
         if (rest > 0 && ticks > 0 && perTick == 0)
             perTick = 1;
     }
+
+    float SiphonTargetMult(int targets, float singleMult)
+    {
+        return targets == 1 ? std::max(1.0f, singleMult) : 1.0f;
+    }
 }

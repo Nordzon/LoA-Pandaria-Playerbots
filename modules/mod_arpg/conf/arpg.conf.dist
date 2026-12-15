@@ -479,6 +479,15 @@ Arpg.Warlock.SiphonEmote = 463
 Arpg.Warlock.SiphonArtRadius = 10
 Arpg.Warlock.SiphonArtMs = 1000
 Arpg.Warlock.SiphonRay = 910182
+#    m20c-warlock-tank-dps (owner 2026-12-15), single-target damage for the Dark Apotheosis tank:
+#    SlashRechargeMs: Demonic Slash refills one of its 3 charges this often (stock 4500; 0 = stock). The client patch
+#    (build-client-patch.py, SpellCategory.dbc) carries the same number so the charge display agrees - rebuild it after a change.
+#    MoltenCoreCastPct: a Molten Core proc cuts Soul Fire's cast time by this % (100 = instant, 0 = stock 50%).
+#    MoltenCoreNormalCrit: 1 = an instant Molten Core Soul Fire rolls an ordinary crit instead of always critting (it keeps the
+#    "damage increased by your crit chance" part). Demonic Siphon's single-target bonus is in arpg_warlock_siphon (single_target_mult).
+Arpg.Warlock.SlashRechargeMs = 3000
+Arpg.Warlock.MoltenCoreCastPct = 100
+Arpg.Warlock.MoltenCoreNormalCrit = 1
 
 # --- Superunique Lob (change m19-superunique-lob, owner 2026-12-04) -----------------------------------------------
 #    On its own timer (EveryMinMs-EveryMaxMs, the first one too) a fighting Superunique throws a missile at the player's

@@ -213,6 +213,11 @@ namespace ArpgHooks
     // (mod_arpg m18: Superuniques' crowd-control resistance - the interrupt itself always works).
     using InterruptLockoutFn = void (*)(Unit* victim, int32& durationMs);
     TC_GAME_API extern InterruptLockoutFn InterruptLockout;
+
+    // Spell::DoAllEffectOnLaunchTarget, crit decision per target (after isSpellCrit): may change `crit` (mod_arpg m20c: a
+    // Soul Fire cast instantly through Molten Core rolls an ordinary crit instead of always critting). castTimeMs = m_casttime.
+    using SpellCritRollFn = void (*)(Unit* caster, Unit* target, SpellInfo const* spell, int32 castTimeMs, bool& crit);
+    TC_GAME_API extern SpellCritRollFn SpellCritRoll;
 }
 
 #endif

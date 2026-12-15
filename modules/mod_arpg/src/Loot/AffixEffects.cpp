@@ -1091,6 +1091,12 @@ namespace Arpg::Loot
     }
     void DealOurHeal(Player* healer, Unit* who, uint32 amount, uint32 spellId) { Guard g; Heal(healer, who, amount, spellId); }
     bool InOurDamage() { return t_depth > 0; }
+    void FireOurDotProcs(Player* player, Unit* target)
+    {
+        EffectTotals t;
+        if (player && target && TotalsOf(player, t))
+            FireDotProcs(player, target, nullptr, t);   // no spell: Contagion spreads its own DoT, not the Siphon debuff
+    }
 
     void ApplyEffectLines(Player* player, std::vector<EffectLine> const& lines, bool apply)
     {

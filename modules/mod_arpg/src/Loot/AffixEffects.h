@@ -34,6 +34,8 @@ namespace Arpg::Loot
     uint32 DealOurDamage(Unit* attacker, Unit* target, uint32 amount, uint32 spellId, uint32 schoolMask);
     void DealOurHeal(Player* healer, Unit* who, uint32 amount, uint32 spellId);
     bool InOurDamage();   // true while our code deals damage / heals (hooks must not react to it)
+    // A DoT tick our own code dealt (m20c: Demonic Siphon): rolls the player's DoT-tick procs (Withering, Blighted, Contagion).
+    void FireOurDotProcs(Player* player, Unit* target);
     // Paragon Utility (m4): extra move speed above the affix cap, in hundredths of a percent (set, not added).
     void SetParagonMoveSpeed(Player* player, int32 hundredths);
     // Called by AffixStats on equip/unequip of a Unique: its power becomes active / inactive (idempotent per item).

@@ -1,6 +1,7 @@
 -- ArpgUI: Demonic Siphon tooltip with real numbers (m20b-warlock-tank, owner 2026-12-08: "show the exact damage numbers it
 -- does instead of an explanation"). The server's numbers (DB arpg_warlock_siphon) come as a hidden system line:
---   "ARPGW|siphon|basePerLevel|spellPowerPct|upfrontPct|dotMs|maxStacks|healPct|harvestDamagePct|harvestHealPct|fury|range"
+--   "ARPGW|siphon|basePerLevel|spellPowerPct|upfrontPct|dotMs|maxStacks|healPct|harvestDamagePct|harvestHealPct|fury|range|single"
+-- single (m20c, owner 2026-12-15): damage x this when the Siphon hits exactly one enemy (healing unchanged).
 -- Damage per enemy = basePerLevel x level + spellPowerPct % of shadow spell power (x Harvest Life when talented), before the
 -- warlock's damage-increase effects and crits.
 
@@ -18,7 +19,7 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
     for v in string.gmatch(string.sub(msg, 14), "([^|]+)") do f[#f + 1] = tonumber(v) end
     if #f >= 10 then
         data = { base = f[1], sp = f[2], upfront = f[3], dotMs = f[4], stacks = f[5], heal = f[6],
-                 harvestDmg = f[7], harvestHeal = f[8], fury = f[9], range = f[10] }
+                 harvestDmg = f[7], harvestHeal = f[8], fury = f[9], range = f[10], single = f[11] or 1 }
     end
     return true
 end)
@@ -52,6 +53,10 @@ local function Fill(tip, id, name)
         data.range, now, later, math.floor(data.dotMs / 1000)), 1, 0.82, 0, true)
     tip:AddLine(string.format("Stacks up to %d times on each enemy (a new one replaces the oldest). Heals you for %d%% of all damage it deals.",
         data.stacks, math.floor(heal + 0.5)), 1, 0.82, 0, true)
+    if data.single and data.single > 1 then
+        tip:AddLine(string.format("Only one enemy in range: x%g damage (|cffffffff%d|r at once, |cffffffff%d|r over time), same healing.",
+            data.single, math.floor(now * data.single), math.floor(later * data.single)), 1, 0.82, 0, true)
+    end
     if harvest then
         tip:AddLine(string.format("Harvest Life: +%d%% damage and healing.", data.harvestDmg), 0.5, 1, 0.5, true)
     end

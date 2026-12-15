@@ -2,6 +2,7 @@
 
 #include "ArpgConfig.h"
 #include "Core/WarlockTank.h"
+#include "Loot/AffixEffects.h"
 #include "Test/TestEvents.h"
 
 #include "ArpgHooks.h"
@@ -42,6 +43,12 @@ namespace
     uint32 const Hellfire = 1949;
     uint32 const Provocation = 97827;
     uint32 const DemonicSiphon = 910173;
+    // m20c-warlock-tank-dps (owner 2026-12-15)
+    uint32 const SoulFire = 6353;
+    uint32 const SoulFireMeta = 104027;
+    uint32 const MoltenCore = 122355;
+    uint32 const MoltenCoreXerrath = 140074;
+    uint32 const SlashChargeCategory = 1358;   // SpellCategory.dbc "Demonic Slash": 3 charges, 4500 ms refill
 
     std::mutex g_lock;
     std::map<uint64, std::vector<uint32>> g_petTaunts;   // warlock guid -> pet auto-cast taunts we switched off
@@ -63,13 +70,14 @@ namespace
         int fury; float range; int spPct; int basePerLevel; float healPct; uint32 cdMs;
         float harvestDamagePct; float harvestHealPct; bool canCrit; bool doneBonuses;
         int upfrontPct; uint32 dotMs; uint32 dotTickMs; int dotMaxStacks;   // owner 2026-12-06: 20% now, the rest as a DoT
+        float singleMult;   // m20c (owner 2026-12-15): damage x this when exactly one enemy is hit (healing unchanged)
     };
 
     SiphonTuning Siphon()
     {
         Arpg::M9Settings const m = M();
         SiphonTuning t{ m.siphonFury, m.siphonRange, m.siphonSpPct, m.siphonBasePerLevel, float(m.siphonHealPct), m.siphonCdMs,
-                        25.0f, 25.0f, true, true, 20, 18000, 3000, 5 };
+                        25.0f, 25.0f, true, true, 20, 18000, 3000, 5, 2.0f };
         std::lock_guard<std::mutex> l(g_lock);
         auto get = [](char const* k, float& v) { auto it = g_siphonDb.find(k); if (it != g_siphonDb.end()) v = it->second; };
         float f = float(t.fury), sp = float(t.spPct), bl = float(t.basePerLevel), cd = float(t.cdMs), cc = 1.0f, db = 1.0f;
@@ -78,6 +86,8 @@ namespace
         get("can_crit", cc); get("done_bonuses", db);
         float up = float(t.upfrontPct), dms = float(t.dotMs), dtick = float(t.dotTickMs), dmax = float(t.dotMaxStacks);
         get("upfront_pct", up); get("dot_ms", dms); get("dot_tick_ms", dtick); get("dot_max_stacks", dmax);
+        get("single_target_mult", t.singleMult);
+        t.singleMult = std::clamp(t.singleMult, 1.0f, 10.0f);
         t.upfrontPct = std::clamp(int(up), 0, 100); t.dotMs = uint32(std::clamp(dms, 0.0f, 120000.0f));
         t.dotTickMs = uint32(std::clamp(dtick, 250.0f, 30000.0f)); t.dotMaxStacks = std::clamp(int(dmax), 0, 50);
         t.fury = std::max(0, int(f)); t.spPct = std::max(0, int(sp)); t.basePerLevel = std::max(0, int(bl));
@@ -393,6 +403,9 @@ namespace
                     uint32 const done = dmg.damage + dmg.absorb;
                     p->DealSpellDamage(&dmg, true);
                     healTotal += uint32(double(done) * st.healPct / 100.0);
+                    // m20c: the ticks roll the warlock's DoT-tick procs like any DoT (they are not an aura's ticks).
+                    if (t->IsAlive())
+                        Arpg::Loot::FireOurDotProcs(p, t);
                     --st.ticksLeft;
                     st.nextAtMs += tickMs;
                 }
@@ -465,10 +478,97 @@ namespace
     };
 }
 
+namespace
+{
+    // m20c: Demonic Slash's charge refill and Molten Core's Soul Fire cast-time cut, set from arpg.conf on startup and
+    // .arpg reload (the stock values are kept, so 0 in the config puts them back). The client patch carries the same refill
+    // (build-client-patch.py SpellCategory row) so its charge display agrees.
+    uint32 g_stockSlashRegen = 0;
+    std::map<SpellInfo const*, int32> g_stockMoltenCore;   // effect 0 (cast time %) per loaded SpellInfo
+
+    std::string ApplyWarlockSpellData()
+    {
+        Arpg::M9Settings const m = M();
+        std::string out;
+        if (SpellCategoryEntry const* cat = sSpellCategoryStore.LookupEntry(SlashChargeCategory))
+        {
+            if (!g_stockSlashRegen)
+                g_stockSlashRegen = cat->ChargeRegenTime;
+            const_cast<SpellCategoryEntry*>(cat)->ChargeRegenTime =
+                m.warlockSlashRechargeMs ? m.warlockSlashRechargeMs : g_stockSlashRegen;
+            out += "slash_recharge_ms=" + std::to_string(cat->ChargeRegenTime);
+        }
+        int n = 0;
+        for (uint32 id : { MoltenCore, MoltenCoreXerrath })
+            for (uint32 d = 0; d < MAX_DIFFICULTY; ++d)
+                if (SpellInfo const* info = sSpellMgr->GetSpellInfo(id, Difficulty(d)))
+                {
+                    auto it = g_stockMoltenCore.find(info);
+                    if (it == g_stockMoltenCore.end())
+                        it = g_stockMoltenCore.emplace(info, info->Effects[EFFECT_0].BasePoints).first;
+                    const_cast<SpellInfo*>(info)->Effects[EFFECT_0].BasePoints =
+                        m.warlockMoltenCoreCastPct ? -m.warlockMoltenCoreCastPct : it->second;
+                    ++n;
+                }
+        out += " molten_core_cast_pct=" + std::to_string(m.warlockMoltenCoreCastPct ? m.warlockMoltenCoreCastPct : 50) +
+            " (" + std::to_string(n) + " spells)";
+        return out;
+    }
+
+    // An instant Soul Fire (Molten Core at 100%) crits like any spell instead of always (owner 2026-12-15: "to balance").
+    void SpellCritRollHook(Unit* caster, Unit* target, SpellInfo const* spell, int32 castTimeMs, bool& crit)
+    {
+        if (!spell || (spell->Id != SoulFire && spell->Id != SoulFireMeta) || castTimeMs > 0 || !caster || !target)
+            return;
+        Player* p = caster->ToPlayer();
+        Arpg::M9Settings const m = M();
+        if (!p || !m.warlockMoltenCoreNormalCrit || m.warlockMoltenCoreCastPct < 100)
+            return;
+        float chance = p->GetFloatValue(PLAYER_FIELD_SPELL_CRIT_PERCENTAGE + GetFirstSchoolInMask(spell->GetSchoolMask()));
+        chance += target->GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE, spell->SchoolMask);
+        chance += target->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE);
+        chance = std::clamp(chance, 0.0f, 100.0f);
+        crit = roll_chance_f(chance);
+        char b[96];
+        std::snprintf(b, sizeof(b), "warlock tank soulfire instant crit_chance=%.1f crit=%d", chance, crit ? 1 : 0);
+        Rec(p, b);
+    }
+}
+
 namespace Arpg::Character
 {
+    std::string WarlockInfo(Player* p)
+    {
+        int32 cast = -1;
+        if (SpellInfo const* sf = sSpellMgr->GetSpellInfo(SoulFire))
+        {
+            cast = sf->CalcCastTime(p->GetLevel());
+            p->ApplySpellMod(SoulFire, SPELLMOD_CASTING_TIME, cast);
+        }
+        SpellCategoryEntry const* cat = sSpellCategoryStore.LookupEntry(SlashChargeCategory);
+        return "slash_charges=" + std::to_string(cat ? cat->MaxCharges : 0) + " slash_recharge_ms=" +
+            std::to_string(cat ? cat->ChargeRegenTime : 0) + " soulfire_cast_ms=" + std::to_string(cast) +
+            " molten_core=" + (p->HasAura(MoltenCore) || p->HasAura(MoltenCoreXerrath) ? "1" : "0");
+    }
+
+    bool CastTestSoulFire(Player* p, std::string& out)
+    {
+        std::list<Unit*> units;
+        p->GetAttackableUnitListInRange(units, 30.0f);
+        for (Unit* u : units)
+            if (u->IsAlive() && u != p && p->IsValidAttackTarget(u) && !u->IsCharmedOwnedByPlayerOrPlayer())
+            {
+                p->CastSpell(u, SoulFire, TRIGGERED_FULL_MASK);   // triggered = no cast time, like a Molten Core one
+                out = "target=" + std::to_string(u->GetEntry());
+                return true;
+            }
+        out = "no enemy within 30 yd";
+        return false;
+    }
+
     void InstallWarlockTank()
     {
+        ArpgHooks::SpellCritRoll = &SpellCritRollHook;
         new ArpgWarlockTankScript();
         new ArpgWarlockResolveScript();
         ArpgHooks::HitTaken = &HitTakenHook;
@@ -519,14 +619,17 @@ namespace Arpg::Character
         p->GetAttackableUnitListInRange(units, t.range);
         int32 const perTarget = int32(float(t.basePerLevel * int32(p->GetLevel()) +
             p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW) * t.spPct / 100) * dmgMult);
+        units.remove_if([p](Unit* u) { return !u->IsAlive() || u == p || !p->IsValidAttackTarget(u) ||
+                                                  u->IsCharmedOwnedByPlayerOrPlayer(); });
+        // m20c (owner 2026-12-15): one enemy alone takes single_target_mult x the damage; the heal stays what x1 would give.
+        float const stMult = Arpg::Core::SiphonTargetMult(int(units.size()), t.singleMult);
+        float const stHealPct = healPct / stMult;
         uint32 total = 0;
         int n = 0, crits = 0;
         for (Unit* u : units)
         {
-            if (!u->IsAlive() || u == p || !p->IsValidAttackTarget(u) || u->IsCharmedOwnedByPlayerOrPlayer())
-                continue;
             // Like any spell (owner 2026-12-06): the warlock's damage-done bonuses, then a crit roll, then the target's side.
-            int32 hit = std::max(1, perTarget);
+            int32 hit = std::max(1, int32(float(perTarget) * stMult));
             if (t.doneBonuses)
                 hit = std::max(1, p->SpellDamageBonusDone(u, info, 0, hit, SPELL_DIRECT_DAMAGE));
             bool const crit = t.canCrit && p->isSpellCrit(u, info, SPELL_SCHOOL_MASK_SHADOW);
@@ -542,7 +645,7 @@ namespace Arpg::Character
                 st.perTick = perTick;
                 st.ticksLeft = ticks;
                 st.nextAtMs = getMSTime() + t.dotTickMs;
-                st.healPct = healPct;
+                st.healPct = stHealPct;
                 size_t stacks;
                 {
                     std::lock_guard<std::mutex> l(g_lock);
@@ -580,12 +683,12 @@ namespace Arpg::Character
                     h->CastSpell(p, m.siphonRay, TRIGGERED_NONE);
                 }
         }
-        uint32 const heal = uint32(double(total) * healPct / 100.0);
+        uint32 const heal = uint32(double(total) * stHealPct / 100.0);
         if (heal)
             p->HealBySpell(p, info, heal);
         out = "targets=" + std::to_string(n) + " damage=" + std::to_string(total) + " heal=" + std::to_string(heal) +
             " per_target=" + std::to_string(perTarget) + " crits=" + std::to_string(crits) + " harvest=" + (harvest ? "1" : "0") +
-            " emote=" + std::to_string(m.siphonEmote);
+            " emote=" + std::to_string(m.siphonEmote) + " single_mult=" + std::to_string(int(std::lround(stMult * 100.0f)));
         Rec(p, "warlock tank siphon " + out);
         return true;
     }
@@ -599,7 +702,7 @@ namespace Arpg::Character
         auto f = [](float v) { char b[32]; std::snprintf(b, sizeof(b), "%g", v); return std::string(b); };
         return "ARPGW|siphon|" + std::to_string(t.basePerLevel) + "|" + std::to_string(t.spPct) + "|" + std::to_string(t.upfrontPct) +
             "|" + std::to_string(t.dotMs) + "|" + std::to_string(t.dotMaxStacks) + "|" + f(t.healPct) + "|" + f(t.harvestDamagePct) +
-            "|" + f(t.harvestHealPct) + "|" + std::to_string(t.fury) + "|" + f(t.range);
+            "|" + f(t.harvestHealPct) + "|" + std::to_string(t.fury) + "|" + f(t.range) + "|" + f(t.singleMult);
     }
 
     std::string LoadWarlockData()
@@ -616,6 +719,6 @@ namespace Arpg::Character
             std::lock_guard<std::mutex> l(g_lock);
             g_siphonDb.swap(rows);
         }
-        return std::to_string(n) + " siphon values";
+        return std::to_string(n) + " siphon values, " + ApplyWarlockSpellData();
     }
 }

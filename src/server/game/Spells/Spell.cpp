@@ -73,6 +73,7 @@ ArpgHooks::SpellMaxRangeFn ArpgHooks::SpellMaxRange = nullptr; // ARPG: set by m
 ArpgHooks::IgnoreBehindFn ArpgHooks::IgnoreBehind = nullptr;     // ARPG: set by mod_arpg (m17b Flanker)
 ArpgHooks::SpellPowerCostFn ArpgHooks::SpellPowerCost = nullptr; // ARPG: set by mod_arpg (m17b Blood Magic)
 ArpgHooks::InterruptLockoutFn ArpgHooks::InterruptLockout = nullptr; // ARPG: set by mod_arpg (m18 Superunique CC resistance)
+ArpgHooks::SpellCritRollFn ArpgHooks::SpellCritRoll = nullptr; // ARPG: set by mod_arpg (m20c Molten Core Soul Fire)
 
 extern pEffect SpellEffects[TOTAL_SPELL_EFFECTS];
 
@@ -8722,6 +8723,12 @@ void Spell::DoAllEffectOnLaunchTarget(TargetInfo& targetInfo, float* multiplier)
     }
 
     targetInfo.crit = m_caster->isSpellCrit(unit, m_spellInfo, m_spellSchoolMask, m_attackType);
+    if (ArpgHooks::SpellCritRoll)   // ARPG: m20c Molten Core Soul Fire crits like any spell
+    {
+        bool crit = targetInfo.crit;
+        ArpgHooks::SpellCritRoll(m_caster, unit, m_spellInfo, m_casttime, crit);
+        targetInfo.crit = crit;
+    }
 }
 
 SpellCastResult Spell::CanOpenLock(uint32 effIndex, uint32 lockId, SkillType& skillId, int32& reqSkillValue, int32& skillValue)

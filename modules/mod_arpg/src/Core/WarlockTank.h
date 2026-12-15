@@ -34,6 +34,10 @@ namespace Arpg::Core
 
     // Damage split: `upfrontPct`% at once, the rest as `ticks` equal ticks (rounded down, at least 1 each when there is any).
     void SplitSiphon(uint32_t damage, int upfrontPct, int ticks, uint32_t& upfront, uint32_t& perTick);
+
+    // Demonic Siphon on a single enemy (m20c, owner 2026-12-15): damage x `singleMult` when exactly one enemy is hit, x1
+    // otherwise (no enemy, two or more). A multiplier below 1 counts as 1 (the bonus never lowers damage).
+    float SiphonTargetMult(int targets, float singleMult);
 }
 
 #endif

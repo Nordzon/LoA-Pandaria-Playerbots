@@ -378,6 +378,8 @@ public:
         static std::vector<ChatCommand> warlockTable =
         {
             { "siphon", &HandleWarlockSiphon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "info",     &HandleWarlockInfo,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "soulfire", &HandleWarlockSoulFire, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> paragonTable =
         {
@@ -4746,6 +4748,35 @@ public:
 
     // .arpg lob info <char>: the nearest Superunique's Lob - "colour=.. next_ms=.. pools=.. inside=0|1 debuff=0|1".
     // .arpg warlock siphon <char>   Demonic Siphon now, free (no stance / Fury): m20b tests and owner looks.
+    // .arpg warlock info <char>   m20c: Demonic Slash charges / refill and Soul Fire's cast time after the character's spell mods
+    static bool HandleWarlockInfo(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg warlock info <char>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        handler->PSendSysMessage("ok warlock %s", Arpg::Character::WarlockInfo(p).c_str());
+        return true;
+    }
+
+    // .arpg warlock soulfire <char>   m20c test: an instant Soul Fire at the nearest enemy (event: crit_chance / crit)
+    static bool HandleWarlockSoulFire(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg warlock soulfire <char>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        std::string out;
+        if (!Arpg::Character::CastTestSoulFire(p, out))
+            return Fail(handler, out.c_str());
+        handler->PSendSysMessage("ok soulfire %s", out.c_str());
+        return true;
+    }
+
     static bool HandleWarlockSiphon(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);

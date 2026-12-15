@@ -30,3 +30,61 @@
 ? ok aura removed
 > .arpg test events Arpgtest
 ? warlock tank hide=0 vengeance=0
+
+# --- m20c-warlock-tank-dps (owner 2026-12-15): single-target damage for the Dark Apotheosis tank.
+# Demonic Slash refills a charge every 3 s (stock 4.5 s); a Molten Core proc makes Soul Fire instant.
+> .arpg warlock info Arpgtest
+? ok warlock slash_charges=3 slash_recharge_ms=3000 soulfire_cast_ms=[1-9]\d* molten_core=0
+> .arpg test aura Arpgtest 122355
+? ok aura spell=122355
+> .arpg warlock info Arpgtest
+? ok warlock .*soulfire_cast_ms=0 molten_core=1
+> .arpg test aura Arpgtest 122355 remove
+? ok aura removed
+# Siphon on exactly one enemy deals x2 (single_mult=200), on two x1. Quiet spot: only the spawned training dummies (46647:
+# they do not die, so the Siphon stacks keep ticking) are near.
+> .arpg config set Arpg.Superunique.TestNoSpawn 1
+? ok
+> .arpg test setup Arpgtest 30 mulgore-quiet
+? ok .*\(online\)
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
+# Earlier files leave their packs on this spot (a full run found 14 enemies in Siphon range): step well away from them.
+> .arpg test step Arpgtest 60
+? ok
+~ 2000
+> .arpg test pack Arpgtest 46647 1
+? spawned=1
+> .arpg warlock siphon Arpgtest
+? ok siphon targets=1 damage=[1-9]\d* .*single_mult=200
+# The Siphon's damage-over-time ticks roll the DoT-tick procs (Withering forced to 100%, proc cooldown off).
+> .arpg config set Arpg.Proc.GlobalCooldownMs 0
+? ok
+> .arpg test effect Arpgtest dot_proc_nova 10000
+? ok effects .*dot_proc_nova=10000
+> .arpg test events Arpgtest clear
+? ok
+~ 3500
+> .arpg test events Arpgtest
+? fx proc dot_nova dmg=[1-9]\d* targets=[1-9]
+> .arpg test effect Arpgtest dot_proc_nova -10000
+? ok
+> .arpg config set Arpg.Proc.GlobalCooldownMs 1000
+? ok
+> .arpg test pack Arpgtest 46647 1
+? spawned=1
+> .arpg warlock siphon Arpgtest
+? ok siphon targets=2 damage=[1-9]\d* .*single_mult=100
+# An instant (Molten Core) Soul Fire rolls an ordinary crit: the rule reports the character's crit chance, not 100%.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg warlock soulfire Arpgtest
+? ok soulfire target=46647
+> .arpg test events Arpgtest
+? warlock tank soulfire instant crit_chance=\d+\.\d crit=[01]
+! crit_chance=100\.0
+# The dummies go, so later files using this spot see no extra enemies.
+> .arpg test npcnear Arpgtest 46647 40 killall
+? killed [1-9]
+> .arpg config set Arpg.Superunique.TestNoSpawn 0
+? ok

@@ -70,3 +70,11 @@ TEST(warlock_siphon_stacks_cap_and_replace_oldest)
     CHECK(!hasOld);
     CHECK(hasNew);
 }
+
+TEST(warlock_siphon_single_target_mult)
+{
+    CHECK(SiphonTargetMult(1, 2.0f) == 2.0f);    // one enemy: doubled
+    CHECK(SiphonTargetMult(2, 2.0f) == 1.0f);    // a pack: stock
+    CHECK(SiphonTargetMult(0, 2.0f) == 1.0f);
+    CHECK(SiphonTargetMult(1, 0.5f) == 1.0f);    // never lowers damage
+}

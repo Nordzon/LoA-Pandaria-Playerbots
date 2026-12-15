@@ -19,8 +19,15 @@ namespace Arpg::Character
     std::string LoadWarlockData();
 
     // ".siphon data" for ArpgUI's Demonic Siphon tooltip (owner 2026-12-08: real numbers, not an explanation):
-    // "ARPGW|siphon|basePerLevel|spellPowerPct|upfrontPct|dotMs|maxStacks|healPct|harvestDamagePct|harvestHealPct|fury|range"
+    // "ARPGW|siphon|basePerLevel|spellPowerPct|upfrontPct|dotMs|maxStacks|healPct|harvestDamagePct|harvestHealPct|fury|range|
+    //  singleTargetMult" (m20c: the last field)
     std::string SiphonDataLine();
+
+    // m20c-warlock-tank-dps: "slash_charges=N slash_recharge_ms=N soulfire_cast_ms=N molten_core=0|1" (Soul Fire's cast time
+    // after the character's spell mods, so a Molten Core on them shows 0).
+    std::string WarlockInfo(Player* player);
+    // Test: the character casts Soul Fire (triggered, instant) at the nearest enemy within 30 yd - the instant-crit rule fires.
+    bool CastTestSoulFire(Player* player, std::string& out);
 }
 
 #endif

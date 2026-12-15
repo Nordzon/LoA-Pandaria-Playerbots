@@ -734,6 +734,27 @@ def build_warlock_tank_role(path_out):
     return changed
 
 
+def build_warlock_slash_recharge(path_out):
+    """SpellCategory.dbc: Demonic Slash's charge category (1358, 3 charges) refills in Arpg.Warlock.SlashRechargeMs (owner
+    2026-12-15, m20c-warlock-tank-dps; stock 4500). The server sets the same number in memory; the client needs it too or it
+    shows (and refuses) a charge the server already gave back. Fields: ID, Flags, UsesPerWeek, Name, MaxCharges, ChargeRegenTime."""
+    ms = conf_int('Arpg.Warlock.SlashRechargeMs', 3000)
+    if not ms:
+        return 0
+    d, n, f, sz = read_dbc('SpellCategory.dbc')
+    out = bytearray(d)
+    changed = 0
+    for i in range(n):
+        off = 20 + i * sz
+        row = list(struct.unpack_from('<%dI' % f, out, off))
+        if row[0] == 1358 and row[5] != ms:
+            row[5] = ms
+            struct.pack_into('<%dI' % f, out, off, *row)
+            changed += 1
+    open(path_out, 'wb').write(out)
+    return changed
+
+
 def build_dk_outfits(path_out):
     """CharStartOutfit.dbc: Death Knight rows show the race's Warrior outfit at character creation (the server gives the
     same items, m15); a race without a DK row (Pandaren) gets one. 304-byte records: ID, race/class/sex/outfit bytes,
@@ -845,6 +866,10 @@ def main():
     wl_tank = build_warlock_tank_role(wl_spec)
     if wl_tank:
         files[b'DBFilesClient\\ChrSpecialization.dbc'] = wl_spec
+    wl_cat = os.path.join(OUT_DIR, 'SpellCategory.client.dbc')
+    wl_slash = build_warlock_slash_recharge(wl_cat)
+    if wl_slash:
+        files[b'DBFilesClient\\SpellCategory.dbc'] = wl_cat
     levelup = build_levelup_mute(files)
     unbound = build_no_binding(files)
     spells = 0
@@ -873,6 +898,8 @@ def main():
     print(f'  + Lock: {locks} herb / ore / fishing skill requirements lifted (gather anywhere)')
     print(f'  + Death Knights: {dk_spells} spell levels, {dk_outfits} start outfits (m15)')
     print(f'  + Warlock tank role: Demonology = tank ({wl_tank} row, m20b)' if wl_tank else '  + Warlock tank role: stock')
+    print(f'  + Demonic Slash charge refill: {conf_int("Arpg.Warlock.SlashRechargeMs", 3000)} ms (m20c)' if wl_slash
+          else '  + Demonic Slash charge refill: stock')
     print(f'  + weapon skills: widened={wskills[0]} mainhand={wskills[1]} (server prints the same on startup)' if wskills
           else '  + weapon skills: off (Arpg.AnyWeapon.Skills 0)')
     if '--install' in sys.argv:
