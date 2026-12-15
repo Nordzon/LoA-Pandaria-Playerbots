@@ -380,6 +380,8 @@ public:
             { "siphon", &HandleWarlockSiphon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "info",     &HandleWarlockInfo,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "soulfire", &HandleWarlockSoulFire, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "imp",      &HandleWarlockImp,      rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "threat",   &HandleWarlockThreat,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> paragonTable =
         {
@@ -4758,6 +4760,35 @@ public:
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
         handler->PSendSysMessage("ok warlock %s", Arpg::Character::WarlockInfo(p).c_str());
+        return true;
+    }
+
+    // .arpg warlock imp <char>   test: a Wild Imp at the nearest enemy (owner 2026-12-15 imp threat in Dark Apotheosis)
+    static bool HandleWarlockImp(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg warlock imp <char>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        std::string out;
+        if (!Arpg::Character::SummonTestImp(p, out))
+            return Fail(handler, out.c_str());
+        handler->PSendSysMessage("ok imp %s", out.c_str());
+        return true;
+    }
+
+    // .arpg warlock threat <char>   the nearest enemy's threat on the character and on the character's Wild Imps
+    static bool HandleWarlockThreat(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg warlock threat <char>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        handler->PSendSysMessage("ok threat %s", Arpg::Character::ImpThreatLine(p).c_str());
         return true;
     }
 

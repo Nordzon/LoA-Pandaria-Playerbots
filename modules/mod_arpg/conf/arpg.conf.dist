@@ -488,6 +488,9 @@ Arpg.Warlock.SiphonRay = 910182
 Arpg.Warlock.SlashRechargeMs = 3000
 Arpg.Warlock.MoltenCoreCastPct = 100
 Arpg.Warlock.MoltenCoreNormalCrit = 1
+#    ImpThreatToOwner (owner 2026-12-15): 1 = while the warlock is in Dark Apotheosis, all threat its Wild Imps make goes to
+#    the warlock (mobs stay on the tank instead of turning to the imps). 0 = stock (imps hold their own threat).
+Arpg.Warlock.ImpThreatToOwner = 1
 
 # --- Superunique Lob (change m19-superunique-lob, owner 2026-12-04) -----------------------------------------------
 #    On its own timer (EveryMinMs-EveryMaxMs, the first one too) a fighting Superunique throws a missile at the player's

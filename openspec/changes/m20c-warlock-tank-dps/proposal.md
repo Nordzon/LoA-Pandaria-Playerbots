@@ -17,6 +17,8 @@ damage-over-time ticks are dealt by our code (not an aura), so the warlock's DoT
    Owner (2026-12-15): such a Soul Fire is **not a sure crit**, it rolls an ordinary crit
    (`Arpg.Warlock.MoltenCoreNormalCrit` 1). Upstream touch: `ArpgHooks::SpellCritRoll` after the crit roll in Spell.cpp.
    Applies to every Demonology warlock (Molten Core is Demonology-wide), not only in Dark Apotheosis.
+5. **Wild Imps' threat is the warlock's** in Dark Apotheosis (owner 2026-12-15: imps pulled aggro off the tank):
+   `Arpg.Warlock.ImpThreatToOwner` (1). Core threat redirect registered on each imp hit, before its threat lands.
 
 ## Out of scope
 4th Slash charge (no sustained gain); attack power vs spell power on item procs (all casters, later topic).

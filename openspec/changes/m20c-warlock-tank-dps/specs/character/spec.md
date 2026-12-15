@@ -34,3 +34,11 @@ and with `Arpg.Warlock.MoltenCoreNormalCrit` 1 an instant Soul Fire SHALL roll a
 - THEN `.arpg warlock info` reports `soulfire_cast_ms=0`
 - WHEN an instant Soul Fire hits an enemy
 - THEN the event recorder shows `soulfire instant crit_chance=<the character's crit chance>` (not 100)
+
+### Requirement: Wild Imp threat in Dark Apotheosis
+While the warlock is in Dark Apotheosis and `Arpg.Warlock.ImpThreatToOwner` is 1, the threat the warlock's Wild Imps make SHALL
+go to the warlock; outside the stance the imps SHALL keep their own threat.
+
+#### Scenario: the tank holds the mob
+- WHEN a Wild Imp of a warlock in Dark Apotheosis hits an enemy
+- THEN the event recorder shows `imp_threat to_owner=1` and the enemy's threat on the warlock is above 130% of its threat on the imps

@@ -28,6 +28,11 @@ namespace Arpg::Character
     std::string WarlockInfo(Player* player);
     // Test: the character casts Soul Fire (triggered, instant) at the nearest enemy within 30 yd - the instant-crit rule fires.
     bool CastTestSoulFire(Player* player, std::string& out);
+    // Test: the character summons a Wild Imp (104317, triggered) at the nearest enemy within 30 yd.
+    bool SummonTestImp(Player* player, std::string& out);
+    // "mob=E owner_threat=N imps=N imp_threat=N owner_ahead=0|1": the nearest enemy with a threat list - the character's threat
+    // and its imps' (owner_ahead = above 130% of the imps', what a ranged unit needs to pull).
+    std::string ImpThreatLine(Player* player);
 }
 
 #endif

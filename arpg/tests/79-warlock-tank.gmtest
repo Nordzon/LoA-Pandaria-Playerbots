@@ -81,8 +81,29 @@
 > .arpg warlock soulfire Arpgtest
 ? ok soulfire target=46647
 > .arpg test events Arpgtest
-? warlock tank soulfire instant crit_chance=\d+\.\d crit=[01]
+*5 warlock tank soulfire instant crit_chance=\d+\.\d crit=[01]
 ! crit_chance=100\.0
+# Wild Imps in Dark Apotheosis (owner 2026-12-15): their threat goes to the warlock (checked per imp hit). The dummy's own
+# script adds the first hit's threat before that check, so the imp may keep a little: the warlock stays far ahead.
+> .arpg test aura Arpgtest 114168
+? ok aura spell=114168
+> .arpg test events Arpgtest clear
+? ok
+> .arpg warlock imp Arpgtest
+? ok imp target=46647
+# Imps attack what their owner fought in the last seconds: a few swings at the dummy.
+> .arpg test strike Arpgtest 3
+? ok strike entry=46647
+~ 1500
+> .arpg test strike Arpgtest 3
+? ok strike entry=46647
+~ 2000
+> .arpg test events Arpgtest
+*10 warlock tank imp_threat to_owner=1
+> .arpg warlock threat Arpgtest
+? ok threat mob=46647 owner_threat=[1-9]\d* imps=\d+ imp_threat=\d+ owner_ahead=1
+> .arpg test aura Arpgtest 114168 remove
+? ok aura removed
 # The dummies go, so later files using this spot see no extra enemies.
 > .arpg test npcnear Arpgtest 46647 40 killall
 ? killed [1-9]

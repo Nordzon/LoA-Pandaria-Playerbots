@@ -48,6 +48,8 @@ namespace
     uint32 const SoulFireMeta = 104027;
     uint32 const MoltenCore = 122355;
     uint32 const MoltenCoreXerrath = 140074;
+    uint32 const WildImp = 55659;              // Wild Imps / Imp Swarm guardian (npc_wild_imp)
+    uint32 const WildImpSummon = 104317;
     uint32 const SlashChargeCategory = 1358;   // SpellCategory.dbc "Demonic Slash": 3 charges, 4500 ms refill
 
     std::mutex g_lock;
@@ -183,6 +185,26 @@ namespace
             Rec(victim, "warlock tank unmitigated=" + std::to_string(unmitigated) + " vengeance=" + std::to_string(amount));   // with decimals: tiny hits count
     }
 
+    // Wild Imps (owner 2026-12-15): while the warlock is in Dark Apotheosis every point of threat an imp makes goes to the
+    // warlock (core threat redirect, keyed on Dark Apotheosis), so mobs stay on the tank. Checked on each imp hit, before
+    // the hit's threat is added (no periodic scan - owner: not worth the cost); out of the stance the redirect is dropped
+    // (stock: the imp holds its own threat). A creature script that adds threat in DamageTaken (training dummies) sees the
+    // first hit's threat on the imp - far below the 130% a ranged unit needs to take the mob.
+    void ImpThreat(Unit* imp)
+    {
+        Unit* owner = imp->GetOwner();
+        Player* p = owner ? owner->ToPlayer() : nullptr;
+        if (!p)
+            return;
+        bool const want = M().warlockImpThreatToOwner && p->HasAura(DarkApotheosis);
+        if (want)
+            imp->GetThreatManager().RegisterRedirectThreat(DarkApotheosis, p->GetGUID(), 100);
+        else
+            imp->GetThreatManager().UnregisterRedirectThreat(DarkApotheosis);
+        if (Arpg::TestEvents::Enabled())
+            Rec(p, std::string("warlock tank imp_threat to_owner=") + (want ? "1" : "0"));
+    }
+
     class ArpgWarlockTankScript : public UnitScript
     {
     public:
@@ -234,6 +256,8 @@ namespace
         // Health lost by a warlock in the stance: Demonic Fury.
         void OnDamage(Unit* attacker, Unit* victim, uint32& damage) override
         {
+            if (attacker && attacker->GetEntry() == WildImp && attacker->GetTypeId() == TYPEID_UNIT)
+                ImpThreat(attacker);
             if (!damage || !InStanceVictim(attacker, victim))
                 return;
             Arpg::M9Settings const m = M();
@@ -549,6 +573,49 @@ namespace Arpg::Character
         return "slash_charges=" + std::to_string(cat ? cat->MaxCharges : 0) + " slash_recharge_ms=" +
             std::to_string(cat ? cat->ChargeRegenTime : 0) + " soulfire_cast_ms=" + std::to_string(cast) +
             " molten_core=" + (p->HasAura(MoltenCore) || p->HasAura(MoltenCoreXerrath) ? "1" : "0");
+    }
+
+    bool SummonTestImp(Player* p, std::string& out)
+    {
+        std::list<Unit*> units;
+        p->GetAttackableUnitListInRange(units, 30.0f);
+        for (Unit* u : units)
+            if (u->IsAlive() && u != p && p->IsValidAttackTarget(u) && !u->IsCharmedOwnedByPlayerOrPlayer())
+            {
+                p->CastSpell(u, WildImpSummon, TRIGGERED_FULL_MASK);
+                out = "target=" + std::to_string(u->GetEntry());
+                return true;
+            }
+        out = "no enemy within 30 yd";
+        return false;
+    }
+
+    std::string ImpThreatLine(Player* p)
+    {
+        std::list<Unit*> units;
+        p->GetAttackableUnitListInRange(units, 40.0f);
+        Unit* mob = nullptr;
+        for (Unit* u : units)
+            if (u->IsAlive() && u->GetTypeId() == TYPEID_UNIT && u->CanHaveThreatList() && u->GetThreatManager().GetThreatListSize())
+                if (!mob || p->GetDistance(u) < p->GetDistance(mob))
+                    mob = u;
+        if (!mob)
+            return "no enemy with a threat list within 40 yd";
+        float imps = 0.0f;
+        uint32 n = 0;
+        for (ThreatReference const* ref : mob->GetThreatManager().GetUnsortedThreatList())
+            if (Unit* v = ref->GetVictim())
+                if (v->GetEntry() == WildImp && v->GetOwnerGUID() == p->GetGUID())
+                {
+                    imps += ref->GetThreat();
+                    ++n;
+                }
+        float const own = mob->GetThreatManager().GetThreat(p);
+        char b[200];
+        // owner_ahead: the warlock is past the 130% a ranged unit needs to pull the mob, so the imps never take it.
+        std::snprintf(b, sizeof(b), "mob=%u owner_threat=%.0f imps=%u imp_threat=%.0f owner_ahead=%d", mob->GetEntry(), own, n, imps,
+            own > imps * 1.3f ? 1 : 0);
+        return b;
     }
 
     bool CastTestSoulFire(Player* p, std::string& out)

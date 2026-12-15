@@ -357,6 +357,7 @@ namespace Arpg
         uint32_t warlockSlashRechargeMs = 3000; // Arpg.Warlock.SlashRechargeMs (Demonic Slash charge refill; 0 = stock 4500)
         int warlockMoltenCoreCastPct = 100;     // Arpg.Warlock.MoltenCoreCastPct (Soul Fire cast time cut; 100 = instant, 0 = stock 50)
         bool warlockMoltenCoreNormalCrit = true; // Arpg.Warlock.MoltenCoreNormalCrit (an instant Molten Core Soul Fire rolls crit normally)
+        bool warlockImpThreatToOwner = true;   // Arpg.Warlock.ImpThreatToOwner (Wild Imps' threat counts as the warlock's in Dark Apotheosis)
         bool lobOn = true;                  // Arpg.Lob.Enabled
         uint32_t lobEveryMinMs = 5000;      // Arpg.Lob.EveryMinMs / EveryMaxMs: own timer, the first one too
         uint32_t lobEveryMaxMs = 10000;
@@ -701,6 +702,7 @@ namespace Arpg
             warlockSlashRechargeMs = uint32_t(std::clamp(f.GetInt("Arpg.Warlock.SlashRechargeMs", 3000), 0, 60000));
             warlockMoltenCoreCastPct = std::clamp(f.GetInt("Arpg.Warlock.MoltenCoreCastPct", 100), 0, 100);
             warlockMoltenCoreNormalCrit = f.GetInt("Arpg.Warlock.MoltenCoreNormalCrit", 1) != 0;
+            warlockImpThreatToOwner = f.GetInt("Arpg.Warlock.ImpThreatToOwner", 1) != 0;
             lobOn = f.GetBool("Arpg.Lob.Enabled", true);
             lobEveryMinMs = uint32_t(std::clamp(f.GetInt("Arpg.Lob.EveryMinMs", 5000), 1000, 600000));
             lobEveryMaxMs = std::max(lobEveryMinMs, uint32_t(std::clamp(f.GetInt("Arpg.Lob.EveryMaxMs", 10000), 1000, 600000)));
