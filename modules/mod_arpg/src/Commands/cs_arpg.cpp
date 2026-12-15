@@ -2944,7 +2944,7 @@ public:
 
     // .arpg test npcnear <char> <entry> [range] [hurt <pct>|killall|evade]   live state of the creatures of one entry around a
     // character (quest pass 31, Lunk's spiders): alive, health %, faction, immune flags, in combat, rider, owner. "hurt <pct>":
-    // the character first damages the nearest living one at FULL health down to pct % (a real hit: health events of its SmartAI
+    // the character first damages the nearest living, attackable one above pct % down to pct % (a real hit: health events of its SmartAI
     // run). "killall": the character hits every living one in range for its full health (death events run, e.g. kill credit;
     // a SmartAI health floor still holds). "evade": every living one in combat drops the fight (EnterEvadeMode, as a leash).
     static bool HandleTestNpcNear(ChatHandler* handler, char const* args)
@@ -2970,13 +2970,13 @@ public:
         {
             Creature* target = nullptr;
             for (Creature* c : list)
-                if (c->IsAlive() && c->IsFullHealth())
+                if (c->IsAlive() && c->GetHealthPct() > float(std::max(1, hurtPct)) && !c->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC))
                 {
                     target = c;
                     break;
                 }
             if (!target)
-                return Fail(handler, "no living creature of that entry at full health in range");
+                return Fail(handler, "no living, attackable creature of that entry above that health in range");
             uint64 want = target->CountPctFromMaxHealth(std::max(1, hurtPct));
             if (!target->IsInCombat() && target->AI())
                 target->AI()->AttackStart(p);
@@ -4043,13 +4043,15 @@ public:
     static bool HandleSuperuniqueFight(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
-        Player* p = OnlineChar(handler, t, "usage: .arpg superunique fight <char>");
+        Player* p = OnlineChar(handler, t, "usage: .arpg superunique fight <char> [entry]");
         if (!p)
             return false;
+        // [entry]: only that one (2026-12-14: a world Superunique standing nearer than the test's own drew the fight).
+        uint32 const want = t.size() >= 2 ? uint32(std::strtoul(t[1].c_str(), nullptr, 10)) : 0;
         // The nearest one, like .arpg lob throw / mechanic (2026-12-13: with several alive in the zone the "first" one was
         // another Superunique - 78-lob's throw then came from one that was not fighting: "not in combat").
-        Creature* c = Arpg::Monsters::NearestSuperunique(p, 80.0f);
-        if (!c)
+        Creature* c = Arpg::Monsters::NearestSuperunique(p, 80.0f, want);
+        if (!c && !want)
             c = Arpg::Monsters::ZoneSuperunique(p);
         if (!c || !c->IsAlive())
             return Fail(handler, "no live superunique in reach");

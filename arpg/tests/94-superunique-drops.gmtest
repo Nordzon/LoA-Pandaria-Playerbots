@@ -11,6 +11,12 @@
 ? ok
 > .arpg config set Arpg.Superunique.UniqueTable 1:0/0/100
 ? ok
+# Spec rule on the 3 items too (owner 2026-12-14: a Brewmaster got lots of Intellect leather): Arpgtest is a Warrior,
+# so with SpecDropPct 100 every item is Strength (4) or has no main stat (0).
+> .arpg config set Arpg.Loot.SpecDropPct 100
+? ok
+> .arpg config set Arpg.Loot.ClassDropPct 0
+? ok
 > .arpg superunique spawn Arpgtest 1000
 ? ok Arpgtest superunique id=1000 entry=2744 .* outdoors=1 scale=1\.[1-9]
 # (owner 2026-12-13: outdoors it is x1.4 bigger than its kin; indoors - a lair in a building - it keeps its own size, and
@@ -23,7 +29,7 @@
 > .arpg test events Arpgtest
 # 3 items, each green / blue / purple, the Unique on top, essences at 45: 1 + 2 x 44/89 = 2, one catalyst (Lesser /
 # Greater / Grand 40 / 45 / 15 % at 45).
-? superunique killed id=1000 entry=2744 .* drops=3 items=\d+,\d+,\d+ qualities=(green|blue|purple),(green|blue|purple),(green|blue|purple) unique=1 unique_item=[1-9]\d* essences=2 catalyst=70000[1-3]\b
+? superunique killed id=1000 entry=2744 .* drops=3 items=\d+,\d+,\d+ qualities=(green|blue|purple),(green|blue|purple),(green|blue|purple) stats=[04],[04],[04] unique=1 unique_item=[1-9]\d* essences=2 catalyst=70000[1-3]\b
 ! unique fallback
 # The Unique is decided at the kill: its base shows "<base> - <Unique name>" in the loot window.
 ? loot plan item=\d+ rp=-31\d+ n=[1-5] unique=\d+
@@ -35,4 +41,8 @@
 ? ok item=700010 count=2\b
 
 > .arpg config set Arpg.Superunique.UniqueTable 1:0/0/1,50:0/0/5,90:0/0/10
+? ok
+> .arpg config set Arpg.Loot.SpecDropPct 65
+? ok
+> .arpg config set Arpg.Loot.ClassDropPct 25
 ? ok

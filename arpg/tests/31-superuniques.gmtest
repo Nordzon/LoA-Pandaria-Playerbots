@@ -43,7 +43,7 @@
 # drawn her abilities in town - so this test stands in the wilds) and hit for a % of the target's max health.
 > .arpg test events Arpgtest clear
 ? ok
-> .arpg superunique fight Arpgtest
+> .arpg superunique fight Arpgtest 99
 ? in_combat=1
 ~ 6000
 > .arpg test events Arpgtest
@@ -64,7 +64,7 @@
 > .arpg test events Arpgtest
 ? superunique killed id=1 entry=99 tag=Unique Morgaine the Sly orb_health=[1-9]\d* drop=(green|blue|purple) item=[1-9]\d*
 # m24b / m33: three item rolls per share (Arpg.Superunique.DropCount 3), each an item; the Unique on top; essences (level 22: 1).
-? superunique killed id=1 .* drops=3 items=\d+,\d+,\d+ qualities=(green|blue|purple),(green|blue|purple),(green|blue|purple) unique=1 unique_item=[1-9]\d* essences=1 catalyst=70000[12]\b
+? superunique killed id=1 .* drops=3 items=\d+,\d+,\d+ qualities=(green|blue|purple),(green|blue|purple),(green|blue|purple) stats=\S+ unique=1 unique_item=[1-9]\d* essences=1 catalyst=70000[12]\b
 ! misses=
 # The Unique is decided at the kill: the loot window already shows "<base> - <Unique name>" (suffix 31000 + unique id).
 # Her own Unique (arpg_superunique_unique): Twin Fangs of Venomspite (3).

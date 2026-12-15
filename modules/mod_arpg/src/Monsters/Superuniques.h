@@ -34,7 +34,7 @@ namespace Arpg::Monsters
     // m18: is this creature (raw guid) one of our live Superuniques?
     bool IsLiveSuperunique(uint64 creatureGuid);
     // The closest living Superunique within range of the player (nullptr = none). m13 marker spike.
-    Creature* NearestSuperunique(Player* p, float range);
+    Creature* NearestSuperunique(Player* p, float range, uint32 baseEntry = 0);   // baseEntry 0 = any
     // The nearest one that is running a ground mechanic right now (tests kick that one, not a neighbour), else nearest.
     Creature* MechanicSuperunique(Player* p, float range);
 

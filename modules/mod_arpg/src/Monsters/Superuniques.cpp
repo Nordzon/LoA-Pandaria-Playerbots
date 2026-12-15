@@ -664,7 +664,7 @@ namespace
             std::vector<Arpg::Core::DropPoint> const forcedUnique = { Arpg::Core::DropPoint{ 1, 0.0, 0.0, 100.0, 0.0 } };
             auto share = [&](Player* p, bool intoCorpse)
             {
-                std::string firstQuality, items, qualities;
+                std::string firstQuality, items, qualities, stats;
                 uint32 firstItem = 0, dropped = 0;
                 auto give = [&](uint32 item, uint32 count)
                 {
@@ -696,6 +696,16 @@ namespace
                         continue;
                     ++dropped;
                     items += (items.empty() ? "" : ",") + std::to_string(item);
+                    // Main stat (3 Agility / 4 Strength / 5 Intellect, 0 none) for the spec-drop check (owner 2026-12-14).
+                    uint32 mainStat = 0;
+                    if (ItemTemplate const* t = sObjectMgr->GetItemTemplate(item))
+                        for (uint8 k = 0; k < MAX_ITEM_PROTO_STATS && !mainStat; ++k)
+                        {
+                            uint32 const st = t->ItemStat[k].ItemStatType;
+                            if ((st == ITEM_MOD_AGILITY || st == ITEM_MOD_STRENGTH || st == ITEM_MOD_INTELLECT) && t->ItemStat[k].ItemStatValue > 0)
+                                mainStat = st;
+                        }
+                    stats += (stats.empty() ? "" : ",") + std::to_string(mainStat);
                     give(item, 1);
                 }
                 // The Unique: its own roll (the pending Unique is one per player and kill).
@@ -730,7 +740,7 @@ namespace
                 Rec(p, "superunique " + std::string(intoCorpse ? "killed" : "share") + " id=" + std::to_string(lv.id) + " entry=" +
                     std::to_string(baseEntry) + " tag=" + killed->GetName() + (intoCorpse ? " orb_health=" + std::to_string(heal) : "") +
                     " drop=" + firstQuality + " item=" + std::to_string(firstItem) + " drops=" + std::to_string(dropped) + " items=" + items +
-                    " qualities=" + qualities + " unique=" + (uniqueBase ? "1" : "0") + " unique_item=" + std::to_string(uniqueBase) +
+                    " qualities=" + qualities + " stats=" + stats + " unique=" + (uniqueBase ? "1" : "0") + " unique_item=" + std::to_string(uniqueBase) +
                     " essences=" + std::to_string(essences) + " catalyst=" + std::to_string(catalyst));
             };
             share(killer, true);
@@ -752,7 +762,7 @@ namespace Arpg::Monsters
         return false;
     }
 
-    Creature* NearestSuperunique(Player* p, float range)
+    Creature* NearestSuperunique(Player* p, float range, uint32 baseEntry)
     {
         std::vector<uint64> guids;
         {
@@ -765,7 +775,8 @@ namespace Arpg::Monsters
         float bestDist = range;
         for (uint64 g : guids)
             if (Creature* c = ObjectAccessor::GetCreature(*p, ObjectGuid(g)))
-                if (c->IsAlive() && c->GetMap() == p->GetMap() && p->GetDistance(c) < bestDist)
+                if (c->IsAlive() && c->GetMap() == p->GetMap() && p->GetDistance(c) < bestDist &&
+                    (!baseEntry || BaseEntry(c->GetEntry()) == baseEntry))
                 {
                     best = c;
                     bestDist = p->GetDistance(c);

@@ -188,7 +188,18 @@ namespace Arpg::Monsters
                 uint32 id = pick < 8 ? Arpg::Loot::FindBaseItem(armorSlots[pick], ArmorSubclassFor(p), q, lvl)
                                      : Arpg::Loot::FindBaseItem(anySlots[pick - 8], 0, q, lvl);
                 if (id)
+                {
+                    // Same spec rule as normal loot (Arpg.Loot.SpecDropPct / ClassDropPct; owner 2026-12-14: a Brewmaster got
+                    // lots of Intellect leather from Superuniques - these picks had any main stat).
+                    std::string why;
+                    if (uint32 swapped = Arpg::Loot::SubstituteFor(p, id, why))
+                    {
+                        Arpg::TestEvents::Record(p->GetGUID().GetCounter(), "floor substitute from=" + std::to_string(id) +
+                            " to=" + std::to_string(swapped) + " " + why);
+                        id = swapped;
+                    }
                     return id;
+                }
             }
             return 0;
         };
