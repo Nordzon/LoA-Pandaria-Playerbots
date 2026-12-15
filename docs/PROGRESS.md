@@ -231,6 +231,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-15 22:42 quest pass 32 live (restart 22:38): 27983 Cranky Little Dwarfs - Steamsmith 20% floor for quest holders, the player's Lunk strikes once, sleep + credit (arpg_quest_weaken); both Lunks passive. GM 84 green.
 - 2026-12-15 22:30 m20c-warlock-tank-dps live: Slash refill 3 s (server + client patch), Siphon x2 on one enemy + DoT-tick procs, Molten Core instant Soul Fire with an ordinary crit (hook SpellCritRoll). Full run 65/66 (79 spot crowded, fixed). Committed + pushed with the Superunique/Champion item fix.
 - 2026-12-15 20:10 Warlock tank vs Brewmaster (L53, Ranira/Mordo) single-target model: DA ~350-790 DPS vs Monk ~1000 + weapon procs. Found: Slash 3 charges/4.5 s recharge (a 4th charge adds no sustained DPS), Siphon DoT ticks skip DoT-proc affixes, Mordo's weapon has Crushing Blow 48% + Bleed 44% (procs scale max(AP,SP)). Waiting for owner pick; no code yet.
 - 2026-12-14 21:52 Superunique/Champion items follow the spec rule (FloorItem -> SubstituteFor); 94 + 69 pass, 31 fight-tool flake fixed (needs restart); uncommitted.

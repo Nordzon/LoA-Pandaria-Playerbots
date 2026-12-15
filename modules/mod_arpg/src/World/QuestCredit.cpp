@@ -13,6 +13,9 @@
 #include "Test/TestEvents.h"
 #include "ArpgHooks.h"
 #include "ArpgConfig.h"
+#include "MotionMaster.h"
+#include "PetDefines.h"
+#include "TemporarySummon.h"
 
 #include <mutex>
 #include <algorithm>
@@ -124,6 +127,215 @@ namespace Arpg::World
             }
         };
 
+        // "Weaken it so the follower can finish it" objectives (arpg_quest_weaken, quest pass 32, owner 2026-12-15: Lunk's
+        // Cranky Little Dwarfs). Hits from a player with the quest open cannot take the creature below floor_pct; at the floor
+        // it stops fighting (friendly, immune, stays put), the player's own follower (helper_entry, a personal summon the
+        // creature's script cannot find) runs in and strikes once, the creature falls asleep, the player (and group members
+        // within 40 yd with the quest) get credit_entry, and after sleep_ms it is restored and despawned (normal respawn).
+        // Players without the quest kill it normally.
+        struct WeakenRow { uint32 quest = 0; float floorPct = 20.0f; uint32 helper = 0; uint32 credit = 0; uint32 emote = 36; uint32 sleepMs = 4000; };
+        std::unordered_map<uint32, WeakenRow> g_weaken;   // creature entry -> rule (under g_lock)
+
+        enum class WeakStep { Pending, Walking, Asleep };
+        struct Weakened
+        {
+            ObjectGuid creature, helper;
+            WeakStep step = WeakStep::Pending;
+            uint32 since = 0;          // getMSTime() the step started
+            uint32 origFaction = 0;
+        };
+        std::mutex g_weakLock;
+        std::unordered_map<uint64, std::vector<Weakened>> g_weak;   // player guid -> creatures that player weakened
+        std::unordered_set<uint64> g_weakCreatures;                  // creature guids taken (any player)
+
+        bool WeakenRule(uint32 entry, WeakenRow& out)
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = g_weaken.find(entry);
+            if (it == g_weaken.end())
+                return false;
+            out = it->second;
+            return true;
+        }
+
+        void RecordWeak(Player* p, std::string const& text)
+        {
+            Arpg::TestEvents::Record(p->GetGUID().GetCounter(), "quest weaken " + text);
+        }
+
+        Creature* FindHelper(Player* p, uint32 entry)
+        {
+            std::list<Creature*> list;
+            p->GetCreatureListWithEntryInGrid(list, entry, 80.0f);
+            for (Creature* c : list)
+                if (c->IsAlive() && c->IsSummon() && c->ToTempSummon()->GetSummonerGUID() == p->GetGUID())
+                    return c;
+            return nullptr;
+        }
+
+        // The floor (damage hook, before the hit lands): clamp, and queue the creature for its owner's next update.
+        class ArpgQuestWeakenUnitScript : public UnitScript
+        {
+        public:
+            ArpgQuestWeakenUnitScript() : UnitScript("arpg_quest_weaken") { }
+
+            void OnDamage(Unit* attacker, Unit* victim, uint32& damage) override
+            {
+                if (!attacker || !victim || victim->GetTypeId() != TYPEID_UNIT || !damage)
+                    return;
+                WeakenRow r;
+                if (!WeakenRule(victim->GetEntry(), r))
+                    return;
+                uint64 const cg = victim->GetGUID().GetRawValue();
+                {
+                    std::lock_guard<std::mutex> l(g_weakLock);
+                    if (g_weakCreatures.count(cg))
+                    {
+                        damage = 0;   // already weakened by someone with the quest: nobody finishes it off
+                        return;
+                    }
+                }
+                Player* p = attacker->GetCharmerOrOwnerPlayerOrPlayerItself();
+                if (!p || p->GetQuestStatus(r.quest) != QUEST_STATUS_INCOMPLETE)
+                    return;
+                uint32 const floor = std::max<uint32>(1, uint32(victim->CountPctFromMaxHealth(r.floorPct)));
+                uint32 const hp = uint32(victim->GetHealth());
+                if (hp > floor && damage < hp - floor)
+                    return;
+                damage = hp > floor ? hp - floor : 0;
+                std::lock_guard<std::mutex> l(g_weakLock);
+                g_weakCreatures.insert(cg);
+                Weakened w;
+                w.creature = victim->GetGUID();
+                w.since = getMSTime();
+                g_weak[p->GetGUID().GetRawValue()].push_back(w);
+            }
+        };
+
+        void ReleaseWeak(Weakened const& w)
+        {
+            std::lock_guard<std::mutex> l(g_weakLock);
+            g_weakCreatures.erase(w.creature.GetRawValue());
+        }
+
+        // Runs in the player's update (same map as the creature): weaken -> helper walks in -> strike + sleep + credit -> despawn.
+        void UpdateWeakened(Player* p)
+        {
+            std::vector<Weakened> list;
+            {
+                std::lock_guard<std::mutex> l(g_weakLock);
+                auto it = g_weak.find(p->GetGUID().GetRawValue());
+                if (it == g_weak.end())
+                    return;
+                list.swap(it->second);
+                g_weak.erase(it);
+            }
+            uint32 const now = getMSTime();
+            std::vector<Weakened> keep;
+            for (Weakened& w : list)
+            {
+                Creature* c = ObjectAccessor::GetCreature(*p, w.creature);
+                WeakenRow r;
+                if (!c || !c->IsAlive() || !WeakenRule(c->GetEntry(), r))
+                {
+                    ReleaseWeak(w);
+                    continue;
+                }
+                if (w.step == WeakStep::Pending)
+                {
+                    // Out of the fight, stays where it is at the floor (no regen, home = here).
+                    w.origFaction = c->GetFaction();
+                    c->SetHomePosition(c->GetPosition());
+                    c->setRegeneratingHealth(false);
+                    c->SetReactState(REACT_PASSIVE);
+                    c->AttackStop();
+                    c->CombatStop(true);
+                    c->SetFaction(35);
+                    c->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_IMMUNE_TO_NPC);
+                    c->GetMotionMaster()->Clear();
+                    c->GetMotionMaster()->MoveIdle();
+                    c->StopMoving();
+                    c->SetStandState(UNIT_STAND_STATE_KNEEL);
+                    Creature* h = r.helper ? FindHelper(p, r.helper) : nullptr;
+                    if (h)
+                    {
+                        w.helper = h->GetGUID();
+                        h->SetReactState(REACT_PASSIVE);
+                        h->AttackStop();
+                        h->GetMotionMaster()->Clear();
+                        h->GetMotionMaster()->MoveChase(c, 1.0f, 0.0f);
+                    }
+                    RecordWeak(p, "entry=" + std::to_string(c->GetEntry()) + " hp_pct=" + std::to_string(int(c->GetHealthPct() + 0.5f)) +
+                        " helper=" + (h ? std::to_string(h->GetEntry()) : std::string("none")));
+                    w.step = WeakStep::Walking;
+                    w.since = now;
+                    keep.push_back(w);
+                    continue;
+                }
+                if (w.step == WeakStep::Walking)
+                {
+                    Creature* h = w.helper.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*p, w.helper);
+                    bool const arrived = h && h->IsWithinDistInMap(c, 3.5f);
+                    uint32 const waited = getMSTimeDiff(w.since, now);
+                    if (!arrived && waited < (h ? 8000u : 1500u))
+                    {
+                        keep.push_back(w);
+                        continue;
+                    }
+                    if (h && !arrived)   // stuck (terrain, far away): it steps up to the dwarf
+                        h->NearTeleportTo(c->GetPositionX(), c->GetPositionY(), c->GetPositionZ(), h->GetOrientation());
+                    if (h)
+                    {
+                        h->SetFacingToObject(c);
+                        if (r.emote)
+                            h->HandleEmoteCommand(Emote(r.emote));
+                    }
+                    c->SetStandState(UNIT_STAND_STATE_SLEEP);
+                    // Credit: the player and group members within 40 yd with the quest open.
+                    std::vector<Player*> who{ p };
+                    if (Group* g = p->GetGroup())
+                        for (GroupReference* ref = g->GetFirstMember(); ref; ref = ref->next())
+                            if (Player* m = ref->GetSource())
+                                if (m != p && m->IsInWorld() && m->IsInMap(c) && m->IsWithinDistInMap(c, 40.0f))
+                                    who.push_back(m);
+                    uint32 given = 0;
+                    for (Player* m : who)
+                        if (m->GetQuestStatus(r.quest) == QUEST_STATUS_INCOMPLETE)
+                        {
+                            m->KilledMonsterCredit(r.credit);
+                            ++given;
+                        }
+                    if (h)
+                        h->GetMotionMaster()->MoveFollow(p, PET_FOLLOW_DIST, PET_FOLLOW_ANGLE);
+                    RecordWeak(p, "asleep entry=" + std::to_string(c->GetEntry()) + " credit=" + std::to_string(r.credit) +
+                        " given=" + std::to_string(given) + " helper_arrived=" + (arrived ? "1" : "0"));
+                    w.step = WeakStep::Asleep;
+                    w.since = now;
+                    keep.push_back(w);
+                    continue;
+                }
+                // Asleep: after sleep_ms put it back as it was and despawn it (it respawns on its normal timer).
+                if (getMSTimeDiff(w.since, now) < r.sleepMs)
+                {
+                    keep.push_back(w);
+                    continue;
+                }
+                c->SetFaction(w.origFaction);
+                c->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_IMMUNE_TO_NPC);
+                c->setRegeneratingHealth(true);
+                c->SetReactState(REACT_AGGRESSIVE);
+                c->SetStandState(UNIT_STAND_STATE_STAND);
+                c->DespawnOrUnsummon();
+                ReleaseWeak(w);
+            }
+            if (!keep.empty())
+            {
+                std::lock_guard<std::mutex> l(g_weakLock);
+                auto& v = g_weak[p->GetGUID().GetRawValue()];
+                v.insert(v.end(), keep.begin(), keep.end());
+            }
+        }
+
         // "Explore X" objectives whose credit bunny / area trigger is missing: entering the area gives the credit.
         class ArpgQuestAreaScript : public PlayerScript
         {
@@ -132,7 +344,10 @@ namespace Arpg::World
 
             void OnUpdate(Player* player, uint32 /*diff*/) override
             {
-                if (!Arpg::Scaling::IsRealPlayer(player) || !player->IsInWorld())
+                if (!player->IsInWorld())
+                    return;
+                UpdateWeakened(player);   // quest pass 32 (any player: the test character too)
+                if (!Arpg::Scaling::IsRealPlayer(player))
                     return;
                 CheckPassCredit(player);
                 uint32 const area = player->GetAreaId();
@@ -171,6 +386,31 @@ namespace Arpg::World
 
             void OnLogout(Player* player) override
             {
+                {
+                    // Weakened creatures of this player stay friendly at the floor until their sleep ends: finish them now.
+                    std::lock_guard<std::mutex> l(g_weakLock);
+                    auto it = g_weak.find(player->GetGUID().GetRawValue());
+                    if (it != g_weak.end())
+                    {
+                        for (Weakened const& w : it->second)
+                            if (Creature* c = ObjectAccessor::GetCreature(*player, w.creature))
+                            {
+                                if (w.step != WeakStep::Pending)
+                                {
+                                    c->SetFaction(w.origFaction);
+                                    c->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_IMMUNE_TO_NPC);
+                                    c->setRegeneratingHealth(true);
+                                    c->SetReactState(REACT_AGGRESSIVE);
+                                    c->SetStandState(UNIT_STAND_STATE_STAND);
+                                }
+                                c->DespawnOrUnsummon();
+                                g_weakCreatures.erase(w.creature.GetRawValue());
+                            }
+                            else
+                                g_weakCreatures.erase(w.creature.GetRawValue());
+                        g_weak.erase(it);
+                    }
+                }
                 std::lock_guard<std::mutex> l(g_lock);
                 g_lastArea.erase(player->GetGUID().GetCounter());
                 g_passState.erase(player->GetGUID().GetCounter());
@@ -180,6 +420,21 @@ namespace Arpg::World
 
     std::string LoadQuestCredit()
     {
+        std::unordered_map<uint32, WeakenRow> weaken;
+        if (QueryResult r = WorldDatabase.Query("SELECT creature_entry, quest_id, floor_pct, helper_entry, credit_entry, helper_emote, "
+                                                "sleep_ms FROM arpg_quest_weaken"))
+            do
+            {
+                Field* f = r->Fetch();
+                WeakenRow w;
+                w.quest = f[1].GetUInt32();
+                w.floorPct = std::clamp(f[2].GetFloat(), 1.0f, 99.0f);
+                w.helper = f[3].GetUInt32();
+                w.credit = f[4].GetUInt32();
+                w.emote = f[5].GetUInt32();
+                w.sleepMs = f[6].GetUInt32();
+                weaken[f[0].GetUInt32()] = w;
+            } while (r->NextRow());
         std::unordered_map<uint32, Row> rows;
         if (QueryResult r = WorldDatabase.Query("SELECT spell_id, credit_entry, cast_spell FROM arpg_quest_spell_credit"))
             do
@@ -224,12 +479,14 @@ namespace Arpg::World
         std::lock_guard<std::mutex> l(g_lock);
         g_kills = kills;
         g_rows = rows;
+        g_weaken = weaken;
         g_areas = areas;
         g_lastArea.clear();
         g_pass = pass;
         g_near = nearRows;
         return "quest credit spells " + std::to_string(g_rows.size()) + " near " + std::to_string(nearCount) + " areas " +
-               std::to_string(areaRows) + " pass " + std::to_string(g_pass.size()) + " kill " + std::to_string(killCount);
+               std::to_string(areaRows) + " pass " + std::to_string(g_pass.size()) + " kill " + std::to_string(killCount) +
+               " weaken " + std::to_string(g_weaken.size());
     }
 
     unsigned CheckQuestPassCredit(Player* p)
@@ -330,6 +587,7 @@ namespace Arpg::World
     {
         RegisterSpellScript(spell_arpg_quest_credit);
         new ArpgQuestAreaScript();
+        new ArpgQuestWeakenUnitScript();
         ArpgHooks::TalkOnHello = &TalkOnHello;
     }
 }

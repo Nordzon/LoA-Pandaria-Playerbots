@@ -51,6 +51,44 @@
 > .arpg test questcredit Arpgtest 27959 drop
 ? ok questcredit drop quest=27959 status=0
 
+# quest pass 32: Lunk's Adventure: Cranky Little Dwarfs (27983). Without the quest a Dark Iron Steamsmith dies normally.
+# With it, a hit cannot take a Steamsmith below 20%: it stops fighting, the player's Lunk (47333, spell_area 88292, passive)
+# runs in, strikes once, the dwarf falls asleep, "put to sleep" +1, then it despawns.
+> .arpg test setup Arpgtest 48 searing-spiders
+? ok .*\(online\)
+> .arpg test questcredit Arpgtest 27983 drop
+? ok questcredit drop quest=27983
+> .arpg test pack Arpgtest 5840 1
+? ok Arpgtest pack entry=5840 spawned=1
+> .arpg test npcnear Arpgtest 5840 15 hurt 5
+? hurt spawn=\d+ hp_pct=5
+> .arpg test npcnear Arpgtest 5840 15 killall
+? ok npcnear entry=5840 found=\d+ alive=0
+> .arpg test questcredit Arpgtest 27983 talk1
+? ok questcredit talk on=1 status=3
+> .arpg test npcnear Arpgtest 47333 40
+*10 ok npcnear entry=47333 found=[1-9] alive=[1-9]
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 5840 1
+? ok Arpgtest pack entry=5840 spawned=1
+> .arpg test npcnear Arpgtest 5840 15 hurt 5
+? hurt spawn=\d+ hp_pct=20
+> .arpg test events Arpgtest
+*5 quest weaken entry=5840 hp_pct=20 helper=47333
+> .arpg test events Arpgtest
+*10 quest weaken asleep entry=5840 credit=47381 given=1
+> .arpg test questcredit Arpgtest 27983 info
+? ok questcredit info status=3 obj261495=1/7
+# asleep 4 s, then gone
+~ 6000
+> .arpg test npcnear Arpgtest 5840 15
+? ok npcnear entry=5840 found=\d+ alive=0
+> .arpg test questcredit Arpgtest 27983 drop
+? ok questcredit drop quest=27983 status=0
+
 # Quest credit from dummy quest spells (change q4-pandaria-quests). A quest item / clickable object casts a dummy spell on its
 # proper target; spell_arpg_quest_credit (bound in spell_script_names, table arpg_quest_spell_credit) turns the cast into the
 # objective's kill credit. Status: 1 complete, 3 incomplete. 31004 needs 1 credit, 32305 needs 7.
