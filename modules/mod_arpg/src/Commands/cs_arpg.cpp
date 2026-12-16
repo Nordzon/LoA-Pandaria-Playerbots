@@ -2950,7 +2950,7 @@ public:
     // character (quest pass 31, Lunk's spiders): alive, health %, faction, immune flags, in combat, rider, owner. "hurt <pct>":
     // the character first damages the nearest living, attackable one above pct % down to pct % (a real hit: health events of its SmartAI
     // run). "killall": the character hits every living one in range for its full health (death events run, e.g. kill credit;
-    // a SmartAI health floor still holds). "evade": every living one in combat drops the fight (EnterEvadeMode, as a leash).
+    // a SmartAI health floor still holds). "evade": every living one in combat or hurt drops the fight (EnterEvadeMode, as a leash).
     static bool HandleTestNpcNear(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
@@ -2992,7 +2992,8 @@ public:
         {
             uint32 n = 0;
             for (Creature* c : list)
-                if (c->IsAlive() && c->IsInCombat() && c->AI())
+                // pass 33: hurt ones too - a "hurt" target does not always enter combat (GM 84 line 44 saw combat=0, evaded 0)
+                if (c->IsAlive() && (c->IsInCombat() || c->GetHealthPct() < 100.0f) && c->AI())
                 {
                     c->AI()->EnterEvadeMode();
                     ++n;

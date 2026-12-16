@@ -463,3 +463,74 @@
 ? ok skip quest=27762 .* status=6
 > .arpg questchain forget Arpgtest 27762 27763 27774
 ? ok forget
+
+# quest pass 33: item used near a gameobject (arpg_quest_spell_near_credit is_object=1). Dousing Agent next to the
+# Stormwind Wickerman gives the credit; Uther's Tribute away from Uther's statue gives nothing, next to it the credit.
+> .arpg test setup Arpgtest 48 sw-wickerman
+? ok .*\(online\)
+> .arpg test questcredit Arpgtest 29377 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 8149 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 8149 24194
+? ok questcredit spell=24194 credit=0 cast=0 near=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 29377 96022
+? ok questcredit spell=96022 credit=0 cast=0 near=1 bound=1 status=1
+> .arpg test setup Arpgtest 48 uther-tomb
+? ok .*\(online\)
+> .arpg test questcredit Arpgtest 8149 24194
+? ok questcredit spell=24194 credit=0 cast=0 near=1 bound=1 status=1
+> .arpg test questcredit Arpgtest 8149 drop
+? ok questcredit drop quest=8149 status=0
+> .arpg test questcredit Arpgtest 29377 drop
+? ok questcredit drop quest=29377 status=0
+
+# quest pass 34: Vortex (25441) counts Swarming Serpent kills (arpg_quest_kill_credit); Riding the Skies (30188) credits
+# next to Elder Anli (arpg_quest_pass_credit).
+> .arpg test questcredit Arpgtest 25441 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 25441 kill40280
+? ok questcredit kill=40280 given=1 status=3
+> .arpg test questcredit Arpgtest 25441 drop
+? ok questcredit drop quest=25441 status=0
+> .arpg test setup Arpgtest 90 jade-anli
+? ok .*\(online\)
+> .arpg test questcredit Arpgtest 30188 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 30188 pass
+? ok questcredit pass given=\d+ status=1
+> .arpg test questcredit Arpgtest 30188 drop
+? ok questcredit drop quest=30188 status=0
+
+# quest pass 35: Undersea Inflation (25218): Sambino's Air Balloon (75346) used next to an Air Source (gameobject 202887)
+# fills it (arpg_quest_spell_near_credit, is_object); the valve item is still needed, so the quest stays incomplete.
+> .arpg test setup Arpgtest 85 abyssal-air
+? ok .*\(online\)
+> .arpg test questcredit Arpgtest 25218 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 25218 75346
+? ok questcredit spell=75346 credit=0 cast=0 near=1 bound=1 status=3
+> .arpg test questcredit Arpgtest 25218 info
+? ok questcredit info status=3 obj265555=1/1
+> .arpg test questcredit Arpgtest 25218 drop
+? ok questcredit drop quest=25218 status=0
+
+# quest pass 35: A Worthy Challenge (APPROX): killing the dungeon's last boss counts (arpg_quest_kill_credit; Sha of Doubt).
+> .arpg test questcredit Arpgtest 31520 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 31520 kill56439
+? ok questcredit kill=56439 given=1 status=1
+> .arpg test questcredit Arpgtest 31520 drop
+? ok questcredit drop quest=31520 status=0
+
+# quest pass 35: A Growing Problem (13988, APPROX): reaching Jerrik Highmountain on Thunderhead Summit counts (pass credit).
+> .arpg test setup Arpgtest 48 thunderhead-summit
+? ok .*\(online\)
+> .arpg test questcredit Arpgtest 13988 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 13988 pass
+? ok questcredit pass given=[1-9]\d* status=\d
+> .arpg test questcredit Arpgtest 13988 info
+? ok questcredit info status=\d obj264777=1/1
+> .arpg test questcredit Arpgtest 13988 drop
+? ok questcredit drop quest=13988 status=0

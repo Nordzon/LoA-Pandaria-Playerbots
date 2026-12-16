@@ -2,12 +2,14 @@
 
 #include "DatabaseEnv.h"
 #include "Creature.h"
+#include "GameObject.h"
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "Group.h"
 #include "Timer.h"
 #include "QuestDef.h"
 #include "Scaling/WorldScaling.h"
+#include "Monsters/Champions.h"
 #include "ScriptMgr.h"
 #include "SpellScript.h"
 #include "Test/TestEvents.h"
@@ -33,7 +35,10 @@ namespace Arpg::World
         std::mutex g_lock;
         std::unordered_map<uint32, Row> g_rows;   // spell id -> what casting it gives
         // Spells used "near" quest NPCs (arpg_quest_spell_near_credit): casting gives the credit of each listed NPC in range.
-        struct NearRow { uint32 entry = 0; float range = 0; uint32 credit = 0; };
+        // is_object = 1: the entry is a gameobject (quest pass 33: a tribute at Uther's statue, dousing a Wickerman).
+        // event_quest: also mark that quest's event as happened when in range (quests flagged EXPLORATION_OR_EVENT, whose
+        // retail quest-complete spell comes from a script we do not have; pass 33: Honoring a Hero).
+        struct NearRow { uint32 entry = 0; float range = 0; uint32 credit = 0; bool object = false; uint32 eventQuest = 0; };
         std::unordered_map<uint32, std::vector<NearRow>> g_near;   // spell id -> NPCs it works on
         struct AreaRow { uint32 quest = 0; uint32 credit = 0; };
         std::unordered_map<uint32, std::vector<AreaRow>> g_areas;   // area id -> "explore" credits (arpg_quest_area_credit)
@@ -368,10 +373,16 @@ namespace Arpg::World
             {
                 if (!killer || !killed)
                     return;
+                // A Champion / Superunique tag copy (entry + offset) counts as its plain creature (pass 34).
+                uint32 entry = killed->GetEntry();
                 {
                     std::lock_guard<std::mutex> l(g_lock);
-                    if (g_kills.find(killed->GetEntry()) == g_kills.end())
-                        return;
+                    if (g_kills.find(entry) == g_kills.end())
+                    {
+                        entry = Arpg::Monsters::BaseEntry(entry);
+                        if (g_kills.find(entry) == g_kills.end())
+                            return;
+                    }
                 }
                 std::vector<Player*> who{ killer };
                 if (Group* g = killer->GetGroup())
@@ -381,7 +392,7 @@ namespace Arpg::World
                                 who.push_back(m);
                 std::string out;
                 for (Player* m : who)
-                    ApplyKillCredit(m, killed->GetEntry(), out);
+                    ApplyKillCredit(m, entry, out);
             }
 
             void OnLogout(Player* player) override
@@ -453,11 +464,11 @@ namespace Arpg::World
             } while (r->NextRow());
         std::unordered_map<uint32, std::vector<NearRow>> nearRows;
         uint32 nearCount = 0;
-        if (QueryResult r = WorldDatabase.Query("SELECT spell_id, creature_entry, `range`, credit_entry FROM arpg_quest_spell_near_credit"))
+        if (QueryResult r = WorldDatabase.Query("SELECT spell_id, creature_entry, `range`, credit_entry, is_object, event_quest FROM arpg_quest_spell_near_credit"))
             do
             {
                 Field* f = r->Fetch();
-                nearRows[f[0].GetUInt32()].push_back({ f[1].GetUInt32(), f[2].GetFloat(), f[3].GetUInt32() });
+                nearRows[f[0].GetUInt32()].push_back({ f[1].GetUInt32(), f[2].GetFloat(), f[3].GetUInt32(), f[4].GetUInt8() != 0, f[5].GetUInt32() });
                 ++nearCount;
             } while (r->NextRow());
         std::vector<PassRow> pass;
@@ -565,11 +576,25 @@ namespace Arpg::World
         uint32 nearGiven = 0;
         for (NearRow const& n : nearRows)
         {
-            std::list<Creature*> found;
-            p->GetCreatureListWithEntryInGrid(found, n.entry, n.range);
-            if (!found.empty())
+            bool inRange = false;
+            if (n.object)
             {
-                p->KilledMonsterCredit(n.credit);
+                std::list<GameObject*> found;
+                p->GetGameObjectListWithEntryInGrid(found, n.entry, n.range);
+                inRange = !found.empty();
+            }
+            else
+            {
+                std::list<Creature*> found;
+                p->GetCreatureListWithEntryInGrid(found, n.entry, n.range);
+                inRange = !found.empty();
+            }
+            if (inRange)
+            {
+                if (n.credit)
+                    p->KilledMonsterCredit(n.credit);
+                if (n.eventQuest)
+                    p->AreaExploredOrEventHappens(n.eventQuest);
                 ++nearGiven;
             }
         }
