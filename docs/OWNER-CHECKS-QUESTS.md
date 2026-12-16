@@ -8,6 +8,13 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CU. New 2026-12-16 - quest pass 43 (optional)
+
+- [ ] **Pet battle tutorial (Alliance trainers Grady Bannson / Valeena / Lehna):** "Learning the Ropes" is now offered by them; after it, "On The Mend" and "Level Up!" follow, and Level Up! can be handed in to the trainer (was log-only).
+- [ ] **Hand-ins added (data links only):** Uldum mercenaries (Eric / Baelog / Olaf, Amakkar / Jurrix / Gargal), Krasarang Stacked! (Zino), Burn Out! (Sully), The Monkey King quests, Life Blood (Lor'themar), Securing A Future (Jaina). Most were already completable from the log; now the NPC shows the "?" too.
+- [ ] **Chain follow-ups now offered:** after Send A Message, Sky Admiral Rogers offers We Will Rock You; after Find Thrall!, Thrall offers The Horde Is Family; after The Warchief and the Darkness, Lorewalker Cho offers The Old Seer (to Seer Hao Pham Roo).
+- [ ] **Barrel of Monkies (29703):** Sally Fizzlefury (Jade Forest) should show the turn-in "?".
+
 ## CT. New 2026-12-16 - quest pass 42 (optional)
 
 - [ ] **Spirits of the Water (29894, Krasarang, Pearlfin Village) - APPROX:** take it from Pearlkeeper Fujin, walk up to Bold Karasshi right next to him: both steps (speak to Elder Lusshan, witness the ceremony) complete at once. Retail has a waterspeaking ceremony with Lusshan and Rassharom; neither NPC has a spawn anywhere.
