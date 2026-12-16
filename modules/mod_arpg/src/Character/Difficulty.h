@@ -4,10 +4,12 @@
 #define ARPG_CHARACTER_DIFFICULTY_H
 
 #include "Define.h"
+#include "Core/Difficulty.h"
 #include <string>
 
 class Player;
 class WorldObject;
+class Map;
 
 namespace Arpg::Character
 {
@@ -16,6 +18,7 @@ namespace Arpg::Character
         int difficulty = 0;   // 0..Arpg.Difficulty.MaxLevel
         int champions = 0;    // 0 normal, 1 fewer, 2 duel
         int tier = 0;         // in effect: 0 below the max level, at most TierCap
+        int dungeon = 0;      // m39: the dungeon slider, 0..Arpg.Difficulty.DungeonMaxLevel
     };
 
     // What the real players near `at` (within the scaling radius) play at; `anchor` (a real player) always counts.
@@ -40,6 +43,16 @@ namespace Arpg::Character
     bool SetDifficulty(Player* player, int difficulty, std::string& err);
     bool SetChampionMode(Player* player, int mode, std::string& err);
     bool SetTier(Player* player, int tier, std::string& err);
+    bool SetDungeonDifficulty(Player* player, int difficulty, std::string& err);
+
+    // m39-difficulty-rewards. A 5-man dungeon (not a raid) whose dungeon difficulty is fixed at its first ask from the real
+    // players inside (average; 0 in a rift); 0 elsewhere.
+    bool IsFiveManDungeon(Map* map);
+    int InstanceDifficulty(Map* map);
+    // The difficulty that sets this player's rewards where they stand: open world = their slider, 5-man = the instance's,
+    // raids / battlegrounds = 0.
+    int RewardDifficulty(Player* player);
+    Arpg::Core::RewardBonus RewardOf(Player* player);
     // "difficulty=D champions=NAME tier=T tier_cap=C max=M" (commands, tests, companion).
     std::string DescribeDifficulty(Player* player);
 }

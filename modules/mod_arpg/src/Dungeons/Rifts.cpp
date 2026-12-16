@@ -389,6 +389,24 @@ namespace Arpg::Dungeons
         new ArpgRiftPlayerScript();
     }
 
+    bool IsRiftInstance(Map* map)
+    {
+        if (!IsFiveMan(map))
+            return false;
+        std::vector<uint32> inside;
+        Map::PlayerList const& players = map->GetPlayers();
+        for (auto itr = players.begin(); itr != players.end(); ++itr)
+            if (Player* p = itr->GetSource())
+                inside.push_back(p->GetGUID().GetCounter());
+        std::lock_guard<std::mutex> l(g_lock);
+        if (g_runs.count(map->GetInstanceId()))
+            return true;
+        for (uint32 low : inside)
+            if (g_pending.count(low))
+                return true;
+        return false;
+    }
+
     int RiftScale(Map* map, bool boss, float& health, float& damage)
     {
         if (!IsFiveMan(map))

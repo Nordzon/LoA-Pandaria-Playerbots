@@ -1,0 +1,12 @@
+# m39-difficulty-rewards tasks
+- [x] 1 Core rules + unit tests (DifficultyReward, ParseModeRewards, BoostRates, DungeonLevel, UniqueLadderBase)
+- [x] 2 Config keys (conf.dist, KnownKeys) + characters SQL `dungeon` column
+- [x] 3 Magic find (AffixRoller), gold find (LootMoneyHook), Champion / Superunique drop boost
+- [x] 4 Bonus item on ordinary kills + dungeon boss extra blue (Character/Difficulty OnCreatureKill); boss Unique ladder base
+- [x] 5 Dungeon slider: stored, fixed per instance, InstanceLevelHook raise; rifts and raids excluded
+- [x] 6 Commands + ARPGY fields 13-21 + ArpgUI "Dungeons" row
+- [x] 6b Dungeon level row (map 0 fallback, `dungeonlevel`, ARPGY field 22) + AutoBalance `arpgForceLevel` (`// ARPG:`)
+- [x] 7 GM tests (95-difficulty: rewards, Champion mode fields, dungeon level)
+- [x] 8 Build, restart (01:14), 95 green, full run 65/68 + reruns of 31 / 54 / 55 (flakes), commit
+- [ ] 9 Owner check: panel Dungeons row; a +3 dungeon solo (monster levels, boss extra blue sometimes); gold/MF at +5
+- [ ] 10 Merge deltas, archive

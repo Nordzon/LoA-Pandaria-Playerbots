@@ -62,6 +62,14 @@ namespace Arpg
         float difficultyTierMagicFindPct = 10.0f; // TierMagicFindPct
         std::vector<Arpg::Core::ChampionModeDef> championModes = Arpg::Core::ParseChampionModes(
             "100:-1:-1:1:1:0:1:1:1, 141:1:2:1.67:1.17:0:1.75:1:2, 200:0:0:3:1.33:1:3:2:2");   // ChampionModes
+        // m39-difficulty-rewards (owner 2026-12-17): per difficulty level (open world slider; dungeon slider in a 5-man)
+        Arpg::Core::RewardRates difficultyRewards;  // RewardMagicFindPct 10, RewardGoldFindPct 10, RewardBonusItemPct 1,
+                                                    // RewardQualityShift 2, RewardUniquePct 10
+        std::vector<Arpg::Core::RewardBonus> championModeRewards = Arpg::Core::ParseModeRewards(
+            "0/0/0/0, 25/25/5/25, 50/50/10/50");   // ChampionModeRewards: mf/gold/shift/unique% per mode, Champion kills
+        int difficultyDungeonMax = 5;               // DungeonMaxLevel: highest dungeon difficulty (0 = no dungeon slider)
+        float difficultyDungeonBossItemPct = 10.0f; // DungeonBossItemPct: % per level of one more (blue) item from a boss
+        float difficultyDungeonUniquePts = 5.0f;    // DungeonUniquePoints: boss Unique ladder start + this per level
         uint32_t championVisualAura = 117230; // Arpg.Champion.VisualAura (glow aura spell; owner pick 2026-11-26 "Empowered"; 0 = none)
         uint32_t superuniqueVisualAura = 117230; // Arpg.Superunique.VisualAura (same glow on Superuniques; 0 = none)
         uint32_t lootBeamAura = 120720;    // Arpg.Loot.BeamAura (light beam on corpses worth looting; owner pick; 0 = none)

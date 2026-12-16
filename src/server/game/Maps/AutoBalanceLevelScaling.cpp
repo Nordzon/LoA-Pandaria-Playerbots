@@ -331,6 +331,7 @@ namespace
         std::mutex lock;
         uint32 generation = 0;                                          // the Settings::generation it was set up with
         bool enabled = false;
+        bool arpgForceLevel = false;   // ARPG: mod_arpg raised the level (dungeon difficulty): scale even inside the skip range
         uint32 mapId = 0;
         uint32 maxPlayers = 0;
         bool heroic = false;
@@ -846,6 +847,8 @@ namespace
     bool OutsideSkipRange(InstanceState const& state)
     {
         int32 const players = int32(state.highestPlayerLevel);
+        if (state.arpgForceLevel) // ARPG
+            return true;
         return (state.avgCreatureLevel > float(players + state.skipHigher) || state.skipHigher == 0) ||
             (state.avgCreatureLevel < float(players - state.skipLower) || state.skipLower == 0);
     }
@@ -914,8 +917,12 @@ namespace
         state.adjustedPlayerCount = uint32(std::clamp<int32>(adjusted, 0, 255));
 
         // nobody left: keep the last levels (nothing re-scales without players, phase 1)
-        if (highest && ArpgHooks::InstanceLevel) // ARPG: mod_arpg dungeon level selector may lower it
+        if (highest && ArpgHooks::InstanceLevel) // ARPG: mod_arpg dungeon level selector may lower it, dungeon difficulty raise it
+        {
+            uint8 const before = highest;
             ArpgHooks::InstanceLevel(map, highest);
+            state.arpgForceLevel = highest > before;
+        }
         if (highest)
         {
             state.highestPlayerLevel = highest;

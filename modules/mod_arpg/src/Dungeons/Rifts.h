@@ -20,6 +20,8 @@ namespace Arpg::Dungeons
     // Called by the instance-scale hook: multiplies health/damage for an active rift on this map. Returns the rift level
     // (0 = no rift).
     int RiftScale(Map* map, bool boss, float& health, float& damage);
+    // m39: this 5-man instance runs (or is about to run) a rift: an active run, or a real player inside with one pending.
+    bool IsRiftInstance(Map* map);
 
     // Opens a rift at `level` for the character (1 .. key). out = reply text.
     bool OpenRift(Player* player, int level, std::string& out);

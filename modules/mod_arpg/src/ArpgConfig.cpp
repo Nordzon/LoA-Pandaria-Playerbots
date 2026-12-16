@@ -38,7 +38,7 @@ namespace
         "Arpg.Champion.ExplosionRadius", "Arpg.Champion.ExplosionDelayMs",
         "Arpg.Difficulty.Enabled", "Arpg.Difficulty.MaxLevel", "Arpg.Difficulty.MaxAbove", "Arpg.Difficulty.XpPremiumPct",
         "Arpg.Difficulty.TierMax", "Arpg.Difficulty.TierParagonStep", "Arpg.Difficulty.TierHealthPct", "Arpg.Difficulty.TierDamagePct",
-        "Arpg.Difficulty.TierXpPct", "Arpg.Difficulty.TierMagicFindPct", "Arpg.Difficulty.ChampionModes",
+        "Arpg.Difficulty.TierXpPct", "Arpg.Difficulty.TierMagicFindPct", "Arpg.Difficulty.ChampionModes", "Arpg.Difficulty.RewardMagicFindPct", "Arpg.Difficulty.RewardGoldFindPct", "Arpg.Difficulty.RewardBonusItemPct", "Arpg.Difficulty.RewardQualityShift", "Arpg.Difficulty.RewardUniquePct", "Arpg.Difficulty.ChampionModeRewards", "Arpg.Difficulty.DungeonMaxLevel", "Arpg.Difficulty.DungeonBossItemPct", "Arpg.Difficulty.DungeonUniquePoints",
     };
     char const* const DefaultEpicIlvlCurve = "1:6,59:64,60:66,70:115,80:213,85:359,90:463";
 }
@@ -212,6 +212,16 @@ namespace Arpg
         s.difficultyTierMagicFindPct = std::max(0.0f, file.GetFloat("Arpg.Difficulty.TierMagicFindPct", 10.0f));
         s.championModes = Arpg::Core::ParseChampionModes(file.GetString("Arpg.Difficulty.ChampionModes",
             "100:-1:-1:1:1:0:1:1:1, 141:1:2:1.67:1.17:0:1.75:1:2, 200:0:0:3:1.33:1:3:2:2"));
+        s.difficultyRewards.magicFindPct = std::max(0.0f, file.GetFloat("Arpg.Difficulty.RewardMagicFindPct", 10.0f));
+        s.difficultyRewards.goldFindPct = std::max(0.0f, file.GetFloat("Arpg.Difficulty.RewardGoldFindPct", 10.0f));
+        s.difficultyRewards.bonusItemPct = std::clamp(file.GetFloat("Arpg.Difficulty.RewardBonusItemPct", 1.0f), 0.0f, 100.0f);
+        s.difficultyRewards.qualityShift = std::max(0.0f, file.GetFloat("Arpg.Difficulty.RewardQualityShift", 2.0f));
+        s.difficultyRewards.uniquePct = std::max(0.0f, file.GetFloat("Arpg.Difficulty.RewardUniquePct", 10.0f));
+        s.championModeRewards = Arpg::Core::ParseModeRewards(file.GetString("Arpg.Difficulty.ChampionModeRewards",
+            "0/0/0/0, 25/25/5/25, 50/50/10/50"));
+        s.difficultyDungeonMax = std::clamp(file.GetInt("Arpg.Difficulty.DungeonMaxLevel", 5), 0, 20);
+        s.difficultyDungeonBossItemPct = std::clamp(file.GetFloat("Arpg.Difficulty.DungeonBossItemPct", 10.0f), 0.0f, 100.0f);
+        s.difficultyDungeonUniquePts = std::max(0.0f, file.GetFloat("Arpg.Difficulty.DungeonUniquePoints", 5.0f));
         s.scale.maxAbove = s.difficultyEnabled ? s.difficultyMaxAbove : 0;
         s.championVisualAura = uint32_t(std::max(0, file.GetInt("Arpg.Champion.VisualAura", 117230)));
         s.superuniqueVisualAura = uint32_t(std::max(0, file.GetInt("Arpg.Superunique.VisualAura", 117230)));

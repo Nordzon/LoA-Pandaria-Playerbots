@@ -102,4 +102,88 @@ namespace Arpg::Core
             default: return "normal";
         }
     }
+
+    RewardBonus DifficultyReward(RewardRates const& rates, int difficulty)
+    {
+        RewardBonus b;
+        if (difficulty <= 0)
+            return b;
+        float const d = float(difficulty);
+        b.magicFindPct = rates.magicFindPct * d;
+        b.goldFindPct = rates.goldFindPct * d;
+        b.bonusItemPct = rates.bonusItemPct * d;
+        b.qualityShift = rates.qualityShift * d;
+        b.uniqueMult = 1.0f + rates.uniquePct * d / 100.0f;
+        return b;
+    }
+
+    std::vector<RewardBonus> ParseModeRewards(std::string const& text)
+    {
+        std::vector<RewardBonus> out;
+        std::stringstream ss(text);
+        std::string entry;
+        while (std::getline(ss, entry, ','))
+        {
+            float v[4] = { 0, 0, 0, 0 };
+            int n = 0;
+            std::stringstream es(entry);
+            std::string part;
+            bool ok = true;
+            while (std::getline(es, part, '/') && n < 4)
+            {
+                char* end = nullptr;
+                v[n] = std::strtof(part.c_str(), &end);
+                if (end == part.c_str()) { ok = false; break; }
+                ++n;
+            }
+            if (!ok || n != 4)
+                continue;
+            RewardBonus b;
+            b.magicFindPct = std::max(0.0f, v[0]);
+            b.goldFindPct = std::max(0.0f, v[1]);
+            b.qualityShift = std::max(0.0f, v[2]);
+            b.uniqueMult = 1.0f + std::max(0.0f, v[3]) / 100.0f;
+            out.push_back(b);
+        }
+        return out;
+    }
+
+    RewardBonus ModeReward(std::vector<RewardBonus> const& modes, int mode)
+    {
+        if (modes.empty() || mode < 0 || mode >= int(modes.size()))
+            return RewardBonus();
+        return modes[size_t(mode)];
+    }
+
+    RewardBonus CombineRewards(RewardBonus const& a, RewardBonus const& b)
+    {
+        RewardBonus r;
+        r.magicFindPct = a.magicFindPct + b.magicFindPct;
+        r.goldFindPct = a.goldFindPct + b.goldFindPct;
+        r.bonusItemPct = a.bonusItemPct + b.bonusItemPct;
+        r.qualityShift = a.qualityShift + b.qualityShift;
+        r.uniqueMult = a.uniqueMult * b.uniqueMult;
+        return r;
+    }
+
+    void BoostRates(double& green, double& blue, double& unique, float shift, float uniqueMult)
+    {
+        double const moved = std::clamp(double(shift), 0.0, std::max(0.0, green));
+        green -= moved;
+        blue += moved;
+        unique *= std::max(0.0, double(uniqueMult));
+    }
+
+    int DungeonLevel(int chosenLevel, int playerLevel, int difficulty, int maxAbove)
+    {
+        int const base = chosenLevel > 0 ? chosenLevel : playerLevel;
+        if (difficulty <= 0)
+            return base;
+        return std::max(base, std::min(base + difficulty, playerLevel + std::max(0, maxAbove)));
+    }
+
+    float UniqueLadderBase(float basePct, float pointsPerLevel, int difficulty)
+    {
+        return std::min(100.0f, basePct + pointsPerLevel * float(std::max(0, difficulty)));
+    }
 }

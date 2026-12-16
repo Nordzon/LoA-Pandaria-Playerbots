@@ -444,3 +444,17 @@ Paragon pace (normal 90 monster 7,644 XP at `Rate.XP.Kill` 1): level 0 = 78 kill
 | normal | 100 yd | band (2-4) | 3x | 1.5x | band | 2x | 1 |
 | fewer | 141 yd | 1-2 | 5x | 1.75x | band | 3.5x | 1-2 |
 | duel | 200 yd | 0 | 9x | 2.0x | band +1 | 6x | 2 |
+
+**Rewards (m39-difficulty-rewards, owner 2026-12-17).** Per level d (open world: the slider; in a 5-man dungeon: its own
+slider, fixed when the instance opens): +10% magic find, +10% gold, +1% chance of one extra magic item per ordinary kill,
+Champion / Superunique items 2 points moved green -> blue, Unique chance x(1 + 0.10 d). Champion modes, Champion kills only:
+
+| | Magic find | Gold | Quality pts | Unique |
+|---|---|---|---|---|
+| +5 slider | +50% | +50% | 10 | x1.5 |
+| fewer | +25% | +25% | 5 | x1.25 |
+| duel | +50% | +50% | 10 | x1.5 |
+| +5 and duel | +100% | +100% | 20 | x2.25 |
+
+Dungeon slider 0-5: monsters + d levels (max 5 over the players), groups use the average; bosses +10% x d chance of an
+extra blue, Unique ladder starts at 20% + 5 x d (45% at +5, still guaranteed by the 5th kill). Not in rifts or raids.

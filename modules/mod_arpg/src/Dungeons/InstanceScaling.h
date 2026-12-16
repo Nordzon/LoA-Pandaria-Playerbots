@@ -18,6 +18,7 @@ namespace Arpg::Dungeons
     // Raid tier of a map (0 = not in the ladder).
     int RaidTierOf(uint32 mapId);
     // Chosen level for a dungeon (0 = own level). Setting 0 clears it.
+    // The level the player chose for this dungeon (0 = own level); m39: map 0 = every dungeon without its own choice.
     int ChosenLevel(Player* player, uint32 mapId);
     void SetChosenLevel(Player* player, uint32 mapId, int level);
     // "dungeon map=… players=… role=… solo=… chosen_level=… raid_tier=…"

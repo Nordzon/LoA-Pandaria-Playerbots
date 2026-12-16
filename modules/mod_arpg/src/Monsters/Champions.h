@@ -6,6 +6,7 @@
 #define ARPG_MONSTERS_CHAMPIONS_H
 
 #include "Core/DropTable.h"
+#include "Core/Difficulty.h"
 #include "Define.h"
 
 #include <string>
@@ -49,6 +50,9 @@ namespace Arpg::Monsters
     bool IsLootingChampion(Player* player);
     // This creature just died as a Champion (its loot gets +1 tier).
     bool WasChampionKill(Creature* c);
+    // m39: the Champion mode (0 normal, 1 fewer, 2 duel) of a killed Champion / of the corpse the player is looting.
+    int KilledChampionMode(Creature* c);
+    int LootingChampionMode(Player* player);
 
     // Shared with Superuniques: armour type the class wears, a droppable item of a random slot at the loot level, and an
     // extra item added to a corpse's loot (before the loot window opens).
@@ -59,8 +63,9 @@ namespace Arpg::Monsters
     // m12-drop-tables: the one item a Champion / Superunique kill gives this player, drawn from the level table (green or
     // blue floor item, or a Unique base: uniqueId, 0 = a random Unique, set pending for the pickup). quality = "green",
     // "blue", "unique" or "none". 0 = nothing.
+    // m39: `boost` (difficulty / Champion mode) moves green to blue and multiplies the Unique chance first.
     uint32 DropTableItem(Player* p, Creature* killed, std::vector<Arpg::Core::DropPoint> const& table, uint32 uniqueId,
-        std::string& quality);
+        std::string& quality, Arpg::Core::RewardBonus const* boost = nullptr);
 
     // "champion entry=… level=… band=… hp=… minions=… affixes=…" or "not a champion".
     std::string DescribeChampion(Creature* c);

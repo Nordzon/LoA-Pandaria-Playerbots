@@ -63,7 +63,7 @@ namespace
     std::vector<Arpg::Core::MonsterAffixDef> g_affixPool;
     std::unordered_map<uint32, AffixMeta> g_affixMeta;
     std::unordered_map<uint64, ChampionInfo> g_champions;   // creature guid -> Champion (alive)
-    std::unordered_set<uint64> g_killedChampions;            // dead Champions whose loot is still up (tier +1 on pickup)
+    std::unordered_map<uint64, int> g_killedChampions;       // dead Champions whose loot is still up (tier +1 on pickup) -> mode
     std::unordered_map<uint32, uint64> g_lastChampion;       // player guid -> last Champion made for / killed by them (tests)
     std::unordered_map<uint32, std::vector<PendingExplosion>> g_explosions;   // player guid -> Fire Enchanted blasts to resolve
     std::unordered_map<uint32, uint32> g_lastPlayerTick;     // player guid -> getMSTime of the last affix tick
@@ -130,9 +130,12 @@ namespace Arpg::Monsters
     }
 
     uint32 DropTableItem(Player* p, Creature* killed, std::vector<Arpg::Core::DropPoint> const& table, uint32 uniqueId,
-        std::string& quality)
+        std::string& quality, Arpg::Core::RewardBonus const* boost)
     {
-        Arpg::Core::DropQuality const q = Arpg::Core::RollDropQuality(Arpg::Core::DropRatesAt(table, int(p->GetLevel())), rand_norm());
+        Arpg::Core::DropPoint rates = Arpg::Core::DropRatesAt(table, int(p->GetLevel()));
+        if (boost)
+            Arpg::Core::BoostRates(rates.green, rates.blue, rates.unique, boost->qualityShift, boost->uniqueMult);
+        Arpg::Core::DropQuality const q = Arpg::Core::RollDropQuality(rates, rand_norm());
         if (q == Arpg::Core::DropQuality::Unique)
         {
             // The Unique sits on a base of its slot added to the loot; picking it up turns it into the Unique.
@@ -490,7 +493,7 @@ namespace
                 g_champions.erase(it);
                 if (g_killedChampions.size() > 512)   // corpses despawn long before this many pile up
                     g_killedChampions.clear();
-                g_killedChampions.insert(raw);
+                g_killedChampions[raw] = info.mode;
             }
             Arpg::Scaling::Forget(raw);
             if (info.Has("death_explosion"))
@@ -517,10 +520,13 @@ namespace
             std::string quality;
             uint32 item = 0;
             int const count = int(urand(uint32(mode.itemsMin), uint32(mode.itemsMax)));
+            // m39: each share's quality / Unique chance follows that player's difficulty and the Champion's mode.
+            Arpg::Core::RewardBonus const modeBonus = Arpg::Core::ModeReward(s.championModeRewards, info.mode);
+            Arpg::Core::RewardBonus const killerBoost = Arpg::Core::CombineRewards(Arpg::Character::RewardOf(killer), modeBonus);
             for (int i = 0; i < count; ++i)
             {
                 std::string q;
-                uint32 const it = Arpg::Monsters::DropTableItem(killer, killed, s.championDrops, 0, q);
+                uint32 const it = Arpg::Monsters::DropTableItem(killer, killed, s.championDrops, 0, q, &killerBoost);
                 if (!it)
                     continue;
                 AddLootItem(killed->loot, it);
@@ -530,17 +536,19 @@ namespace
             }
             Arpg::TestEvents::Record(killer->GetGUID().GetCounter(), "champion killed entry=" + std::to_string(Arpg::Monsters::BaseEntry(killed->GetEntry())) +
                 " orb_health=" + std::to_string(heal) + " orb_power=" + std::to_string(power) + " drop=" + quality +
-                " item=" + std::to_string(item) + " items=" + std::to_string(count) + " mode=" + Arpg::Core::ChampionModeName(info.mode));
+                " item=" + std::to_string(item) + " items=" + std::to_string(count) + " mode=" + Arpg::Core::ChampionModeName(info.mode) +
+                " shift=" + std::to_string(int(killerBoost.qualityShift)) + " unique_x100=" + std::to_string(int(killerBoost.uniqueMult * 100.0f + 0.5f)));
             // m8: every other real player of the group nearby gets their own loot floor (personal loot).
             for (Player* m : Arpg::Loot::PersonalRecipients(killer, killed))
             {
                 std::string q;
-                uint32 it = Arpg::Monsters::DropTableItem(m, killed, s.championDrops, 0, q);
+                Arpg::Core::RewardBonus const boost = Arpg::Core::CombineRewards(Arpg::Character::RewardOf(m), modeBonus);
+                uint32 it = Arpg::Monsters::DropTableItem(m, killed, s.championDrops, 0, q, &boost);
                 Arpg::Loot::AddPersonalItem(m, killed, it);
                 for (int i = 1; i < count; ++i)
                 {
                     std::string q2;
-                    Arpg::Loot::AddPersonalItem(m, killed, Arpg::Monsters::DropTableItem(m, killed, s.championDrops, 0, q2));
+                    Arpg::Loot::AddPersonalItem(m, killed, Arpg::Monsters::DropTableItem(m, killed, s.championDrops, 0, q2, &boost));
                 }
                 Arpg::TestEvents::Record(m->GetGUID().GetCounter(), "champion share entry=" + std::to_string(Arpg::Monsters::BaseEntry(killed->GetEntry())) +
                     " drop=" + q + " item=" + std::to_string(it));
@@ -859,6 +867,24 @@ namespace Arpg::Monsters
             return false;
         std::lock_guard<std::mutex> l(g_lock);
         return g_killedChampions.count(player->GetLootGUID().GetRawValue()) > 0;
+    }
+
+    int KilledChampionMode(Creature* c)
+    {
+        if (!c)
+            return 0;
+        std::lock_guard<std::mutex> l(g_lock);
+        auto it = g_killedChampions.find(c->GetGUID().GetRawValue());
+        return it == g_killedChampions.end() ? 0 : it->second;
+    }
+
+    int LootingChampionMode(Player* player)
+    {
+        if (!player)
+            return 0;
+        std::lock_guard<std::mutex> l(g_lock);
+        auto it = g_killedChampions.find(player->GetLootGUID().GetRawValue());
+        return it == g_killedChampions.end() ? 0 : it->second;
     }
 
     std::string DescribeChampion(Creature* c)

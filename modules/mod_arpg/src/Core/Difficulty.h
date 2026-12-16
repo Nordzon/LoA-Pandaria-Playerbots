@@ -45,6 +45,44 @@ namespace Arpg::Core
     // Names: 0 normal, 1 fewer, 2 duel; -1 for an unknown name.
     int ChampionModeFromName(std::string const& name);
     char const* ChampionModeName(int mode);
+
+    // ---- m39-difficulty-rewards (owner 2026-12-17) ------------------------------------------------------------------
+    // Reward bonuses. Per difficulty level d (open world slider, or the dungeon slider in a 5-man): magic find, gold find,
+    // a bonus magic item chance on ordinary kills, drop quality (points moved from green to blue on the Champion /
+    // Superunique tables) and Unique chance (% of the base). A Champion mode adds its own on Champion kills.
+    struct RewardBonus
+    {
+        float magicFindPct = 0.0f;    // + % chance of a higher affix tier (added to the player's magic find)
+        float goldFindPct = 0.0f;     // + % gold looted
+        float bonusItemPct = 0.0f;    // % chance per ordinary kill of one more magic item
+        float qualityShift = 0.0f;    // percentage points moved from green to blue
+        float uniqueMult = 1.0f;      // x the Unique chance
+    };
+    // Per-level rates (Arpg.Difficulty.Reward*): mf, gold, bonus item, quality points, Unique %.
+    struct RewardRates
+    {
+        float magicFindPct = 10.0f;
+        float goldFindPct = 10.0f;
+        float bonusItemPct = 1.0f;
+        float qualityShift = 2.0f;
+        float uniquePct = 10.0f;
+    };
+    RewardBonus DifficultyReward(RewardRates const& rates, int difficulty);
+    // A Champion mode's own bonus, from "mf/gold/shift/uniquePct, ..." per mode (Arpg.Difficulty.ChampionModeRewards).
+    std::vector<RewardBonus> ParseModeRewards(std::string const& text);
+    RewardBonus ModeReward(std::vector<RewardBonus> const& modes, int mode);
+    // Both together: additive %, quality points added, Unique multipliers multiplied.
+    RewardBonus CombineRewards(RewardBonus const& a, RewardBonus const& b);
+
+    // Drop rates (percent of 100) after a bonus: `shift` points move from green to blue (at most all of green), the
+    // Unique chance x uniqueMult. Purple (epic) unchanged.
+    void BoostRates(double& green, double& blue, double& unique, float shift, float uniqueMult);
+
+    // Dungeon slider: a 5-man runs at (chosen level, or the players' level) + difficulty, never more than maxAbove over the
+    // players' level (and never below the chosen level).
+    int DungeonLevel(int chosenLevel, int playerLevel, int difficulty, int maxAbove);
+    // Boss Unique ladder start with the dungeon slider: base + pointsPerLevel x difficulty (percent), at most 100.
+    float UniqueLadderBase(float basePct, float pointsPerLevel, int difficulty);
 }
 
 #endif

@@ -114,3 +114,53 @@ TEST(difficulty_camp_key_mode)
     CHECK_EQ(CampKey(0, 10.0f, 10.0f, 100.0f), CampKey(0, 10.0f, 10.0f, 100.0f, 0));
     CHECK(CampKey(1100, 10.0f, 10.0f, 200.0f, 2) != CampKey(1100, 10.0f, 10.0f, 200.0f, 1));
 }
+
+// m39-difficulty-rewards: reward bonuses per level, Champion mode rewards, rate boost, dungeon level, Unique ladder.
+TEST(difficulty_reward_per_level)
+{
+    RewardRates r;   // 10 / 10 / 1 / 2 / 10
+    RewardBonus z = DifficultyReward(r, 0);
+    CHECK(z.magicFindPct == 0.0f && z.goldFindPct == 0.0f && z.bonusItemPct == 0.0f && z.uniqueMult == 1.0f);
+    RewardBonus b = DifficultyReward(r, 5);
+    CHECK(std::fabs(b.magicFindPct - 50.0f) < 1e-4f);
+    CHECK(std::fabs(b.goldFindPct - 50.0f) < 1e-4f);
+    CHECK(std::fabs(b.bonusItemPct - 5.0f) < 1e-4f);
+    CHECK(std::fabs(b.qualityShift - 10.0f) < 1e-4f);
+    CHECK(std::fabs(b.uniqueMult - 1.5f) < 1e-4f);
+}
+
+TEST(difficulty_mode_rewards)
+{
+    auto m = ParseModeRewards("0/0/0/0, 25/25/5/25, 50/50/10/50");
+    CHECK_EQ(int(m.size()), 3);
+    CHECK(std::fabs(ModeReward(m, 2).magicFindPct - 50.0f) < 1e-4f);
+    CHECK(std::fabs(ModeReward(m, 1).uniqueMult - 1.25f) < 1e-4f);
+    CHECK(ModeReward(m, 7).uniqueMult == 1.0f);   // out of range -> nothing
+    CHECK_EQ(int(ParseModeRewards("1/2/3, x/1/1/1").size()), 0);
+    // slider +5 and duel: +100% mf, x2.25 Unique, 20 points to blue
+    RewardBonus c = CombineRewards(DifficultyReward(RewardRates(), 5), ModeReward(m, 2));
+    CHECK(std::fabs(c.magicFindPct - 100.0f) < 1e-4f);
+    CHECK(std::fabs(c.uniqueMult - 2.25f) < 1e-4f);
+    CHECK(std::fabs(c.qualityShift - 20.0f) < 1e-4f);
+}
+
+TEST(difficulty_boost_rates)
+{
+    double g = 90, b = 9, u = 1;
+    BoostRates(g, b, u, 10.0f, 1.5f);
+    CHECK(std::fabs(g - 80.0) < 1e-9 && std::fabs(b - 19.0) < 1e-9 && std::fabs(u - 1.5) < 1e-9);
+    double g2 = 3, b2 = 0, u2 = 0;
+    BoostRates(g2, b2, u2, 10.0f, 1.0f);   // never more than all of green
+    CHECK(std::fabs(g2) < 1e-9 && std::fabs(b2 - 3.0) < 1e-9);
+}
+
+TEST(difficulty_dungeon_level)
+{
+    CHECK_EQ(DungeonLevel(85, 90, 5, 5), 90);   // chosen 85 +5
+    CHECK_EQ(DungeonLevel(90, 90, 5, 5), 95);
+    CHECK_EQ(DungeonLevel(0, 60, 3, 5), 63);    // no choice: the players' level
+    CHECK_EQ(DungeonLevel(70, 90, 0, 5), 70);
+    CHECK_EQ(DungeonLevel(90, 90, 5, 2), 92);   // cap above the players
+    CHECK(std::fabs(UniqueLadderBase(20.0f, 5.0f, 5) - 45.0f) < 1e-4f);
+    CHECK(std::fabs(UniqueLadderBase(90.0f, 5.0f, 5) - 100.0f) < 1e-4f);
+}

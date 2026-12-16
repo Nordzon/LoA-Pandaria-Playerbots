@@ -1,4 +1,6 @@
 #include "Loot/BossPity.h"
+#include "Character/Difficulty.h"
+#include "Core/Difficulty.h"
 #include "Loot/PersonalLoot.h"
 
 #include "ArpgConfig.h"
@@ -50,9 +52,14 @@ namespace
             Arpg::TestEvents::Record(killer->GetGUID().GetCounter(), "boss kill entry=" + std::to_string(killed->GetEntry()) +
                 " godroll_kills=" + std::to_string(kills) + (Arpg::Loot::GodRollPending(killer) ? " pending" : ""));
 
-            // Unique ladder for this boss (20% + 20% per miss, guaranteed by the 5th kill).
+            // Unique ladder for this boss (20% + 20% per miss, guaranteed by the 5th kill). m39: in a 5-man dungeon the start
+            // rises with the dungeon difficulty (+5 points per level: 45% at +5).
             int misses = Arpg::Loot::UniqueMisses(killer, killed->GetEntry());
-            bool won = Arpg::Core::RollWithPity(Arpg::Core::PityLadder{}, misses, rand_norm());
+            Arpg::Core::PityLadder ladder;
+            int const d = Arpg::Character::IsFiveManDungeon(killed->GetMap()) ? Arpg::Character::RewardDifficulty(killer) : 0;
+            if (d > 0)
+                ladder.base = Arpg::Core::UniqueLadderBase(ladder.base * 100.0f, sArpgConfig.Get().difficultyDungeonUniquePts, d) / 100.0f;
+            bool won = Arpg::Core::RollWithPity(ladder, misses, rand_norm());
             Arpg::Loot::SetUniqueMisses(killer, killed->GetEntry(), misses);
             if (won)
             {
@@ -60,7 +67,7 @@ namespace
                 g_pendingUnique[killer->GetGUID().GetCounter()] = killed->GetEntry();
             }
             Arpg::TestEvents::Record(killer->GetGUID().GetCounter(), std::string("unique ladder ") + (won ? "won" : "missed") +
-                " misses=" + std::to_string(misses));
+                " misses=" + std::to_string(misses) + " base_pct=" + std::to_string(int(ladder.base * 100.0f + 0.5f)));
         }
     };
 }

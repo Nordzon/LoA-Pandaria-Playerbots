@@ -1,4 +1,6 @@
 #include "Dungeons/InstanceScaling.h"
+#include "Character/Difficulty.h"
+#include "Core/Difficulty.h"
 #include "Dungeons/Rifts.h"
 
 #include "ArpgConfig.h"
@@ -108,6 +110,8 @@ namespace
         if (!sArpgConfig.Get().dungeonEnabled || !map || map->IsRaid())
             return;
         // The first real player who chose a level for this dungeon decides (party leader in practice); never above level.
+        // m39: then the dungeon slider (fixed per instance) adds levels, at most Arpg.Difficulty.MaxAbove over the players.
+        int const players_level = int(level);
         Map::PlayerList const& players = map->GetPlayers();
         for (auto itr = players.begin(); itr != players.end(); ++itr)
         {
@@ -120,7 +124,27 @@ namespace
                 level = uint8(chosen);
                 Rec(map, "instance level map=" + std::to_string(map->GetId()) + " level=" + std::to_string(chosen));
             }
-            return;
+            break;
+        }
+        int const d = Arpg::Character::InstanceDifficulty(map);
+        if (d > 0)
+        {
+            int const raised = Arpg::Core::DungeonLevel(int(level), players_level, d, sArpgConfig.Get().difficultyMaxAbove);
+            if (raised != int(level))
+            {
+                level = uint8(std::min(raised, 255));
+                static std::unordered_map<uint32, int> said;   // one line per instance (every creature comes through here)
+                bool fresh;
+                {
+                    std::lock_guard<std::mutex> l(g_lock);
+                    int& last = said[map->GetInstanceId()];
+                    fresh = last != raised;
+                    last = raised;
+                }
+                if (fresh)
+                    Rec(map, "instance difficulty map=" + std::to_string(map->GetId()) + " dungeon=" + std::to_string(d) +
+                        " level=" + std::to_string(raised));
+            }
         }
     }
 
@@ -224,7 +248,10 @@ namespace Arpg::Dungeons
             auto it = g_chosen.find(guid);
             if (it != g_chosen.end())
             {
+                // m39: a dungeon without its own choice uses the "all dungeons" choice (map 0, Difficulty panel).
                 auto m = it->second.find(mapId);
+                if (m == it->second.end() && mapId)
+                    m = it->second.find(0);
                 return m == it->second.end() ? 0 : m->second;
             }
         }
@@ -238,6 +265,8 @@ namespace Arpg::Dungeons
         std::lock_guard<std::mutex> l(g_lock);
         g_chosen[guid] = mine;
         auto m = mine.find(mapId);
+        if (m == mine.end() && mapId)
+            m = mine.find(0);
         return m == mine.end() ? 0 : m->second;
     }
 

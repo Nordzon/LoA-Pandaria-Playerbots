@@ -1,4 +1,6 @@
 #include "Loot/AffixEffects.h"
+#include "Character/Difficulty.h"
+#include "Monsters/Champions.h"
 
 #include "ArpgConfig.h"
 #include "ArpgHooks.h"
@@ -504,14 +506,22 @@ namespace
 
     void LootMoneyHook(Player* player, uint32& gold)
     {
+        // Gold find in hundredths of a percent: item / Paragon effects, m39 the difficulty slider where the player stands
+        // and, from a Champion's corpse, its mode's bonus (all on the same base).
+        int32 g = 0;
         EffectTotals t;
-        if (!TotalsOf(player, t))
-            return;
-        if (int32 g = t.Get(Effect::GoldFindPct))
+        if (TotalsOf(player, t))
+            g += t.Get(Effect::GoldFindPct);
+        int32 const slider = int32(Arpg::Character::RewardOf(player).goldFindPct * 100.0f);
+        int32 const mode = Arpg::Monsters::IsLootingChampion(player) ? int32(Arpg::Core::ModeReward(
+            sArpgConfig.Get().championModeRewards, Arpg::Monsters::LootingChampionMode(player)).goldFindPct * 100.0f) : 0;
+        g += slider + mode;
+        if (g > 0)
         {
             uint32 extra = PctOf(gold, g);
             gold += extra;
-            Record(player, "gold_find extra=" + std::to_string(extra));
+            Record(player, "gold_find extra=" + std::to_string(extra) + " difficulty_pct=" + std::to_string(slider / 100) +
+                " mode_pct=" + std::to_string(mode / 100));
         }
     }
 

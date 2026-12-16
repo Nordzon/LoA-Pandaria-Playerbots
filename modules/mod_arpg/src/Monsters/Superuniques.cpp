@@ -672,6 +672,7 @@ namespace
             auto share = [&](Player* p, bool intoCorpse)
             {
                 std::string firstQuality, items, qualities, stats;
+                Arpg::Core::RewardBonus const boost = Arpg::Character::RewardOf(p);   // m39: quality / Unique chance
                 uint32 firstItem = 0, dropped = 0;
                 auto give = [&](uint32 item, uint32 count)
                 {
@@ -687,7 +688,7 @@ namespace
                 for (uint32 i = 0; i < s.superuniqueDropCount; ++i)
                 {
                     std::string quality;
-                    uint32 item = Arpg::Monsters::DropTableItem(p, killed, s.superuniqueDrops, ownUnique, quality);
+                    uint32 item = Arpg::Monsters::DropTableItem(p, killed, s.superuniqueDrops, ownUnique, quality, &boost);
                     if (!item)   // "make sure we get 3 items": nothing at that quality and level -> a green
                     {
                         item = Arpg::Monsters::FloorItem(p, ITEM_QUALITY_UNCOMMON);
@@ -717,8 +718,9 @@ namespace
                 }
                 // The Unique: its own roll (the pending Unique is one per player and kill).
                 uint32 uniqueBase = 0;
-                if (Arpg::Core::RollDropQuality(Arpg::Core::DropRatesAt(s.superuniqueUniques, int(p->GetLevel())), rand_norm()) ==
-                    Arpg::Core::DropQuality::Unique)
+                Arpg::Core::DropPoint uniqueRates = Arpg::Core::DropRatesAt(s.superuniqueUniques, int(p->GetLevel()));
+                Arpg::Core::BoostRates(uniqueRates.green, uniqueRates.blue, uniqueRates.unique, 0.0f, boost.uniqueMult);
+                if (Arpg::Core::RollDropQuality(uniqueRates, rand_norm()) == Arpg::Core::DropQuality::Unique)
                 {
                     std::string quality;
                     uniqueBase = Arpg::Monsters::DropTableItem(p, killed, forcedUnique, ownUnique, quality);
@@ -909,7 +911,8 @@ namespace Arpg::Monsters
             // TierXpPct % per tier (Paragon XP builds on this).
             if (Arpg::Scaling::IsRealPlayer(player))
             {
-                Arpg::Character::DifficultyPick const d = Arpg::Character::DifficultyOf(player);
+                Arpg::Character::DifficultyPick d = Arpg::Character::DifficultyOf(player);
+                d.difficulty = Arpg::Character::RewardDifficulty(player);   // m39: in a 5-man the dungeon slider, raids 0
                 int const diff = int(c->GetLevel()) - int(player->GetLevel());
                 float dm = 1.0f, ratio = 1.0f;
                 if (d.difficulty > 0 && diff > 0)

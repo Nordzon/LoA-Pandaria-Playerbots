@@ -229,6 +229,9 @@ namespace Arpg::Loot
 
     // Last kill script (registered after BossPity, Champions, Superuniques): plans every item of the corpse with the kill's
     // full context (Champion +1 tier, owed Unique, Champion/Superunique floor items already added).
+    // m39: the Champion mode of the corpse being planned at the kill (the looter's loot GUID is not the corpse yet).
+    thread_local int t_planChampionMode = -1;
+
     class ArpgLootPlanPlayerScript : public PlayerScript
     {
     public:
@@ -238,8 +241,10 @@ namespace Arpg::Loot
         {
             if (!killer || !killed)
                 return;
-            Arpg::Loot::PlanLoot(killer, killed->loot, ItemPickupSourceType::CreatureLoot, killed->GetEntry(),
-                Arpg::Monsters::WasChampionKill(killed));
+            bool const champion = Arpg::Monsters::WasChampionKill(killed);
+            t_planChampionMode = champion ? Arpg::Monsters::KilledChampionMode(killed) : -1;
+            Arpg::Loot::PlanLoot(killer, killed->loot, ItemPickupSourceType::CreatureLoot, killed->GetEntry(), champion);
+            t_planChampionMode = -1;
             Arpg::Loot::MaybeBeamCorpse(killer, killed);   // light beam over a corpse worth looting (owner pick)
         }
     };
@@ -618,6 +623,12 @@ namespace Arpg::Loot
         int32 mf = EffectTotal(player, Core::Effect::MagicFindPct);
         if (player->GetMap() && !player->GetMap()->Instanceable())
             mf += int32(float(Arpg::Character::DifficultyOf(player).tier) * sArpgConfig.Get().difficultyTierMagicFindPct * 100.0f);
+        // m39: the difficulty slider where the player stands (open world / the 5-man's dungeon slider), and a Champion
+        // mode's own bonus on a Champion's corpse.
+        mf += int32(Arpg::Character::RewardOf(player).magicFindPct * 100.0f);
+        if (championLoot)
+            mf += int32(Arpg::Core::ModeReward(sArpgConfig.Get().championModeRewards,
+                t_planChampionMode >= 0 ? t_planChampionMode : Arpg::Monsters::LootingChampionMode(player)).magicFindPct * 100.0f);
         if (mf > 0)
             if (int32(urand(0, 9999)) < std::min<int32>(mf, 10000))
                 req.tierBonus += 1;

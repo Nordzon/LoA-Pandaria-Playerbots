@@ -1,5 +1,9 @@
 -- ArpgUI: Difficulty panel (change m35-difficulty). The server answers ".difficulty data" with one hidden system line
---   "ARPGY|difficulty|champions|tier|tierCap|maxDifficulty|tierHealthPct|tierDamagePct|tierXpPct|tierMfPct|xpPremiumPct|atMax"
+--   "ARPGY|difficulty|champions|tier|tierCap|maxDifficulty|tierHealthPct|tierDamagePct|tierXpPct|tierMfPct|xpPremiumPct|atMax
+--    |dungeon|dungeonMax|mfPerLevel|goldPerLevel|bonusItemPerLevel|qualityPerLevel|uniquePerLevel|bossItemPerLevel|uniquePts
+--    |dungeonLevel"
+--   (m39-difficulty-rewards: fields 13-22; ".difficulty dungeon N" sets the separate dungeon slider, ".difficulty dungeonlevel N"
+--   the level every dungeon runs at, 0 = your level)
 -- and every change (".difficulty level N", ".difficulty champions normal|fewer|duel", ".difficulty tier N") answers a fresh
 -- one. Open with the "D" button by the minimap or /difficulty.
 
@@ -7,8 +11,8 @@ ArpgUIDB = ArpgUIDB or {}
 
 local MODES = {
     { key = "normal", label = "Normal",  text = "Camps of a Champion and 2-4 minions, 1 item." },
-    { key = "fewer",  label = "Fewer",   text = "Rarer camps, 1-2 minions, tougher (x1.7 health), 1-2 items." },
-    { key = "duel",   label = "Duel",    text = "Rare lone Champions, x3 health, +1 affix, x3 XP, 2 items." },
+    { key = "fewer",  label = "Fewer",   text = "Rarer camps, 1-2 minions, tougher (x1.7 health), 1-2 items. Champion loot: +25% magic find and gold, better items, Unique x1.25." },
+    { key = "duel",   label = "Duel",    text = "Rare lone Champions, x3 health, +1 affix, x3 XP, 2 items. Champion loot: +50% magic find and gold, better items, Unique x1.5." },
 }
 
 local data = nil
@@ -19,7 +23,7 @@ end
 
 -- ---------------------------------------------------------------- window
 local frame = CreateFrame("Frame", "ArpgDifficultyFrame", UIParent)
-frame:SetSize(360, 330)
+frame:SetSize(360, 506)
 frame:SetPoint("CENTER")
 frame:SetFrameStrata("DIALOG")
 frame:SetBackdrop({
@@ -79,15 +83,43 @@ local levelUp = SmallButton("+", -26, -48, function()
 end)
 local levelNote = Note(-74)
 
+-- Dungeons (m39: a separate slider for 5-man dungeons, solo or grouped; not rifts or raids)
+Header("Dungeons", -136)
+local dungeonValue = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+dungeonValue:SetPoint("TOPRIGHT", -82, -136)
+local dungeonDown = SmallButton("-", -54, -132, function()
+    if data and data.dungeon > 0 then Send(".difficulty dungeon " .. (data.dungeon - 1)) end
+end)
+local dungeonUp = SmallButton("+", -26, -132, function()
+    if data and data.dungeon < data.dungeonMax then Send(".difficulty dungeon " .. (data.dungeon + 1)) end
+end)
+local dungeonNote = Note(-158)
+
+-- Dungeon level (m39, owner 2026-12-17): run every 5-man dungeon at a lower level (catch-up, old loot); shift-click = 5.
+Header("Dungeon level", -214)
+local dlevelValue = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+dlevelValue:SetPoint("TOPRIGHT", -82, -214)
+local function DungeonLevelStep(delta)
+    if not data then return end
+    local mine = UnitLevel("player")
+    local cur = data.dungeonLevel > 0 and data.dungeonLevel or mine
+    if IsShiftKeyDown() then delta = delta * 5 end
+    local new = math.max(1, math.min(mine, cur + delta))
+    Send(".difficulty dungeonlevel " .. (new >= mine and 0 or new))
+end
+local dlevelDown = SmallButton("-", -54, -210, function() DungeonLevelStep(-1) end)
+local dlevelUp = SmallButton("+", -26, -210, function() DungeonLevelStep(1) end)
+local dlevelNote = Note(-236)
+
 -- Champions
-Header("Champions", -112)
+Header("Champions", -276)
 local modeValue = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-modeValue:SetPoint("TOPRIGHT", -30, -112)
+modeValue:SetPoint("TOPRIGHT", -30, -276)
 local modeButtons = {}
 for i, m in ipairs(MODES) do
     local b = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     b:SetSize(96, 22)
-    b:SetPoint("TOPLEFT", 26 + (i - 1) * 102, -132)
+    b:SetPoint("TOPLEFT", 26 + (i - 1) * 102, -296)
     b:SetText(m.label)
     b:SetScript("OnClick", function() Send(".difficulty champions " .. m.key) end)
     -- The selected mode: a check mark on the button and green text (owner 2026-12-16: "what this char has selected").
@@ -98,30 +130,39 @@ for i, m in ipairs(MODES) do
     b.check:Hide()
     modeButtons[i] = b
 end
-local modeNote = Note(-160)
+local modeNote = Note(-324)
 
 -- Tier (level 90)
-Header("Monster tier", -198)
+Header("Monster tier", -374)
 local tierValue = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-tierValue:SetPoint("TOPRIGHT", -82, -198)
-local tierDown = SmallButton("-", -54, -194, function()
+tierValue:SetPoint("TOPRIGHT", -82, -374)
+local tierDown = SmallButton("-", -54, -370, function()
     if data and data.tier > 0 then Send(".difficulty tier " .. (data.tier - 1)) end
 end)
-local tierUp = SmallButton("+", -26, -194, function()
+local tierUp = SmallButton("+", -26, -370, function()
     if data and data.tier < data.tierCap then Send(".difficulty tier " .. (data.tier + 1)) end
 end)
-local tierNote = Note(-220)
+local tierNote = Note(-396)
 
-local footer = Note(-286)
+local footer = Note(-460)
 footer:SetText("|cff999999Monsters near you change within a few seconds. With friends, monsters follow everyone's average.|r")
 
 local function SetEnabled(b, on)
     if on then b:Enable() else b:Disable() end
 end
 
+-- "+20% magic find, +20% gold, 2% bonus item on kills, Champion items better, Unique x1.2."
+local function RewardText(d)
+    if not data or d <= 0 then return "" end
+    return string.format("|cff40ff40+%d%% magic find, +%d%% gold, %g%% extra item per kill, better Champion loot, Unique x%g.|r",
+        d * data.rMf, d * data.rGold, d * data.rItem, 1 + d * data.rUnique / 100)
+end
+
 local function Refresh()
     if not data then
         levelValue:SetText("...")
+        dungeonValue:SetText("...")
+        dlevelValue:SetText("...")
         modeValue:SetText("...")
         return
     end
@@ -131,8 +172,28 @@ local function Refresh()
     if data.difficulty == 0 then
         levelNote:SetText("Monsters at your level, as usual.")
     else
-        levelNote:SetText(string.format("Monsters up to %d level%s above you (never more than 5). Higher monsters pay XP for their extra health, +%d%% on top.",
-            data.difficulty, data.difficulty == 1 and "" or "s", data.difficulty * data.premium))
+        levelNote:SetText(string.format("Monsters up to %d level%s above you (never more than 5). Higher monsters pay XP for their extra health, +%d%% on top. %s",
+            data.difficulty, data.difficulty == 1 and "" or "s", data.difficulty * data.premium, RewardText(data.difficulty)))
+    end
+    dungeonValue:SetText(data.dungeonMax == 0 and "-" or (data.dungeon == 0 and "normal" or ("+" .. data.dungeon)))
+    SetEnabled(dungeonDown, data.dungeon > 0)
+    SetEnabled(dungeonUp, data.dungeon < data.dungeonMax)
+    if data.dungeonMax == 0 then
+        dungeonNote:SetText("|cff999999Waiting for the server (needs the m39 build).|r")
+    elseif data.dungeon == 0 then
+        dungeonNote:SetText("5-man dungeons at their usual level. Set before you enter: fixed when the dungeon opens (a group uses its average). Not rifts or raids.")
+    else
+        dungeonNote:SetText(string.format("Monsters +%d level%s (max 5 above you). %s Bosses: %d%% extra blue item, Unique ladder from %d%%.",
+            data.dungeon, data.dungeon == 1 and "" or "s", RewardText(data.dungeon), data.dungeon * data.bossItem, 20 + data.dungeon * data.uniquePts))
+    end
+    local mine = UnitLevel("player")
+    dlevelValue:SetText(data.dungeonLevel > 0 and tostring(data.dungeonLevel) or "your level")
+    SetEnabled(dlevelDown, mine > 1)
+    SetEnabled(dlevelUp, data.dungeonLevel > 0)
+    if data.dungeonLevel > 0 then
+        dlevelNote:SetText(string.format("Dungeons run at level %d (monsters and loot), plus the Dungeons slider.", data.dungeonLevel))
+    else
+        dlevelNote:SetText("|cff999999Dungeons run at your level. Lower it to replay old dungeons at a chosen level.|r")
     end
     for i, b in ipairs(modeButtons) do
         local on = (i - 1 == data.champions)
@@ -166,11 +227,14 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
     local tag = string.sub(msg, 1, 6)
     -- ARPGY| since 2026-12-16 23:10; ARPGD| (12 fields) from the first m35 build, which clashed with the proc tooltip's ARPGD|
     if tag ~= "ARPGY|" and not (tag == "ARPGD|" and select("#", strsplit("|", msg)) >= 12) then return false end
-    local _, d, c, t, cap, max, hp, dmg, xp, mf, premium, atMax = strsplit("|", msg)
+    local _, d, c, t, cap, max, hp, dmg, xp, mf, premium, atMax, dun, dunMax, rMf, rGold, rItem, rShift, rUnique, bossItem, uPts, dLevel = strsplit("|", msg)
     data = {
         difficulty = tonumber(d) or 0, champions = tonumber(c) or 0, tier = tonumber(t) or 0, tierCap = tonumber(cap) or 0,
         max = tonumber(max) or 0, hp = tonumber(hp) or 0, dmg = tonumber(dmg) or 0, xp = tonumber(xp) or 0,
         mf = tonumber(mf) or 0, premium = tonumber(premium) or 0, atMax = atMax == "1",
+        dungeon = tonumber(dun) or 0, dungeonMax = tonumber(dunMax) or 0, rMf = tonumber(rMf) or 0, rGold = tonumber(rGold) or 0,
+        rItem = tonumber(rItem) or 0, rShift = tonumber(rShift) or 0, rUnique = tonumber(rUnique) or 0,
+        bossItem = tonumber(bossItem) or 0, uniquePts = tonumber(uPts) or 0, dungeonLevel = tonumber(dLevel) or 0,
     }
     Refresh()
     return true   -- hidden from chat
@@ -203,7 +267,8 @@ launcher:SetScript("OnEnter", function(self)
     if data then
         GameTooltip:AddLine("Monsters " .. (data.difficulty == 0 and "at your level" or ("+" .. data.difficulty)) ..
             ", Champions: " .. (MODES[data.champions + 1] and MODES[data.champions + 1].label or "?") ..
-            (data.tierCap > 0 and (", tier " .. data.tier) or ""), 1, 1, 1)
+            (data.tierCap > 0 and (", tier " .. data.tier) or "") ..
+            (data.dungeon > 0 and (", dungeons +" .. data.dungeon) or ""), 1, 1, 1)
     end
     GameTooltip:Show()
 end)

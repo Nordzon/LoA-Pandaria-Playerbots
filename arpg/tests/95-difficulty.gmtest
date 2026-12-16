@@ -86,7 +86,7 @@
 > .arpg test events Arpgtest
 ? kill_xp_difficulty difficulty=3 diff=5 ratio=1\.\d+ mult=1\.\d+ tier=0 base=[1-9]\d* xp=[1-9]\d*
 ? kill_xp kind=champion mult=2\.00
-? champion killed entry=49871 .* items=1 mode=normal
+? champion killed entry=49871 .* items=1 mode=normal shift=6 unique_x100=130
 
 # --- Champion modes: duel = no minions, +1 affix, XP x3 on top of x2, 2 items; fewer = 1-2 minions, 1-2 items ------------
 > .arpg difficulty Arpgtest level 0
@@ -142,6 +142,94 @@
 ? ok .*\(online\)
 > .arpg difficulty Arpgtest
 ? ok Arpgtest difficulty=0 champions=normal tier=0 tier_cap=0
+
+# --- m39 rewards (BALANCE §17): per level +10% magic find and gold, +1% extra magic item per ordinary kill, Champion items
+# +2 quality points and Unique x(1 + 10%); Champion modes add their own (fewer 25/25/5/x1.25). Bonus item forced: 50% x 2. Level 15 +
+# Riverpaw Miner (14-15: not gray, always gold; level 5 had no green base to give).
+> .arpg test setup Arpgtest 15 elwynn-northshire
+? ok .*\(online\)
+~ 6000
+> .arpg difficulty Arpgtest level 2
+? ok Arpgtest difficulty=2
+> .arpg config set Arpg.Difficulty.RewardBonusItemPct 50
+? ok
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg lootpet on Arpgtest
+? ok lootpet on
+~ 2000
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 1426 1 kill loot
+? killed=1
+~ 12000
+> .arpg test events Arpgtest
+? difficulty bonus item kind=kill difficulty=2 item=[1-9]\d* quality=(green|blue)
+? gold_find extra=\d+ difficulty_pct=20 mode_pct=0
+> .arpg lootpet off Arpgtest
+? ok
+> .arpg config set Arpg.Difficulty.RewardBonusItemPct 0
+? ok
+> .arpg difficulty Arpgtest champions fewer
+? ok Arpgtest difficulty=2 champions=fewer
+> .arpg champion make Arpgtest 49871
+? mode=fewer
+> .arpg test events Arpgtest clear
+? ok
+> .arpg champion kill Arpgtest
+? ok Arpgtest killed champion
+> .arpg test events Arpgtest
+? champion killed entry=49871 .* mode=fewer shift=9 unique_x100=150
+! difficulty bonus item
+> .arpg difficulty Arpgtest champions normal
+? ok
+> .arpg difficulty Arpgtest level 0
+? ok
+
+# --- m39 dungeon slider: separate from the open world, 0-5, fixed when the instance opens; monsters + d (max 5 over you).
+> .arpg difficulty Arpgtest dungeon 9
+? dungeon difficulty must be 0-5
+> .arpg test setup Arpgtest 40 elwynn-northshire
+? ok .*\(online\)
+~ 6000
+> .arpg dungeon level Arpgtest 36 0
+? ok
+> .arpg dungeon reset Arpgtest
+? ok dungeon reset Arpgtest
+> .arpg difficulty Arpgtest dungeon 3
+? ok Arpgtest difficulty=0 .* dungeon=3 dungeon_max=5
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test setup Arpgtest 40 deadmines-inside
+? ok .*\(online\)
+~ 12000
+> .arpg test events Arpgtest
+? instance difficulty map=36 dungeon=3 level=43
+# Dungeon level for every dungeon (panel row; map 0), then the slider on top: 30 + 3 = 33.
+> .arpg test setup Arpgtest 40 elwynn-northshire
+? ok .*\(online\)
+~ 6000
+> .arpg dungeon reset Arpgtest
+? ok dungeon reset Arpgtest
+> .arpg difficulty Arpgtest dungeonlevel 30
+? ok Arpgtest .* dungeon=3 dungeon_max=5 dungeon_level=30
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test setup Arpgtest 40 deadmines-inside
+? ok .*\(online\)
+~ 12000
+> .arpg test events Arpgtest
+? instance level map=36 level=30
+? instance difficulty map=36 dungeon=3 level=33
+> .arpg test setup Arpgtest 40 elwynn-northshire
+? ok .*\(online\)
+~ 6000
+> .arpg difficulty Arpgtest dungeonlevel 0
+? ok Arpgtest .* dungeon_level=0
+> .arpg difficulty Arpgtest dungeon 0
+? ok Arpgtest .* dungeon=0
+> .arpg dungeon reset Arpgtest
+? ok
 
 # --- Clean up ---------------------------------------------------------------------------------------------------------
 > .arpg difficulty Arpgtest tier 0

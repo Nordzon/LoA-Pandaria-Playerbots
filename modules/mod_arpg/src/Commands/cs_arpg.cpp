@@ -409,6 +409,7 @@ public:
         {
             { "info",  &HandleDungeonInfo,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "level", &HandleDungeonLevel, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "reset", &HandleDungeonReset, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> filterTable =
         {
@@ -3141,7 +3142,7 @@ public:
             return true;
         if (t.size() != from + 2)
         {
-            err = "usage: level <0-5> | champions normal|fewer|duel | tier <n>";
+            err = "usage: level <0-5> | champions normal|fewer|duel | tier <n> | dungeon <0-5> | dungeonlevel <level|0>";
             return false;
         }
         std::string const& what = t[from];
@@ -3152,7 +3153,20 @@ public:
             return Arpg::Character::SetChampionMode(p, Arpg::Core::ChampionModeFromName(value), err);
         if (what == "tier")
             return Arpg::Character::SetTier(p, atoi(value.c_str()), err);
-        err = "usage: level <0-5> | champions normal|fewer|duel | tier <n>";
+        if (what == "dungeon" || what == "dungeons")
+            return Arpg::Character::SetDungeonDifficulty(p, atoi(value.c_str()), err);
+        if (what == "dungeonlevel")   // m39: every dungeon runs at this level (0 or >= own level = own level)
+        {
+            int const lv = atoi(value.c_str());
+            if (lv < 0)
+            {
+                err = "dungeon level must be 0 (your level) or 1-" + std::to_string(p->GetLevel());
+                return false;
+            }
+            Arpg::Dungeons::SetChosenLevel(p, 0, lv >= int(p->GetLevel()) ? 0 : lv);
+            return true;
+        }
+        err = "usage: level <0-5> | champions normal|fewer|duel | tier <n> | dungeon <0-5> | dungeonlevel <level|0>";
         return false;
     }
 
@@ -3161,7 +3175,7 @@ public:
     {
         std::vector<std::string> t = Tokens(args);
         if (t.empty() || !IsNameLike(t[0]))
-            return Fail(handler, "usage: .arpg difficulty <char> [level <0-5> | champions normal|fewer|duel | tier <n>]");
+            return Fail(handler, "usage: .arpg difficulty <char> [level <0-5> | champions normal|fewer|duel | tier <n> | dungeon <0-5> | dungeonlevel <level|0>]");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
@@ -3173,16 +3187,22 @@ public:
     }
 
     // Hidden data line for ArpgUI Difficulty.lua:
-    // "ARPGY|difficulty|champions|tier|tierCap|maxDifficulty|tierHealthPct|tierDamagePct|tierXpPct|tierMfPct|xpPremiumPct|atMaxLevel"
+    // "ARPGY|difficulty|champions|tier|tierCap|maxDifficulty|tierHealthPct|tierDamagePct|tierXpPct|tierMfPct|xpPremiumPct|atMaxLevel
+    //  |dungeon|dungeonMax|mfPerLevel|goldPerLevel|bonusItemPerLevel|qualityPerLevel|uniquePerLevel|bossItemPerLevel|uniquePtsPerLevel"
+    //  |dungeonLevel"  (m39: fields 13-22; dungeonLevel 0 = own level)
     static std::string DifficultyDataLine(Player* p)
     {
         Arpg::Settings const& s = sArpgConfig.Get();
         Arpg::Character::DifficultyPick const d = Arpg::Character::DifficultyOf(p);
-        char buf[160];
-        snprintf(buf, sizeof(buf), "ARPGY|%d|%d|%d|%d|%d|%g|%g|%g|%g|%g|%d", d.difficulty, d.champions, d.tier,
+        Arpg::Core::RewardRates const& r = s.difficultyRewards;
+        char buf[320];
+        snprintf(buf, sizeof(buf), "ARPGY|%d|%d|%d|%d|%d|%g|%g|%g|%g|%g|%d|%d|%d|%g|%g|%g|%g|%g|%g|%g|%d", d.difficulty, d.champions, d.tier,
             Arpg::Character::TierCapOf(p), s.difficultyEnabled ? s.difficultyMaxLevel : 0, s.difficultyTierHealthPct,
             s.difficultyTierDamagePct, s.difficultyTierXpPct, s.difficultyTierMagicFindPct, s.difficultyXpPremiumPct,
-            p->GetLevel() >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL) ? 1 : 0);
+            p->GetLevel() >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL) ? 1 : 0,
+            d.dungeon, s.difficultyEnabled ? s.difficultyDungeonMax : 0, r.magicFindPct, r.goldFindPct, r.bonusItemPct,
+            r.qualityShift, r.uniquePct, s.difficultyDungeonBossItemPct, s.difficultyDungeonUniquePts,
+            Arpg::Dungeons::ChosenLevel(p, 0));
         return buf;
     }
 
@@ -4559,6 +4579,21 @@ public:
         int level = std::max(0, std::min(atoi(t[2].c_str()), int(p->GetLevel())));
         Arpg::Dungeons::SetChosenLevel(p, map, level);
         handler->PSendSysMessage("ok dungeon level map=%u level=%d", map, Arpg::Dungeons::ChosenLevel(p, map));
+        return true;
+    }
+
+    // .arpg dungeon reset <char>   resets the character's 5-man instances (tests: a fresh instance fixes its difficulty anew).
+    // The character must be outside them.
+    static bool HandleDungeonReset(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg dungeon reset <char>");
+        if (!p)
+            return false;
+        if (p->GetMap()->IsDungeon())
+            return Fail(handler, "leave the dungeon first");
+        p->ResetInstances(INSTANCE_RESET_ALL, false);
+        handler->PSendSysMessage("ok dungeon reset %s", p->GetName().c_str());
         return true;
     }
 
