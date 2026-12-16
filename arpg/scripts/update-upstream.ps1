@@ -149,7 +149,11 @@ if (-not $SkipTests) {
   $restart = Join-Path $PSScriptRoot 'restart-world.ps1'
   $gmFail = $false
   if (Test-Path $restart) {
-    Step 'Restarting world server (applies upstream DB updates)'
+    # Updates.EnableDatabases is 0 here: the server never applies upstream SQL itself (2026-12-17: 50 files were missing).
+    Step 'Applying DB updates (apply-sql.ps1: upstream sql/updates first, then mod_arpg)'
+    & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'apply-sql.ps1')
+    if ($LASTEXITCODE -ne 0) { Write-Host 'Some SQL failed (see above); the restore files are in the backup folder.' -ForegroundColor Red }
+    Step 'Restarting world server'
     & $restart
     $gm = Join-Path $PSScriptRoot 'gm.ps1'
     $up = $false
