@@ -58,6 +58,10 @@ namespace Arpg::Core
 
     // Health orb on kill: amount restored (of `maxValue`, i.e. max health or max power).
     uint32_t OrbAmount(MonsterBand const& band, uint32_t maxValue);
+
+    // m34 kill XP (owner 2026-12-16): the core's kill XP times the monster kind's multiplier (Champion / Superunique),
+    // rounded; a multiplier <= 0 or 1 leaves it as it is; capped at uint32 max.
+    uint32_t KillXpWithMult(uint32_t gain, float mult);
 }
 
 #endif

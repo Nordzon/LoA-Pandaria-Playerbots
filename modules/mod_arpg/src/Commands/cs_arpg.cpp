@@ -3904,12 +3904,14 @@ public:
                     if (m->IsAlive())
                     {
                         m->SetLootRecipient(p);
+                        m->LowerPlayerDamageReq(m->GetMaxHealth());
                         p->Kill(m);
                     }
         // Start from half health/power so the orb shows.
         p->SetHealth(std::max<uint32>(1, p->GetMaxHealth() / 2));
         p->SetPower(p->GetPowerType(), p->GetMaxPower(p->GetPowerType()) / 2);
         c->SetLootRecipient(p);
+        c->LowerPlayerDamageReq(c->GetMaxHealth());   // m34: counts as the player's kill (XP, reputation), as in a real fight
         p->Kill(c);
         uint32 items = 0;
         for (LootItem const& li : c->loot.items)
@@ -4010,6 +4012,7 @@ public:
             return Fail(handler, "no live superunique in reach");
         p->SetHealth(std::max<uint32>(1, p->GetMaxHealth() / 2));
         c->SetLootRecipient(p);
+        c->LowerPlayerDamageReq(c->GetMaxHealth());   // m34: counts as the player's kill (XP, reputation), as in a real fight
         p->Kill(c);
         uint32 items = 0;
         for (LootItem const& li : c->loot.items)

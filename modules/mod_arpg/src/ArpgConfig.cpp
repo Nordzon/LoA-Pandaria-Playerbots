@@ -33,7 +33,7 @@ namespace
         "Arpg.Superunique.Enabled", "Arpg.Superunique.PerZone", "Arpg.Superunique.RespawnDelay", 
         "Arpg.Champion.DropTable", "Arpg.Superunique.Scale", "Arpg.Champion.EntryOffset", "Arpg.Superunique.EntryOffset",
         "Arpg.Superunique.PatrolRadius", "Arpg.Superunique.Announce",
-        "Arpg.Champion.Enabled", "Arpg.Champion.Chance", "Arpg.Champion.Scale", "Arpg.Champion.VisualAura", "Arpg.Superunique.VisualAura", "Arpg.Loot.BeamAura", "Arpg.Loot.BeamMinQuality", 
+        "Arpg.Champion.Enabled", "Arpg.Champion.Chance", "Arpg.Champion.Scale", "Arpg.Champion.XpMult", "Arpg.Superunique.XpMult", "Arpg.Champion.VisualAura", "Arpg.Superunique.VisualAura", "Arpg.Loot.BeamAura", "Arpg.Loot.BeamMinQuality", 
         "Arpg.Champion.ChillSpell", "Arpg.Champion.SparkChance", "Arpg.Champion.NukeSpell", "Arpg.Champion.NukeEveryMs",
         "Arpg.Champion.ExplosionRadius", "Arpg.Champion.ExplosionDelayMs",
     };
@@ -191,6 +191,8 @@ namespace Arpg
         s.championEnabled = file.GetBool("Arpg.Champion.Enabled", true);
         s.championChancePct = std::max(0.0f, file.GetFloat("Arpg.Champion.Chance", 0.0f));
         s.championScale = std::max(0.0f, file.GetFloat("Arpg.Champion.Scale", 1.25f));
+        s.championXpMult = std::max(0.0f, file.GetFloat("Arpg.Champion.XpMult", 2.0f));
+        s.superuniqueXpMult = std::max(0.0f, file.GetFloat("Arpg.Superunique.XpMult", 5.0f));
         s.championVisualAura = uint32_t(std::max(0, file.GetInt("Arpg.Champion.VisualAura", 117230)));
         s.superuniqueVisualAura = uint32_t(std::max(0, file.GetInt("Arpg.Superunique.VisualAura", 117230)));
         s.lootBeamAura = uint32_t(std::max(0, file.GetInt("Arpg.Loot.BeamAura", 120720)));

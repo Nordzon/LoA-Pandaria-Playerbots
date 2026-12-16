@@ -77,4 +77,12 @@ namespace Arpg::Core
     {
         return uint32_t(uint64_t(maxValue) * uint64_t(std::clamp(band.orbPct, 0, 100)) / 100);
     }
+
+    uint32_t KillXpWithMult(uint32_t gain, float mult)
+    {
+        if (!gain || mult <= 0.0f || mult == 1.0f)
+            return gain;
+        double v = double(gain) * double(mult) + 0.5;
+        return v >= 4294967295.0 ? 4294967295u : uint32_t(v);
+    }
 }

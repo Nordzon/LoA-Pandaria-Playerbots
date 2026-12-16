@@ -564,6 +564,10 @@ Arpg.Champion.EntryOffset = 400000
 Arpg.Superunique.EntryOffset = 700000
 Arpg.Champion.Chance = 0
 Arpg.Champion.Scale = 1.25
+#    Arpg.Champion.XpMult / Arpg.Superunique.XpMult   kill XP x this (m34, owner 2026-12-16: the core gives a Champion ~1.1x and a
+#                                  Superunique ~2.3x a normal mob for 3x / 6x the health). 1 = the core's XP. Also Paragon XP.
+Arpg.Champion.XpMult = 2
+Arpg.Superunique.XpMult = 5
 Arpg.Champion.VisualAura = 117230
 #    Arpg.Superunique.VisualAura   the same kind of glow on Superuniques (0 = none)
 Arpg.Superunique.VisualAura = 117230

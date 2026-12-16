@@ -883,10 +883,49 @@ namespace Arpg::Monsters
             std::to_string(unfightable) + " unfightable skipped)";
     }
 
+    // m34 kill XP (owner 2026-12-16): Superuniques give Arpg.Superunique.XpMult x and Champions Arpg.Champion.XpMult x the
+    // core's kill XP. The core rewards the kill before OnCreatureKill, so the creature is still a live Superunique /
+    // Champion here. Paragon XP and XP affixes build on this number.
+    class ArpgKillXpFormulaScript : public FormulaScript
+    {
+    public:
+        ArpgKillXpFormulaScript() : FormulaScript("arpg_kill_xp") { }
+
+        void OnGainCalculation(uint32& gain, Player* player, Unit* unit) override
+        {
+            Creature* c = unit ? unit->ToCreature() : nullptr;
+            if (!gain || !c || !player)
+                return;
+            Arpg::Settings const& s = sArpgConfig.Get();
+            char const* kind = nullptr;
+            float mult = 1.0f;
+            bool su = false;
+            {
+                std::lock_guard<std::mutex> l(g_lock);
+                su = g_byGuid.count(c->GetGUID().GetRawValue()) != 0;
+            }
+            if (su)
+                kind = "superunique", mult = s.superuniqueXpMult;
+            else if (IsChampion(c))
+                kind = "champion", mult = s.championXpMult;
+            else
+                return;
+            uint32 const base = gain;
+            gain = Arpg::Core::KillXpWithMult(gain, mult);
+            if (Arpg::TestEvents::Enabled())
+            {
+                char buf[128];
+                snprintf(buf, sizeof(buf), "kill_xp kind=%s mult=%.2f base=%u xp=%u", kind, mult, base, gain);
+                Rec(player, buf);
+            }
+        }
+    };
+
     void InstallSuperuniques()
     {
         new ArpgSuperuniquePlayerScript();
         new ArpgSuperuniqueUnitScript();
+        new ArpgKillXpFormulaScript();
     }
 
     bool SpawnSuperuniqueNear(Player* player, uint32 id, std::string& out)

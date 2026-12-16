@@ -45,6 +45,8 @@ namespace Arpg
         bool championEnabled = true;     // Arpg.Champion.Enabled
         float championChancePct = 0.0f;  // Arpg.Champion.Chance (% extra random Champions on top of camps, rolled once per life on first sight)
         float championScale = 1.25f;     // Arpg.Champion.Scale (model size multiplier)
+        float championXpMult = 2.0f;     // Arpg.Champion.XpMult (m34: kill XP x this; 1 = the core's)
+        float superuniqueXpMult = 5.0f;  // Arpg.Superunique.XpMult (m34: kill XP x this; 1 = the core's)
         uint32_t championVisualAura = 117230; // Arpg.Champion.VisualAura (glow aura spell; owner pick 2026-11-26 "Empowered"; 0 = none)
         uint32_t superuniqueVisualAura = 117230; // Arpg.Superunique.VisualAura (same glow on Superuniques; 0 = none)
         uint32_t lootBeamAura = 120720;    // Arpg.Loot.BeamAura (light beam on corpses worth looting; owner pick; 0 = none)

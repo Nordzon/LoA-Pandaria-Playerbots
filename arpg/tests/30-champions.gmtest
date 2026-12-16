@@ -48,6 +48,8 @@
 ? ok Arpgtest killed champion entry=49871 health_pct=([6-9]\d|100) loot_items=([2-9]|\d\d)
 > .arpg test events Arpgtest
 ? champion killed entry=49871 orb_health=[1-9]\d* orb_power=\d+ drop=blue item=[1-9]\d*
+# m34 (owner 2026-12-16): a Champion kill gives Arpg.Champion.XpMult (2) x the core's kill XP.
+? kill_xp kind=champion mult=2\.00 base=[1-9]\d* xp=[1-9]\d*
 # Rolled at the kill: each corpse item carries its final name (suffix id) before anyone loots it.
 ? loot plan item=\d+ rp=-30\d\d\d n=[1-5] unique=0 champion
 # Catalyst of its band (level 21 -> T2 -> Lesser), forced to 100% for the test.

@@ -126,3 +126,14 @@ TEST(monster_health_orbs)
     CHECK_EQ(OrbAmount(*BandFor(b, MonsterKind::Champion, 30), 1000), 200u);      // 20%
     CHECK_EQ(OrbAmount(*BandFor(b, MonsterKind::Superunique, 30), 1000), 400u);   // 40%
 }
+
+TEST(kill_xp_multiplier)   // m34: Superunique x5, Champion x2 (owner 2026-12-16)
+{
+    CHECK_EQ(KillXpWithMult(17547, 5.0f), 87735u);
+    CHECK_EQ(KillXpWithMult(8392, 2.0f), 16784u);
+    CHECK_EQ(KillXpWithMult(713, 1.5f), 1070u);            // rounded (1069.5)
+    CHECK_EQ(KillXpWithMult(713, 1.0f), 713u);             // 1 = the core's XP
+    CHECK_EQ(KillXpWithMult(713, 0.0f), 713u);             // 0 / negative = unchanged, never zero
+    CHECK_EQ(KillXpWithMult(0, 5.0f), 0u);                 // grey mob stays 0
+    CHECK_EQ(KillXpWithMult(4000000000u, 5.0f), 4294967295u);   // capped
+}
