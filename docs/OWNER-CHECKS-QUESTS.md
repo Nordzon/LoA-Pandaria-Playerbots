@@ -8,6 +8,10 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CX. New 2026-12-16 - quest pass 46 (optional)
+
+- [ ] **Ruins of Ogudei dailies (Krasarang, south of Hilda Hornswaggle / Kaelis Sunsoar) - APPROX:** new camps at the only Wowhead pins: Reliquary (Blood Knights, Mages, Commander, Scout) at -692, -933; Spiritbound Brutalizers at -692, -990; Spiritbound Arcanists at -610, -1008; Troubled Slave Spirits on the ledge at -635, -961 (z 68-75). Check nobody floats / sits in a wall. Eviction Notice (any 10 Reliquary), Oi Ain't Afraid o' No Ghosts! (12 Spiritbound), Shackles of the Past / We're Not Monsters! (14 spirits). Retail frees the spirits with an interaction; here you kill them.
+
 ## CW. New 2026-12-16 - quest pass 45 (optional)
 
 - [ ] **All Dead, All Dead (32127, Horde, Krasarang) - APPROX:** Captain Mulkey and Captain Brent the Black now stand on the Alliance ship with the Bomb Wagons / Powder Magazines off the southern shore (-2500, 2246). Check they stand on the deck at z 0.2 (the height map cannot see the ship) and not in the water. Retail has Brent on a second ship 120 yd north.
