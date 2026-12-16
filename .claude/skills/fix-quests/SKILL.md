@@ -49,6 +49,10 @@ Wowhead "cut" ids go into `sql/tools/quest_cut_ids.txt` (audit lists them as Cut
   for hand-ins, quests nobody can reach. Script: compare `creature_queststarter/ender.tsv` with ours.
 - *Factions:* spawned quest NPCs whose template faction is hostile (14 / 16 / 90 ..., or to the side the quest is for) while
   TDB's is friendly (FactionTemplate.dbc hostileMask; pass 16). Skip bosses whose script switches faction.
+- *Phases (pass 40):* `py -I modules/mod_arpg/sql/tools/check_spawn_phases.py` lists our spawns (guid >= 9200000 / 9300000)
+  in areas where spell_area gives a phase aura (e.g. Landfall 59074 = phase 4 after Domination Point / Lion's Landing); a
+  phaseMask-1 spawn there is invisible to players on those quests. New hand spawns in such areas: copy the stock spawns' mask
+  (or OR in the area phases). Test characters have no phase aura: `.arpg test aura <char> <phase spell>` / `... remove`.
 - *Before spawning a "missing" dungeon NPC:* grep the instance script for `UpdateEntry(` - Cataclysm dungeons turn the Horde
   NPC into the Alliance one on entry (the audit knows this now; a missing pair is a one-line `// ARPG:` case, e.g. BRD Seymour).
 
