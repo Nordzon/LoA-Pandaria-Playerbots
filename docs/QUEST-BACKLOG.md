@@ -35,16 +35,19 @@ Status: **parked** (not started) · **research** (someone is finding out how it 
 | 30641 | Battle Helm of the Thunder King | cut | Wowhead "no longer available" (Wowhead 2026-12-12) |
 | 30765 / 30751 | Regaining Honor -> A Terrible Sacrifice (Kun-Lai, Shado-Pan) | parked | 30751 needs 30765, which nobody offers and nobody takes (pushed after Shado-Master Zhen dies in a scripted event; no ender in any data). Next: find the Zhen event / the ender (TrinityCore, Wowhead comments). |
 | 30234 | Vicejaw | cut | Wowhead "no longer available" (Wowhead 2026-12-12) |
-| 29894 | Spirits of the Water | parked | Elder Lusshan (56398) and Rassharom (54894) are spawned nowhere; the waterspeaking ceremony (105938) is a script. Next: Wowhead pins for both, then talk credits as APPROX. |
+| 29894 | Spirits of the Water | **fixed pass 42 (APPROX)** | Elder Lusshan (56398) and Rassharom (54894) are spawned nowhere; the waterspeaking ceremony (105938) is a script. Next: Wowhead pins for both, then talk credits as APPROX. |
 | 32710-32713 | Something Foul is Afoot, Agony and Anima, Zao'cho the Wicked, Rocks Fall, People Die | parked | scenario quests (Ruby Lake / Isle of Thunder scenarios we do not run). |
 | 32127 | All Dead, All Dead (Krasarang, Horde) | parked | Captain Mulkey 67627 has pins by the Bomb Wagon; Captain Brent the Black 67626 only offshore pins with no spawn near (a ship deck we do not have). Next: find the ship / Brent's z. |
 | 32346, 32347, 32115, 32345 | Oi Ain't Afraid o' No Ghosts!, Eviction Notice, Shackles of the Past, We're Not Monsters! | parked | Spiritbound Brutalizer / Reliquary Blood Knight / Troubled Slave Spirit: 0-1 Wowhead pins (the one Brutalizer pin is in the Lion's Landing battlefield, probably wrong). |
 | 32421 | Nowhere to Run (Vereesa Windrunner) | parked | Vereesa 68687 and the Sunreaver Dragonhawks 68762 have no pins anywhere. |
 | 13800 | Get My Keys! (Nagrand) | parked | Wowhead "live" but lists no giver; Dr. Finger's Keys has no source. Probably dead. |
-| 31834 | Begin Your Training: Master Cheng (monk 20) | parked | locked behind 31856 The Peak of Serenity - Begin Your Training, which Wowhead marks cut (no giver). Next: Wowhead 31834 "Requires" - if none, drop the PrevQuestID lock. |
+| 31834 | Begin Your Training: Master Cheng (monk 20) | parked | locked behind 31856 (Wowhead: cut, but listed as step 1 of its series); the objective is Master Cheng's training (credit 66138) and Master Cheng 66138 is spawned nowhere. Needs the training scene. |
 | 32155 | Necessary Breaks (Krasarang, Rusty Valve x7) | parked | no giver or hand-in in our DB, TDB or Wowhead (probably a rotating Lion's Landing daily); Rusty Valve 93191 has no source. |
+| 32119 / 32344, 32120, 32126, 32128, 32133 | It Is A Mystery, Legacy of Ogudei, Tear It Up, Another One Bites the Dust, Sentry Wards (Krasarang, Domination Point / Lion's Landing dailies) | parked | checked 2026-12-16: the credit targets (Anomaly 68272, Supply Drop 67639, ships 67505 / 67566, ward locations 67742-67744) and the Ogudei spirits have no pins on Wowhead or TDB, and Lion's Landing has no town hall / docks / barracks subareas in AreaTable. Next: positions from a video / guide, then pass or area credits. |
+| 32391, 32392 | The Ruins of Korune, The Divine Bell (Horde, Ishi) | parked | Ishi 68337, Sarannha Skyglaive 68472, Tak-Tak's Kite 68725: no pins anywhere (2026-12-16). Ruins of Korune = area 6619 (Kun-Lai), so 32391's step could be an area credit once Ishi has a spot. |
 | 32181-32186 | Beastmaster's Quarry (Krasarang, Horde / Alliance hunts) | parked | Wowhead "giver" is the beast itself (Ancient Bloodcrown Crane 67436 / 67503, Colossal Viseclaw 67508, Krasari Elder 67498): started by tracking the beast; 67503 / 67508 / 67498 spawned nowhere. Next: pins + an item-start or kill-start rule. |
 | 32416-32423 | Jaina's Resolution ... What Had To Be Done (Vereesa Windrunner chain) | parked | Vereesa 68687 gives / ends five of them and has no pins anywhere. |
+| (check) | Quest NPCs whose only spawns are in a phase nobody grants | checked 2026-12-16 (pass 42), no fix | Darkshore spirits 33131-33133 get their phase from spell_area while 13567 / 13568 / 13597 are taken; Storm Peaks Njormeld from spell_area 55952 / 61209 (12924 / 12966); Desolace 35506 / 35510 (escort 14198), Grizzly Hills Gan'jo (death realm), Azshara 36436, Hyjal 40178, Uldum 47940 get it from SmartAI / C++ quest scripts. Not orphans; nothing to add. |
 | 33146, 33358 | Noodle Time, Noodle Time: Bonus | parked | Halfhill Noodle Stand scenario (73417 / 74052 credits from the scenario). |
 
 ## Old world (q6-classic-quests, `audit_quests.py --classic` -> docs/CLASSIC-QUEST-AUDIT.md)
@@ -63,7 +66,7 @@ Mathredis librams (4463-4484), Jediga / Kim'jael / Loh'atu deliveries.
 | 27989 | Ruumbo Demands Honey | **probably works (pass 33)** | Honey Stick (88254) targets Felwood Honey Bunny 47308 (26 spawns, condition present); C++ `npc_felwood_honey_bunny` gives the Honey Glob on hit. Check in game. |
 | 13906, 29034 | They Grow Up So Fast (Un'Goro, Winterspring) | not broken (pass 11) | teeth / whiskers are rewards of the pet-care dailies (13889..., 29035...); the audit now counts quest reward items. |
 | 26629 | Seeing Where Your Loyalties Lie | **fixed pass 11 (APPROX)** | Seahorn hands you his head when you talk to him with the quest. |
-| 26812 | High Priestess Jeklik | parked | no hand-in NPC anywhere (ours, TDB, TCPP); Zul'Gurub raid quest of the old raid. |
+| 26812 | High Priestess Jeklik | **fixed pass 42** (auto-submit, as 26553) | no hand-in NPC anywhere (ours, TDB, TCPP); Zul'Gurub raid quest of the old raid. |
 | 12238 | Cleansing Drak'Tharon | parked | credit through the 50440 dummy chain in the dungeon; needs a script. |
 | 28252, 28435, 28745, 26553, 29437, 27940 | The Kodocaller's Horn (x2), Screechy Keen, High Priestess Jeklik, The Fallen Guardian, Dirty Birds | **fixed 2026-12-11 (pass 10)** | no hand-in in our DB, TDB, TCPP or Wowhead: given QUEST_FLAGS_AUTO_SUBMIT (complete from the quest log). Owner check BW. |
 
@@ -114,12 +117,9 @@ or an area (many have the auto-accept flag). Each needs its own start research (
 
 | Quest | Title | How it probably starts |
 | --- | --- | --- |
-| 30587, 30596 | Yakity Yak, A Zandalari Troll? (Kun-Lai) | auto-accept (flag 0x80000), probably entering the Muskpaw Ranch / troll camps |
+| 30587, 30596, 32461, 31857-31861, 31989 | Yakity Yak, A Zandalari Troll?, Order of the Cloud Serpent, monk training | have starters now (checked 2026-12-16) |
 | 30673, 30680, 30681, 30710, 30765, 31518 | Holed Up (x3), Provoking the Trolls, Regaining Honor, The Vale of Eternal Blossoms (Kun-Lai, Zandalari attack) | scripted event chain |
-| 32461 | The Order of the Cloud Serpent | given when looting a Cloud Serpent without the Order questline (Wowhead comment) |
-| 31857-31861, 31989 | The Peak of Serenity - Continue / Complete Your Training (monk) | auto-pushed at monk levels |
-| 31877 | The Inkmasters of the Arboretum (weekly) | unknown |
-| 30677, 31530 | Shuttle Service (Krasarang daily), Mission: The Hozen Dozen | unknown |
+| 31877, 31530, 30677 | The Inkmasters of the Arboretum (weekly), Mission: The Hozen Dozen, Shuttle Service | no starter in our DB, TDB or Wowhead (2026-12-16); 30677 has no hand-in either |
 | 32205, 32492, 32622, 32720, 32721 | Isle of Thunder dailies / intro | daily-hub scripts (assignment choice) |
 
 Lower zones (checked 2026-12-11 with `wowhead_quests.py`, 148 quests): live with a Wowhead giver we have = 14018 (linked, pass 12); area-pushed kill quests 26105 / 26124 / 25542 / 25543 now offered by their hand-in NPC (pass 13). The rest are breadcrumbs / auto-pushed (13921, 27636, 28064, 28143, ZG portal 26552 / 26554, Signal the Attack 27498 / 27499 item) or placeholders.
