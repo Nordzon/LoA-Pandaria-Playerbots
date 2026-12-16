@@ -19,6 +19,22 @@ Status: **parked** (not started) · **research** (someone is finding out how it 
 | --- | --- | --- |
 | (group) | Pet battle tamers: "Grand Master X" (objective type 11, ~30 quests), Pandaren Spirit Tamer, Beasts of Fable, Grand Master Trixxy / Hyuna (not spawned) | the core only has wild pet battles (`HandlePetBattleRequestWild`); there is no NPC-tamer battle (team of 3 scripted pets). Givers / hand-ins are linked (passes 14-18) but the "defeat X" step cannot be done. Next: own change (tamer teams from TDB / Wowhead, request handler, win -> quest credit). |
 
+### C++ scripts that check the pre-Cataclysm quest id (2026-12-16, found by pass 50)
+Upstream scripts that gate a gossip option / event on the OLD quest id, while the live quest is the Cataclysm revamp
+(same title, new id). The player has the new quest, the script sees nothing. Found with
+`py -I modules/mod_arpg/sql/tools/stale_quest_refs.py` (scripts' quest checks whose id is not offered but a same-title quest is).
+Fix pattern (pass 50): SmartAI + conditions for the live ids, or a
+`// ARPG:` one-liner adding the new id.
+| Quest (old -> live) | Title | Script |
+| --- | --- | --- |
+| 3628 -> 25701, 26171 | You Are Rakh'likh, Demon | **fixed pass 50** (Deathly Usher, `zone_blasted_lands.cpp`) |
+| 1144 -> 26903 | Willix the Importer | `RazorfenKraul/razorfen_kraul.cpp` (escort) |
+| 1249 / 1324 -> 1241-1245 | The Missing Diplomat | `zone_wetlands.cpp`, `zone_dustwallow_marsh.cpp` (chain parts share the title: check by hand) |
+| 4291 -> 24732 | The Scent of Lar'korwi | `World/areatrigger_scripts.cpp` |
+| 5742 -> 9598, 9600 | Redemption | `zone_eastern_plaguelands.cpp` (check: may be the Blood Elf / Draenei class quests, not a revamp) |
+| 11180 -> 27188 | What's Haunting Witch Hill? | `zone_dustwallow_marsh.cpp` |
+| 13159 -> 29830 | Containment | `World/npcs_special.cpp` |
+
 ## Single quests
 
 | Quest | Title | Status | Why it is hard / next step |

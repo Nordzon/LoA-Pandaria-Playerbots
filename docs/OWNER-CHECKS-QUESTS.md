@@ -8,6 +8,17 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## DB. New 2026-12-16 late - quest pass 50 (after the next restart)
+1. **You Are Rakh'likh, Demon** (Blasted Lands): the Deathly Usher (north foot of the Rise of the Defiler) offers "I wish to face
+   the Defiler." and teleports you to the top. Kill Razelikh = body destroyed. Then target **Loramus the Defiled** (next to
+   Razelikh) and use the Stone Knife of Sealing within 10 yd = soul imprisoned. Hand in to Watcher Wazzik.
+   > Result:
+
+## DA. New 2026-12-16 evening - quest pass 49 (optional)
+1. **Illycor** (Blasted Lands, Tainted Scar) no longer teleports you to Western Plaguelands mid-fight; he still casts Optic Link.
+2. **Acidic / Bubbling Swamp Ooze** (Dustwallow Marsh) no longer send you to the Lost Isles (and no longer move your hearthstone).
+> Result:
+
 ## CZ. New 2026-12-16 - quest pass 48 (optional)
 
 - [ ] **The Darnassus Mission (32327, Alliance, Fanlyr Silverthorn):** walking into the Cenarion Enclave in Darnassus completes "Find the Cenarion Enclave".
