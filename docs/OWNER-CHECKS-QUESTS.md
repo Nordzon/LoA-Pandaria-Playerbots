@@ -8,6 +8,11 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CT. New 2026-12-16 - quest pass 42 (optional)
+
+- [ ] **Spirits of the Water (29894, Krasarang, Pearlfin Village) - APPROX:** take it from Pearlkeeper Fujin, walk up to Bold Karasshi right next to him: both steps (speak to Elder Lusshan, witness the ceremony) complete at once. Retail has a waterspeaking ceremony with Lusshan and Rassharom; neither NPC has a spawn anywhere.
+- [ ] **High Priestess Jeklik (26812, Zul'Gurub entrance):** completable from the quest log once Jeklik is down (no hand-in NPC exists).
+
 ## CS. New 2026-12-16 - quest pass 41 (optional)
 1. **Path of the Last Emperor 32816** (Kun-Lai): Seer Hao Pham Roo, who gives it, stood in a phase nobody gets (invisible);
    now visible. Look: is he there (south of the summit path), and does the summit (Lorewalker Cho) complete the quest?

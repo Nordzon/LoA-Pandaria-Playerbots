@@ -649,3 +649,14 @@
 ? ok questcredit kill=68225 given=1 status=3
 > .arpg test questcredit Arpgtest 32399 drop
 ? ok questcredit drop quest=32399 status=0
+
+# quest pass 42: Spirits of the Water (29894, APPROX): reaching Bold Karasshi gives Elder Lusshan + the waterspeaking ceremony.
+> .arpg test setup Arpgtest 90 pearlfin-karasshi
+? ok .*\(online\)
+~ 2000
+> .arpg test questcredit Arpgtest 29894 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 29894 pass
+? ok questcredit pass given=2 status=1
+> .arpg test questcredit Arpgtest 29894 drop
+? ok questcredit drop quest=29894 status=0
