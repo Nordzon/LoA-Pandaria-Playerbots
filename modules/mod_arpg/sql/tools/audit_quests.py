@@ -4,11 +4,13 @@ Reads the world DB and the server DBCs; changes nothing. For every quest of the 
   - someone can end it: a spawned creature / object ender (or auto-complete flags);
   - every objective can be reached:
       monster (type 0): the creature, or one giving kill credit for it, is spawned / summoned (spell, SmartAI, summon group,
-                        vehicle accessory) - or a spell gives the credit and that spell has a source;
+                        vehicle accessory; a summoning spell only counts if something casts it - pass 33) - or a
+                        spell gives the credit and that spell has a source;
       item (type 1):    a loot table, a spell that creates it, a vendor, the quest's own source item, or an item container;
       object (type 2):  spawned or summoned.
 Writes docs/PANDARIA-QUEST-AUDIT.md (default) - one line per problem, grouped by zone.
-Run: py -I modules/mod_arpg/sql/tools/audit_quests.py [--zones 5785,5805,...] [--out path]
+Run: py -I modules/mod_arpg/sql/tools/audit_quests.py [--zones 5785,5805,...] [--out path] [--loose]
+     --loose: count a creature as summoned when any spell summons it, cast or not (the check before pass 33).
 """
 import collections
 import os
@@ -83,10 +85,12 @@ def main():
     # --- spells (SpellEffect: 2 effect, 13 misc, 11 item type, 23 trigger, 27 spell id)
     summons_creature, summons_go, credit_spells, creates_item, triggers = set(), set(), collections.defaultdict(set), set(), {}
     quest_start_spells, quest_done_spells = collections.defaultdict(set), collections.defaultdict(set)
+    summoned_by = {}   # creature -> spells summoning it (only spells with a source count, unless --loose)
     for e in read('SpellEffect.dbc'):
         eff, misc, spell = e[2], e[13], e[27]
         if eff in (28, 56, 41, 42, 112) and misc:
             summons_creature.add(misc)
+            summoned_by.setdefault(misc, set()).add(spell)
         elif eff in (76, 104, 105, 106, 107, 50) and misc:
             summons_go.add(misc)
         elif eff in (90, 134) and misc:
@@ -97,7 +101,7 @@ def main():
             quest_start_spells[misc].add(spell)
         if eff == 16 and misc:
             quest_done_spells[misc].add(spell)
-        if eff in (64, 142) and e[23]:
+        if eff in (64, 140, 141, 142) and e[23]:   # trigger spell / force cast (pass 33)
             triggers.setdefault(e[23], set()).add(spell)
 
     # --- what is spawned / summoned
@@ -129,10 +133,15 @@ def main():
         ints("SELECT spell1 FROM creature_template") | ints("SELECT spell2 FROM creature_template") | \
         ints("SELECT spell3 FROM creature_template") | ints("SELECT spell4 FROM creature_template") | \
         ints("SELECT RewardSpell FROM quest_template") | ints("SELECT RewardDisplaySpell FROM quest_template")
+    spell_src |= ints("SELECT spell FROM spell_area")   # pass 33: area auras (quest followers: Thousand Needles)
     spell_src |= {r[5] for r in read('ResearchProject.dbc')}   # archaeology: solving a project casts its spell (31291)
-    for t, parents in triggers.items():
-        if parents & spell_src:
-            spell_src.add(t)
+    # pass 33: spell_scripts "cast spell" steps (command 15) chain too (Drakuru's bunny 50439 -> 50440 -> summon Drakuru)
+    for r in q("SELECT id, datalong FROM spell_scripts WHERE command = 15"):
+        triggers.setdefault(int(r[1]), set()).add(int(r[0]))
+    for _ in range(3):   # a few levels: script cast -> trigger -> summon
+        for t, parents in triggers.items():
+            if parents & spell_src:
+                spell_src.add(t)
 
     # --- item sources
     item_src = set()
@@ -141,6 +150,8 @@ def main():
                   'prospecting_loot_template', 'milling_loot_template', 'spell_loot_template'):
         item_src |= ints("SELECT DISTINCT item FROM %s" % table)
     item_src |= ints("SELECT RewardItem1 FROM quest_template UNION SELECT RewardItem2 FROM quest_template UNION SELECT RewardItem3 FROM quest_template UNION SELECT RewardItem4 FROM quest_template")   # rewards of other quests (pet-care dailies)
+    # pass 35: choice rewards too (ICC Ashen Verdict rings: 24815 Choose Your Path -> A Change of Heart / Path of ...)
+    item_src |= ints(" UNION ".join("SELECT RewardChoiceItemID%d FROM quest_template" % i for i in range(1, 7)))
     item_src |= ints("SELECT DISTINCT item FROM npc_vendor") | ints("SELECT StartItem FROM quest_template") | creates_item
     item_src |= ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 56")   # ADD_ITEM
 
@@ -148,7 +159,9 @@ def main():
     import re
     cpp_ids = set()
     cpp_items = set()   # numbers on C++ lines that say "item" (StoreNewItem / AddItem / ITEM_* enums)
-    for base in (os.path.join(ROOT, 'src', 'server', 'scripts'), os.path.join(ROOT, 'modules')):
+    # pass 33: only the core's scripts and our own module. modules/ also holds mod_playerbots, whose spell / NPC tables
+    # matched hundreds of unrelated credit and spell ids, so real gaps were reported as "scripted" (Vashj'ir, Uldum, ...).
+    for base in (os.path.join(ROOT, 'src', 'server', 'scripts'), os.path.join(ROOT, 'modules', 'mod_arpg', 'src')):
         for dirpath, _, files in os.walk(base):
             for fn in files:
                 if fn.endswith(('.cpp', '.h')):
@@ -160,6 +173,14 @@ def main():
                     for line in text.splitlines():
                         if 'item' in line.lower():
                             cpp_items.update(int(x) for x in re.findall(r'\b(\d{4,6})\b', line))
+    # The core itself (src/server/game) credits a few quests (pet battles: KilledMonsterCredit(65356)); only its credit /
+    # quest lines and our marked hooks count, the rest of the core is full of unrelated numbers.
+    for dirpath, _, files in os.walk(os.path.join(ROOT, 'src', 'server', 'game')):
+        for fn in files:
+            if fn.endswith('.cpp'):
+                for line in open(os.path.join(dirpath, fn), encoding='utf-8', errors='replace'):
+                    if 'KilledMonsterCredit' in line or 'CompleteQuest' in line or 'ARPG' in line:
+                        cpp_ids.update(int(x) for x in re.findall(r'\b(\d{4,6})\b', line))
     item_src |= cpp_items   # q6 pass 8: Flanis' / Kagrosh's Pack, Elder Kuruti's Response, Scrapped Golems parts come from C++
     # pass 15: instance scripts turn the Horde quest NPC into the Alliance one (creature->UpdateEntry(NPC_X, ALLIANCE)):
     # the Alliance entry has no spawn of its own but is in the world (Uldaman, BRD, SFK, Hellfire dungeons, ...).
@@ -174,8 +195,26 @@ def main():
                     swap_refs.update(re.findall(r'UpdateEntry\(\s*(NPC_\w+|\d+)', text))
                     # pass 18: NPCs a script summons (Scholomance: Spirit of Lord Alexei Barov after the last boss)
                     swap_refs.update(re.findall(r'(?:SummonCreature|DoSummon)\(\s*(NPC_\w+|\d+)', text))
+                    # pass 33: team ternaries, SummonCreature(team == ALLIANCE ? NPC_JAINA_OUTRO : NPC_SYLVANAS_OUTRO, ...)
+                    for a, b in re.findall(r'(?:SummonCreature|DoSummon)\([^;?]*\?\s*(NPC_\w+)\s*:\s*(NPC_\w+)', text):
+                        swap_refs.update((a, b))
     for ref in swap_refs:
         reachable_c |= {int(ref)} if ref.isdigit() else npc_const.get(ref, set())
+    # pass 35: battlefields / battlegrounds spawn their own NPCs from C++ tables (Tol Barad's daily quest givers appear for
+    # the side that holds the zone: BattlefieldTB.cpp SpawnCreature(RandomQuestgivers[...])). Every NPC_ constant there counts.
+    for base in (os.path.join(ROOT, 'src', 'server', 'game', 'Battlefield'), os.path.join(ROOT, 'src', 'server', 'game', 'Battlegrounds')):
+        for dirpath, _, files in os.walk(base):
+            for fn in files:
+                if fn.endswith(('.cpp', '.h')):
+                    text = open(os.path.join(dirpath, fn), encoding='utf-8', errors='replace').read()
+                    reachable_c |= {int(v) for _, v in re.findall(r'\b(NPC_\w+)\s*=\s*(\d+)', text)}
+                    # Alterac Valley's creature table: { 12096, 1217, 55, 55 }, //Stormpike Quartermaster
+                    reachable_c |= {int(v) for v in re.findall(r'\{\s*(\d{4,6})\s*,\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\}', text)}
+    if '--loose' not in args:
+        # pass 33: a creature only some unsourced spell summons is not in the world (Vashj'ir / Uldum credit bunnies,
+        # Pandaria story NPCs). --loose = the old check (any summoning spell counts).
+        unsourced = {c for c, ss in summoned_by.items() if not (ss & (spell_src | cpp_ids))}
+        reachable_c -= unsourced - spawned_c - smart_summon_c - group_summon - accessory - script_summon_c - {c for c in reachable_c if c in cpp_ids}
     smart_credit = ints("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 33")   # CALL_KILLEDMONSTER
     smart_credit |= ints("SELECT credit_entry FROM arpg_quest_spell_credit")   # q4: dummy quest spells (World/QuestCredit.cpp)
     smart_credit |= ints("SELECT plant_credit FROM arpg_farm_crop")   # q5: planting a crop (World/Farm.cpp)
