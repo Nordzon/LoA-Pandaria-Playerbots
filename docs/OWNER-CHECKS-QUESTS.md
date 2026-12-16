@@ -105,6 +105,7 @@ something simpler (walk up, kill, talk). They are listed in each pass section.
 1. **Quest monsters stay plain:** monsters with a quest rule (spell-hit credit, weaken-at-20%, use-item-near) no longer roll as
    Champions, because the Champion copy lost the rule (e.g. a Champion Wild Camel ignored the quest item). About 1,400 of
    ~26,000 Champion-eligible monster types; camps pick another monster. Say so if you would rather keep them as Champions.
+   > Result: owner 2026-12-16: keep the exclusion (options were: Champion copies keep quest scripts, or undo).
 2. **Stacked! 32139** (Horde, Domination Point): each Domination Point Lumber pile picked up counts (9 needed).
 > Result:
 
