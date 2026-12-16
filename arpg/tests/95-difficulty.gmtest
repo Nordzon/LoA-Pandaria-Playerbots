@@ -1,0 +1,154 @@
+# Personal difficulty (change m35-difficulty, owner 2026-12-16, BALANCE §17). Needs Arpgtest online.
+# Difficulty adds levels to the monsters near the player (never more than +5), Champions / Superuniques get band + difficulty
+# (same cap), higher monsters pay their health ratio x (1 + 5% x difficulty), Champion modes change minions / items / XP,
+# and at 90 a tier (one per 5 Paragon) raises health, damage, XP and magic find.
+
+> .arpg config set Arpg.Scale.LevelBelowMin 0
+? ok
+> .arpg config set Arpg.Scale.LevelBelowMax 0
+? ok
+> .arpg config set Arpg.Scale.ZoneCapAbove 100
+? ok
+> .arpg config set Arpg.Superunique.SquareSize 0
+? ok
+> .arpg config set Arpg.Superunique.TestNoSpawn 1
+? ok
+> .arpg config set Arpg.Champion.Chance 0
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg paragon set Arpgtest 0 0
+? ok paragon level=0
+> .arpg difficulty Arpgtest level 0
+? ok Arpgtest difficulty=0 champions=normal tier=0 tier_cap=0 max=5
+> .arpg difficulty Arpgtest champions normal
+? ok
+> .arpg difficulty Arpgtest level 9
+? difficulty must be 0-5
+
+# --- Monster levels: player 40 + difficulty, at most +5 -----------------------------------------
+> .arpg test setup Arpgtest 40 elwynn-northshire
+? ok .*\(online\)
+~ 6000
+> .arpg champion clear Arpgtest 178359
+*220 ok
+> .arpg difficulty Arpgtest level 3
+? ok Arpgtest difficulty=3 champions=normal
+~ 3000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
+> .arpg scale probe Arpgtest 178359
+*220 scaled=43\b
+# +5 with the trash range at +2: 40 + 5 + 2 = 47, capped at 45.
+> .arpg config set Arpg.Scale.LevelBelowMin -2
+? ok
+> .arpg config set Arpg.Scale.LevelBelowMax -2
+? ok
+> .arpg difficulty Arpgtest level 5
+? ok Arpgtest difficulty=5
+~ 3000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
+> .arpg scale probe Arpgtest 178359
+*220 scaled=45\b
+> .arpg config set Arpg.Scale.LevelBelowMin 0
+? ok
+> .arpg config set Arpg.Scale.LevelBelowMax 0
+? ok
+
+# Superunique: band +3 at 40, + difficulty 5 = 48, capped at 45 (Elwynn's pool: Northshire is its own zone).
+> .arpg test setup Arpgtest 40 elwynn-wilds
+? ok .*\(online\)
+~ 5000
+> .arpg superunique spawn Arpgtest 1
+? ok Arpgtest superunique id=1 entry=99 level=45 band=35
+> .arpg superunique kill Arpgtest
+? ok .*killed superunique
+> .arpg test setup Arpgtest 40 elwynn-northshire
+? ok .*\(online\)
+~ 5000
+
+# --- XP: Champion at 40 + 2 (band) + 3 = 45 for a difficulty-3 player pays its health ratio x 1.15 ----------------------
+> .arpg config set Arpg.Champion.DropTable 1:0/100/0
+? ok
+> .arpg lootpet off Arpgtest
+? ok lootpet off
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg difficulty Arpgtest level 3
+? ok Arpgtest difficulty=3
+> .arpg champion make Arpgtest 49871
+? champion entry=49871 tag=Champion Blackrock Battle Worg level=45 band=35 hp=\d+ minions=[2-4] .* mode=normal
+> .arpg test events Arpgtest clear
+? ok
+> .arpg champion kill Arpgtest
+? ok Arpgtest killed champion
+> .arpg test events Arpgtest
+? kill_xp_difficulty difficulty=3 diff=5 ratio=1\.\d+ mult=1\.\d+ tier=0 base=[1-9]\d* xp=[1-9]\d*
+? kill_xp kind=champion mult=2\.00
+? champion killed entry=49871 .* items=1 mode=normal
+
+# --- Champion modes: duel = no minions, +1 affix, XP x3 on top of x2, 2 items; fewer = 1-2 minions, 1-2 items ------------
+> .arpg difficulty Arpgtest level 0
+? ok Arpgtest difficulty=0
+> .arpg difficulty Arpgtest champions duel
+? ok Arpgtest difficulty=0 champions=duel
+> .arpg champion make Arpgtest 49871
+? champion entry=49871 .* level=42 band=35 hp=\d+ minions=0 affixes=[23] .* mode=duel
+> .arpg test events Arpgtest clear
+? ok
+> .arpg champion kill Arpgtest
+? ok Arpgtest killed champion
+> .arpg test events Arpgtest
+? kill_xp kind=champion mult=6\.00
+? champion killed entry=49871 .* drop=blue,blue item=[1-9]\d* items=2 mode=duel
+> .arpg difficulty Arpgtest champions fewer
+? ok Arpgtest difficulty=0 champions=fewer
+> .arpg champion make Arpgtest 49871
+? minions=[12] .* mode=fewer
+> .arpg champion kill Arpgtest
+? ok Arpgtest killed champion
+> .arpg champion camp Arpgtest
+? mode=fewer size=141
+> .arpg difficulty Arpgtest champions normal
+? ok
+
+# --- Tier at 90: one per 5 Paragon levels ----------------------------------------------------------------------------
+> .arpg test setup Arpgtest 90 jadeforest-dawnsblossom
+? ok .*\(online\)
+~ 15000
+> .arpg difficulty Arpgtest tier 1
+? tier locked \(max 0\)
+> .arpg paragon set Arpgtest 10 0
+? ok paragon level=10
+> .arpg difficulty Arpgtest tier 3
+? tier locked \(max 2\)
+> .arpg test events Arpgtest clear
+? ok
+> .arpg difficulty Arpgtest tier 2
+? ok Arpgtest difficulty=0 champions=normal tier=2 tier_cap=2
+> .arpg test events Arpgtest
+* scale entry=\d+ spawn=\d+ from=\d+ to=\d+ hp=\d+ dtier=2\b
+> .arpg champion make Arpgtest 49871
+? champion entry=49871 .* level=90
+> .arpg test events Arpgtest clear
+? ok
+> .arpg champion kill Arpgtest
+? ok Arpgtest killed champion
+> .arpg test events Arpgtest
+? kill_xp_difficulty difficulty=0 diff=0 ratio=1\.000 mult=1\.600 tier=2
+# Below the max level the tier is off (kept for later).
+> .arpg test setup Arpgtest 40 elwynn-northshire
+? ok .*\(online\)
+> .arpg difficulty Arpgtest
+? ok Arpgtest difficulty=0 champions=normal tier=0 tier_cap=0
+
+# --- Clean up ---------------------------------------------------------------------------------------------------------
+> .arpg difficulty Arpgtest tier 0
+? ok
+> .arpg paragon set Arpgtest 0 0
+? ok paragon level=0
+> .arpg lootpet off Arpgtest
+? ok
+> .arpg config reset
+? ok

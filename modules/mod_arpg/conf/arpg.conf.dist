@@ -148,6 +148,14 @@ Arpg.AH.AffixMarkup = 4
 Arpg.MountShop.Enabled = 1
 Arpg.MountShop.Price = 5000
 
+# m36-glyph-shop: companion "Glyphs" sells the class's Inscription glyphs (hidden vendors VendorBase + class id).
+Arpg.GlyphShop.Enabled = 1
+Arpg.GlyphShop.VendorBase = 1000500
+
+# m37-indoor-mounts: ground-only mounts work indoors, in caves, dungeons and raids (flying mounts stay outdoors-only).
+# The client patch carries the same change (rebuild it after switching). Dungeon maps allow mounts via SQL either way.
+Arpg.Mount.IndoorGround = 1
+
 #    Typed blank bases (m6-blank-bases): copies of real gear with only main stat + Stamina; dropped / bought blanks roll the
 #    most affixes for their quality.
 #    Arpg.Blank.DropChance       % of affix-eligible green-epic gear drops that come as their blank
@@ -995,3 +1003,28 @@ Arpg.Loot.MaterialMultMax = 4
 #                                  are SkillGain.Crafting = 5 points each, set in worldserver.conf by write-confs.ps1).
 Arpg.Craft.YellowExtend = 25
 Arpg.Craft.GreyExtend = 50
+
+# --- Personal difficulty (change m35-difficulty, owner 2026-12-16, docs/BALANCE.md §17) -----------------------------------
+#    Each character picks (companion "Difficulty", .difficulty, .arpg difficulty <char> ...):
+#    - a difficulty 0..MaxLevel: open-world monsters near them + that many levels (Champions / Superuniques: band offset +
+#      difficulty), never more than MaxAbove levels above the average level of the real players near;
+#    - a Champion mode (normal / fewer / duel, ChampionModes below);
+#    - at the max level a monster tier 0..TierMax, one per TierParagonStep Paragon levels: health +TierHealthPct %, damage
+#      +TierDamagePct %, kill and Paragon XP +TierXpPct %, magic find +TierMagicFindPct % per tier (all open-world zones).
+#    Several real players near a monster: the average (rounded) of level, difficulty, mode and tier.
+#    XP: with difficulty > 0 a monster above you pays its base-health ratio instead of the core's +5 %/level, x (1 +
+#    XpPremiumPct % x difficulty).
+Arpg.Difficulty.Enabled = 1
+Arpg.Difficulty.MaxLevel = 5
+Arpg.Difficulty.MaxAbove = 5
+Arpg.Difficulty.XpPremiumPct = 5
+Arpg.Difficulty.TierMax = 10
+Arpg.Difficulty.TierParagonStep = 5
+Arpg.Difficulty.TierHealthPct = 25
+Arpg.Difficulty.TierDamagePct = 15
+Arpg.Difficulty.TierXpPct = 30
+Arpg.Difficulty.TierMagicFindPct = 10
+#    ChampionModes: one entry per mode (normal, fewer, duel):
+#    campSize:minionsMin:minionsMax:health:damage:affixBonus:xp:itemsMin:itemsMax  (minions -1 = the band's; health / damage
+#    / xp multiply the band and Arpg.Champion.XpMult; items per player share, at most 2)
+Arpg.Difficulty.ChampionModes = "100:-1:-1:1:1:0:1:1:1, 141:1:2:1.67:1.17:0:1.75:1:2, 200:0:0:3:1.33:1:3:2:2"

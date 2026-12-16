@@ -9,7 +9,8 @@
 namespace Arpg::Core
 {
     // Square of a position: same map + same square -> same key. size <= 0 is treated as 1.
-    uint64_t CampKey(uint32_t mapId, float x, float y, float size);
+    // m35: `mode` (Champion mode 0-3) is part of the key, so squares of different sizes never share a camp.
+    uint64_t CampKey(uint32_t mapId, float x, float y, float size, int mode = 0);
 
     // Whether a square should get a Champion now.
     bool CampWantsChampion(bool hasLiveChampion, uint32_t nowS, uint32_t readyAtS, int eligible, int minEligible);

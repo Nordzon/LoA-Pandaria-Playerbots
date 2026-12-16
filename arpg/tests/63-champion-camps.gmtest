@@ -18,7 +18,7 @@
 
 # --- A square without a Champion gets one; asking again changes nothing.
 > .arpg champion camp Arpgtest
-? ok camp live=0 wait=0 eligible=[1-9]\d* made=1 champion_entry=\d+
+? ok camp live=0 wait=0 mode=normal size=\d+ eligible=[1-9]\d* made=1 champion_entry=\d+
 > .arpg champion camp Arpgtest
 ? ok camp live=1 .*made=0
 # --- Killed: with CampRespawn 0 the square gets the next one at once ...
@@ -32,7 +32,7 @@
 > .arpg champion kill Arpgtest
 ? ok .* killed champion
 > .arpg champion camp Arpgtest
-? ok camp live=0 wait=([1-9]\d*) made=0
+? ok camp live=0 wait=([1-9]\d*) mode=normal size=\d+ made=0
 
 # --- Never Champions: a quest giver (Marshal McBride) - not eligible (or not near).
 > .arpg champion eligible Arpgtest 197

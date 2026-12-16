@@ -43,7 +43,8 @@ namespace Arpg::Core
 
     // Level of the spawned monster: player level + offset, within [1, maxLevel]. Never below the player's level - so the
     // band offset is the only thing that makes it harder.
-    int MonsterLevel(MonsterBand const& band, int playerLevel, int maxLevel);
+    // m35: + difficulty, at most maxAbove (> 0) above the player's level.
+    int MonsterLevel(MonsterBand const& band, int playerLevel, int maxLevel, int difficulty = 0, int maxAbove = 0);
 
     // Picks the monster affixes: count in [affixMin, affixMax], only affixes unlocked at this level, no duplicates and no
     // two from one exclusive group. Returns fewer if the pool runs out.

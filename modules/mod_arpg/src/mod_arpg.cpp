@@ -11,6 +11,7 @@
 #include "Loot/Stations.h"
 #include "Items/HotfixFresh.h"
 #include "Character/Vows.h"
+#include "Character/Difficulty.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
 #include "Character/Gathering.h"
@@ -42,6 +43,7 @@
 #include "Character/SwingLog.h"
 #include "Character/AbilityAttack.h"
 #include "Character/AnyWeaponSkills.h"
+#include "Character/IndoorMounts.h"
 #include "Character/StartQuests.h"
 #include "Loot/AffixDisplayRepair.h"
 #include "Loot/Crafting.h"
@@ -101,6 +103,7 @@ namespace
             Arpg::Loot::LoadQuestChainRewards();
             Arpg::Character::LoadDeathKnight();
             Arpg::Character::ApplyAnyWeaponSkills();
+            TC_LOG_INFO("server.loading", "mod_arpg: %s", Arpg::Character::ApplyIndoorMounts().c_str());   // m37
             Arpg::Character::LoadStartQuests();
             Arpg::World::LoadQuestBreadcrumbs();
             Arpg::Charms::LoadCharmData();
@@ -170,6 +173,7 @@ void AddSC_mod_arpg()
     Arpg::Loot::InstallStations();
     Arpg::Items::InstallHotfixFresh();
     Arpg::Character::InstallVows();
+    Arpg::Character::InstallDifficulty();   // m35: personal difficulty, Champion mode, tier
     Arpg::Character::InstallBodyguard();
     Arpg::Monsters::InstallTreasureGoblins();
     Arpg::Dungeons::InstallRifts();

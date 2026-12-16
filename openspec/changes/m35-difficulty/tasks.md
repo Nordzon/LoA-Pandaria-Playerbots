@@ -1,0 +1,12 @@
+# m35-difficulty tasks
+- [x] 1 Spec: proposal, design, deltas, BALANCE §17 numbers, SPEC 4.2 / 4.3 / 4.5 lines
+- [x] 2 Core `Difficulty` (levels, XP factor, tier, Champion modes, camp key) + unit tests
+- [x] 3 Settings `Arpg.Difficulty.*` (conf.dist, config set, reload)
+- [x] 4 `character_arpg_difficulty` + `Character/Difficulty` cache, `Near` averages
+- [x] 5 Scaling tick: average level, difficulty, tier mults
+- [x] 6 Champions (mode: camp size, minions, health, damage, affixes, XP, 1-2 items) and Superuniques (level, tier)
+- [x] 7 XP (difficulty + tier) and magic find
+- [x] 8 Commands `.arpg difficulty`, player `.difficulty` (+ hidden `ARPGY` data line; ARPGD clashed with the proc tooltip), ArpgUI panel `Difficulty.lua` (D button, `/difficulty`)
+- [x] 9 GM test `95-difficulty`, build, full run green, restart for the owner
+- [ ] 10 Owner check: +5 levelling feels worth it, duel Champions, tiers at 90
+- [ ] 11 Merge deltas, archive

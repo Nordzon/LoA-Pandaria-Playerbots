@@ -27,6 +27,8 @@ namespace Arpg::Monsters
     bool MakeChampion(Creature* c, Player* player, std::string& out, std::vector<uint32> const& forcedAffixes = {});
 
     bool IsChampion(Creature* c);
+    // m35: the Champion mode's XP multiplier (on top of Arpg.Champion.XpMult); 1 for anything else.
+    float ChampionModeXpMult(Creature* c);
     // Champion camps (m9-champion-camps), tests: runs the camp check at the nearest eligible monster:
     // "camp live=0|1 wait=<s> [eligible=N] made=0|1 [champion_entry=E]".
     std::string CampProbe(Player* player);

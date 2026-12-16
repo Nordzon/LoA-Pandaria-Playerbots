@@ -165,6 +165,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 - Kill switch `Arpg.Scale.Enabled`. Multiplayer later: scale to the highest-level real player nearby.
 
 - **Trash below the player (owner 2026-11-28):** open-world monsters scale to player level +1 .. -4 (2026-11-29; was -2 .. -4; `Arpg.Scale.LevelBelowMin/Max` = -1 / 4, one value per monster by its guid, never below its own level); Champions and Superuniques keep their band levels, Champion minions follow the trash rule. Dungeons unchanged.
+- **Personal difficulty (m35-difficulty, owner 2026-12-16):** each character picks difficulty 0-5 (monsters near them +d levels, never more than +5 above; Champions / Superuniques band offset + d, same cap), a Champion mode (normal / fewer / duel: camp size, minions, health, damage, XP, 1 / 1-2 / 2 items) and at 90 a monster tier (one per 5 Paragon, max 10: health +25%, damage +15%, XP +30%, magic find +10% per tier, every open-world zone). With several real players near, monsters follow the **average** level / difficulty / mode / tier (was: highest level). XP for higher monsters with d > 0: health ratio x (1 + 5% x d) instead of the core's +5%/level. ArpgUI panel (minimap "D", `/difficulty`), `.difficulty`, `.arpg difficulty`; numbers `docs/BALANCE.md` §17, `Arpg.Difficulty.*`.
 
 ### 4.3 Champions and Superuniques (m3)
 - **Champions:** on open-world spawn, `Arpg.Champion.Chance` (2%) → Champion + 2–4 minions, every zone from level 1.

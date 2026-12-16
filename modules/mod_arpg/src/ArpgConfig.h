@@ -7,6 +7,7 @@
 #include "Core/Scaling.h"
 #include "Core/Paragon.h"
 #include "Core/DropTable.h"
+#include "Core/Difficulty.h"
 #include "M9Settings.h"
 
 #include <mutex>
@@ -47,6 +48,19 @@ namespace Arpg
         float championScale = 1.25f;     // Arpg.Champion.Scale (model size multiplier)
         float championXpMult = 2.0f;     // Arpg.Champion.XpMult (m34: kill XP x this; 1 = the core's)
         float superuniqueXpMult = 5.0f;  // Arpg.Superunique.XpMult (m34: kill XP x this; 1 = the core's)
+        // m35-difficulty (personal difficulty, BALANCE §17): Arpg.Difficulty.*
+        bool difficultyEnabled = true;          // Enabled (0: everyone plays at difficulty 0 / normal / tier 0)
+        int difficultyMaxLevel = 5;             // MaxLevel: highest personal difficulty
+        int difficultyMaxAbove = 5;             // MaxAbove: monsters never more than this above the players' average level
+        float difficultyXpPremiumPct = 5.0f;    // XpPremiumPct: kill XP + this % per difficulty level
+        int difficultyTierMax = 10;             // TierMax
+        int difficultyTierParagonStep = 5;      // TierParagonStep: one tier per this many Paragon levels
+        float difficultyTierHealthPct = 25.0f;  // TierHealthPct
+        float difficultyTierDamagePct = 15.0f;  // TierDamagePct
+        float difficultyTierXpPct = 30.0f;      // TierXpPct (kill XP and Paragon XP)
+        float difficultyTierMagicFindPct = 10.0f; // TierMagicFindPct
+        std::vector<Arpg::Core::ChampionModeDef> championModes = Arpg::Core::ParseChampionModes(
+            "100:-1:-1:1:1:0:1:1:1, 141:1:2:1.67:1.17:0:1.75:1:2, 200:0:0:3:1.33:1:3:2:2");   // ChampionModes
         uint32_t championVisualAura = 117230; // Arpg.Champion.VisualAura (glow aura spell; owner pick 2026-11-26 "Empowered"; 0 = none)
         uint32_t superuniqueVisualAura = 117230; // Arpg.Superunique.VisualAura (same glow on Superuniques; 0 = none)
         uint32_t lootBeamAura = 120720;    // Arpg.Loot.BeamAura (light beam on corpses worth looting; owner pick; 0 = none)
@@ -118,6 +132,9 @@ namespace Arpg
         bool botAffixScoring = true;        // Arpg.Bots.AffixScoring (party bots count affixes when choosing gear)
         bool mountShopEnabled = true;       // Arpg.MountShop.Enabled (companion dialogue)
         uint32_t mountShopPriceGold = 5000; // Arpg.MountShop.Price (gold; a row's price_gold overrides)
+        bool mountIndoorGround = true;      // Arpg.Mount.IndoorGround (m37: ground-only mounts indoors, arpg_indoor_mount)
+        bool glyphShopEnabled = true;       // Arpg.GlyphShop.Enabled (m36: companion "Glyphs" vendor window)
+        uint32_t glyphShopVendorBase = 1000500; // Arpg.GlyphShop.VendorBase (+ class id; sql/tools/gen_glyph_shop.py)
         // Typed blank bases (m6-blank-bases, owner 2026-11-27 "all of these")
         bool blankEnabled = true;           // Arpg.Blank.Enabled
         uint32_t blankDropChance = 10;      // Arpg.Blank.DropChance (% per affix-eligible gear drop)

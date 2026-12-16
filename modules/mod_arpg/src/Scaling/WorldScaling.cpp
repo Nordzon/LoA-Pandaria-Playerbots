@@ -2,6 +2,8 @@
 #include "Loot/ZoneLevels.h"
 #include "Core/Paragon.h"
 #include "Paragon/Paragon.h"
+#include "Character/Difficulty.h"
+#include "Core/Difficulty.h"
 
 #include "ArpgConfig.h"
 #include "ArpgHooks.h"
@@ -33,6 +35,7 @@ namespace
         uint8 original = 0;   // level before scaling (the core's own roll)
         bool pinned = false;  // Champion / Superunique / minion (m3): level and multipliers fixed, the tick leaves it alone
         float tier = 1.0f;    // m4 world tier (uncapped zones): health and damage x this on top of the scaling mods
+        int diffTier = 0;     // m35 personal tier (average of the real players near): health / damage / XP on top
         float healthMult = 1.0f, damageMult = 1.0f;   // pinned only, on top of the scaling mods
     };
 
@@ -114,7 +117,7 @@ namespace
         c->SetHealth(c->GetMaxHealth());
     }
 
-    void Scale(Creature* c, uint8 target, uint8 original, Arpg::Settings const& s, float tier = 1.0f)
+    void Scale(Creature* c, uint8 target, uint8 original, Arpg::Settings const& s, float tier = 1.0f, int diffTier = 0)
     {
         {
             std::lock_guard<std::mutex> l(g_lock);
@@ -122,10 +125,12 @@ namespace
             e.target = target;
             e.original = original;
             e.tier = tier;
+            e.diffTier = diffTier;
             g_scaled[c->GetGUID().GetRawValue()] = e;
         }
         c->SelectLevel(c->GetCreatureTemplate(), true); // hook returns `target`; core computes stats for it
-        ApplyModsAndRefresh(c, s, true, tier, tier);
+        ApplyModsAndRefresh(c, s, true, tier * Arpg::Core::TierMult(diffTier, s.difficultyTierHealthPct),
+            tier * Arpg::Core::TierMult(diffTier, s.difficultyTierDamagePct));
     }
 
     void Revert(Creature* c, Arpg::Settings const& s)
@@ -192,8 +197,8 @@ namespace
         Trinity::AnyUnitInObjectRangeCheck check(player, s.scaleRadius);
         Trinity::UnitListSearcher<Trinity::AnyUnitInObjectRangeCheck> searcher(player, units, check);
         Cell::VisitAllObjects(player, searcher, s.scaleRadius);
-        // m8 (owner 2026-11-27): with several real players, a monster follows the highest level among those near it, and
-        // its world tier follows Arpg.Paragon.WorldTierMode over their Paragon levels. Real players of this map, once per tick.
+        // m8 (owner 2026-11-27): with several real players, the world tier follows Arpg.Paragon.WorldTierMode over their
+        // Paragon levels; m35 (owner 2026-12-16): the level is their average, plus their average personal difficulty and tier.
         std::vector<Player*> real;
         Map::PlayerList const& mapPlayers = map->GetPlayers();
         for (Map::PlayerList::const_iterator itr = mapPlayers.begin(); itr != mapPlayers.end(); ++itr)
@@ -223,24 +228,44 @@ namespace
                     continue;   // it became a Champion (pinned)
             }
             uint8 original = known ? e.original : c->GetLevel();
-            int playerLevel = int(player->GetLevel());
             std::vector<int> paragons{ Arpg::Paragon::ParagonLevel(player) };
+            std::vector<int> levels{ int(player->GetLevel()) }, diffs, tiers;
+            {
+                Arpg::Character::DifficultyPick const d = Arpg::Character::DifficultyOf(player);
+                diffs.push_back(d.difficulty);
+                tiers.push_back(d.tier);
+            }
             for (Player* rp : real)
                 if (c->IsWithinDist(rp, s.scaleRadius))
                 {
-                    playerLevel = std::max(playerLevel, int(rp->GetLevel()));
+                    levels.push_back(int(rp->GetLevel()));
                     paragons.push_back(Arpg::Paragon::ParagonLevel(rp));
+                    Arpg::Character::DifficultyPick const d = Arpg::Character::DifficultyOf(rp);
+                    diffs.push_back(d.difficulty);
+                    tiers.push_back(d.tier);
                 }
+            int const playerLevel = Arpg::Core::AverageRounded(levels);
+            int const difficulty = Arpg::Core::AverageRounded(diffs);
+            int const diffTier = Arpg::Core::AverageRounded(tiers);
             // Zone cap (task 4.9): scale to at most the zone's max level + Arpg.Scale.ZoneCapAbove (Vale: no cap).
-            int effective = Arpg::Core::LootLevel(playerLevel, Arpg::Loot::ZoneLevelsFor(c->GetZoneId(), c->GetAreaId()),
-                s.scaleZoneCapAbove, false);
-            uint8 target = Arpg::Core::ScaledLevel(s.scale, original, effective, c->GetGUID().GetCounter());
+            // m35: the difficulty goes on top of the zone-capped level, then the cap applies again.
+            auto const zone = Arpg::Loot::ZoneLevelsFor(c->GetZoneId(), c->GetAreaId());
+            int effective = Arpg::Core::LootLevel(playerLevel, zone, s.scaleZoneCapAbove, false);
+            uint8 target = Arpg::Core::ScaledLevel(s.scale, original, effective, c->GetGUID().GetCounter(), difficulty);
+            if (target && difficulty > 0)
+            {
+                // The zone cap holds with a difficulty too: never above zone max + ZoneCapAbove (or the difficulty-0 level).
+                int const zoneCap = Arpg::Core::LootLevel(255, zone, s.scaleZoneCapAbove, false);
+                int const plain = Arpg::Core::ScaledLevel(s.scale, original, effective, c->GetGUID().GetCounter(), 0);
+                int const capped = std::min<int>(target, std::max<int>(zoneCap, plain));
+                target = capped > int(original) ? uint8(capped) : 0;
+            }
             // World tier (m4, SPEC 4.1 "Paragon grind"): in uncapped zones (the Vale) monsters grow with the player's Paragon.
             float tier = 1.0f;
             if (s.uncappedZones.count(c->GetZoneId()))
                 tier = Arpg::Core::WorldTierMultiplier(Arpg::Core::GroupParagonLevel(paragons, s.paragonWorldTierMode),
                     s.paragonWorldTierPct, s.paragonWorldTierCapPct);
-            if (target == 0 && tier > 1.0f)
+            if (target == 0 && (tier > 1.0f || diffTier > 0))
                 target = original;   // no level change, but the tier still applies
             if (target == 0)
             {
@@ -252,13 +277,15 @@ namespace
                 }
                 continue;
             }
-            if (!known || e.target != target || std::fabs(e.tier - tier) > 0.001f)
+            if (!known || e.target != target || std::fabs(e.tier - tier) > 0.001f || e.diffTier != diffTier)
             {
-                Scale(c, target, original, s, tier);
+                Scale(c, target, original, s, tier, diffTier);
                 Arpg::TestEvents::Record(player->GetGUID().GetCounter(), "scale entry=" + std::to_string(c->GetEntry()) +
                     " spawn=" + std::to_string(c->GetDBTableGUIDLow()) + " from=" + std::to_string(original) +
                     " to=" + std::to_string(target) + " hp=" + std::to_string(c->GetMaxHealth()) +
-                    (tier > 1.0f ? " tier=" + std::to_string(int(tier * 100 + 0.5f)) : ""));
+                    (tier > 1.0f ? " tier=" + std::to_string(int(tier * 100 + 0.5f)) : "") +
+                    (difficulty > 0 ? " difficulty=" + std::to_string(difficulty) : "") +
+                    (diffTier > 0 ? " dtier=" + std::to_string(diffTier) : ""));
             }
         }
     }

@@ -407,3 +407,40 @@ What a roll looks like (chest, Strength affix, min–max of the tier the level u
 **Power check (level 90, T5 god roll):** an epic keeps its own stats (≈1430 main) and adds up to one full blue main line (~735)
 plus up to four secondary lines (~580 each), so roughly 1.5× a raid epic. That is the chase item; it needs T5 (level 85+), 5 affixes
 (epic only) and no wasted main stat. Watch in playtests together with Paragon.
+
+## 17. Personal difficulty (m35-difficulty, owner 2026-12-16)
+Each player picks a difficulty 0-5 (levels added to the monsters near them, never more than +5), a Champion mode and, at 90,
+a monster tier. With friends the monsters follow the **average** of the real players near (level, difficulty, mode, tier).
+
+**Cost of +d (one normal monster vs +0; core stat tables, hit penalty 1.5% miss/dodge per level up to +3):**
+
+| Level | +d | Health | Damage | Time per kill | Core XP | XP/min (core only) |
+|---|---|---|---|---|---|---|
+| 20 | +3 / +5 | 1.25 / 1.44 | 1.16 / 1.27 | 1.38 / 1.60 | 1.15 / 1.20 | 0.83 / 0.75 |
+| 40 | +3 / +5 | 1.13 / 1.21 | 1.11 / 1.20 | 1.25 / 1.34 | 1.15 / 1.20 | 0.92 / 0.89 |
+| 58 | +3 / +5 | 1.10 / 1.16 | 1.06 / 1.10 | 1.21 / 1.28 | 1.15 / 1.20 | 0.95 / 0.94 |
+| 75 | +3 / +5 | 1.11 / 1.18 | 1.13 / 1.23 | 1.22 / 1.31 | 1.15 / 1.20 | 0.94 / 0.92 |
+| 86 | +2 / +3 | 1.47 / 1.77 | 1.63 / 2.08 | 1.57 / 1.96 | 1.10 / 1.15 | 0.70 / 0.59 |
+
+**XP rule (difficulty > 0, monster above you):** core XP / core level bonus x health ratio x (1 + 5% x d)
+(`Arpg.Difficulty.XpPremiumPct`). XP per minute after the hit penalty: +1 1.02, +2 1.04, +3 1.03, +4 1.08, +5 1.13.
+At 88+ the server cap (90) limits the difficulty (88: +2).
+
+**Tier at 90** (one per 5 Paragon levels, max 10; all open-world zones, stacks with the Vale's Paragon world tier):
+
+| Tier | Paragon | Health | Damage | XP + Paragon XP | Magic find |
+|---|---|---|---|---|---|
+| 1 | 5 | 1.25 | 1.15 | 1.30 | +10% |
+| 3 | 15 | 1.75 | 1.45 | 1.90 | +30% |
+| 5 | 25 | 2.25 | 1.75 | 2.50 | +50% |
+| 10 | 50 | 3.50 | 2.50 | 4.00 | +100% |
+
+Paragon pace (normal 90 monster 7,644 XP at `Rate.XP.Kill` 1): level 0 = 78 kills, 25 = 209, 50 = 558, 100 = ~4,000.
+
+**Champion modes** (`Arpg.Difficulty.ChampionModes`; multipliers on the band, owner: at most 2 items):
+
+| Mode | Camps | Minions | Health | Damage | Affixes | XP | Items |
+|---|---|---|---|---|---|---|---|
+| normal | 100 yd | band (2-4) | 3x | 1.5x | band | 2x | 1 |
+| fewer | 141 yd | 1-2 | 5x | 1.75x | band | 3.5x | 1-2 |
+| duel | 200 yd | 0 | 9x | 2.0x | band +1 | 6x | 2 |

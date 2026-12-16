@@ -11,12 +11,15 @@ namespace Arpg::Core
         return lo + int(seed % uint32_t(hi - lo + 1));
     }
 
-    uint8_t ScaledLevel(ScaleSettings const& s, int creatureLevel, int playerLevel, uint32_t seed)
+    uint8_t ScaledLevel(ScaleSettings const& s, int creatureLevel, int playerLevel, uint32_t seed, int difficulty)
     {
         if (!s.enabled || playerLevel <= 0)
             return 0;
         int cap = std::max(1, std::min(s.maxLevel, 255));
-        int target = std::clamp(playerLevel + s.levelOffset - LevelBelow(s, seed), 1, cap);
+        int target = playerLevel + s.levelOffset + std::max(0, difficulty) - LevelBelow(s, seed);
+        if (s.maxAbove > 0)
+            target = std::min(target, playerLevel + s.levelOffset + s.maxAbove);
+        target = std::clamp(target, 1, cap);
         if (creatureLevel >= target)
             return 0;
         return uint8_t(target);

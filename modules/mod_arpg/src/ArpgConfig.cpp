@@ -21,7 +21,7 @@ namespace
         "Arpg.Companion.Reforge", "Arpg.Companion.Transmog", "Arpg.Companion.VoidStorage", "Arpg.Companion.InCombat",
         "Arpg.LootPet.Enabled", "Arpg.LootPet.WaitForCombatEnd", "Arpg.LootPet.ReachTimeoutMs", "Arpg.LootPet.FollowSpeedPct",
         "Arpg.AnyWeapon.Enabled", "Arpg.AnyWeapon.Bots", "Arpg.AnyWeapon.DualWield", "Arpg.AnyWeapon.Skills", "Arpg.AnyWeapon.MainHandSpells", "Arpg.StartQuests.Enabled", "Arpg.Quest.SkipBreadcrumbs", "Arpg.Quest.BreadcrumbRewards",
-        "Arpg.MountShop.Enabled", "Arpg.MountShop.Price", "Arpg.Blank.Enabled", "Arpg.Blank.DropChance", "Arpg.Blank.Crafted", "Arpg.Blank.EssenceCost.Green", "Arpg.Blank.EssenceCost.Blue", "Arpg.Blank.EssenceCost.Epic", "Arpg.Bots.AffixScoring", "Arpg.Bots.PartyGear", "Arpg.Bots.PartyAffixTierOffset", "Arpg.AH.AffixShare", "Arpg.AH.TierOffset", "Arpg.AH.AffixMarkup",
+        "Arpg.MountShop.Enabled", "Arpg.MountShop.Price", "Arpg.GlyphShop.Enabled", "Arpg.GlyphShop.VendorBase", "Arpg.Mount.IndoorGround", "Arpg.Blank.Enabled", "Arpg.Blank.DropChance", "Arpg.Blank.Crafted", "Arpg.Blank.EssenceCost.Green", "Arpg.Blank.EssenceCost.Blue", "Arpg.Blank.EssenceCost.Epic", "Arpg.Bots.AffixScoring", "Arpg.Bots.PartyGear", "Arpg.Bots.PartyAffixTierOffset", "Arpg.AH.AffixShare", "Arpg.AH.TierOffset", "Arpg.AH.AffixMarkup",
         "Arpg.Catalyst.ChampionChance", "Arpg.Catalyst.SuperuniqueChance", "Arpg.Catalyst.AutoUse", "Arpg.Catalyst.EssenceCostLesser",
         "Arpg.Catalyst.EssenceCostGreater", "Arpg.Catalyst.EssenceCostGrand", "Arpg.Salvage.EssencePerAffix",
         "Arpg.Salvage.UniqueBonus", "Arpg.Salvage.AscendedBonus", "Arpg.Salvage.MaxQuality", "Arpg.Salvage.IncludeUniques",
@@ -36,6 +36,9 @@ namespace
         "Arpg.Champion.Enabled", "Arpg.Champion.Chance", "Arpg.Champion.Scale", "Arpg.Champion.XpMult", "Arpg.Superunique.XpMult", "Arpg.Champion.VisualAura", "Arpg.Superunique.VisualAura", "Arpg.Loot.BeamAura", "Arpg.Loot.BeamMinQuality", 
         "Arpg.Champion.ChillSpell", "Arpg.Champion.SparkChance", "Arpg.Champion.NukeSpell", "Arpg.Champion.NukeEveryMs",
         "Arpg.Champion.ExplosionRadius", "Arpg.Champion.ExplosionDelayMs",
+        "Arpg.Difficulty.Enabled", "Arpg.Difficulty.MaxLevel", "Arpg.Difficulty.MaxAbove", "Arpg.Difficulty.XpPremiumPct",
+        "Arpg.Difficulty.TierMax", "Arpg.Difficulty.TierParagonStep", "Arpg.Difficulty.TierHealthPct", "Arpg.Difficulty.TierDamagePct",
+        "Arpg.Difficulty.TierXpPct", "Arpg.Difficulty.TierMagicFindPct", "Arpg.Difficulty.ChampionModes",
     };
     char const* const DefaultEpicIlvlCurve = "1:6,59:64,60:66,70:115,80:213,85:359,90:463";
 }
@@ -81,6 +84,9 @@ namespace Arpg
         s.botAffixScoring = file.GetBool("Arpg.Bots.AffixScoring", true);
         s.mountShopEnabled = file.GetBool("Arpg.MountShop.Enabled", true);
         s.mountShopPriceGold = uint32_t(std::max(0, file.GetInt("Arpg.MountShop.Price", 5000)));
+        s.glyphShopEnabled = file.GetBool("Arpg.GlyphShop.Enabled", true);
+        s.mountIndoorGround = file.GetBool("Arpg.Mount.IndoorGround", true);
+        s.glyphShopVendorBase = uint32_t(std::max(0, file.GetInt("Arpg.GlyphShop.VendorBase", 1000500)));
         s.blankEnabled = file.GetBool("Arpg.Blank.Enabled", true);
         s.blankDropChance = uint32_t(std::max(0, std::min(100, file.GetInt("Arpg.Blank.DropChance", 10))));
         s.blankCrafted = file.GetBool("Arpg.Blank.Crafted", true);
@@ -193,6 +199,19 @@ namespace Arpg
         s.championScale = std::max(0.0f, file.GetFloat("Arpg.Champion.Scale", 1.25f));
         s.championXpMult = std::max(0.0f, file.GetFloat("Arpg.Champion.XpMult", 2.0f));
         s.superuniqueXpMult = std::max(0.0f, file.GetFloat("Arpg.Superunique.XpMult", 5.0f));
+        s.difficultyEnabled = file.GetBool("Arpg.Difficulty.Enabled", true);
+        s.difficultyMaxLevel = std::clamp(file.GetInt("Arpg.Difficulty.MaxLevel", 5), 0, 20);
+        s.difficultyMaxAbove = std::clamp(file.GetInt("Arpg.Difficulty.MaxAbove", 5), 0, 20);
+        s.difficultyXpPremiumPct = std::max(0.0f, file.GetFloat("Arpg.Difficulty.XpPremiumPct", 5.0f));
+        s.difficultyTierMax = std::clamp(file.GetInt("Arpg.Difficulty.TierMax", 10), 0, 100);
+        s.difficultyTierParagonStep = std::max(0, file.GetInt("Arpg.Difficulty.TierParagonStep", 5));
+        s.difficultyTierHealthPct = std::max(0.0f, file.GetFloat("Arpg.Difficulty.TierHealthPct", 25.0f));
+        s.difficultyTierDamagePct = std::max(0.0f, file.GetFloat("Arpg.Difficulty.TierDamagePct", 15.0f));
+        s.difficultyTierXpPct = std::max(0.0f, file.GetFloat("Arpg.Difficulty.TierXpPct", 30.0f));
+        s.difficultyTierMagicFindPct = std::max(0.0f, file.GetFloat("Arpg.Difficulty.TierMagicFindPct", 10.0f));
+        s.championModes = Arpg::Core::ParseChampionModes(file.GetString("Arpg.Difficulty.ChampionModes",
+            "100:-1:-1:1:1:0:1:1:1, 141:1:2:1.67:1.17:0:1.75:1:2, 200:0:0:3:1.33:1:3:2:2"));
+        s.scale.maxAbove = s.difficultyEnabled ? s.difficultyMaxAbove : 0;
         s.championVisualAura = uint32_t(std::max(0, file.GetInt("Arpg.Champion.VisualAura", 117230)));
         s.superuniqueVisualAura = uint32_t(std::max(0, file.GetInt("Arpg.Superunique.VisualAura", 117230)));
         s.lootBeamAura = uint32_t(std::max(0, file.GetInt("Arpg.Loot.BeamAura", 120720)));

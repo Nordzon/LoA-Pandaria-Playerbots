@@ -3,6 +3,8 @@
 #include "Monsters/Lob.h"
 #include "Monsters/Champions.h"
 #include "Core/DropTable.h"
+#include "Core/Difficulty.h"
+#include "Character/Difficulty.h"
 
 #include <algorithm>
 #include <cmath>
@@ -112,13 +114,16 @@ namespace
         Def def;
         std::vector<Ability> kit;
         Arpg::Core::MonsterBand band;
+        // m35: the real players near the player: average level, difficulty and tier (BALANCE §17).
+        Arpg::Character::DifficultyGroup const group = Arpg::Character::DifficultyNear(p, p);
+        int const groupLevel = std::max(1, group.level);
         {
             std::lock_guard<std::mutex> l(g_lock);
             auto d = g_defs.find(id);
             if (d == g_defs.end()) { out = "unknown superunique " + std::to_string(id); return false; }
             def = d->second;
             kit = g_kits[def.kit];
-            Arpg::Core::MonsterBand const* b = Arpg::Core::BandFor(g_bands, Arpg::Core::MonsterKind::Superunique, int(p->GetLevel()));
+            Arpg::Core::MonsterBand const* b = Arpg::Core::BandFor(g_bands, Arpg::Core::MonsterKind::Superunique, groupLevel);
             if (!b) { out = "no superunique band"; return false; }
             band = *b;
         }
@@ -146,14 +151,16 @@ namespace
             c->GetMotionMaster()->MoveRandom(ps.superuniquePatrolRadius);
         }
         Arpg::Settings const& s = sArpgConfig.Get();
-        int effective = Arpg::Core::LootLevel(int(p->GetLevel()), Arpg::Loot::ZoneLevelsFor(zone, c->GetAreaId()), s.scaleZoneCapAbove, false);
-        uint8 level = uint8(std::max<int>(c->GetLevel(), Arpg::Core::MonsterLevel(band, effective, int(sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL)))));
+        int effective = Arpg::Core::LootLevel(groupLevel, Arpg::Loot::ZoneLevelsFor(zone, c->GetAreaId()), s.scaleZoneCapAbove, false);
+        uint8 level = uint8(std::max<int>(c->GetLevel(), Arpg::Core::MonsterLevel(band, effective, int(sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL)),
+            group.difficulty, s.difficultyEnabled ? s.difficultyMaxAbove : 0)));
         // A creature whose template health multiplier is huge (scripted event monsters, world-boss rares: Darkened Horror x272,
         // Garr x150) counts as at most Arpg.Superunique.MaxHealthMod before our band multiplier (owner 2026-11-28: 232k hp
         // Superunique on the Wandering Isle).
         float const maxMod = s.m9.specialMaxHealthMod;
         float const modCap = (maxMod > 0.0f && c->GetCreatureTemplate()->ModHealth > maxMod) ? maxMod / c->GetCreatureTemplate()->ModHealth : 1.0f;
-        Arpg::Scaling::Pin(c, level, band.healthMult * modCap, band.damageMult);
+        Arpg::Scaling::Pin(c, level, band.healthMult * modCap * Arpg::Core::TierMult(group.tier, s.difficultyTierHealthPct),
+            band.damageMult * Arpg::Core::TierMult(group.tier, s.difficultyTierDamagePct));
         // Bigger than its kin outdoors only: indoors (a lair inside a building or cave) it keeps its normal size.
         bool const outdoors = map->IsOutdoors(pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ() + 1.0f);
         if (s.superuniqueScale > 0.0f && outdoors)
@@ -897,6 +904,38 @@ namespace Arpg::Monsters
             if (!gain || !c || !player)
                 return;
             Arpg::Settings const& s = sArpgConfig.Get();
+            // m35-difficulty (BALANCE §17): with a personal difficulty, a monster above the player pays its base-health ratio
+            // instead of the core's +5 %/level, x (1 + XpPremiumPct % x difficulty); at the max level the chosen tier adds
+            // TierXpPct % per tier (Paragon XP builds on this).
+            if (Arpg::Scaling::IsRealPlayer(player))
+            {
+                Arpg::Character::DifficultyPick const d = Arpg::Character::DifficultyOf(player);
+                int const diff = int(c->GetLevel()) - int(player->GetLevel());
+                float dm = 1.0f, ratio = 1.0f;
+                if (d.difficulty > 0 && diff > 0)
+                {
+                    CreatureTemplate const* t = c->GetCreatureTemplate();
+                    CreatureBaseStats const* at = sObjectMgr->GetCreatureBaseStats(c->GetLevel(), t->unit_class);
+                    CreatureBaseStats const* own = sObjectMgr->GetCreatureBaseStats(player->GetLevel(), t->unit_class);
+                    uint32 const hpAt = at ? at->GenerateHealth(t) : 0, hpOwn = own ? own->GenerateHealth(t) : 0;
+                    if (hpAt && hpOwn)
+                        ratio = float(hpAt) / float(hpOwn);
+                    dm = Arpg::Core::DifficultyXpMult(ratio, diff, d.difficulty, s.difficultyXpPremiumPct);
+                }
+                float const tm = Arpg::Core::TierMult(d.tier, s.difficultyTierXpPct);
+                if (dm != 1.0f || tm != 1.0f)
+                {
+                    uint32 const before = gain;
+                    gain = Arpg::Core::KillXpWithMult(Arpg::Core::KillXpWithMult(gain, dm), tm);
+                    if (Arpg::TestEvents::Enabled())
+                    {
+                        char buf[160];
+                        snprintf(buf, sizeof(buf), "kill_xp_difficulty difficulty=%d diff=%d ratio=%.3f mult=%.3f tier=%d base=%u xp=%u",
+                            d.difficulty, diff, ratio, dm * tm, d.tier, before, gain);
+                        Rec(player, buf);
+                    }
+                }
+            }
             char const* kind = nullptr;
             float mult = 1.0f;
             bool su = false;
@@ -907,7 +946,7 @@ namespace Arpg::Monsters
             if (su)
                 kind = "superunique", mult = s.superuniqueXpMult;
             else if (IsChampion(c))
-                kind = "champion", mult = s.championXpMult;
+                kind = "champion", mult = s.championXpMult * ChampionModeXpMult(c);
             else
                 return;
             uint32 const base = gain;

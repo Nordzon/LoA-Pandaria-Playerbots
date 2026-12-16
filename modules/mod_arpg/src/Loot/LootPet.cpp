@@ -471,7 +471,7 @@ namespace
         ACT_PROVING = 14, ACT_PROF_MENU = 15, ACT_PROF_BASE = 4000, ACT_PROFESSIONS = 16, ACT_IMBUE = 17, ACT_STATIONS = 18, ACT_TOOLS = 19, ACT_STATION_BASE = 8000, ACT_VOWS = 20, ACT_VOW_SLOT_BASE = 21, ACT_BAGS = 26, ACT_BAG_BUY = 27,   /* 22 = Vow slot 2 */ ACT_BAG_UP_BASE = 600000, ACT_VOW_SET_BASE = 9000, ACT_PROF_SKILL_BASE = 5000,
         ACT_PROF_TRAIN_BASE = 6000, ACT_RECIPE_PAGE_BASE = 10000, ACT_SUPPLY_PAGE_BASE = 20000, ACT_WORKBENCH_BASE = 7000, ACT_RIFT_LEVEL_BASE = 400000, ACT_BLANK_SLOT_BASE = 2000, ACT_BLANK_BUY_BASE = 3000,   // buy: base + slot * 10 + quality
         ACT_BUY_BASE = 50, ACT_MODEL_BASE = 100, ACT_MOUNT_PAGE_BASE = 500000, ACT_MOUNT_BUY_BASE = 1000000,
-        ACT_ALT = 24, ACT_ALT_TAXI = 25, ACT_ALT_LEVEL_BASE = 700000, ACT_ALT_TAXI_BASE = 100000000 };   // m27: level + 700000, mate guid + 1e8
+        ACT_ALT = 24, ACT_ALT_TAXI = 25, ACT_ALT_LEVEL_BASE = 700000, ACT_ALT_TAXI_BASE = 100000000, ACT_GLYPHS = 28 };   // m36: 28   // m27: level + 700000, mate guid + 1e8
     uint32 const MountVendorEntry = 1000002;   // npc_vendor list of the mount shop (never spawned)
 
     // m27-alt-catchup: "Level up / catch up" page - raise to a step up to the account's highest level, copy flight paths.
@@ -576,6 +576,8 @@ namespace
             AddGossipItemFor(player, GOSSIP_ICON_VENDOR, "Bags (Charm Pouch and Essence Bag upgrades)", GOSSIP_SENDER_MAIN, ACT_BAGS);
             if (sArpgConfig.Get().mountShopEnabled)
                 AddGossipItemFor(player, GOSSIP_ICON_VENDOR, "Mounts for gold", GOSSIP_SENDER_MAIN, ACT_MOUNT_PAGE_BASE);
+            if (sArpgConfig.Get().glyphShopEnabled)   // m36-glyph-shop
+                AddGossipItemFor(player, GOSSIP_ICON_VENDOR, "Glyphs", GOSSIP_SENDER_MAIN, ACT_GLYPHS);
             if (sArpgConfig.Get().m9.riftEnabled)
                 AddGossipItemFor(player, GOSSIP_ICON_BATTLE, "Open a Rift (your key: " + std::to_string(Arpg::Dungeons::KeyLevel(player)) + ")",
                     GOSSIP_SENDER_MAIN, ACT_RIFT);
@@ -650,6 +652,17 @@ namespace
                 std::string out;
                 Arpg::Loot::BuyMount(player, action - ACT_MOUNT_BUY_BASE, out);
                 ChatHandler(player->GetSession()).SendSysMessage(out.c_str());
+                return true;
+            }
+            if (action == ACT_GLYPHS)
+            {
+                // m36-glyph-shop (owner 2026-12-16): the class's Inscription glyphs at their normal price, a hidden vendor
+                // per class (Arpg.GlyphShop.VendorBase + class, sql/tools/gen_glyph_shop.py).
+                CloseGossipMenuFor(player);
+                uint32 const vendor = sArpgConfig.Get().glyphShopVendorBase + player->GetClass();
+                Arpg::TestEvents::Record(player->GetGUID().GetCounter(), "glyph shop class=" + std::to_string(player->GetClass()) +
+                    " vendor=" + std::to_string(vendor));
+                player->GetSession()->SendListInventory(creature->GetGUID(), vendor);
                 return true;
             }
             if (action >= ACT_MOUNT_PAGE_BASE)

@@ -28,3 +28,15 @@
 # The vendor window (owner 2026-11-27): "Mounts for gold" opens the Mount Merchant list - 64 copies without reputation.
 > .arpg test mount Arpgtest vendor
 ? ok mount vendor items=64\s*$
+
+# Glyph shop (m36, owner 2026-12-16): the companion's "Glyphs" opens the hidden vendor of the character's class - only that
+# class's Inscription glyphs (35-47 per class, sql/tools/gen_glyph_shop.py).
+> .arpg test glyphshop Arpgtest
+? ok glyphshop class=\d+ vendor=10005\d\d template=1 items=(3[5-9]|4\d) wrong=0 first=[1-9]\d*
+
+# Indoor ground mounts (m37, owner 2026-12-16): ground-only mounts lose "outdoors only" (Brown Horse 458), flying ones keep
+# it (Golden Gryphon 32235); dungeons allow mounting (Deadmines, map 36).
+> .arpg test indoormount 458 36
+? ok indoormount spell=458 outdoors_only=0 map_allow_mount=1
+> .arpg test indoormount 32235
+? ok indoormount spell=32235 outdoors_only=1 map_allow_mount=-1

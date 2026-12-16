@@ -7,6 +7,8 @@
 #include "Core/LootSubstitution.h"
 #include "Core/MonsterBands.h"
 #include "Core/ChampionCamps.h"
+#include "Core/Difficulty.h"
+#include "Character/Difficulty.h"
 #include "Loot/Substitution.h"
 #include "Loot/ZoneLevels.h"
 #include "Scaling/WorldScaling.h"
@@ -48,6 +50,7 @@ namespace
         std::vector<uint32> affixes;
         std::vector<uint64> minions;
         uint32 level = 0;
+        int mode = 0;                        // m35 Champion mode (normal / fewer / duel) of the players it was made for
         std::vector<std::string> effects;   // arpg_monster_affix.effect of each picked affix
         uint32 lastNuke = 0;                 // getMSTime of the last Arcane Caster cast
         bool Has(char const* e) const { return std::find(effects.begin(), effects.end(), e) != effects.end(); }
@@ -277,8 +280,10 @@ namespace
     // eligible monster of the square of `c` (a monster, or the player for tests). Returns true when c itself became it.
     bool TryCampChampion(WorldObject* c, Player* p, Arpg::Settings const& s, std::string* info = nullptr)
     {
-        float const size = s.m9.campSize;
-        uint64 const key = Arpg::Core::CampKey(c->GetMapId(), c->GetPositionX(), c->GetPositionY(), size);
+        // m35: the camp size follows the Champion mode of the real players near (normal keeps Arpg.Champion.CampSize).
+        int const mode = Arpg::Character::DifficultyNear(c, p).champions;
+        float const size = mode == 0 ? s.m9.campSize : Arpg::Core::ChampionMode(s.championModes, mode).campSize;
+        uint64 const key = Arpg::Core::CampKey(c->GetMapId(), c->GetPositionX(), c->GetPositionY(), size, mode);
         uint32 const nowS = uint32(GameTime::GetGameTime());
         bool live;
         uint32 readyAt;
@@ -294,7 +299,8 @@ namespace
             readyAt = camp.readyAtS;
         }
         if (info)
-            *info = "camp live=" + std::to_string(live ? 1 : 0) + " wait=" + std::to_string(readyAt > nowS ? readyAt - nowS : 0);
+            *info = "camp live=" + std::to_string(live ? 1 : 0) + " wait=" + std::to_string(readyAt > nowS ? readyAt - nowS : 0) +
+                " mode=" + Arpg::Core::ChampionModeName(mode) + " size=" + std::to_string(int(size));
         if (live || nowS < readyAt)
             return false;
         std::list<Unit*> units;
@@ -304,7 +310,7 @@ namespace
         std::vector<Creature*> eligible;
         for (Unit* u : units)
             if (Creature* m = u->ToCreature())
-                if (Arpg::Core::CampKey(m->GetMapId(), m->GetPositionX(), m->GetPositionY(), size) == key && ChampionEligible(m, p))
+                if (Arpg::Core::CampKey(m->GetMapId(), m->GetPositionX(), m->GetPositionY(), size, mode) == key && ChampionEligible(m, p))
                     eligible.push_back(m);
         if (info)
             *info += " eligible=" + std::to_string(eligible.size());
@@ -504,24 +510,38 @@ namespace
             Powers pt = killer->GetPowerType();
             int32 power = int32(Arpg::Core::OrbAmount(info.band, uint32(std::max(0, killer->GetMaxPower(pt)))));
             killer->ModifyPower(pt, power);
-            // One item from the level table (m12-drop-tables, Arpg.Champion.DropTable): green / blue / a random Unique.
+            // Items from the level table (m12-drop-tables, Arpg.Champion.DropTable): green / blue / a random Unique; m35: the
+            // Champion mode sets how many (normal 1, fewer 1-2, duel 2; at most 2), for each player share.
             Arpg::Settings const& s = sArpgConfig.Get();
+            Arpg::Core::ChampionModeDef const& mode = Arpg::Core::ChampionMode(s.championModes, info.mode);
             std::string quality;
-            uint32 item = Arpg::Monsters::DropTableItem(killer, killed, s.championDrops, 0, quality);
-            if (item)
+            uint32 item = 0;
+            int const count = int(urand(uint32(mode.itemsMin), uint32(mode.itemsMax)));
+            for (int i = 0; i < count; ++i)
             {
-                AddLootItem(killed->loot, item);
+                std::string q;
+                uint32 const it = Arpg::Monsters::DropTableItem(killer, killed, s.championDrops, 0, q);
+                if (!it)
+                    continue;
+                AddLootItem(killed->loot, it);
                 killed->SetFlag(OBJECT_FIELD_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
+                item = item ? item : it;
+                quality += (quality.empty() ? "" : ",") + q;
             }
             Arpg::TestEvents::Record(killer->GetGUID().GetCounter(), "champion killed entry=" + std::to_string(Arpg::Monsters::BaseEntry(killed->GetEntry())) +
                 " orb_health=" + std::to_string(heal) + " orb_power=" + std::to_string(power) + " drop=" + quality +
-                " item=" + std::to_string(item));
+                " item=" + std::to_string(item) + " items=" + std::to_string(count) + " mode=" + Arpg::Core::ChampionModeName(info.mode));
             // m8: every other real player of the group nearby gets their own loot floor (personal loot).
             for (Player* m : Arpg::Loot::PersonalRecipients(killer, killed))
             {
                 std::string q;
                 uint32 it = Arpg::Monsters::DropTableItem(m, killed, s.championDrops, 0, q);
                 Arpg::Loot::AddPersonalItem(m, killed, it);
+                for (int i = 1; i < count; ++i)
+                {
+                    std::string q2;
+                    Arpg::Loot::AddPersonalItem(m, killed, Arpg::Monsters::DropTableItem(m, killed, s.championDrops, 0, q2));
+                }
                 Arpg::TestEvents::Record(m->GetGUID().GetCounter(), "champion share entry=" + std::to_string(Arpg::Monsters::BaseEntry(killed->GetEntry())) +
                     " drop=" + q + " item=" + std::to_string(it));
             }
@@ -674,6 +694,9 @@ namespace Arpg::Monsters
         Core::MonsterBand band;
         std::vector<Core::MonsterAffixDef> pool;
         std::unordered_map<uint32, AffixMeta> meta;
+        // m35: the real players near: average level, difficulty, Champion mode and tier (BALANCE §17).
+        Arpg::Character::DifficultyGroup const group = Arpg::Character::DifficultyNear(c, player);
+        int const groupLevel = std::max(1, group.level);
         {
             std::lock_guard<std::mutex> l(g_lock);
             if (g_champions.count(c->GetGUID().GetRawValue()))
@@ -681,10 +704,10 @@ namespace Arpg::Monsters
                 out = "already a champion";
                 return false;
             }
-            Core::MonsterBand const* b = Core::BandFor(g_bands, Core::MonsterKind::Champion, int(player->GetLevel()));
+            Core::MonsterBand const* b = Core::BandFor(g_bands, Core::MonsterKind::Champion, groupLevel);
             if (!b)
             {
-                out = "no champion band for level " + std::to_string(player->GetLevel());
+                out = "no champion band for level " + std::to_string(groupLevel);
                 return false;
             }
             band = *b;
@@ -692,11 +715,18 @@ namespace Arpg::Monsters
             meta = g_affixMeta;
         }
         Arpg::Settings const& s = sArpgConfig.Get();
-        // Level: the player's (zone-capped, as scaling) level + the band offset, never below the creature's own level.
-        int effective = Core::LootLevel(int(player->GetLevel()), Arpg::Loot::ZoneLevelsFor(c->GetZoneId(), c->GetAreaId()),
+        Core::ChampionModeDef const mode = Core::ChampionMode(s.championModes, group.champions);
+        band.affixMin += mode.affixBonus;
+        band.affixMax += mode.affixBonus;
+        // Level: the players' (zone-capped, as scaling) average level + the band offset + their difficulty (at most
+        // Arpg.Difficulty.MaxAbove above), never below the creature's own level.
+        int effective = Core::LootLevel(groupLevel, Arpg::Loot::ZoneLevelsFor(c->GetZoneId(), c->GetAreaId()),
             s.scaleZoneCapAbove, false);
         int maxLevel = int(sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL));
-        uint8 level = uint8(std::max<int>(c->GetLevel(), Core::MonsterLevel(band, effective, maxLevel)));
+        uint8 level = uint8(std::max<int>(c->GetLevel(), Core::MonsterLevel(band, effective, maxLevel, group.difficulty,
+            s.difficultyEnabled ? s.difficultyMaxAbove : 0)));
+        float const tierHealth = Core::TierMult(group.tier, s.difficultyTierHealthPct);
+        float const tierDamage = Core::TierMult(group.tier, s.difficultyTierDamagePct);
         // Tag (owner 2026-11-22): its "Champion <name>" copy (Rare portrait); the respawn goes back to the original entry.
         uint32 baseEntry = c->GetEntry();
         if (s.championEntryOffset && baseEntry < s.championEntryOffset && sObjectMgr->GetCreatureTemplate(baseEntry + s.championEntryOffset))
@@ -704,11 +734,12 @@ namespace Arpg::Monsters
         // Same cap as Superuniques: a template health multiplier above Arpg.Superunique.MaxHealthMod counts as that cap.
         float const maxMod = sArpgConfig.Get().m9.specialMaxHealthMod;
         float const modCap = (maxMod > 0.0f && c->GetCreatureTemplate()->ModHealth > maxMod) ? maxMod / c->GetCreatureTemplate()->ModHealth : 1.0f;
-        Arpg::Scaling::Pin(c, level, band.healthMult * modCap, band.damageMult);
+        Arpg::Scaling::Pin(c, level, band.healthMult * modCap * mode.healthMult * tierHealth, band.damageMult * mode.damageMult * tierDamage);
         ChampionInfo info;
         info.band = band;
         info.level = level;
-        info.affixes = forcedAffixes.empty() ? Core::PickMonsterAffixes(pool, band, int(player->GetLevel()), &Rand) : forcedAffixes;
+        info.mode = group.champions;
+        info.affixes = forcedAffixes.empty() ? Core::PickMonsterAffixes(pool, band, groupLevel, &Rand) : forcedAffixes;
         for (uint32 id : info.affixes)
         {
             info.effects.push_back(meta[id].effect);
@@ -719,7 +750,7 @@ namespace Arpg::Monsters
         if (s.championVisualAura)
             c->AddAura(s.championVisualAura, c);
         // Minions: the plain creature (no tag), same level, normal health; they follow the Champion.
-        int minions = Core::MinionCount(band, &Rand);
+        int minions = mode.minionsMin >= 0 ? int(urand(uint32(mode.minionsMin), uint32(mode.minionsMax))) : Core::MinionCount(band, &Rand);
         for (int i = 0; i < minions; ++i)
         {
             float angle = float(M_PI) * 2.0f * float(i) / float(std::max(1, minions));
@@ -728,9 +759,9 @@ namespace Arpg::Monsters
             {
                 m->SetHomePosition(pos);
                 // Minions are trash (owner 2026-11-28): the player's level minus 2-4 like other monsters, never below their own.
-                uint8 const trash = Arpg::Core::ScaledLevel(sArpgConfig.Get().scale, m->GetLevel(), int(player->GetLevel()),
-                    m->GetGUID().GetCounter());
-                Arpg::Scaling::Pin(m, trash ? trash : m->GetLevel(), 1.0f, 1.0f);
+                uint8 const trash = Arpg::Core::ScaledLevel(sArpgConfig.Get().scale, m->GetLevel(), effective,
+                    m->GetGUID().GetCounter(), group.difficulty);
+                Arpg::Scaling::Pin(m, trash ? trash : m->GetLevel(), tierHealth, tierDamage);
                 m->GetMotionMaster()->MoveFollow(c, 3.0f, angle);
                 info.minions.push_back(m->GetGUID().GetRawValue());
             }
@@ -849,6 +880,22 @@ namespace Arpg::Monsters
             names += (names.empty() ? "" : ",") + meta[id].name;
         return "champion entry=" + std::to_string(BaseEntry(c->GetEntry())) + " tag=" + c->GetName() + " level=" + std::to_string(c->GetLevel()) + " band=" +
             std::to_string(info.band.minPlayerLevel) + " hp=" + std::to_string(c->GetMaxHealth()) + " minions=" +
-            std::to_string(info.minions.size()) + " affixes=" + std::to_string(info.affixes.size()) + " [" + names + "]";
+            std::to_string(info.minions.size()) + " affixes=" + std::to_string(info.affixes.size()) + " [" + names + "] mode=" +
+            Arpg::Core::ChampionModeName(info.mode);
+    }
+
+    float ChampionModeXpMult(Creature* c)
+    {
+        if (!c)
+            return 1.0f;
+        int mode;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = g_champions.find(c->GetGUID().GetRawValue());
+            if (it == g_champions.end())
+                return 1.0f;
+            mode = it->second.mode;
+        }
+        return Arpg::Core::ChampionMode(sArpgConfig.Get().championModes, mode).xpMult;
     }
 }

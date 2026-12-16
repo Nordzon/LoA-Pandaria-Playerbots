@@ -1,4 +1,6 @@
 // .arpg commands. Every command takes an explicit character name (works over SOAP, which has no selected target).
+#include "Character/Difficulty.h"
+#include "Core/Difficulty.h"
 #include "Items/Stacks.h"
 #include "Items/Binding.h"
 #include "Character/AccountProfessions.h"
@@ -56,6 +58,7 @@
 #include "Character/AnyWeapon.h"
 #include "Character/SwingLog.h"
 #include "Character/AnyWeaponSkills.h"
+#include "Character/IndoorMounts.h"
 #include "Character/StartQuests.h"
 #include "Loot/Salvage.h"
 #include "Loot/MountShop.h"
@@ -263,6 +266,8 @@ public:
             { "questcredit", &HandleTestQuestCredit, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "height",   &HandleTestHeight,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "profshop", &HandleTestProfShop, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "glyphshop", &HandleTestGlyphShop, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "indoormount", &HandleTestIndoorMount, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "setskill", &HandleTestSetSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "ahpreview", &HandleTestAhPreview, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "heal",     &HandleTestHeal,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -481,6 +486,7 @@ public:
         {
             { "blank",   blankTable,      rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "lfgsolo", &HandleArpgLfgSolo, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "difficulty", &HandleArpgDifficulty, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "lfgtank", &HandleArpgLfgTank, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questchain", questChainTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "dk",      dkTable,         rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -573,6 +579,7 @@ public:
             { "lootinfo", playerLootInfoTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "siphon", playerSiphonTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lfgsolo", &HandleMyLfgSolo, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "difficulty", &HandleMyDifficulty, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lfgtank", &HandleMyLfgTank, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "ahinfo", playerAhInfoTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "procinfo", &HandleMyProcInfo, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
@@ -616,7 +623,7 @@ public:
         std::string comp = Arpg::Loot::LoadCompanionModels();
         std::string mounts = Arpg::Loot::LoadMountShop();
         std::string blanks = Arpg::Loot::LoadBlanks() + ", " + Arpg::Loot::LoadQuestChainRewards() + ", " + Arpg::Character::LoadDeathKnight();
-        std::string wskills = Arpg::Character::ApplyAnyWeaponSkills();
+        std::string wskills = Arpg::Character::ApplyAnyWeaponSkills() + ", " + Arpg::Character::ApplyIndoorMounts();
         std::string squests = Arpg::Character::LoadStartQuests() + ", " + Arpg::World::LoadQuestBreadcrumbs();
         std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::Charms::LoadBagTiers() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " +
             Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Loot::LoadWorkbench() + ", " + Arpg::Loot::LoadExotic() + ", " + Arpg::Loot::LoadStations() + ", " + Arpg::Character::LoadVows() + ", " + Arpg::Character::LoadProfessionShop() +
@@ -3079,6 +3086,127 @@ public:
         if (t.size() == 2)
             Arpg::Dungeons::SetLfgSolo(p, t[1] == "on" || t[1] == "1");
         handler->PSendSysMessage("ok lfgsolo=%d", Arpg::Dungeons::IsLfgSolo(p) ? 1 : 0);
+        return true;
+    }
+
+    // .arpg test indoormount <spell> [map]   m37: is the mount spell outdoors-only now; does the instance map allow mounts.
+    static bool HandleTestIndoorMount(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.empty() || t.size() > 2)
+            return Fail(handler, "usage: .arpg test indoormount <spell> [map]");
+        uint32 const spell = uint32(atoi(t[0].c_str()));
+        if (!sSpellMgr->GetSpellInfo(spell))
+            return Fail(handler, "no spell " + t[0]);
+        int allow = -1;
+        if (t.size() == 2)
+            if (InstanceTemplate const* it = sObjectMgr->GetInstanceTemplate(uint32(atoi(t[1].c_str()))))
+                allow = it->AllowMount ? 1 : 0;
+        handler->PSendSysMessage("ok indoormount spell=%u outdoors_only=%d map_allow_mount=%d", spell,
+            Arpg::Character::IsOutdoorsOnly(spell) ? 1 : 0, allow);
+        return true;
+    }
+
+    // .arpg test glyphshop <char>   m36: the hidden glyph vendor of the character's class (what the companion's "Glyphs" opens).
+    static bool HandleTestGlyphShop(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test glyphshop <char>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        uint32 const vendor = sArpgConfig.Get().glyphShopVendorBase + p->GetClass();
+        VendorItemData const* items = sObjectMgr->GetNpcVendorItemList(vendor);
+        uint32 n = 0, wrongClass = 0, first = 0;
+        if (items)
+            for (uint32 i = 0; i < items->GetItemCount(); ++i)
+                if (VendorItem const* vi = items->GetItem(i))
+                {
+                    ++n;
+                    first = first ? first : vi->item;
+                    ItemTemplate const* proto = sObjectMgr->GetItemTemplate(vi->item);
+                    if (!proto || proto->Class != ITEM_CLASS_GLYPH || !(proto->AllowableClass & p->GetClassMask()))
+                        ++wrongClass;
+                }
+        handler->PSendSysMessage("ok glyphshop class=%u vendor=%u template=%d items=%u wrong=%u first=%u", uint32(p->GetClass()), vendor,
+            sObjectMgr->GetCreatureTemplate(vendor) ? 1 : 0, n, wrongClass, first);
+        return true;
+    }
+
+    // m35-difficulty: "level N" | "champions normal|fewer|duel" | "tier N" from t[from]; empty = just show.
+    static bool ApplyDifficulty(Player* p, std::vector<std::string> const& t, size_t from, std::string& err)
+    {
+        if (t.size() == from)
+            return true;
+        if (t.size() != from + 2)
+        {
+            err = "usage: level <0-5> | champions normal|fewer|duel | tier <n>";
+            return false;
+        }
+        std::string const& what = t[from];
+        std::string const& value = t[from + 1];
+        if (what == "level" || what == "difficulty")
+            return Arpg::Character::SetDifficulty(p, atoi(value.c_str()), err);
+        if (what == "champions" || what == "champion")
+            return Arpg::Character::SetChampionMode(p, Arpg::Core::ChampionModeFromName(value), err);
+        if (what == "tier")
+            return Arpg::Character::SetTier(p, atoi(value.c_str()), err);
+        err = "usage: level <0-5> | champions normal|fewer|duel | tier <n>";
+        return false;
+    }
+
+    // .arpg difficulty <char> [level N | champions normal|fewer|duel | tier N]   (m35; tests, SOAP)
+    static bool HandleArpgDifficulty(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.empty() || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg difficulty <char> [level <0-5> | champions normal|fewer|duel | tier <n>]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        std::string err;
+        if (!ApplyDifficulty(p, t, 1, err))
+            return Fail(handler, err);
+        handler->PSendSysMessage("ok %s %s", p->GetName().c_str(), Arpg::Character::DescribeDifficulty(p).c_str());
+        return true;
+    }
+
+    // Hidden data line for ArpgUI Difficulty.lua:
+    // "ARPGY|difficulty|champions|tier|tierCap|maxDifficulty|tierHealthPct|tierDamagePct|tierXpPct|tierMfPct|xpPremiumPct|atMaxLevel"
+    static std::string DifficultyDataLine(Player* p)
+    {
+        Arpg::Settings const& s = sArpgConfig.Get();
+        Arpg::Character::DifficultyPick const d = Arpg::Character::DifficultyOf(p);
+        char buf[160];
+        snprintf(buf, sizeof(buf), "ARPGY|%d|%d|%d|%d|%d|%g|%g|%g|%g|%g|%d", d.difficulty, d.champions, d.tier,
+            Arpg::Character::TierCapOf(p), s.difficultyEnabled ? s.difficultyMaxLevel : 0, s.difficultyTierHealthPct,
+            s.difficultyTierDamagePct, s.difficultyTierXpPct, s.difficultyTierMagicFindPct, s.difficultyXpPremiumPct,
+            p->GetLevel() >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL) ? 1 : 0);
+        return buf;
+    }
+
+    // .difficulty [data | level N | champions normal|fewer|duel | tier N]   the player's own settings (m35); "data" answers
+    // only the hidden ARPGY line, a change answers a readable line and the data line (the panel refreshes from it).
+    static bool HandleMyDifficulty(ChatHandler* handler, char const* args)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() == 1 && t[0] == "data")
+        {
+            handler->SendSysMessage(DifficultyDataLine(p).c_str());
+            return true;
+        }
+        std::string err;
+        if (!ApplyDifficulty(p, t, 0, err))
+        {
+            handler->SendSysMessage(DifficultyDataLine(p).c_str());
+            return Fail(handler, err);
+        }
+        handler->PSendSysMessage("Difficulty: %s", Arpg::Character::DescribeDifficulty(p).c_str());
+        handler->SendSysMessage(DifficultyDataLine(p).c_str());
         return true;
     }
 

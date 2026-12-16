@@ -59,6 +59,7 @@ GameTooltip:HookScript("OnHide", function() shown = nil end)
 
 ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
     if type(msg) ~= "string" or string.sub(msg, 1, 6) ~= "ARPGD|" then return false end
+    if select("#", strsplit("|", msg)) >= 12 then return false end   -- a Difficulty panel line from an older server (m35 used ARPGD| too)
     local bag, slot, rest = msg:match("^ARPGD|(%d+)|(%d+)|(.*)$")
     if not bag then return true end
     local q = asked[bag .. ":" .. slot]

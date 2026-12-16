@@ -7,6 +7,9 @@
 ? ok .*\(online\)
 > .arpg test clearbags Arpgtest
 ? ok
+# The loot companion would take the loot first (an earlier test may have left it on).
+> .arpg lootpet off Arpgtest
+? ok lootpet off
 > .arpg config set Arpg.Test.RecordEvents 1
 ? ok
 > .arpg config set Arpg.Superunique.UniqueTable 1:0/0/100

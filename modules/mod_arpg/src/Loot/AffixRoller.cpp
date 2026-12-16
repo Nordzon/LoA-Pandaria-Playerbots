@@ -19,6 +19,7 @@
 #include "Monsters/Champions.h"
 #include "Dungeons/InstanceScaling.h"
 #include "Paragon/Paragon.h"
+#include "Character/Difficulty.h"
 #include "Core/Pity.h"
 #include "Map.h"
 #include "Loot/Uniques.h"
@@ -613,7 +614,11 @@ namespace Arpg::Loot
             }
         }
         // Magic find (of Fortune / Lucky): chance in hundredths of a percent for +1 tier (BALANCE §13 pity is separate).
-        if (int32 mf = EffectTotal(player, Core::Effect::MagicFindPct))
+        // m35: the personal monster tier at the max level adds Arpg.Difficulty.TierMagicFindPct % per tier in the open world.
+        int32 mf = EffectTotal(player, Core::Effect::MagicFindPct);
+        if (player->GetMap() && !player->GetMap()->Instanceable())
+            mf += int32(float(Arpg::Character::DifficultyOf(player).tier) * sArpgConfig.Get().difficultyTierMagicFindPct * 100.0f);
+        if (mf > 0)
             if (int32(urand(0, 9999)) < std::min<int32>(mf, 10000))
                 req.tierBonus += 1;
         // Typed blank bases (m6-blank-bases): a dropped or bought blank rolls the most affixes for its quality; a crafted one

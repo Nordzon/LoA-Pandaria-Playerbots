@@ -14,9 +14,11 @@ namespace Arpg::Core
         return best;
     }
 
-    int MonsterLevel(MonsterBand const& band, int playerLevel, int maxLevel)
+    int MonsterLevel(MonsterBand const& band, int playerLevel, int maxLevel, int difficulty, int maxAbove)
     {
-        int level = playerLevel + std::max(0, band.levelOffset);
+        int level = playerLevel + std::max(0, band.levelOffset) + std::max(0, difficulty);
+        if (maxAbove > 0)
+            level = std::min(level, playerLevel + std::max(maxAbove, std::max(0, band.levelOffset)));
         return std::clamp(level, 1, std::max(1, maxLevel));
     }
 

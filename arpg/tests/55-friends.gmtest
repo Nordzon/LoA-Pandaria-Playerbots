@@ -20,9 +20,10 @@
 ? ok .*\(online\)
 ~ 8000
 
-# 4.1 World scaling: a monster near both follows the HIGHEST level (60); with the mate gone it follows Arpgtest (30).
+# 4.1 World scaling: a monster near both follows their AVERAGE level (m35, owner 2026-12-16; was the highest): 30 and 60
+# -> 45; with the mate gone it follows Arpgtest (30).
 > .arpg scale probe Arpgtest 178359
-* scaled=60\b
+* scaled=45\b
 > .arpg test setup Arpgtesttwo 60 westfall-sentinelhill
 ? ok .*\(online\)
 ~ 6000
