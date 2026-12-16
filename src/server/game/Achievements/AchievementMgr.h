@@ -412,7 +412,6 @@ class AccountAchievementMgr final : public PlayerAchievementMgrBase
             : PlayerAchievementMgrBase(AchievementType::Account) { }
 
         void SetCurrentPlayer(Player* player) { m_owner = player; }
-        uint32 GetAchievementPoints() const override;
         void LoadFromDB(PreparedQueryResult achievementResult, PreparedQueryResult criteriaResult);
         void SaveToDB(CharacterDatabaseTransaction trans);
         void SendCriteriaUpdate(CriteriaEntry const* entry, CriteriaProgress const* progress, uint32 timeElapsed, bool timedCompleted) const override;
@@ -580,6 +579,7 @@ class AchievementGlobalMgr
                 case ACHIEVEMENT_CRITERIA_TYPE_BE_SPELL_TARGET2:
                 case ACHIEVEMENT_CRITERIA_TYPE_WIN_RATED_BATTLEGROUND:
                 case ACHIEVEMENT_CRITERIA_TYPE_WIN_CHALLENGE_DUNGEON:
+                case ACHIEVEMENT_CRITERIA_TYPE_COMPLETE_CHALLENGE_MODE_GUILD:
                 case ACHIEVEMENT_CRITERIA_TYPE_COMPLETE_SCENARIO:
                 case ACHIEVEMENT_CRITERIA_TYPE_COMPLETE_SPECIFIC_SCENARIO:
                     return true;
