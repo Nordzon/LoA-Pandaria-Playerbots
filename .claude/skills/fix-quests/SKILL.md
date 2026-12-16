@@ -50,6 +50,7 @@ Wowhead "cut" ids go into `sql/tools/quest_cut_ids.txt` (audit lists them as Cut
 - *Factions:* spawned quest NPCs whose template faction is hostile (14 / 16 / 90 ..., or to the side the quest is for) while
   TDB's is friendly (FactionTemplate.dbc hostileMask; pass 16). Skip bosses whose script switches faction.
 - *Phases (pass 40):* `py -I modules/mod_arpg/sql/tools/check_spawn_phases.py` lists our spawns (guid >= 9200000 / 9300000)
+- *Links in one go (pass 44):* `py -I modules/mod_arpg/sql/tools/check_quest_links.py [tdb|locked|chain]` runs the TDB-links, locked-behind and chain-push-gap checks above. Hostile TDB "starters" are script summons (skip); a new chain link can expose the next gap, so rerun it after each pass that adds starters.
   in areas where spell_area gives a phase aura (e.g. Landfall 59074 = phase 4 after Domination Point / Lion's Landing); a
   phaseMask-1 spawn there is invisible to players on those quests. New hand spawns in such areas: copy the stock spawns' mask
   (or OR in the area phases). Test characters have no phase aura: `.arpg test aura <char> <phase spell>` / `... remove`.

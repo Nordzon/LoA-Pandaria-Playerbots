@@ -8,6 +8,10 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CV. New 2026-12-16 - quest pass 44 (optional)
+
+- [ ] **De-Subjugation (32372, Horde, Echo Isles):** after The Horde Is Family, Thrall offers it; kill 10 Kor'kron Overseers, 5 Subjugators and Gul'tar the Subjugator (new spawn at -1319.8, -5604.3, near the Overseers; eyeball his z), hand in to Thrall.
+
 ## CU. New 2026-12-16 - quest pass 43 (optional)
 
 - [ ] **Pet battle tutorial (Alliance trainers Grady Bannson / Valeena / Lehna):** "Learning the Ropes" is now offered by them; after it, "On The Mend" and "Level Up!" follow, and Level Up! can be handed in to the trainer (was log-only).
