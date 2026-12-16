@@ -347,6 +347,7 @@ namespace Arpg
         int siphonSpPct = 60;               // SpellPowerPct (damage = BasePerLevel x level + this % of spell power, per enemy)
         int siphonBasePerLevel = 8;         // BasePerLevel
         int siphonHealPct = 30;             // HealPct (of all damage dealt)
+        int siphonDrainGlyphPct = 50;       // DrainGlyphPct: % of Glyph of Drain Life's heal bonus that Siphon gets (owner 2026-12-17)
         uint32_t siphonCdMs = 1500;         // CooldownMs
         uint32_t siphonEmote = 463;         // Emote (owner 2026-12-10: cast animation on the warlock; 463 SpellCastOmni, 0 = none)
         uint32_t siphonArt = 109198;        // Art (ground circle around the warlock; 0 = none)
@@ -693,6 +694,7 @@ namespace Arpg
             siphonSpPct = std::clamp(f.GetInt("Arpg.Warlock.SiphonSpellPowerPct", 60), 0, 1000);
             siphonBasePerLevel = std::clamp(f.GetInt("Arpg.Warlock.SiphonBasePerLevel", 8), 0, 1000);
             siphonHealPct = std::clamp(f.GetInt("Arpg.Warlock.SiphonHealPct", 30), 0, 200);
+            siphonDrainGlyphPct = std::clamp(f.GetInt("Arpg.Warlock.SiphonDrainGlyphPct", 50), 0, 200);
             siphonCdMs = uint32_t(std::clamp(f.GetInt("Arpg.Warlock.SiphonCooldownMs", 1500), 0, 60000));
             siphonArt = uint32_t(std::max(0, f.GetInt("Arpg.Warlock.SiphonArt", 109198)));
             siphonEmote = uint32_t(std::max(0, f.GetInt("Arpg.Warlock.SiphonEmote", 463)));

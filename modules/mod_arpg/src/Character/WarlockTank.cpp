@@ -65,6 +65,7 @@ namespace
 
     // Demonic Siphon numbers (owner 2026-12-06: tuned in the DB, arpg_warlock_siphon; a row wins over arpg.conf).
     uint32 const HarvestLife = 108371;
+    uint32 const GlyphOfDrainLife = 63302;   // heal bonus of Drain Life (EFFECT_0 %); Siphon gets SiphonDrainGlyphPct of it
     std::map<std::string, float> g_siphonDb;   // under g_lock
 
     struct SiphonTuning
@@ -681,7 +682,10 @@ namespace Arpg::Character
         // Harvest Life talent: more Siphon damage and healing (owner 2026-12-06: +25% each, arpg_warlock_siphon).
         bool const harvest = p->HasAura(HarvestLife);
         float const dmgMult = harvest ? 1.0f + t.harvestDamagePct / 100.0f : 1.0f;
-        float const healPct = t.healPct * (harvest ? 1.0f + t.harvestHealPct / 100.0f : 1.0f);
+        float healPct = t.healPct * (harvest ? 1.0f + t.harvestHealPct / 100.0f : 1.0f);
+        // Glyph of Drain Life (owner 2026-12-17: "make it apply at 50% efficiency"): +amount x DrainGlyphPct % healing.
+        if (AuraEffect const* glyph = p->GetAuraEffect(GlyphOfDrainLife, EFFECT_0))
+            healPct *= 1.0f + float(glyph->GetAmount()) * float(m.siphonDrainGlyphPct) / 10000.0f;
         std::list<Unit*> units;
         p->GetAttackableUnitListInRange(units, t.range);
         int32 const perTarget = int32(float(t.basePerLevel * int32(p->GetLevel()) +
