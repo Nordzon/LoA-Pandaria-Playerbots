@@ -37,6 +37,14 @@ Status: **parked** (not started) · **research** (someone is finding out how it 
 | 30234 | Vicejaw | cut | Wowhead "no longer available" (Wowhead 2026-12-12) |
 | 29894 | Spirits of the Water | parked | Elder Lusshan (56398) and Rassharom (54894) are spawned nowhere; the waterspeaking ceremony (105938) is a script. Next: Wowhead pins for both, then talk credits as APPROX. |
 | 32710-32713 | Something Foul is Afoot, Agony and Anima, Zao'cho the Wicked, Rocks Fall, People Die | parked | scenario quests (Ruby Lake / Isle of Thunder scenarios we do not run). |
+| 32127 | All Dead, All Dead (Krasarang, Horde) | parked | Captain Mulkey 67627 has pins by the Bomb Wagon; Captain Brent the Black 67626 only offshore pins with no spawn near (a ship deck we do not have). Next: find the ship / Brent's z. |
+| 32346, 32347, 32115, 32345 | Oi Ain't Afraid o' No Ghosts!, Eviction Notice, Shackles of the Past, We're Not Monsters! | parked | Spiritbound Brutalizer / Reliquary Blood Knight / Troubled Slave Spirit: 0-1 Wowhead pins (the one Brutalizer pin is in the Lion's Landing battlefield, probably wrong). |
+| 32421 | Nowhere to Run (Vereesa Windrunner) | parked | Vereesa 68687 and the Sunreaver Dragonhawks 68762 have no pins anywhere. |
+| 13800 | Get My Keys! (Nagrand) | parked | Wowhead "live" but lists no giver; Dr. Finger's Keys has no source. Probably dead. |
+| 31834 | Begin Your Training: Master Cheng (monk 20) | parked | locked behind 31856 The Peak of Serenity - Begin Your Training, which Wowhead marks cut (no giver). Next: Wowhead 31834 "Requires" - if none, drop the PrevQuestID lock. |
+| 32155 | Necessary Breaks (Krasarang, Rusty Valve x7) | parked | no giver or hand-in in our DB, TDB or Wowhead (probably a rotating Lion's Landing daily); Rusty Valve 93191 has no source. |
+| 32181-32186 | Beastmaster's Quarry (Krasarang, Horde / Alliance hunts) | parked | Wowhead "giver" is the beast itself (Ancient Bloodcrown Crane 67436 / 67503, Colossal Viseclaw 67508, Krasari Elder 67498): started by tracking the beast; 67503 / 67508 / 67498 spawned nowhere. Next: pins + an item-start or kill-start rule. |
+| 32416-32423 | Jaina's Resolution ... What Had To Be Done (Vereesa Windrunner chain) | parked | Vereesa 68687 gives / ends five of them and has no pins anywhere. |
 | 33146, 33358 | Noodle Time, Noodle Time: Bonus | parked | Halfhill Noodle Stand scenario (73417 / 74052 credits from the scenario). |
 
 ## Old world (q6-classic-quests, `audit_quests.py --classic` -> docs/CLASSIC-QUEST-AUDIT.md)
@@ -84,7 +92,7 @@ Parked in pass 7 (2026-12-11, overnight; most fixed in pass 11 the same morning,
 | --- | --- | --- | --- |
 | 32295, 32307, 32758 | An Unusual Tome, Reader for the Dead Tongue (warlock Green Fire chain, level 90) | parked | the tome item that starts 32295 is not linked (no item with startquest) and the Language / Purpose credits 67944 / 67945 have no source; the chain continues into Throne of Thunder. A change of its own if the owner wants Green Fire. |
 | 9362, 9364 | Warlord Krellian, Fragmented Magic (mage) | parked | Wowhead "live" but lists no giver; our giver Archmage Xylem 8379 has no spawn (Azshara changed in Cataclysm). Probably dead; next: Wowhead comments. |
-| 33021 / 33139 | Secrets Lost, Forever? (cooking, Lin family noodle recipe) | parked | pushed after 33107 (recipe item); 33107 is not reachable here. Next: find the item that starts 33107. |
+| 33021 / 33139 | Secrets Lost, Forever? (cooking, Lin family noodle recipe) | parked | chain 33020 (Lin Chao-Wei: defeat the Sha of Doubt) -> 33107 (auto-accept: read the scroll, defeat the Ghost of Lin Da-Gu 72726) -> 33021. 2026-12-16: 33020 has no hand-in anywhere and is not handed in from the log; the ghost is spawned nowhere. Next: Wowhead for 33020's hand-in, then a summon of the ghost on reading the scroll. |
 | (category) | Pandaren Campaign (-397, 18 broken), Landfall / Krasarang 5.1 (-396, 29), The Zandalari 4.1 (-380, 18), Brawler's Guild (-399, 14), Legendary cloak / Atiesh (-344, 7) | parked | event / faction systems: scripted scenes, vehicles, scenario credits, Brawler rank items; each is a change of its own. Audit: `audit_quests.py --zones -397,-396,-380,-399,-344 --out <file>`. Owner to pick if wanted (Landfall = Krasarang level-90 dailies). |
 | 31308 ... 31591 | Learning the Ropes (12 battle-pet tutorial variants) | **fixed pass 14** | a won PvE pet battle now gives credit 65355 (`// ARPG:` line in PetBattle.cpp next to upstream's "Got one!" capture credit). |
 
@@ -96,7 +104,6 @@ Parked in pass 7 (2026-12-11, overnight; most fixed in pass 11 the same morning,
 | (group) | Icecrown Citadel Ashen Verdict rings (A Change of Heart, Path of X) | parked | raid: Ashen Band items come from the Ashen Verdict reputation chain; not checked. |
 | (group) | Tol Barad Peninsula Alliance hub (Commander Stevens, Sergeant Parker, 2nd Lt. Wansworth) | parked | givers are spawned by the core's Tol Barad battlefield (`BattlefieldTB.h`: Parker / Zanoth always + one of three per cell block, keep courtyard ~(-1229, 975, 121)), but `TolBarad.Enable = 0` in worldserver.conf. Owner question (OWNER-CHECKS-QUESTS): turn the battlefield on (battles every 150 min) or spawn the 8 givers statically? |
 | 13151 | A Royal Escort (Culling of Stratholme) | parked | Chromie at the end is spawned by the instance script (probably fine; check in game). |
-| 11537 | The Battle Must Go On (Isle of Quel'Danas) | parked | Emissary of Hate credit from an unsourced spell (Sunwell event). |
 | 13538, 13539 | Southern Sabotage, Toppling the Towers (Wintergrasp) | parked | PvP tower kill credits. |
 | 27829, 27894, 28329 | The Wrath of a Dragonflight (Badlands), Angry Scrubbing Bubbles | probably works | 2026-12-16: the Badlands allies who offer 27829 / 27894 (Eric, Baelog, Olaf / Amakkar, Gargal, Jurrix) are summoned by spell_area 87262 / 87589 while 27828 / 27891 run; the audit no longer flags these. 28329 is on no audit list either. Check in game if met. |
 
@@ -136,6 +143,16 @@ Wowhead: "no longer available within the game". Not worth fixing. The audit stil
 
 | Quest | Title | Fixed | How |
 | --- | --- | --- | --- |
+| 32337, 32379 | The Head, Legacy of the Korune | 2026-12-16 pass 39 | (APPROX) Skiggit drops the Mallet Head, Royal Finder talkable; Sha-weavers drop the third Korune clue |
+| 32401, 32399 | Breath of Darkest Shadow (A / H) | 2026-12-16 pass 39 | (APPROX) Incarnation of Hatred / Blademaster Ishi kill gives the bell / Anduin credits |
+| 33230, 30615 | A Flash of Bronze..., A Zandalari Troll? (Horde) | 2026-12-16 pass 39 | offered by Kairoz / Shademaster Kiryn (chain push gaps) |
+| 32236, 32237, 32238 | Bug Off!, Precious Resource, Universal Remote-Explode | 2026-12-16 pass 38 | Bixy Buzzsaw spawned (x3, friendly); sprayer near-credit, 11 Faulty Valves with use credit; (APPROX) Shale Shards per spider kill |
+| 32414, 32460 | Darnassus Attacked?, Tracking the Thieves | 2026-12-16 pass 38 | Seamus talkable + portal to Darnassus, Jaina spawned; (APPROX) 32460 = talk to Jaina |
+| 32326, 32330 | Insertion, What's in the Box? | 2026-12-16 pass 38 | (APPROX) Nazgrim talk = portal + Fanlyr spawned in Darnassus; Silvermoon NPCs for 32330 spawned, talk / kill credits |
+| 32816 | Path of the Last Emperor | 2026-12-16 pass 38 | (APPROX) reaching Lorewalker Cho on the summit gives the five rope anchors |
+| 32143 | A Kind of Magic | 2026-12-16 pass 38 | no hand-in anywhere: completes from the quest log |
+| 11537, 11538 | The Battle Must Go On | 2026-12-16 pass 37 | Shattered Sun Banner (45030) on the Emissary's corpse gives the impaled credit |
+| 32139 | Stacked! | 2026-12-16 pass 37 | lumber piles (133818) credit |
 | 29328, 29329, 29330 | Elemental Bonds: Desire / Patience / Fury | 2026-12-16 pass 36 | (APPROX) the fight's enemies give the credits (no event controllers) |
 | 32192 | Bloodlines | 2026-12-16 pass 36 | (APPROX) Korune Guardian kills free the blood elves |
 | 32256, 32351, 32355, 32363, 32376 | campaign kite quests | 2026-12-16 pass 36 | (APPROX) walk up to the person you are sent to |

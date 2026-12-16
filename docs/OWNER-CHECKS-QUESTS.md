@@ -8,6 +8,56 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CR. New 2026-12-16 - quest pass 40 (optional)
+1. **Newly offered (Wowhead giver was spawned but not linked):** Inkmaster Jo Po / Glenzu Inscription dailies (Set in Jade,
+   A Tribute to the Dead, Incarnadine Ink); Sky Admiral Rogers' Lion's Landing dailies Hammer to Fall and The Only Good
+   Goblin...; Fanlyr Silverthorn in Darnassus now gives The Darnassus Mission and Victorious Return (Horde, after Insertion);
+   battle-pet tutorial copies from Valeena, Lehna, Will Larsons and Jarson Everlong.
+2. **Battle-pet trainers spawned:** Grady Bannson (Kharanos), Naleen (Bloodhoof Village), Ansel Fincap (Brill) with their
+   race's tutorial quests. Look: does each stand on the ground?
+3. **Landfall phasing fix:** once Domination Point / Lion's Landing is done you are in the Landfall phase; our added NPCs and
+   objects there (Bixy, Faulty Valves, Daxil, Sky Admiral Rogers, Sezik, ore chunks, supply crates, Krasarang targets) and the
+   Dread Wastes quest objects were outside that phase, so you could not see them. If one of them is still missing for you,
+   say which.
+> Result:
+
+## CQ. New 2026-12-16 - quest pass 39 (optional)
+1. **APPROX Operation Shieldwall items:** The Head 32337 - the Royal Finder can be talked to now, and Skiggit (the virmen in the
+   hollow) drops the Mallet Head; Legacy of the Korune 32379 - the Korune Sha-weavers also drop the third clue.
+2. **APPROX Breath of Darkest Shadow** (the Divine Bell fight in Kun-Lai): Alliance 32401 - killing the Incarnation of Hatred
+   counts for Ishi and the Bell; Horde 32399 - killing Blademaster Ishi also counts as Anduin defeated (Anduin can't be hit).
+3. **Newly offered:** A Flash of Bronze... 33230 (Horde Timeless Isle intro) from Kairoz after A Timeless Tour; A Zandalari
+   Troll? 30615 (Horde, Kun-Lai) from Shademaster Kiryn (unlocks Pandaren Prisoners); the pet-battle tutorial copies Got one! /
+   On The Mend from Lehna, Jarson Everlong, Matty and Narzak.
+4. Pass 38 spawn heights fixed: Bixy by the spider cave and three Faulty Valves (one floated 5 yd).
+> Result:
+
+## CP. New 2026-12-16 morning - quest pass 38 (optional)
+1. **Bixy Buzzsaw dailies** (Horde, Krasarang, Gearslip's Gusher south of Domination Point): Bixy now stands in three spots,
+   one per daily, and is friendly. *Bug Off! 32236*: use the Bug Off Sprayer next to an Agitated Shale Spider (counts as
+   sprayed); APPROX: each spider killed counts as 3 Shale Shards (the shards never spawn). *Precious Resource 32237*: 11
+   Faulty Valves around the Gusher; each one used counts once and comes back after 60 s. *Universal Remote-Explode 32238*:
+   kill (or blow up) Shieldwall Mecha-Pounders. Look: is each Bixy and each valve on the ground (not floating / buried)?
+2. **Darnassus Attacked? 32414** (Alliance, Lion's Landing): Seamus Goldenkicks can be talked to now; with the quest he ports
+   you to Darnassus, where Lady Jaina stands (she was missing). *Tracking the Thieves 32460*: APPROX - talking to Jaina with
+   the quest counts (no arcane trail to follow).
+3. **A Kind of Magic 32143** (Alliance, Tinkmaster Overspark): nobody takes it in; complete it from the quest log once the
+   three Scout-o-Meters are done.
+4. **Insertion 32326** (Horde, General Nazgrim): APPROX - talking to Nazgrim with the quest counts as "took the portal" and
+   sends you to Darnassus, next to Fanlyr Silverthorn (hand-in, was missing). Sentinels may attack you there, as on retail.
+5. **What's in the Box? 32330** (Horde, Lor'themar in Silvermoon): Aethas, Rommath, the Concentrated Sha, the Arcanis
+   Mechanica and the hand-in Lor'themar were all missing; now spawned in Silvermoon at the Wowhead pins (two floors). Talk to
+   Aethas and Rommath, kill the Sha (APPROX: "contain" = kill), talk to the Mechanica. Look: does each stand on its floor
+   (not inside a wall / under the floor)?
+> Result:
+
+## CO. New 2026-12-16 morning - quest pass 37 (optional)
+1. **Quest monsters stay plain:** monsters with a quest rule (spell-hit credit, weaken-at-20%, use-item-near) no longer roll as
+   Champions, because the Champion copy lost the rule (e.g. a Champion Wild Camel ignored the quest item). About 1,400 of
+   ~26,000 Champion-eligible monster types; camps pick another monster. Say so if you would rather keep them as Champions.
+2. **Stacked! 32139** (Horde, Domination Point): each Domination Point Lumber pile picked up counts (9 needed).
+> Result:
+
 ## CN. New 2026-12-16 morning - quest pass 36 (optional)
 1. **Twilight Skies 26388** (Horde, Azshara rocketway tower): after accepting, talk to Friz Groundspin again = you flew with the
    fleet and land next to Admiral Stonefist outside Dragonmaw Port (APPROX, no zeppelin). Look: do you land on the ship / deck

@@ -3,6 +3,11 @@
 # by the quest holder and brought to 40% turns friendly + immune, credits "Spiders ridden" and despawns.
 > .arpg test setup Arpgtest 48 searing-spiders
 ? ok .*\(online\)
+# quest pass 37: a creature with a quest rule keyed by its entry (here arpg_quest_weaken) never becomes a Champion: the
+# Champion copy (entry + offset) would lose the rule (and SmartAI, for quest-scripted ones).
+~ 2000
+> .arpg champion eligible Arpgtest 5856
+? ok eligible entry=5856 ok=0
 > .arpg test questcredit Arpgtest 27959 drop
 ? ok questcredit drop quest=27959
 > .arpg test pack Arpgtest 5856 1
@@ -580,3 +585,67 @@
 ? ok questcredit kill=53894 given=1 status=1
 > .arpg test questcredit Arpgtest 29329 drop
 ? ok questcredit drop quest=29329 status=0
+
+# quest pass 37: Stacked! (32139): a Domination Point Lumber pile (spell 133818) gives one of 9 credits.
+> .arpg test questcredit Arpgtest 32139 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 32139 133818
+? ok questcredit spell=133818 credit=67909 cast=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 32139 drop
+? ok questcredit drop quest=32139 status=0
+
+# quest pass 37: The Battle Must Go On (11537): the Shattered Sun Banner (45030) on the Emissary's corpse = impaled.
+> .arpg test questcredit Arpgtest 11537 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 11537 45030
+? ok questcredit spell=45030 credit=25065 cast=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 11537 drop
+? ok questcredit drop quest=11537 status=0
+
+# quest pass 38: Bug Off! (32236): the Bug Off Sprayer (135224) next to an Agitated Shale Spider = sprayed; APPROX a spider kill = 3 Shale Shards.
+# The spiders are in the Landfall phase 4 (spell_area 59074 once Domination Point / Lion's Landing is done): the test character
+# gets that aura for the spray. Quest first (the kill line adds it): a quest status change re-checks spell_area and drops the aura.
+> .arpg test setup Arpgtest 90 bugoff-spider
+? ok .*\(online\)
+~ 5000
+> .arpg test questcredit Arpgtest 32236 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 32236 kill67759
+? ok questcredit kill=67759 given=3 status=3
+> .arpg test aura Arpgtest 59074
+? ok aura spell=59074
+~ 3000
+> .arpg test questcredit Arpgtest 32236 135224
+? ok questcredit spell=135224 credit=0 cast=0 near=1 bound=1 status=3
+> .arpg test aura Arpgtest 59074 remove
+? ok aura removed spell=59074
+> .arpg test questcredit Arpgtest 32236 drop
+? ok questcredit drop quest=32236 status=0
+
+# quest pass 38: Path of the Last Emperor (32816, APPROX): reaching Lorewalker Cho on the summit gives the five rope anchors.
+> .arpg test setup Arpgtest 90 emperor-summit
+? ok .*\(online\)
+~ 2000
+> .arpg test questcredit Arpgtest 32816 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 32816 pass
+? ok questcredit pass given=5 status=1
+> .arpg test questcredit Arpgtest 32816 drop
+? ok questcredit drop quest=32816 status=0
+
+
+# quest pass 39: Breath of Darkest Shadow (32401, APPROX): the Incarnation of Hatred kill gives the Ishi and Divine Bell credits.
+> .arpg test questcredit Arpgtest 32401 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 32401 kill68877
+? ok questcredit kill=68877 given=2 status=1
+> .arpg test questcredit Arpgtest 32401 drop
+? ok questcredit drop quest=32401 status=0
+
+# quest pass 39: Breath of Darkest Shadow, Horde (32399, APPROX): the Ishi kill also counts as Anduin defeated.
+> .arpg test questcredit Arpgtest 32399 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 32399 kill68225
+? ok questcredit kill=68225 given=1 status=3
+> .arpg test questcredit Arpgtest 32399 drop
+? ok questcredit drop quest=32399 status=0
