@@ -622,7 +622,7 @@ public:
         std::string dun = Arpg::Dungeons::LoadInstanceData();
         std::string comp = Arpg::Loot::LoadCompanionModels();
         std::string mounts = Arpg::Loot::LoadMountShop();
-        std::string blanks = Arpg::Loot::LoadBlanks() + ", " + Arpg::Loot::LoadQuestChainRewards() + ", " + Arpg::Character::LoadDeathKnight();
+        std::string blanks = Arpg::Loot::LoadBlanks() + ", " + Arpg::Loot::LoadQuestChainRewards() + ", " + Arpg::Character::LoadDeathKnight() + ", " + Arpg::Scaling::LoadNamedQuestMobs();
         std::string wskills = Arpg::Character::ApplyAnyWeaponSkills() + ", " + Arpg::Character::ApplyIndoorMounts();
         std::string squests = Arpg::Character::LoadStartQuests() + ", " + Arpg::World::LoadQuestBreadcrumbs();
         std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::Charms::LoadBagTiers() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " +

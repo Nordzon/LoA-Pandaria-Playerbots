@@ -13,6 +13,8 @@ namespace Arpg::Scaling
 {
     // Sets the Creature::SelectLevel hook (ArpgHooks::CreatureLevel) and registers the player script.
     void Install();
+    // m38: reads arpg_named_quest_mob (startup, .arpg reload); "named quest mobs=N respawn=Ss"
+    std::string LoadNamedQuestMobs();
 
     // A player controlled by a person (not a playerbot).
     bool IsRealPlayer(Player* player);

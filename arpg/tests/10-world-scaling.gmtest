@@ -39,6 +39,13 @@
 # Open-world minimum respawn (owner 2026-12-13): the Spy's spawn row says 20 s, it respawns after 180.
 > .arpg scale probe Arpgtest 178359
 ? respawn=180\b
+# m38 (owner 2026-12-16): named quest mobs (arpg_named_quest_mob: quest target / credit / quest drop, 1-3 open-world spawns)
+# respawn after Arpg.Respawn.NamedQuestSeconds (30), not the 180 minimum. Hogger, Elwynn.
+> .arpg test setup Arpgtest 30 elwynn-hogger
+? ok .*\(online\)
+~ 4000
+> .arpg scale probe Arpgtest 177848
+? Hogger entry=448 .*respawn=30\b
 
 > .arpg test setup Arpgtest 30 elwynn-northshire
 ? ok .*\(online\)

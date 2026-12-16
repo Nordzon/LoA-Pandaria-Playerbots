@@ -11,7 +11,7 @@ namespace
     // Keys .arpg config set accepts (the ones Apply reads).
     std::set<std::string> const KnownKeys =
     {
-        "Arpg.Scale.Enabled", "Arpg.Respawn.MinSeconds", "Arpg.Scale.LevelOffset", "Arpg.Scale.LevelBelowMin", "Arpg.Scale.LevelBelowMax", "Arpg.Scale.Radius", "Arpg.Scale.HealthMod",
+        "Arpg.Scale.Enabled", "Arpg.Respawn.MinSeconds", "Arpg.Respawn.NamedQuestSeconds", "Arpg.Scale.LevelOffset", "Arpg.Scale.LevelBelowMin", "Arpg.Scale.LevelBelowMax", "Arpg.Scale.Radius", "Arpg.Scale.HealthMod",
         "Arpg.Scale.DamageMod", "Arpg.Scale.TickMs", "Arpg.Test.RecordEvents", "Arpg.Test.SwingLog", "Arpg.Combat.AbilityStartsAttack", "Arpg.Combat.SpellStartsAttack", "Arpg.Loot.EpicIlvlCurve",
         "Arpg.Loot.Enabled", "Arpg.Loot.AffixBotItems", "Arpg.Loot.SmartLootPct", "Arpg.Display.Enabled",
         "Arpg.Display.EnchantBase", "Arpg.Display.EnchantStride", "Arpg.Display.EffectBase", "Arpg.Display.SuffixBase", "Arpg.Display.UniqueBase", "Arpg.Test.ForceProcs", "Arpg.Test.ForceAffixCount", "Arpg.Scale.ZoneCapAbove", "Arpg.Scale.UncappedZones",
@@ -59,6 +59,7 @@ namespace Arpg
         s.scale.levelBelowMin = std::clamp(file.GetInt("Arpg.Scale.LevelBelowMin", -2), -10, 20);
         s.scale.levelBelowMax = std::max(s.scale.levelBelowMin, file.GetInt("Arpg.Scale.LevelBelowMax", 1));
         s.respawnMinSeconds = uint32_t(std::clamp(file.GetInt("Arpg.Respawn.MinSeconds", 180), 0, 86400));
+        s.respawnNamedQuestSeconds = uint32_t(std::clamp(file.GetInt("Arpg.Respawn.NamedQuestSeconds", 30), 0, 86400));
         s.scale.healthMod = file.GetFloat("Arpg.Scale.HealthMod", 1.1f);
         s.scale.damageMod = file.GetFloat("Arpg.Scale.DamageMod", 1.1f);
         s.scale.maxLevel = int(sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL));

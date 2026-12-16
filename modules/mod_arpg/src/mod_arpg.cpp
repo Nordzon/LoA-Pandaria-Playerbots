@@ -102,6 +102,7 @@ namespace
             Arpg::Loot::LoadBlanks();
             Arpg::Loot::LoadQuestChainRewards();
             Arpg::Character::LoadDeathKnight();
+            TC_LOG_INFO("server.loading", "mod_arpg: %s", Arpg::Scaling::LoadNamedQuestMobs().c_str());   // m38
             Arpg::Character::ApplyAnyWeaponSkills();
             TC_LOG_INFO("server.loading", "mod_arpg: %s", Arpg::Character::ApplyIndoorMounts().c_str());   // m37
             Arpg::Character::LoadStartQuests();

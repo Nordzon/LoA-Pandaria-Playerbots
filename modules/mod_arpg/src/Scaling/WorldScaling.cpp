@@ -18,6 +18,9 @@
 #include "ScriptMgr.h"
 #include "Timer.h"
 #include "WorldSession.h"
+#include "DatabaseEnv.h"
+#include <memory>
+#include <unordered_set>
 
 #include <cmath>
 #include <cstdio>
@@ -338,14 +341,39 @@ namespace
     // Owner 2026-12-13: open-world spawns respawning after 20 s (30,000 of them in the world data) refilled an area behind
     // the player; at least Arpg.Respawn.MinSeconds (180). Instances, critters, triggers and NPCs with a function keep theirs;
     // only ever raised.
+    // m38 (owner 2026-12-16): named quest mobs (world table arpg_named_quest_mob) respawn after Arpg.Respawn.NamedQuestSeconds
+    // (30) in the open world instead of the minimum. Swapped whole on reload (grid loads read it from map threads).
+    std::shared_ptr<std::unordered_set<uint32> const> g_namedQuestMobs = std::make_shared<std::unordered_set<uint32>>();
+    std::mutex g_namedLock;
+
+    bool IsNamedQuestMob(uint32 entry)
+    {
+        std::shared_ptr<std::unordered_set<uint32> const> set;
+        {
+            std::lock_guard<std::mutex> l(g_namedLock);
+            set = g_namedQuestMobs;
+        }
+        return set->count(entry) != 0;
+    }
+
     void RespawnDelayHook(Creature* c, uint32& delay, uint32& delayMax)
     {
-        uint32 const min = RespawnMinSeconds();
-        if (!min || !c || delay >= min)
+        if (!c)
             return;
         Map* map = c->GetMap();
         CreatureTemplate const* t = c->GetCreatureTemplate();
         if (!map || map->Instanceable() || !t || t->type == CREATURE_TYPE_CRITTER || t->npcflag || t->npcflag2 || c->IsTrigger())
+            return;
+        uint32 const named = sArpgConfig.Get().respawnNamedQuestSeconds;
+        if (named && IsNamedQuestMob(c->GetEntry()))
+        {
+            delay = named;
+            if (delayMax)
+                delayMax = named;
+            return;
+        }
+        uint32 const min = RespawnMinSeconds();
+        if (!min || delay >= min)
             return;
         delay = min;
         if (delayMax && delayMax < delay)
@@ -355,6 +383,21 @@ namespace
 
 namespace Arpg::Scaling
 {
+    std::string LoadNamedQuestMobs()
+    {
+        auto set = std::make_shared<std::unordered_set<uint32>>();
+        if (QueryResult r = WorldDatabase.Query("SELECT `entry` FROM `arpg_named_quest_mob`"))
+            do
+                set->insert((*r)[0].GetUInt32());
+            while (r->NextRow());
+        size_t const n = set->size();
+        {
+            std::lock_guard<std::mutex> l(g_namedLock);
+            g_namedQuestMobs = std::move(set);
+        }
+        return "named quest mobs=" + std::to_string(n) + " respawn=" + std::to_string(sArpgConfig.Get().respawnNamedQuestSeconds) + "s";
+    }
+
     void Install()
     {
         ArpgHooks::CreatureLevel = &CreatureLevelHook;

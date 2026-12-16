@@ -8,6 +8,13 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## DC. New 2026-12-17 - quest pass 51 (after the next restart)
+1. **The Future of the Rockpool** (Blasted Lands, Bloodwash Cavern, APPROX): with the quest, talk to an Abandoned Bloodwash
+   Crate -> "<Continue helping the Rockpool tadpoles.>": a crate follows 2 yd behind you. Walk / swim into The Forbidding
+   Sea (the water west of the Red Reaches) -> tadpoles returned, the crate sinks. Without the quest (or after) the crate
+   offers nothing. Look: does the crate keep up and follow into the water?
+   > Result:
+
 ## DB. New 2026-12-16 late - quest pass 50 (after the next restart)
 1. **You Are Rakh'likh, Demon** (Blasted Lands): the Deathly Usher (north foot of the Rise of the Defiler) offers "I wish to face
    the Defiler." and teleports you to the top. Kill Razelikh = body destroyed. Then target **Loramus the Defiled** (next to

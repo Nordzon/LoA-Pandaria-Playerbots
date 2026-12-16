@@ -315,6 +315,10 @@ Arpg.Potion.DropMult = 1
 #    which refilled an area behind the player). Instances, critters, triggers and NPCs with a function keep their own time;
 #    never lowered. 0 = off. Takes effect for spawns loaded after a change (restart).
 Arpg.Respawn.MinSeconds = 180
+#    NamedQuestSeconds (m38, owner 2026-12-16): named quest mobs - open-world creatures with 1-3 spawns that are a quest
+#    kill target, give its credit or drop a quest-only item (world table arpg_named_quest_mob) - respawn after this many
+#    seconds instead (lower or higher than MinSeconds). Objects are never included. 0 = off. Restart for loaded spawns.
+Arpg.Respawn.NamedQuestSeconds = 30
 
 # --- Superuniques (SPEC 4.3, BALANCE §14) ---------------------------------------------
 #    Zones with a pool (arpg_superunique) keep PerZone alive while a real player is in the zone; RespawnDelay seconds after a
@@ -479,6 +483,8 @@ Arpg.Warlock.SiphonRange = 8
 Arpg.Warlock.SiphonSpellPowerPct = 60
 Arpg.Warlock.SiphonBasePerLevel = 8
 Arpg.Warlock.SiphonHealPct = 30
+#    SiphonDrainGlyphPct: with Glyph of Drain Life, Siphon heals more by this % of the glyph's bonus (50 = half; owner 2026-12-17).
+Arpg.Warlock.SiphonDrainGlyphPct = 50
 Arpg.Warlock.SiphonCooldownMs = 1500
 Arpg.Warlock.SiphonArt = 109198
 #    Arpg.Warlock.SiphonEmote (owner 2026-12-10) - cast animation the warlock plays on each Siphon (Emotes.dbc id; 463 =
