@@ -572,13 +572,30 @@ namespace Arpg::Monsters
             do
                 excluded.insert(r->Fetch()[0].GetUInt32());
             while (r->NextRow());
+        // Quest pass 37: creatures whose quest behaviour is keyed by their own entry never become Champions, because the
+        // Champion copy (entry + offset) has no SmartAI and no quest-credit rows: SmartAI that gives quest credit or reacts
+        // to an item's spell (Wild Camel, Troll Citizen ...), per-spawn SmartAI of that kind, arpg_quest_weaken (Glassweb
+        // Spider, Dark Iron Steamsmith) and creature rows of arpg_quest_spell_near_credit.
+        size_t manual = excluded.size();
+        if (QueryResult r = WorldDatabase.Query(
+                "SELECT DISTINCT s.entryorguid FROM smart_scripts s WHERE s.source_type = 0 AND s.entryorguid > 0 AND "
+                "(s.action_type IN (15, 26, 33) OR (s.event_type = 8 AND s.event_param1 IN "
+                "(SELECT spellid_1 FROM item_template WHERE spellid_1 > 0))) "
+                "UNION SELECT c.id FROM creature c JOIN smart_scripts s ON s.entryorguid = -CAST(c.guid AS SIGNED) AND s.source_type = 0 "
+                "WHERE s.action_type IN (15, 26, 33) OR s.event_type = 8 "
+                "UNION SELECT creature_entry FROM arpg_quest_weaken "
+                "UNION SELECT creature_entry FROM arpg_quest_spell_near_credit WHERE is_object = 0"))
+            do
+                excluded.insert(r->Fetch()[0].GetUInt32());
+            while (r->NextRow());
+        size_t questScripted = excluded.size() - manual;
         std::lock_guard<std::mutex> l(g_lock);
         g_excluded = excluded;
         g_bands = bands;
         g_affixPool = pool;
         g_affixMeta = meta;
         return std::to_string(bands.size()) + " monster bands, " + std::to_string(pool.size()) + " monster affixes, " +
-            std::to_string(excluded.size()) + " champion exclusions";
+            std::to_string(excluded.size()) + " champion exclusions (" + std::to_string(questScripted) + " quest-scripted)";
     }
 
     static Creature* NearestCreature(Player* p, float radius, uint32 entry, bool eligibleOnly)
