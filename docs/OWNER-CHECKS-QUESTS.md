@@ -8,6 +8,18 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CN. New 2026-12-16 morning - quest pass 36 (optional)
+1. **Twilight Skies 26388** (Horde, Azshara rocketway tower): after accepting, talk to Friz Groundspin again = you flew with the
+   fleet and land next to Admiral Stonefist outside Dragonmaw Port (APPROX, no zeppelin). Look: do you land on the ship / deck
+   where Stonefist stands (z 10), or fall into the water?
+2. **Ever Watching From Above 24695** (Un'Goro, Nablya): each of the four levers counts its observation when pulled.
+3. **APPROX campaign (level 90):** Bloodlines 32192 - each Korune Guardian killed in the Ruins of Korune frees one blood elf
+   (the Korune Wardens are not spawned); Rise Of An Empire 32256, Echoes of Thunder 32351, The Harmonic Mallet 32355, The
+   Kun-Lai Expedition 32363, To the Valley! 32376 - walking up to the person you are sent to counts (fly there yourself, no kite).
+4. **APPROX Elemental Bonds** (Thrall / Aggra, 85): Desire - kill a Vortex of Longing (Thrall) and Tides of Longing (Aggra) at
+   the Abyssal Breach; Patience - kill a Corestone of Patience; Fury - kill Flames of Fury at Aggra's totems. No visions.
+> Result:
+
 ## CM. New 2026-12-16 - quest passes 33-35 (unattended day run, optional)
 1. **Spawn to eyeball:** Cheerful Worgen Spirit (46908, Darkmoon-style ghost for 27846) at Nordrassil (10041, 2119, 1330),
    Hyjal - standing on the ground, not floating? Three stacks (bamboo / planks / stone) stand on the trial stacks next to Master

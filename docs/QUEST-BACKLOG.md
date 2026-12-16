@@ -24,7 +24,7 @@ Status: **parked** (not started) · **research** (someone is finding out how it 
 | Quest | Title | Status | Why it is hard / next step |
 | --- | --- | --- | --- |
 | 30800 | Stealing Their Thunder King | parked | (2026-12-12 wiki: giver = Image of Cho summoned with the Tongue of Ba-Shon inside the Tomb of Conquerors micro-dungeon, Kun-Lai 48.8,47.3; Top Fragment on the right wall of the last room; no coordinates anywhere) object 211968 (Top Fragment of Lei Shen's Tablet) has no spawn. Wowhead only has dungeon-floor pins, which the pin tool can't convert. Next: read the coordinates from a floor map or a TrinityCore spawn. |
-| 31291 | Uncovering the Past | parked | 36 artifact spells give credit 64198, none with a source. Probably archaeology finds. Next: check whether our archaeology fires those spells. |
+| 31291 | Uncovering the Past | probably works | 2026-12-16: 34 of its 36 credit spells are archaeology solve spells (ResearchProject.dbc), so solving Pandaren / Mogu artifacts gives the credit. Check in game when met. |
 | 29898 | Sacred Waters | **fixed pass 12 (APPROX)** | reaching the Den of Sorrow's bottom pool (Emerald Fenflies) gives all four bowls; the bowl objects are still unknown. |
 | 30317 | Water, Water Everywhere | **fixed pass 14 (APPROX)** | walking up to Wing Nga gives the 35 Dusty Spots (no kite, no spot positions anywhere). |
 | 31077 | Evie Stormstout | partly | pass 1: talking to Chen gives both credits. The retail eulogy scene (Evie's spirit 62965) is not played. |
@@ -48,10 +48,8 @@ Mathredis librams (4463-4484), Jediga / Kim'jael / Loh'atu deliveries.
 | --- | --- | --- | --- |
 | 27885, 27886 | The Warden's Game, The Sentinel's Game (Badlands) | approximated (pass 28) | real statue puzzles: pawns 46344 / 46395 / 46397, controllers 46339 / 46396 and their click spells exist nowhere (ours, TCPP). Next: Wowhead pins for the pawn square + C++ puzzle (click rotates / moves a pawn, all inward / beam connects -> credit). |
 | 24591 | Changing of the Gar'dul | parked | no hand-in listed anywhere (Wowhead too); top-of-tower credit 37843. |
-| 24695 | Ever Watching From Above | parked | Nablya's lever tests: an event script. |
-| 25285, 25289, 25295, 25393 | Gnomeregan training (In and Out, One Step Forward, Press Fire, Operation: Gnomeregan) | parked | vehicle training sim + battle event. |
+| 25285, 25289, 25295, 25393 | Gnomeregan training (In and Out, One Step Forward, Press Fire, Operation: Gnomeregan) | cut | Wowhead "no longer available" (quest_cut_ids.txt); the old Operation: Gnomeregan event. |
 | 29096, 29109, 29111, 13975 | Mor'shan / Crossroads caravans | **fixed (APPROX)** | pass 8 area credits along the road + pass 33 Rocco speak credit (29109); no kodo ride. |
-| 26388 | Twilight Skies | parked | zeppelin flight to Twilight Highlands (transport + phasing). |
 | 27715 | The Day that Deathwing Came | **fixed pass 11 (APPROX)** | talking to Martek gives all four story credits; the flashback rides are not played. |
 | 28226 | Scrapped Golems | **probably works (pass 33)** | War Reaver's C++ casts one of 4 part spells on death (80%), each summons a War Reaver Parts object whose gossip gives the item (menus 12382-85 present). Our 89415 (parts A+B) is a damage spell, so 1 drop in 4 makes nothing; all 4 items still drop. Next: only if the owner finds it too slow. |
 | 27989 | Ruumbo Demands Honey | **probably works (pass 33)** | Honey Stick (88254) targets Felwood Honey Bunny 47308 (26 spawns, condition present); C++ `npc_felwood_honey_bunny` gives the Honey Glob on hit. Check in game. |
@@ -138,6 +136,11 @@ Wowhead: "no longer available within the game". Not worth fixing. The audit stil
 
 | Quest | Title | Fixed | How |
 | --- | --- | --- | --- |
+| 29328, 29329, 29330 | Elemental Bonds: Desire / Patience / Fury | 2026-12-16 pass 36 | (APPROX) the fight's enemies give the credits (no event controllers) |
+| 32192 | Bloodlines | 2026-12-16 pass 36 | (APPROX) Korune Guardian kills free the blood elves |
+| 32256, 32351, 32355, 32363, 32376 | campaign kite quests | 2026-12-16 pass 36 | (APPROX) walk up to the person you are sent to |
+| 24695 | Ever Watching From Above | 2026-12-16 pass 36 | all four observation levers credit when pulled (no observation scenes) |
+| 26388 | Twilight Skies | 2026-12-16 pass 36 | (APPROX) talk to Friz Groundspin = flew with the fleet, teleport to Admiral Stonefist |
 | 13988 | A Growing Problem | 2026-12-16 pass 35 | (APPROX) reaching Jerrik Highmountain on Thunderhead Summit counts |
 | 32338 | The Harmonic Ointment | 2026-12-16 pass 35 | The Blade (61010) hostile again (TDB faction 14) and drops the Ointment for the quest |
 | 26811, 26813 | Through the Troll Hole, Plunging Into Zul'Gurub | pass 5 (found 2026-12-16) | area credit on entering Zul'Gurub |

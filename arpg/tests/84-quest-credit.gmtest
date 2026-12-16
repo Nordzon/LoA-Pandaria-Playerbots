@@ -468,6 +468,7 @@
 # Stormwind Wickerman gives the credit; Uther's Tribute away from Uther's statue gives nothing, next to it the credit.
 > .arpg test setup Arpgtest 48 sw-wickerman
 ? ok .*\(online\)
+~ 2000
 > .arpg test questcredit Arpgtest 29377 drop
 ? ok questcredit drop
 > .arpg test questcredit Arpgtest 8149 drop
@@ -478,6 +479,7 @@
 ? ok questcredit spell=96022 credit=0 cast=0 near=1 bound=1 status=1
 > .arpg test setup Arpgtest 48 uther-tomb
 ? ok .*\(online\)
+~ 2000
 > .arpg test questcredit Arpgtest 8149 24194
 ? ok questcredit spell=24194 credit=0 cast=0 near=1 bound=1 status=1
 > .arpg test questcredit Arpgtest 8149 drop
@@ -495,6 +497,7 @@
 ? ok questcredit drop quest=25441 status=0
 > .arpg test setup Arpgtest 90 jade-anli
 ? ok .*\(online\)
+~ 2000
 > .arpg test questcredit Arpgtest 30188 drop
 ? ok questcredit drop
 > .arpg test questcredit Arpgtest 30188 pass
@@ -506,6 +509,7 @@
 # fills it (arpg_quest_spell_near_credit, is_object); the valve item is still needed, so the quest stays incomplete.
 > .arpg test setup Arpgtest 85 abyssal-air
 ? ok .*\(online\)
+~ 2000
 > .arpg test questcredit Arpgtest 25218 drop
 ? ok questcredit drop
 > .arpg test questcredit Arpgtest 25218 75346
@@ -526,6 +530,7 @@
 # quest pass 35: A Growing Problem (13988, APPROX): reaching Jerrik Highmountain on Thunderhead Summit counts (pass credit).
 > .arpg test setup Arpgtest 48 thunderhead-summit
 ? ok .*\(online\)
+~ 2000
 > .arpg test questcredit Arpgtest 13988 drop
 ? ok questcredit drop
 > .arpg test questcredit Arpgtest 13988 pass
@@ -534,3 +539,44 @@
 ? ok questcredit info status=\d obj264777=1/1
 > .arpg test questcredit Arpgtest 13988 drop
 ? ok questcredit drop quest=13988 status=0
+
+# quest pass 36: Ever Watching From Above (24695): all four observation levers credit (Gorilla had a row already).
+> .arpg test questcredit Arpgtest 24695 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 24695 72168
+? ok questcredit spell=72168 credit=38358 cast=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 24695 72179
+? ok questcredit spell=72179 credit=38520 cast=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 24695 72197
+? ok questcredit spell=72197 credit=38521 cast=0 bound=1 status=3
+> .arpg test questcredit Arpgtest 24695 72187
+? ok questcredit spell=72187 credit=38519 cast=0 bound=1 status=1
+> .arpg test questcredit Arpgtest 24695 drop
+? ok questcredit drop quest=24695 status=0
+
+# quest pass 36: Bloodlines (32192, APPROX): a Korune Guardian kill frees one of the 6 blood elves.
+> .arpg test questcredit Arpgtest 32192 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 32192 kill67574
+? ok questcredit kill=67574 given=1 status=3
+> .arpg test questcredit Arpgtest 32192 drop
+? ok questcredit drop quest=32192 status=0
+
+# quest pass 36: Rise Of An Empire (32256, APPROX): reaching Garrosh at the Shrine of Two Moons counts (no kite).
+> .arpg test setup Arpgtest 90 shrine-garrosh
+? ok .*\(online\)
+~ 2000
+> .arpg test questcredit Arpgtest 32256 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 32256 pass
+? ok questcredit pass given=[1-9]\d* status=1
+> .arpg test questcredit Arpgtest 32256 drop
+? ok questcredit drop quest=32256 status=0
+
+# quest pass 36: Elemental Bonds: Patience (29329, APPROX): a Corestone of Patience kill frees Thrall.
+> .arpg test questcredit Arpgtest 29329 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 29329 kill53894
+? ok questcredit kill=53894 given=1 status=1
+> .arpg test questcredit Arpgtest 29329 drop
+? ok questcredit drop quest=29329 status=0
