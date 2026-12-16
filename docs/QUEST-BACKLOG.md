@@ -35,6 +35,9 @@ Status: **parked** (not started) · **research** (someone is finding out how it 
 | 30641 | Battle Helm of the Thunder King | cut | Wowhead "no longer available" (Wowhead 2026-12-12) |
 | 30765 / 30751 | Regaining Honor -> A Terrible Sacrifice (Kun-Lai, Shado-Pan) | parked | 30751 needs 30765, which nobody offers and nobody takes (pushed after Shado-Master Zhen dies in a scripted event; no ender in any data). Next: find the Zhen event / the ender (TrinityCore, Wowhead comments). |
 | 30234 | Vicejaw | cut | Wowhead "no longer available" (Wowhead 2026-12-12) |
+| 29894 | Spirits of the Water | parked | Elder Lusshan (56398) and Rassharom (54894) are spawned nowhere; the waterspeaking ceremony (105938) is a script. Next: Wowhead pins for both, then talk credits as APPROX. |
+| 32710-32713 | Something Foul is Afoot, Agony and Anima, Zao'cho the Wicked, Rocks Fall, People Die | parked | scenario quests (Ruby Lake / Isle of Thunder scenarios we do not run). |
+| 33146, 33358 | Noodle Time, Noodle Time: Bonus | parked | Halfhill Noodle Stand scenario (73417 / 74052 credits from the scenario). |
 
 ## Old world (q6-classic-quests, `audit_quests.py --classic` -> docs/CLASSIC-QUEST-AUDIT.md)
 Wowhead check 2026-12-10: of 141 broken, 71 are cut. Treated as cut too (givers have no spawns since Cataclysm, Wowhead page
@@ -44,18 +47,18 @@ Mathredis librams (4463-4484), Jediga / Kim'jael / Loh'atu deliveries.
 | Quest | Title | Status | Why it is hard / next step |
 | --- | --- | --- | --- |
 | 27885, 27886 | The Warden's Game, The Sentinel's Game (Badlands) | approximated (pass 28) | real statue puzzles: pawns 46344 / 46395 / 46397, controllers 46339 / 46396 and their click spells exist nowhere (ours, TCPP). Next: Wowhead pins for the pawn square + C++ puzzle (click rotates / moves a pawn, all inward / beam connects -> credit). |
-| 13988 | A Growing Problem | parked | "bring Tonga's Eyes to Thunderhead Summit": credit 34631 (spell 65773) has no spot in AreaTable or Wowhead pins. Next: find the summit coordinates (Wowhead quest map). |
 | 24591 | Changing of the Gar'dul | parked | no hand-in listed anywhere (Wowhead too); top-of-tower credit 37843. |
 | 24695 | Ever Watching From Above | parked | Nablya's lever tests: an event script. |
 | 25285, 25289, 25295, 25393 | Gnomeregan training (In and Out, One Step Forward, Press Fire, Operation: Gnomeregan) | parked | vehicle training sim + battle event. |
-| 29096, 29109, 29111, 13975 | Mor'shan / Crossroads caravans | parked | kodo caravan escort (vehicle). |
+| 29096, 29109, 29111, 13975 | Mor'shan / Crossroads caravans | **fixed (APPROX)** | pass 8 area credits along the road + pass 33 Rocco speak credit (29109); no kodo ride. |
 | 26388 | Twilight Skies | parked | zeppelin flight to Twilight Highlands (transport + phasing). |
 | 27715 | The Day that Deathwing Came | **fixed pass 11 (APPROX)** | talking to Martek gives all four story credits; the flashback rides are not played. |
-| 28226 | Scrapped Golems | research | War Reaver Parts items have no loot source in the DB, but War Reaver runs C++ `npc_burning_steppes_war_reaver` (may drop the parts object with loot). Next: kill one in game. |
-| 27989 | Ruumbo Demands Honey | parked | Ruumbo's Honey Stick (88254) on the Deadwood hives makes the Honey Glob: spell target / item creation not scripted. |
+| 28226 | Scrapped Golems | **probably works (pass 33)** | War Reaver's C++ casts one of 4 part spells on death (80%), each summons a War Reaver Parts object whose gossip gives the item (menus 12382-85 present). Our 89415 (parts A+B) is a damage spell, so 1 drop in 4 makes nothing; all 4 items still drop. Next: only if the owner finds it too slow. |
+| 27989 | Ruumbo Demands Honey | **probably works (pass 33)** | Honey Stick (88254) targets Felwood Honey Bunny 47308 (26 spawns, condition present); C++ `npc_felwood_honey_bunny` gives the Honey Glob on hit. Check in game. |
 | 13906, 29034 | They Grow Up So Fast (Un'Goro, Winterspring) | not broken (pass 11) | teeth / whiskers are rewards of the pet-care dailies (13889..., 29035...); the audit now counts quest reward items. |
 | 26629 | Seeing Where Your Loyalties Lie | **fixed pass 11 (APPROX)** | Seahorn hands you his head when you talk to him with the quest. |
-| 26811, 26813 | Through the Troll Hole, Plunging Into Zul'Gurub | parked | breadcrumbs into Zul'Gurub (credit bunnies at the instance portal). Next: pass credit at the ZG entrance. |
+| 26812 | High Priestess Jeklik | parked | no hand-in NPC anywhere (ours, TDB, TCPP); Zul'Gurub raid quest of the old raid. |
+| 12238 | Cleansing Drak'Tharon | parked | credit through the 50440 dummy chain in the dungeon; needs a script. |
 | 28252, 28435, 28745, 26553, 29437, 27940 | The Kodocaller's Horn (x2), Screechy Keen, High Priestess Jeklik, The Fallen Guardian, Dirty Birds | **fixed 2026-12-11 (pass 10)** | no hand-in in our DB, TDB, TCPP or Wowhead: given QUEST_FLAGS_AUTO_SUBMIT (complete from the quest log). Owner check BW. |
 
 ## Outland / Northrend / Cataclysm zones (q6, 2026-12-10)
@@ -97,8 +100,7 @@ Parked in pass 7 (2026-12-11, overnight; most fixed in pass 11 the same morning,
 | 13151 | A Royal Escort (Culling of Stratholme) | parked | Chromie at the end is spawned by the instance script (probably fine; check in game). |
 | 11537 | The Battle Must Go On (Isle of Quel'Danas) | parked | Emissary of Hate credit from an unsourced spell (Sunwell event). |
 | 13538, 13539 | Southern Sabotage, Toppling the Towers (Wintergrasp) | parked | PvP tower kill credits. |
-| 32338 | The Harmonic Ointment (campaign) | parked | Wowhead: the Ointment drops from The Blade 61010, which is friendly here (faction 35; TDB 14) and stands at Kun-Lai/Townlong (3255, 3493). Next: check in game / Wowhead whether The Blade is meant to be fought, then faction 14 + quest drop. |
-| 27829, 27894, 28329 | The Wrath of a Dragonflight (Badlands), Angry Scrubbing Bubbles | parked | TDB lists hostile mobs (Kalaran 46859, Darkflight Soldier 46915, Angry Blight Slime 48319) as givers: retail starts them on kill / by item. Next: find the start item or auto-accept area on Wowhead. |
+| 27829, 27894, 28329 | The Wrath of a Dragonflight (Badlands), Angry Scrubbing Bubbles | probably works | 2026-12-16: the Badlands allies who offer 27829 / 27894 (Eric, Baelog, Olaf / Amakkar, Gargal, Jurrix) are summoned by spell_area 87262 / 87589 while 27828 / 27891 run; the audit no longer flags these. 28329 is on no audit list either. Check in game if met. |
 
 ## Not offered but live on Wowhead (checked 2026-12-09 with `wowhead_quests.py`)
 Of the audit's 181 "not offered" quests, Wowhead marks 150 as cut / obsolete (ignore). 31 are live; 32722 / 32724 Forge Ahead!
@@ -136,6 +138,17 @@ Wowhead: "no longer available within the game". Not worth fixing. The audit stil
 
 | Quest | Title | Fixed | How |
 | --- | --- | --- | --- |
+| 13988 | A Growing Problem | 2026-12-16 pass 35 | (APPROX) reaching Jerrik Highmountain on Thunderhead Summit counts |
+| 32338 | The Harmonic Ointment | 2026-12-16 pass 35 | The Blade (61010) hostile again (TDB faction 14) and drops the Ointment for the quest |
+| 26811, 26813 | Through the Troll Hole, Plunging Into Zul'Gurub | pass 5 (found 2026-12-16) | area credit on entering Zul'Gurub |
+| 31519-31528, 31998-32007 | A Worthy Challenge (9 dungeons, A + H) | 2026-12-16 pass 35 | (APPROX) killing the dungeon's last boss counts (no Challenge Mode); Shado-Pan: Sha of Violence (Taran Zhu yields) |
+| 29886 | Zen Healing | 2026-12-16 pass 35 | hand-in Mishka had no quest-giver flag (TDB 83) |
+| 29984, 29987, 29989 | Unyielding Fists: Trials of Bamboo / Wood / Stone | 2026-12-16 pass 35 | (APPROX) hit the matching stack next to Master Bruised Paw |
+| 30827 | What Lies Beneath | 2026-12-16 pass 35 | (APPROX) talk to Yalia, light the totems, talk again |
+| 27905 | Tailgunner! | 2026-12-16 pass 35 | (APPROX) talk to Harrison Jones on the obelisk = escaped + teleport to the landing |
+| 29272 | Need... Water... Badly... | 2026-12-16 pass 35 | (APPROX) accepting counts the escort |
+| 25218 | Undersea Inflation | 2026-12-16 pass 35 | balloon filled at an Air Source; broken TDB caster condition dropped |
+| 8149, 8150 | Honoring a Hero | 2026-12-16 pass 33 | tribute near the monument gives the credit and the quest event |
 | 31190 | The Mariner's Revenge | 2026-12-10 q4 pass 6 | (simplified) Jiao made hostile; killing it gives the 80 weak-point hits, no harpoon boat |
 | 31211, 31216 | The Poisoned Mind, Dark Skies | 2026-12-10 q4 pass 6 | (simplified) on foot: Dread Wastes mantid kill = 5 Mantid slain, kunchong / Dread Behemoth = 1; "speak to Xaril" on opening him (TalkOnHello hook) |
 | 31084 | Bind the Glamour | 2026-12-10 q4 pass 6 | (simplified) talking to Chief Rikkitun = blade enchanted |

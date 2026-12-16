@@ -8,6 +8,32 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CM. New 2026-12-16 - quest passes 33-35 (unattended day run, optional)
+1. **Spawn to eyeball:** Cheerful Worgen Spirit (46908, Darkmoon-style ghost for 27846) at Nordrassil (10041, 2119, 1330),
+   Hyjal - standing on the ground, not floating? Three stacks (bamboo / planks / stone) stand on the trial stacks next to Master
+   Bruised Paw, Kun-Lai Summit (254, 1962) - visible, and not doubled oddly with the stack objects?
+2. **Use the item at the object** (real fixes): Honoring a Hero 8149 / 8150 (tribute at Uther's Tomb / Grom's Monument, the quest
+   completes at once), Hallow's End Wickerman dousing 29377 / 29371, Undersea Inflation 25218 (use Sambino's balloon in an Air
+   Source bubble stream), Cho Family Shrine 30485 / 31362.
+3. **APPROX** (simpler than retail, same goal and reward):
+   - **Unyielding Fists trials 29984 / 29987 / 29989**: hit the matching stack (bamboo 3x, planks 4x, stone 5x) instead of the
+     timed strike button.
+   - **What Lies Beneath 30827**: talk to Yalia Sagewhisper ("Speak to Yalia"), light the three totems, talk to her again =
+     ritual done (no ceremony).
+   - **Tailgunner! 27905**: talk to Harrison Jones on the Obelisk of the Sun after accepting = escaped; you are teleported to the
+     other Harrison at the landing (no bomber, no tail gun).
+   - **A Growing Problem 13988** (Northern Barrens): reaching Jerrik Highmountain on Thunderhead Summit = eyes taken there.
+   - **Need... Water... Badly... 29272**: accepting from Anren counts the escort (no walk).
+   - **A Worthy Challenge** (Challengers Wuli / Soong, 9 MoP dungeons): killing the dungeon's last boss on any difficulty counts
+     (no Challenge Mode); Shado-Pan Monastery counts the Sha of Violence, because Taran Zhu yields instead of dying.
+4. **Zen Healing 29886**: Mishka (Pearlfin Village) now takes the quest (she had no quest-giver flag).
+5. **The Harmonic Ointment 32338**: The Blade (Kun-Lai / Townlong wall, 3255, 3493) is hostile again and drops the Ointment.
+   - **Trollin' For Volunteers 25461**: recruit 5 citizens, then walk up to Champion Uru'zin = 5 delivered.
+   - **27714 (Lucien)**: talking to Lucien gives the steps the retail script plays.
+   - **Pass / area credits** (walk up = done): Elder Anli 30188 / 31810 / 31811, Windblade 30145, Chen 29952, Amber 29727,
+     Harrison 27431, Stormstout Brewery 29919, Halfhill 30172.
+> Result:
+
 ## CL. New 2026-12-12 afternoon - quest pass 27: lead-in quests (breadcrumbs) are optional everywhere
 A quest whose only missing prerequisites are "go talk to X" lead-ins is offered anyway; accepting it credits the lead-ins
 (chat line "Skipped lead-in quest credited: ...", with their XP and money). Kill / collect quests still gate their follow-ups.

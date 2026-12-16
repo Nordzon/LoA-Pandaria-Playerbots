@@ -4,6 +4,7 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-16 08:25) unattended quest day run (owner away until ~17:30; keep-awake.ps1 until 18:30, wrap-up cron 17:07):** quest passes 33-35 live (run 4 08:19 GM 84 green), full suite running (08:19), then commit + push. Audit strict by default now (`--loose` = old view): strict broken Pandaria 17 -> 2 after pass 35, Classic 3 -> 1, Cata 7 -> 2. Near credit learned gameobjects (`is_object`) and quest events (`event_quest`); Champion / Superunique copies count for kill credit. **Next:** commit passes 33-35, Wowhead results (`wh_out.tsv` in the session scratchpad) -> quest_cut_ids.txt, Elder Lusshan pins (29894), then more tier 2/3 from HOLIDAY-OTHER / OTHER-ZONES reports.
 - **NOW (2026-12-16 02:05) m34-kill-xp LIVE (restart 00:57) + committed + pushed** (Superunique XP x5, Champion x2; `Arpg.Superunique.XpMult` / `Arpg.Champion.XpMult`), GM 30 + 94 green. m20c (Warlock) live + pushed, owner testing. **Next:** owner feel checks (m20c task 9, m34 task 5), then archive both. **Blockers:** none.
 - **NOW (2026-12-14 22:00) spec rule on Superunique / Champion items LIVE (restart 21:49), NOT committed:** FloorItem picks now go through SubstituteFor (owner: Brewmaster got lots of Intellect leather; keep the 25% other-spec share). Superunique kill event shows `stats=`; 94 checks Strength-only with SpecDropPct 100 (PASS), 69 PASS; 31 red only at line 47 (fight tool took a nearer world Superunique, entry 100) -> `.arpg superunique fight <char> [entry]`, test uses 99 (compiled, needs a restart). Also uncommitted: npcnear hurt takes the nearest attackable creature above the %. **Next:** at the next restart (owner OK) run `-Filter superunique` + 84 -> commit all + push.
 - **NOW (2026-12-14 00:00) open-world minimum respawn (owner option A) LIVE + committed (be4258a0), quest pass 30 Rhea credit (bd40daea) LIVE (restart 00:07):** core hook `ArpgHooks::RespawnDelay` (Creature::LoadFromDB) + `Arpg.Respawn.MinSeconds` 180 (instances, critters, NPCs with flags, triggers untouched); 10-world-scaling checks `respawn=180`. Full run 23:55 ALL OK. `.arpg questchain reward` now clears the quest's log slot first (it left a duplicate log entry on Mordo); 74 + 84 ALL OK 00:08. **Later (owner: keep for later):** B = density cap (max 2 packs in a radius, champion or not), C = thin duplicate open-world spawns to TCPP counts (Badlands: Broodling 69 vs 45, Flameblade 32 vs 11, Shadowspeaker 34 vs 15). Superunique melee-during-skill probe still waits for in-game data (`.arpg test events <char>`).
@@ -213,6 +214,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 - Branch tracked: `playerbot` (beta: `playerbot-beta`, cherry-pick only) · Last sync: 2026-11-26 (26 commits, tag `pre-sync-20261126-1516`) · Cadence: every 2–4 weeks, or when a fix we need lands
 
 ## Environment facts (keep current)
+- `arpg\scripts\keep-awake.ps1 [-Until HH:mm]` keeps the PC awake for unattended runs (SetThreadExecutionState; heartbeat `ServerData\pipeline\keep-awake.log`); start it detached.
 | Item | Value |
 | --- | --- |
 | Repo | `D:\WoWMoPProject\LoA-Pandaria-Playerbots` |
@@ -231,6 +233,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-16 quest passes 33-35: strict audit (Pandaria 17 -> 2, Classic 3 -> 1, Cata 7 -> 2); near credit for objects + quest events, Champion kill credit, 6 APPROX quests (Unyielding Fists x3, 30827, 27905, 29272), 25218 balloon.
 - 2026-12-16 00:55 m34-kill-xp: Superunique kill XP x5, Champion x2 (owner: they had 6x/3x health for ~2.3x/1.1x XP). FormulaScript hook, no upstream touch. First run red: `.arpg champion|superunique kill` never cleared the core's player-damage rule, so test kills gave no XP -> fixed (LowerPlayerDamageReq).
 - 2026-12-15 23:58 m20c: Wild Imps' threat goes to the warlock in Dark Apotheosis (redirect per imp hit; a twice-a-second scan was tried and dropped on owner request - cost). Live (restart 23:54), GM 79 green. Bagnon issue after a bag upgrade fixed itself (owner), parked.
 - 2026-12-15 22:42 quest pass 32 live (restart 22:38): 27983 Cranky Little Dwarfs - Steamsmith 20% floor for quest holders, the player's Lunk strikes once, sleep + credit (arpg_quest_weaken); both Lunks passive. GM 84 green.

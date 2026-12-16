@@ -29,7 +29,9 @@ Check them in bulk: `python -I modules/mod_arpg/sql/tools/wowhead_quests.py` (re
 Wowhead giver / hand-in and whether we have them; cached pages; `WH_DELAY=5` if Wowhead answers 403). Already checked 2026-12-09:
 see QUEST-BACKLOG "Not offered but live".
 Regions: no flag = Pandaria, `--classic`, `--outland`, `--northrend`, `--cata`; class + profession categories and every other
-zone (capitals, dungeons, PvP) have their own reports (CLASS-PROF- / OTHER-ZONES-QUEST-AUDIT.md, `--zones` lists in QUEST-FIXES.md).
+zone (capitals, dungeons, PvP) have their own reports (CLASS-PROF- / OTHER-ZONES- / EVENTS-MISC- / HOLIDAY-OTHER-QUEST-AUDIT.md,
+`--zones` lists in `sql/tools/audit_zone_sets.txt`). Strict by default since pass 33 (credit NPCs only an uncast spell would
+summon count as missing); `--loose` gives the old, softer view.
 Wowhead "cut" ids go into `sql/tools/quest_cut_ids.txt` (audit lists them as Cut, not broken). Wowhead blocks (403) after
 ~400 pages in a row: batch them, and leave the rest for another night.
 
