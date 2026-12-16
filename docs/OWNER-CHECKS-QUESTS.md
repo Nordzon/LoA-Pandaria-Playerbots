@@ -8,6 +8,10 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CW. New 2026-12-16 - quest pass 45 (optional)
+
+- [ ] **All Dead, All Dead (32127, Horde, Krasarang) - APPROX:** Captain Mulkey and Captain Brent the Black now stand on the Alliance ship with the Bomb Wagons / Powder Magazines off the southern shore (-2500, 2246). Check they stand on the deck at z 0.2 (the height map cannot see the ship) and not in the water. Retail has Brent on a second ship 120 yd north.
+
 ## CV. New 2026-12-16 - quest pass 44 (optional)
 
 - [ ] **De-Subjugation (32372, Horde, Echo Isles):** after The Horde Is Family, Thrall offers it; kill 10 Kor'kron Overseers, 5 Subjugators and Gul'tar the Subjugator (new spawn at -1319.8, -5604.3, near the Overseers; eyeball his z), hand in to Thrall.
