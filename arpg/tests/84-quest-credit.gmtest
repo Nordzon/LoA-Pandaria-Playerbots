@@ -660,3 +660,23 @@
 ? ok questcredit pass given=2 status=1
 > .arpg test questcredit Arpgtest 29894 drop
 ? ok questcredit drop quest=29894 status=0
+
+# quest pass 47/48: Another One Bites the Dust (32128, APPROX): on the ship deck, a Powder Magazine (133552) gives The Defiant
+# (spell credit) and Valor's Edge (near credit: a magazine within 10 yd).
+> .arpg test setup Arpgtest 90 krasarang-magazine
+? ok .*\(online\)
+~ 2000
+> .arpg test questcredit Arpgtest 32128 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 32128 133552
+? ok questcredit spell=133552 credit=67566 cast=0 near=1 bound=1 status=1
+> .arpg test questcredit Arpgtest 32128 drop
+? ok questcredit drop quest=32128 status=0
+
+# quest pass 48: The Darnassus Mission (32327): entering the Cenarion Enclave gives its step (Divine Bell step still open).
+> .arpg test questcredit Arpgtest 32327 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 32327 area1658
+? ok questcredit area=1658 given=1 status=3
+> .arpg test questcredit Arpgtest 32327 drop
+? ok questcredit drop quest=32327 status=0

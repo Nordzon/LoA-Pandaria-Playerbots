@@ -8,6 +8,14 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## CZ. New 2026-12-16 - quest pass 48 (optional)
+
+- [ ] **The Darnassus Mission (32327, Alliance, Fanlyr Silverthorn):** walking into the Cenarion Enclave in Darnassus completes "Find the Cenarion Enclave".
+
+## CY. New 2026-12-16 - quest pass 47 (optional)
+
+- [ ] **Another One Bites the Dust (32128, Horde, Krasarang) - APPROX:** on the ship with the Bomb Wagons (-2505, 2240; same deck as pass 45's captains) click a Powder Magazine: both ammunition steps (Valor's Edge, The Defiant) complete. Retail has one magazine set per ship.
+
 ## CX. New 2026-12-16 - quest pass 46 (optional)
 
 - [ ] **Ruins of Ogudei dailies (Krasarang, south of Hilda Hornswaggle / Kaelis Sunsoar) - APPROX:** new camps at the only Wowhead pins: Reliquary (Blood Knights, Mages, Commander, Scout) at -692, -933; Spiritbound Brutalizers at -692, -990; Spiritbound Arcanists at -610, -1008; Troubled Slave Spirits on the ledge at -635, -961 (z 68-75). Check nobody floats / sits in a wall. Eviction Notice (any 10 Reliquary), Oi Ain't Afraid o' No Ghosts! (12 Spiritbound), Shackles of the Past / We're Not Monsters! (14 spirits). Retail frees the spirits with an interaction; here you kill them.

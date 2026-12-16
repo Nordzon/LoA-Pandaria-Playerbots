@@ -135,6 +135,7 @@ def main():
         ints("SELECT RewardSpell FROM quest_template") | ints("SELECT RewardDisplaySpell FROM quest_template")
     spell_src |= ints("SELECT spell FROM spell_area")   # pass 33: area auras (quest followers: Thousand Needles)
     spell_src |= {r[5] for r in read('ResearchProject.dbc')}   # archaeology: solving a project casts its spell (31291)
+    spell_src |= ints("SELECT cast_spell FROM arpg_quest_spell_credit WHERE cast_spell > 0")   # pass 47: our credit rows cast it
     # pass 33: spell_scripts "cast spell" steps (command 15) chain too (Drakuru's bunny 50439 -> 50440 -> summon Drakuru)
     for r in q("SELECT id, datalong FROM spell_scripts WHERE command = 15"):
         triggers.setdefault(int(r[1]), set()).add(int(r[0]))
