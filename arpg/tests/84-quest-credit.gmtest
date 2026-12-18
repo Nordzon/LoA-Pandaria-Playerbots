@@ -603,8 +603,8 @@
 ? ok questcredit drop quest=11537 status=0
 
 # quest pass 38: Bug Off! (32236): the Bug Off Sprayer (135224) next to an Agitated Shale Spider = sprayed; APPROX a spider kill = 3 Shale Shards.
-# The spiders are in the Landfall phase 4 (spell_area 59074 once Domination Point / Lion's Landing is done): the test character
-# gets that aura for the spray. Quest first (the kill line adds it): a quest status change re-checks spell_area and drops the aura.
+# Upstream 2026_11_29_01 (sync 2026-12-17) moved the spiders to phase 1, so no Landfall phase aura is needed any more.
+# Quest first (the kill line adds it).
 > .arpg test setup Arpgtest 90 bugoff-spider
 ? ok .*\(online\)
 ~ 5000
@@ -612,13 +612,8 @@
 ? ok questcredit drop
 > .arpg test questcredit Arpgtest 32236 kill67759
 ? ok questcredit kill=67759 given=3 status=3
-> .arpg test aura Arpgtest 59074
-? ok aura spell=59074
-~ 3000
 > .arpg test questcredit Arpgtest 32236 135224
 ? ok questcredit spell=135224 credit=0 cast=0 near=1 bound=1 status=3
-> .arpg test aura Arpgtest 59074 remove
-? ok aura removed spell=59074
 > .arpg test questcredit Arpgtest 32236 drop
 ? ok questcredit drop quest=32236 status=0
 

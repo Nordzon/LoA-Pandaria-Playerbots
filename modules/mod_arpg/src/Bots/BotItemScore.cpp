@@ -93,7 +93,7 @@ namespace
         {
             if (i == MAX_ITEM_PROTO_STATS)
             {
-                collector.CollectItemStats(&tmp);
+                collector.CollectItemStats(&tmp, bot->GetLevel());
                 tmp = ItemTemplate{};
                 tmp.Class = ITEM_CLASS_ARMOR;
                 i = 0;
@@ -103,7 +103,7 @@ namespace
             ++i;
         }
         if (i)
-            collector.CollectItemStats(&tmp);
+            collector.CollectItemStats(&tmp, bot->GetLevel());
     }
 }
 
