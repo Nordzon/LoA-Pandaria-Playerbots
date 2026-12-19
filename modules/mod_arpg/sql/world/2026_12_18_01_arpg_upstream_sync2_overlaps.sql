@@ -18,7 +18,7 @@ VALUES (44057, 0, 0, 0, 73, 0, 100, 0, 0, 0, 0, 0, 0, 33, 44054, 0, 0, 0, 0, 0, 
 
 -- Kept as both sides have them (no change needed, listed so the next sync knows):
 --   28598 Aiming High: upstream's npc_fargo_flintlocke only applies when Fargo 49020 has no AI; ours (pass 11 APPROX,
---     hello credit) sets SmartAI, so ours stays. To switch to upstream's cannon scene: AIName='' + ScriptName, drop our rows.
+--     hello credit) sets SmartAI. Owner chose upstream's cannon scene: switched in 2026_12_18_02_arpg_aiming_high_upstream.sql.
 --   13892 Leave No Tracks: upstream's Foreman Balsoth credit (panther form) and our area credit both give the credit.
 --   28852 Soften them Up: upstream's drake bombing run and our kill credit (pass 26) both count.
 --   31490 / 31495 Rank and File: upstream adds Scarlet Guardian 59299 + Sergeant Verdone 59302 to our pass 18 list.
