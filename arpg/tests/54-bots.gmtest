@@ -19,6 +19,8 @@
 > .arpg test setup Arpgtest 30 elwynn-northshire
 ? ok .*\(online\)
 ~ 6000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
 * scaled=30\b
 
@@ -34,6 +36,8 @@
 
 # 2.1 (m1 "Bots are not disturbed"): the bot fights the mob (level 30); Arpgtest comes back at 60; the mob keeps level 30
 # while the fight lasts and scales once it ends (10-world-scaling covers the same rule with a stand-in).
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale combat Arpgtest 178359 bot
 ? ok combat bot spawn=178359 bot=\S+ incombat=1
 > .arpg test setup Arpgtest 60 elwynn-northshire

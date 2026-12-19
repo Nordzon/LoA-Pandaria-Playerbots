@@ -81,7 +81,7 @@
 > .arpg warlock soulfire Arpgtest
 ? ok soulfire target=46647
 > .arpg test events Arpgtest
-*5 warlock tank soulfire instant crit_chance=\d+\.\d crit=[01]
+*10 warlock tank soulfire instant crit_chance=\d+\.\d crit=[01]
 ! crit_chance=100\.0
 # Wild Imps in Dark Apotheosis (owner 2026-12-15): their threat goes to the warlock (checked per imp hit). The dummy's own
 # script adds the first hit's threat before that check, so the imp may keep a little: the warlock stays far ahead.

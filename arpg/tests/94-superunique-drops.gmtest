@@ -29,6 +29,9 @@
 ? ok
 > .arpg superunique kill Arpgtest
 ? ok Arpgtest killed superunique entry=2744 .* loot_items=([5-9]|\d\d)
+# Loot at once (2026-12-18: in full runs the corpse was sometimes empty a few commands later).
+> .arpg superunique loot Arpgtest
+? ok Arpgtest looted=([5-9]|\d\d)
 > .arpg test events Arpgtest
 # 3 items, each green / blue / purple, the Unique on top, essences at 45: 1 + 2 x 44/89 = 2, one catalyst (Lesser /
 # Greater / Grand 40 / 45 / 15 % at 45).
@@ -38,8 +41,6 @@
 ? kill_xp kind=superunique mult=5\.00 base=[1-9]\d* xp=[1-9]\d*
 # The Unique is decided at the kill: its base shows "<base> - <Unique name>" in the loot window.
 ? loot plan item=\d+ rp=-31\d+ n=[1-5] unique=\d+
-> .arpg superunique loot Arpgtest
-? ok Arpgtest looted=([5-9]|\d\d)
 > .arpg test events Arpgtest
 ? affix item=\d+ .*unique=\d+ "
 > .arpg test count Arpgtest 700010

@@ -31,6 +31,8 @@
 ? ok
 > .arpg test effect Arpgtest heal_nova_frost 1000
 ? ok
+> .arpg test pack Arpgtest clear
+? ok pack clear
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
 > .arpg test strike Arpgtest 1

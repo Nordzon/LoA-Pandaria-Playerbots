@@ -32,6 +32,8 @@
 ? ok
 > .arpg test effect Arpgtest proc_chain_light 5000
 ? ok
+> .arpg test pack Arpgtest clear
+? ok pack clear
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
 > .arpg test strike Arpgtest 8
@@ -61,6 +63,8 @@
 > .arpg superunique kill Arpgtest
 ? (ok .*killed superunique|no live superunique)
 ~ 3000
+> .arpg test pack Arpgtest clear
+? ok pack clear
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
 ~ 2000
@@ -84,6 +88,8 @@
 > .arpg superunique kill Arpgtest
 ? (ok .*killed superunique|no live superunique)
 ~ 3000
+> .arpg test pack Arpgtest clear
+? ok pack clear
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
 ~ 2000

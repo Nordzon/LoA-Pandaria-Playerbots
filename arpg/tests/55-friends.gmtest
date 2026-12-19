@@ -22,11 +22,15 @@
 
 # 4.1 World scaling: a monster near both follows their AVERAGE level (m35, owner 2026-12-16; was the highest): 30 and 60
 # -> 45; with the mate gone it follows Arpgtest (30).
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
 * scaled=45\b
 > .arpg test setup Arpgtesttwo 60 westfall-sentinelhill
 ? ok .*\(online\)
 ~ 6000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
 * scaled=30\b
 

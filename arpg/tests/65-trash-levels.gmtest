@@ -11,11 +11,15 @@
 > .arpg test setup Arpgtest 60 elwynn-northshire
 ? ok .*\(online\)
 ~ 6000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg champion clear Arpgtest 178359
 ? ok
 ~ 3000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
-? scaled=57\b
+* scaled=57\b
 
 # A range: 56-58 for a level 60 player.
 > .arpg config set Arpg.Scale.LevelBelowMax 4
@@ -23,8 +27,10 @@
 > .arpg config set Arpg.Scale.LevelBelowMin 2
 ? ok
 ~ 4000
+> .arpg test respawn Arpgtest 178359
+? ok respawn spawn=178359
 > .arpg scale probe Arpgtest 178359
-? scaled=5[678]\b
+* scaled=5[678]\b
 
 # Back to the run's values (00-smoke: exact player level).
 > .arpg config set Arpg.Scale.LevelBelowMin 0

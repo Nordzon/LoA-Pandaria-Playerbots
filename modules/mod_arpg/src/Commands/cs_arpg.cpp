@@ -95,6 +95,7 @@
 #include "GridNotifiersImpl.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "GossipDef.h"
 #include "ScriptMgr.h"
 #include "Log.h"
 #include "World.h"
@@ -260,6 +261,8 @@ public:
             { "abandon", &HandleTestAbandon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "gonear",  &HandleTestGoNear,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "npcnear", &HandleTestNpcNear, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "click",   &HandleTestClick,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "gossip",  &HandleTestGossip,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "taxi",    &HandleTestTaxi,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "sheet",   &HandleTestSheet,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "turnin",  &HandleTestTurnIn,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -2959,6 +2962,69 @@ public:
     // the character first damages the nearest living, attackable one above pct % down to pct % (a real hit: health events of its SmartAI
     // run). "killall": the character hits every living one in range for its full health (death events run, e.g. kill credit;
     // a SmartAI health floor still holds). "evade": every living one in combat or hurt drops the fight (EnterEvadeMode, as a leash).
+    // .arpg test click <char> <entry>   the character spell-clicks the nearest living creature of that entry within 10 yd, as the
+    // client does (2026-12-18, owner: Rockpool crates did nothing on click). seen = the click is offered to him (conditions).
+    static bool HandleTestClick(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test click <char> <entry>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        uint32 const entry = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
+        Creature* c = p->FindNearestCreature(entry, 10.0f, true);
+        if (!c)
+            return Fail(handler, "no living " + t[1] + " within 10 yd");
+        bool const flag = c->HasFlag(UNIT_FIELD_NPC_FLAGS, UNIT_NPC_FLAG_SPELLCLICK);
+        bool const seen = p->CanSeeSpellClickOn(c);
+        bool const handled = seen && c->HandleSpellClick(p);
+        handler->PSendSysMessage("ok click entry=%u flag=%d seen=%d handled=%d", entry, flag ? 1 : 0, seen ? 1 : 0, handled ? 1 : 0);
+        return true;
+    }
+
+    // .arpg test gossip <char> <entry> [option]   opens the nearest living creature of that entry within 10 yd as the
+    // client's click does (hello scripts, then the menu with its conditions) and lists what he would see; with an option id
+    // it then picks it (gossip select scripts, SmartAI event 62).
+    static bool HandleTestGossip(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() < 2 || t.size() > 3 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test gossip <char> <entry> [option]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        uint32 const entry = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
+        Creature* c = p->FindNearestCreature(entry, 10.0f, true);
+        if (!c)
+            return Fail(handler, "no living " + t[1] + " within 10 yd");
+        bool const interact = p->GetNPCIfCanInteractWith(c->GetGUID(), UNIT_NPC_FLAG_GOSSIP) != nullptr;
+        p->PlayerTalkClass->ClearMenus();
+        bool const scripted = sScriptMgr->OnGossipHello(p, c) || c->AI()->OnGossipHello(p);
+        if (!scripted)
+            p->PrepareGossipMenu(c, c->GetGossipMenuId(), true);
+        GossipMenu& menu = p->PlayerTalkClass->GetGossipMenu();
+        std::string options;
+        for (auto const& [id, item] : menu.GetMenuItems())
+            options += (options.empty() ? "" : ",") + std::to_string(id);
+        handler->PSendSysMessage("ok gossip entry=%u interact=%d scripted=%d menu=%u options=%s quests=%u", entry, interact ? 1 : 0,
+            scripted ? 1 : 0, menu.GetMenuId(), options.empty() ? "-" : options.c_str(),
+            uint32(p->PlayerTalkClass->GetQuestMenu().GetMenuItemCount()));
+        if (t.size() == 3)
+        {
+            uint32 const opt = uint32(std::strtoul(t[2].c_str(), nullptr, 10));
+            if (!menu.GetItem(opt))
+                return Fail(handler, "option " + t[2] + " not shown");
+            uint32 const menuId = menu.GetMenuId();
+            if (!sScriptMgr->OnGossipSelect(p, c, menu.GetMenuItemSender(opt), menu.GetMenuItemAction(opt)) &&
+                !c->AI()->OnGossipSelect(p, menuId, opt))
+                p->OnGossipSelect(c, opt, menuId);
+            handler->PSendSysMessage("ok gossip selected option=%u menu=%u", opt, menuId);
+        }
+        p->PlayerTalkClass->SendCloseGossip();
+        return true;
+    }
+
     static bool HandleTestNpcNear(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
@@ -4183,15 +4249,20 @@ public:
         if (!c || c->IsAlive())
             return Fail(handler, "no dead superunique");
         p->SetLootGUID(c->GetGUID());
-        uint32 n = 0;
+        uint32 n = 0, already = 0;
         for (uint8 i = 0; i < uint8(c->loot.items.size()); ++i)
-            if (!c->loot.items[i].is_looted && !c->loot.items[i].currency)
+            if (c->loot.items[i].is_looted)
+                ++already;
+            else if (!c->loot.items[i].currency)
             {
                 p->StoreLootItem(i, &c->loot, c);
                 ++n;
             }
         p->SetLootGUID(ObjectGuid::Empty);
-        handler->PSendSysMessage("ok %s looted=%u", p->GetName().c_str(), n);
+        // items / already_looted / recipient: 94 saw looted=0 in full runs only (2026-12-18); this tells what emptied it.
+        Player* recipient = c->GetLootRecipient();
+        handler->PSendSysMessage("ok %s looted=%u items=%u already_looted=%u recipient=%s", p->GetName().c_str(), n,
+            uint32(c->loot.items.size()), already, recipient ? recipient->GetName().c_str() : "-");
         return true;
     }
 
@@ -5148,6 +5219,30 @@ public:
     static bool HandleTestPack(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
+        // .arpg test pack <char> clear   despawns the plain creatures this character summoned within 100 yd (earlier packs;
+        // 2026-12-18: 87's strike took a poisoned 42 hp leftover of an earlier pack as "the nearest hostile" and killed it).
+        // Only ones the character can attack (what strike / nearest-hostile tools pick): the Bodyguard / Mender, the loot
+        // companion and farm summons are plain summons too, and stay.
+        if (t.size() == 2 && t[1] == "clear" && IsNameLike(t[0]))
+        {
+            Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+            if (!p || !p->IsInWorld())
+                return Fail(handler, "character not online");
+            std::list<Creature*> found;
+            Trinity::AllWorldObjectsInRange check(p, 100.0f);
+            Trinity::CreatureListSearcher<Trinity::AllWorldObjectsInRange> searcher(p, found, check);
+            Cell::VisitAllObjects(p, searcher, 100.0f);
+            int removed = 0;
+            for (Creature* c : found)
+                if (c->IsSummon() && !c->IsPet() && !c->IsGuardian() && !c->IsVehicle() && !c->HasUnitTypeMask(UNIT_MASK_MINION) &&
+                    c->ToTempSummon()->GetSummonerGUID() == p->GetGUID() && c->IsAlive() && p->IsValidAttackTarget(c))
+                {
+                    c->DespawnOrUnsummon();
+                    ++removed;
+                }
+            handler->PSendSysMessage("ok pack clear removed=%d", removed);
+            return true;
+        }
         bool const withLoot = t.size() >= 5 && t[3] == "kill" && t[4] == "loot";
         bool const otherKiller = t.size() == 6 && withLoot && t[5] == "other";
         if (t.size() < 3 || t.size() > 6 || !IsNameLike(t[0]) || (t.size() == 4 && t[3] != "kill" && t[3] != "aggro") ||

@@ -98,6 +98,8 @@
 ? ok healed=70\b
 > .arpg test events Arpgtest clear
 ? ok
+> .arpg test pack Arpgtest clear
+? ok pack clear
 > .arpg test pack Arpgtest 49871 2 aggro
 ? spawned=2
 > .arpg test strike Arpgtest 4
@@ -170,6 +172,8 @@
 ? auras=910104:0 \| ext_heal=0 \| battle_caster=0 \| mech=reaver
 > .arpg test events Arpgtest clear
 ? ok
+> .arpg test pack Arpgtest clear
+? ok pack clear
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
 > .arpg test strike Arpgtest 4
@@ -209,6 +213,8 @@
 ? auras=910112:-15 \| ext_heal=0 \| battle_caster=0 \| mech=pyre
 > .arpg test events Arpgtest clear
 ? ok
+> .arpg test pack Arpgtest clear
+? ok pack clear
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
 > .arpg test strike Arpgtest 2
@@ -331,6 +337,8 @@
 ? ok Arpgtest slot=1 vow=28 name=Plaguebearer
 > .arpg test events Arpgtest clear
 ? ok
+> .arpg test pack Arpgtest clear
+? ok pack clear
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
 > .arpg vow cast Arpgtest 589 nearest 49871
@@ -433,6 +441,8 @@
 ? ok Arpgtest slot=1 vow=36 name=Ravenous
 > .arpg test events Arpgtest clear
 ? ok
+> .arpg test pack Arpgtest clear
+? ok pack clear
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
 > .arpg test strike Arpgtest 12
@@ -443,6 +453,8 @@
 ? ok Arpgtest slot=1 vow=38 name=Restless
 > .arpg test events Arpgtest clear
 ? ok
+> .arpg test pack Arpgtest clear
+? ok pack clear
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
 > .arpg test strike Arpgtest 12
@@ -453,6 +465,8 @@
 ? ok Arpgtest slot=1 vow=39 name=Chain Reaction
 > .arpg test events Arpgtest clear
 ? ok
+> .arpg test pack Arpgtest clear
+? ok pack clear
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
 > .arpg test strike Arpgtest 12

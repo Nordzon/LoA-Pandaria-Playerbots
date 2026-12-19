@@ -36,6 +36,8 @@
 ? ok
 # "aggro": the pack fights the character. Blackrock Battle Worgs are neutral (faction 7); splash procs only hit hostile or
 # fighting monsters (owner 2026-11-22: no neutral bystanders), so idle ones would rightly be skipped.
+> .arpg test pack Arpgtest clear
+? ok pack clear
 > .arpg test pack Arpgtest 49871 3 aggro
 ? spawned=3
 > .arpg test strike Arpgtest 8

@@ -623,15 +623,22 @@ namespace Arpg::Character
     {
         std::list<Unit*> units;
         p->GetAttackableUnitListInRange(units, 30.0f);
+        // The nearest one that can be hit (2026-12-18: the first of an unordered list could be out of sight or evading, so
+        // the spell never rolled a crit and 79 found no "soulfire instant" event in full runs).
+        Unit* best = nullptr;
         for (Unit* u : units)
-            if (u->IsAlive() && u != p && p->IsValidAttackTarget(u) && !u->IsCharmedOwnedByPlayerOrPlayer())
-            {
-                p->CastSpell(u, SoulFire, TRIGGERED_FULL_MASK);   // triggered = no cast time, like a Molten Core one
-                out = "target=" + std::to_string(u->GetEntry());
-                return true;
-            }
-        out = "no enemy within 30 yd";
-        return false;
+            if (u->IsAlive() && u != p && p->IsValidAttackTarget(u) && !u->IsCharmedOwnedByPlayerOrPlayer() &&
+                !(u->ToCreature() && u->ToCreature()->IsInEvadeMode()) && p->IsWithinLOSInMap(u) &&
+                (!best || p->GetExactDist(u) < p->GetExactDist(best)))
+                best = u;
+        if (!best)
+        {
+            out = "no enemy within 30 yd";
+            return false;
+        }
+        p->CastSpell(best, SoulFire, TRIGGERED_FULL_MASK);   // triggered = no cast time, like a Molten Core one
+        out = "target=" + std::to_string(best->GetEntry());
+        return true;
     }
 
     void InstallWarlockTank()

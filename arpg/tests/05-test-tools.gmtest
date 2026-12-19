@@ -30,6 +30,9 @@
 ? error: unknown creature entry
 > .arpg test pack Arpgtest 49871 0
 ? error: n must be 1-40
+# clear removes the character's attackable leftover test summons (2026-12-18).
+> .arpg test pack Arpgtest clear
+? ok pack clear removed=\d+
 
 > .arpg config set Arpg.Test.RecordEvents 0
 ? ok

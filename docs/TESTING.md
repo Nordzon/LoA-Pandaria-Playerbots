@@ -27,6 +27,19 @@ SOAP lets scripts send GM commands to the running worldserver. Enable it in `wor
 `!` = must not match, `~ 500` = wait 500 ms, `*` = like `?` but re-sends the last command every 2 s until it matches (20 s max;
 for things that happen on a timer, such as the scaling tick).
 
+**No fake failures (2026-12-18): the full run has 300 bots and earlier tests in the same spots.** A test must not depend on
+world state another actor can change:
+- A fixed spawn (e.g. Blackrock Spy 178359) can be dead: `.arpg test respawn <char> <spawn>` before every `scale probe` /
+  `champion clear` of it (both only see living creatures).
+- Before `test pack` + `test strike`: `.arpg test pack <char> clear`, or the strike may hit an earlier pack's leftover.
+- Right after a teleport the area may still be loading: use `*` (retry), not `?`, for the first check that needs a nearby
+  creature or object.
+- Loot a corpse right after the kill (bots nearby).
+- NPC clicks without a client: `.arpg test click <char> <entry>` (spell click, `seen=` = offered to him) and
+  `.arpg test gossip <char> <entry> [option]` (menu options he would see, then picks one).
+- When a test fails only in the full run, rerun it alone; if it passes, find the shared state and fix the test, don't just
+  call it a flake.
+
 SOAP has no selected target, so our debug commands always take a player name or GUID. The test
 character `Arpgtest` is created and moved by `.arpg test setup`, so tests don't depend on where you logged off. A second real test character, `Arpgtesttwo` (account ARPGTEST2, password in `headless.local.json` account2/password2), is held online too for the multiplayer tests (55-friends, m8).
 
