@@ -481,12 +481,12 @@
 > .arpg test questcredit Arpgtest 8149 24194
 ? ok questcredit spell=24194 credit=0 cast=0 near=0 bound=1 status=3
 > .arpg test questcredit Arpgtest 29377 96022
-? ok questcredit spell=96022 credit=0 cast=0 near=1 bound=1 status=1
+* ok questcredit spell=96022 credit=0 cast=0 near=1 bound=1 status=1
 > .arpg test setup Arpgtest 48 uther-tomb
 ? ok .*\(online\)
 ~ 2000
 > .arpg test questcredit Arpgtest 8149 24194
-? ok questcredit spell=24194 credit=0 cast=0 near=1 bound=1 status=1
+* ok questcredit spell=24194 credit=0 cast=0 near=1 bound=1 status=1
 > .arpg test questcredit Arpgtest 8149 drop
 ? ok questcredit drop quest=8149 status=0
 > .arpg test questcredit Arpgtest 29377 drop
@@ -675,3 +675,34 @@
 ? ok questcredit area=1658 given=1 status=3
 > .arpg test questcredit Arpgtest 32327 drop
 ? ok questcredit drop quest=32327 status=0
+
+# quest pass 52: The Future of the Rockpool (25707). With the quest, the crate offers the click (and menu option 2); the click
+# summons the dragged crate (41454); with one near, neither the click nor the option is offered again. Kill the dragged crate
+# at the end (a living one would block the next run for 10 min).
+> .arpg test setup Arpgtest 57 rockpool-crate
+? ok .*\(online\)
+~ 3000
+> .arpg test npcnear Arpgtest 41454 60 killall
+? killed \d+
+> .arpg test questcredit Arpgtest 25707 drop
+? ok questcredit drop
+> .arpg test click Arpgtest 41402
+? ok click entry=41402 flag=1 seen=0 handled=0
+> .arpg test questcredit Arpgtest 25707 77523
+# (77523 has no credit row: the tool says so, but has taken the quest)
+? questcredit .*status=3
+> .arpg test gossip Arpgtest 41402
+? ok gossip entry=41402 interact=1 scripted=0 menu=11507 options=2 quests=\d+
+> .arpg test click Arpgtest 41402
+? ok click entry=41402 flag=1 seen=1 handled=1
+~ 1500
+> .arpg test npcnear Arpgtest 41454 20
+? ok npcnear entry=41454 found=1 alive=1
+> .arpg test click Arpgtest 41402
+? ok click entry=41402 flag=1 seen=0 handled=0
+> .arpg test gossip Arpgtest 41402
+? ok gossip entry=41402 .*options=- quests=\d+
+> .arpg test npcnear Arpgtest 41454 60 killall
+? killed \d+
+> .arpg test questcredit Arpgtest 25707 drop
+? ok questcredit drop quest=25707 status=0

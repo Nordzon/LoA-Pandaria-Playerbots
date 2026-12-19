@@ -8,13 +8,18 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
-## DC. New 2026-12-17 - quest pass 51 (after the next restart)
-1. **The Future of the Rockpool** (Blasted Lands, Bloodwash Cavern, APPROX): with the quest, talk to an Abandoned Bloodwash
-   Crate -> "<Continue helping the Rockpool tadpoles.>": a crate follows 2 yd behind you. Walk / swim into The Forbidding
-   Sea (the water west of the Red Reaches) -> tadpoles returned, the crate sinks. Without the quest (or after) the crate
-   offers nothing. Look: does the crate keep up and follow into the water?
+## DD. New 2026-12-20 - quest pass 52 (live after the 01:11 restart)
+1. **The Future of the Rockpool** (Blasted Lands, Bloodwash Cavern, APPROX), replaces DC (owner 2026-12-20: "clicking the
+   chests does nothing, they don't follow me, there's no dialogue"). With the quest, **click** an Abandoned Bloodwash Crate:
+   a crate appears and follows 2 yd behind you (the menu option "<Continue helping the Rockpool tadpoles.>" does the same).
+   Walk / swim into The Forbidding Sea (the water west of the Red Reaches) -> tadpoles returned, the crate sinks. While one
+   follows you, the crates offer no second one. Without the quest, or once it is complete, clicking opens the normal quest
+   window (hand-in). Look: does the crate keep up, and follow into the water?
    > Result:
-
+2. **Menus that never showed an option** (same cause as the crate: a data flag hid them), now visible: Slacking Laborer
+   "Enough slacking!..." (27969 Make Yourself Useful, Hyjal / Twilight Highlands), Thordun Hammerblow "I'm ready. Let's go!"
+   (27516), Siege Tank Commander "Here are some spare parts...".
+   > Result:
 ## DB. New 2026-12-16 late - quest pass 50 (after the next restart)
 1. **You Are Rakh'likh, Demon** (Blasted Lands): the Deathly Usher (north foot of the Rise of the Defiler) offers "I wish to face
    the Defiler." and teleports you to the top. Kill Razelikh = body destroyed. Then target **Loramus the Defiled** (next to

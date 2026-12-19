@@ -127,7 +127,9 @@ one, its backlog row says why.
 ## 4. Test
 - Add 1-3 lines per new credit kind to `arpg/tests/84-quest-credit.gmtest`
   (`.arpg test questcredit <char> <quest> <spell>` -> `ok questcredit ... status=N`; `... drop`). Spawns/links have no
-  gmtest - the re-audit is their check, plus an OWNER-CHECKS-QUESTS line to look at them in game.
+  gmtest - the re-audit is their check, plus an OWNER-CHECKS-QUESTS line to look at them in game. A fix that relies on
+  clicking or talking to an NPC gets `.arpg test click <char> <entry>` / `.arpg test gossip <char> <entry> [option]` lines
+  (pass 52: a menu-only fix never worked in game because the NPC was a vehicle; test the click the player makes).
 - Kill tail.exe, back up the owner account (memory: owner-account-backup), then the full run, detached:
   `powershell.exe -NoProfile -Command "Start-Process pwsh -ArgumentList '-NoProfile','-File','D:\WoWMoPProject\LoA-Pandaria-Playerbots\arpg\scripts\rebuild-and-test.ps1','-Force' -WindowStyle Minimized"`
   (it applies module SQL via `apply-sql.ps1`; SQL-only change still needs the restart). Watchers per memory watch-servers-up.
