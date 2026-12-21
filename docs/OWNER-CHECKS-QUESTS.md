@@ -8,6 +8,11 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## DE. New 2026-12-21 - quest pass 53 (live after the 00:41 restart)
+1. **The Future of the Rockpool** hand-in: once the tadpoles are in the sea, hand the quest in at **Neptool** (Bloodwash
+   Cavern), like the rest of the chain. Retail has no hand-in NPC (quest log only), so this is our choice.
+   > Result:
+
 ## DD. New 2026-12-20 - quest pass 52 (live after the 01:11 restart)
 1. **The Future of the Rockpool** (Blasted Lands, Bloodwash Cavern, APPROX), replaces DC (owner 2026-12-20: "clicking the
    chests does nothing, they don't follow me, there's no dialogue"). With the quest, **click** an Abandoned Bloodwash Crate:
