@@ -478,7 +478,8 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 - **Sign-up page** (`arpg/signup/signup.py`, port 8090): name + password twice -> a normal player account (never GM, never over
   an existing account); invite code, account cap, rate limit; settings in `signup.local.json`. Test: `test-signup.ps1`.
 - **Client kit + updater** (owner 2026-12-22): the kit (`make-client-kit.ps1`, on the sign-up page) installs a small updater; it fetches
-  the patch, all Arpg* addons and the exe from the sign-up web server and starts the game. The owner publishes by hand
+  the patch, all Arpg* addons and the exe from the sign-up web server and starts the game. The owner's other addons are optional
+  packs a mate ticks in a checklist (`addon-packs.json`). The owner publishes by hand
   (`publish-client.ps1`). Mates bring their own 5.4.8 client. Test: `test-client-updater.ps1`.
 - **Backups:** auth + characters before every rebuild (`backup-db.ps1`, last 30); rebuild-and-test won't restart while a real
   player is online. Guide: `docs/FRIENDS.md`.

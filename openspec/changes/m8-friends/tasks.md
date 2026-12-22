@@ -30,6 +30,7 @@
 - [x] 4b.1 `publish-client.ps1` (manifest + files by checksum) and `/client/...` routes in signup.py
 - [x] 4b.2 `arpg/client-updater/play.ps1` (check, download, verify, install, start) + installer; kit rebuilt from them (all 3 addons)
 - [x] 4b.3 `test-client-updater.ps1`: every scenario of "Client updates for friends"
+- [x] 4b.5 Optional addon packs: `addon-packs.json`, checklist, second shortcut; tests in `test-client-updater.ps1`
 - [ ] 4b.4 Owner: a mate installs from the page and gets an update
 
 ## 5. Docs

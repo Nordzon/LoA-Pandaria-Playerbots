@@ -36,6 +36,7 @@ Send each mate: the Tailscale share link, the sign-up address `http://<your 100.
 1. Install Tailscale, open your share link, sign in.
 2. Open the sign-up page, make an account, download the client kit and unzip it.
 3. Double-click `Install.cmd` and give it their MoP 5.4.8 (18414) enUS client folder (not inside Program Files).
+   It then shows a checklist of optional addons (Bagnon, DBM, WeakAuras, ...); **Pandaria ARPG Addons** on the desktop opens it again.
 4. From then on start the game with **Play Pandaria ARPG** on the desktop: it updates first, then starts WoW.
 
 ## Sending out a client change
@@ -43,8 +44,12 @@ Send each mate: the Tailscale share link, the sign-up address `http://<your 100.
 2. `pwsh -File arpg\scripts\publish-client.ps1` (`-DryRun` first shows what would change for mates). No server restart.
 3. Tell mates to restart the game with the shortcut. Nothing reaches them until you publish.
 
-The updater can only touch the patch, `Wow-64-all.exe`, itself and `Interface\AddOns\Arpg*`. The third-party addons you use (GatherMate2,
-Bagnon, ...) are not sent; `ArpgGatherData` stays off until a mate installs GatherMate2. Test: `test-client-updater.ps1`.
+**Your other addons** are offered as optional packs, listed in `arpg\client-updater\addon-packs.json` and taken from your own client when
+you publish: update one in your client, publish, and mates who ticked it get it too. For a new addon add a line there (publishing
+names installed addons that are in no pack). Your addon settings are not sent. `ArpgGatherData` needs the GatherMate2 pack.
+
+The updater can only touch the patch, `Wow-64-all.exe`, its own folder, `Interface\AddOns\Arpg*` and packs a mate ticked. If a mate already
+had such an addon, their copy moves to `ArpgUpdater\your-old-addons`. Test: `test-client-updater.ps1`.
 
 ## Good to know
 - Your own client keeps connecting to 127.0.0.1; nothing changes for you.

@@ -2,7 +2,7 @@
   Installs the Pandaria ARPG updater into a MoP 5.4.8 client, sets the realm, makes a desktop shortcut and fetches the files.
   Started by Install.cmd. Windows PowerShell 5.1. Safe to run again.
 #>
-param([string]$Client = '', [switch]$NoShortcut, [switch]$Unattended)
+param([string]$Client = '', [string]$Pick = '', [switch]$NoShortcut, [switch]$Unattended)
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 try {
@@ -28,14 +28,16 @@ try {
   [IO.File]::WriteAllLines($wtf, [string[]](@("SET realmlist `"$realm`"") + $rest), (New-Object Text.UTF8Encoding($false)))
 
   if (-not $NoShortcut) {
-    $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Play Pandaria ARPG.lnk'))
-    $lnk.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    $lnk.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$dir\play.ps1`""
-    $lnk.WorkingDirectory = $Client
-    $lnk.IconLocation = "$Client\Wow-64-all.exe,0"
-    $lnk.Save()
+    foreach ($s in @('Play Pandaria ARPG', ''), @('Pandaria ARPG Addons', ' -PickAddons -NoStart')) {
+      $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) "$($s[0]).lnk"))
+      $lnk.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+      $lnk.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$dir\play.ps1`"$($s[1])"
+      $lnk.WorkingDirectory = $Client
+      $lnk.IconLocation = "$Client\Wow-64-all.exe,0"
+      $lnk.Save()
+    }
   }
-  $argv = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$dir\play.ps1", '-NoStart'); if ($Unattended) { $argv += '-Unattended' }
+  $argv = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$dir\play.ps1", '-NoStart', '-PickAddons'); if ($Pick) { $argv += '-Pick', $Pick }; if ($Unattended) { $argv += '-Unattended' }
   & (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') @argv
   if ($LASTEXITCODE -ne 0) { throw "The files could not be fetched yet (code $LASTEXITCODE). Fix the problem above, then run Install.cmd again." }
   Write-Host 'Installed. Start the game with "Play Pandaria ARPG" on your desktop.' -ForegroundColor Green

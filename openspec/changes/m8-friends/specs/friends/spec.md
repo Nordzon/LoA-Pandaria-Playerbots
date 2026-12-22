@@ -25,7 +25,7 @@ to stop them while a real player is online unless forced.
 The sign-up web server SHALL offer the client files the owner last published (client patch, Arpg* addons, unlocked exe, the
 updater itself) and the small client kit. The updater SHALL download only files that differ, SHALL check size and SHA-256 of
 every download before it installs any of them, and SHALL write and delete only the client patch, the unlocked exe, its own
-script and files in Arpg* addon folders. Files reach mates only when the owner publishes.
+folder, files in Arpg* addon folders, and the folders of optional addon packs the mate ticked (never Blizzard_* folders). Files reach mates only when the owner publishes.
 
 #### Scenario: First install
 - WHEN a mate runs the kit's installer on a 5.4.8 client
@@ -50,3 +50,23 @@ script and files in Arpg* addon folders. Files reach mates only when the owner p
 #### Scenario: Game already running
 - WHEN an update is needed while WoW runs from that client folder
 - THEN the updater asks to close it first and changes nothing until then
+
+### Requirement: Optional addons
+The owner SHALL be able to offer his other addons as packs, and a mate SHALL choose among them in a checklist, at the first
+install and later. Nothing optional is installed without a tick. Ticked packs follow the owner's version.
+
+#### Scenario: Tick a pack
+- WHEN a mate ticks a pack
+- THEN all its addon folders are installed, the choice is remembered, and later updates of that pack arrive by themselves
+
+#### Scenario: Untick a pack
+- WHEN a mate unticks a pack the updater installed
+- THEN its folders are removed and every other addon stays
+
+#### Scenario: The mate already has that addon
+- WHEN a ticked pack holds a folder the mate installed without the updater
+- THEN that copy is moved to ArpgUpdater\your-old-addons, not deleted
+
+#### Scenario: Bad pack
+- WHEN a pack names a Blizzard, Arpg or outside folder, or its zip holds such a path or a file type that is not an addon file
+- THEN nothing is installed

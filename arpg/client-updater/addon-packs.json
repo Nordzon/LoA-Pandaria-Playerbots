@@ -1,0 +1,14 @@
+[
+  { "id": "gathermate2", "title": "GatherMate2", "about": "Herbs, ore, fishing and treasure on the map. Comes filled with this server's own spawns.", "folders": ["GatherMate2"] },
+  { "id": "bagnon", "title": "Bagnon", "about": "All bags in one window; marks our charm slots.", "folders": ["BagBrother", "Bagnon", "Bagnon_Config", "Bagnon_GuildBank", "Bagnon_VoidStorage"] },
+  { "id": "dbm", "title": "Deadly Boss Mods", "about": "Boss timers and warnings for MoP dungeons, raids, scenarios and events.", "folders": ["DBM-Brawlers", "DBM-Core", "DBM-DMF", "DBM-DefaultSkin", "DBM-GUI", "DBM-HeartofFear", "DBM-MogushanVaults", "DBM-Pandaria", "DBM-Party-MoP", "DBM-Scenario-MoP", "DBM-SiegeOfOrgrimmar", "DBM-StatusBarTimers", "DBM-TerraceofEndlessSpring", "DBM-ThroneofThunder", "DBM-WorldEvents"] },
+  { "id": "weakauras", "title": "WeakAuras", "about": "Build your own alerts for buffs, procs and cooldowns.", "folders": ["WeakAuras", "WeakAurasArchive", "WeakAurasModelPaths", "WeakAurasOptions", "WeakAurasTemplates"] },
+  { "id": "bartender4", "title": "Bartender4", "about": "Move and resize the action bars.", "folders": ["Bartender4"] },
+  { "id": "shadowedunitframes", "title": "Shadowed Unit Frames", "about": "Replaces the player, target, party and raid frames.", "folders": ["ShadowedUnitFrames", "ShadowedUF_Options"] },
+  { "id": "tidyplates", "title": "Tidy Plates", "about": "Better enemy nameplates, with four themes.", "folders": ["TidyPlates", "TidyPlatesHub", "TidyPlatesWidgets", "TidyPlates_Graphite", "TidyPlates_Grey", "TidyPlates_Neon", "TidyPlates_Quatre"] },
+  { "id": "platebuffs", "title": "Plate Buffs", "about": "Buffs and debuffs above enemy nameplates.", "folders": ["PlateBuffs"] },
+  { "id": "sexymap", "title": "SexyMap", "about": "Minimap shapes and looks.", "folders": ["SexyMap"] },
+  { "id": "tomtom", "title": "TomTom", "about": "Coordinates, waypoints and a direction arrow.", "folders": ["TomTom"] },
+  { "id": "moveanything", "title": "MoveAnything", "about": "Move, scale or hide almost any window.", "folders": ["MoveAnything"] },
+  { "id": "affdots", "title": "AffDots", "about": "Warlock only: shows how strong your DoTs are. Fixed for this server.", "folders": ["AffDots"] }
+]

@@ -100,7 +100,7 @@ What's where, and what we've touched. All paths below were checked against this 
 | `arpg/scripts/backup-db.ps1` | auth + characters dump to ServerData/backups (keep 30); called by rebuild-and-test (which also refuses to restart with real players online) |
 | `arpg/scripts/enable-crashdumps.ps1` | admin, once: Windows minidumps of Wow-64-all.exe crashes to ServerData/crashdumps (`-Remove` undoes) |
 | `arpg/scripts/set-realm-address.ps1`, `network.local.ps1(.example)`, `make-client-kit.ps1` | m8 friends: realm address, bind address (read by write-confs), mates' client kit zip; guide `docs/FRIENDS.md` |
-| `arpg/client-updater/`, `arpg/scripts/publish-client.ps1`, `test-client-updater.ps1` | m8 client updates: updater + installer for mates' PCs; publish -> `ServerData\client-publish\` (manifest + files by checksum), served by signup.py `/client/...` |
+| `arpg/client-updater/`, `arpg/scripts/publish-client.ps1`, `test-client-updater.ps1` | m8 client updates: updater + installer for mates' PCs, optional addon packs (`addon-packs.json`); publish -> `ServerData\client-publish\` (manifest + files by checksum), served by signup.py `/client/...` |
 | `arpg/client-patch/`, `arpg/addons/ArpgUI/` | Client patch sources (`build-client-patch.py` = the real patch: affix display rows → `Data\enUS\wow-update-enUS-20000.MPQ`; `build-probe-patch.py` + `TEST-SCENARIOS.md` = spike tools/test sheet; StormLib built from source in `arpg/tools/bin/StormLib`), client addon |
 | `openspec/` | `specs/<capability>/spec.md` = current behaviour (merged from archived changes); `changes/` = open work; `changes/archive/` = done (11 archived 2026-11-27) |
 

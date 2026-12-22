@@ -29,4 +29,7 @@ client still connects locally. Windows Firewall: allow inbound 3724/8085 (and 80
 - **Update** (`arpg/client-updater/play.ps1` in the mate's `<client>\ArpgUpdater\`, Windows PowerShell 5.1): the allowed paths are
   hard-coded in the script, the manifest cannot widen them. The script updates itself the same way.
 - **Kit** = installer + updater only (a few KB): the first run of the updater fetches the rest, so a kit never goes stale.
+- **Optional addons** (owner 2026-12-22): packs listed in `arpg/client-updater/addon-packs.json`, copied from the owner's client at
+  publish, one zip per pack (2,100 small files one by one would crawl over Tailscale). Checklist = WinForms window in `play.ps1
+  -PickAddons`; choice in `ArpgUpdater\addons.json`. Folder and file-name rules are fixed in the script. Addon settings (WTF) are never sent.
 - Transport is plain HTTP inside Tailscale's encrypted network. Whoever controls the owner's PC controls what mates install.
