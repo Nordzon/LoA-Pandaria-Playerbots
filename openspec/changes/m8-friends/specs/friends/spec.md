@@ -20,3 +20,33 @@ to stop them while a real player is online unless forced.
 #### Scenario: The owner is playing
 - WHEN rebuild-and-test runs while the owner's character is online
 - THEN it stops with "players online" and nothing is restarted
+
+### Requirement: Client updates for friends
+The sign-up web server SHALL offer the client files the owner last published (client patch, Arpg* addons, unlocked exe, the
+updater itself) and the small client kit. The updater SHALL download only files that differ, SHALL check size and SHA-256 of
+every download before it installs any of them, and SHALL write and delete only the client patch, the unlocked exe, its own
+script and files in Arpg* addon folders. Files reach mates only when the owner publishes.
+
+#### Scenario: First install
+- WHEN a mate runs the kit's installer on a 5.4.8 client
+- THEN the client has the patch, every Arpg* addon and the exe, its realmlist is the owner's address, and its other files are unchanged
+
+#### Scenario: One addon file changed
+- WHEN the owner publishes a changed addon file and a mate starts the game with the shortcut
+- THEN only that file is downloaded, files we removed from the addon are deleted, and the game starts
+
+#### Scenario: Damaged download
+- WHEN a downloaded file does not match the published checksum
+- THEN nothing is installed and the mate sees an error
+
+#### Scenario: Path outside our files
+- WHEN the published list names any other path (another addon, WTF, a parent folder)
+- THEN the updater refuses the whole list
+
+#### Scenario: Server not reachable
+- WHEN the owner's PC is off or Tailscale is not connected
+- THEN the updater says so and lets the mate retry or start the game anyway
+
+#### Scenario: Game already running
+- WHEN an update is needed while WoW runs from that client folder
+- THEN the updater asks to close it first and changes nothing until then

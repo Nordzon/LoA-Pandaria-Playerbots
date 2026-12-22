@@ -19,3 +19,14 @@
 Tailscale (WireGuard) tailnet: the owner's PC gets a stable 100.x address and a MagicDNS name. authserver/worldserver BindIP
 `0.0.0.0` (or that address), `realmlist.address` = the Tailscale address, `localAddress` 127.0.0.1 + mask so the owner's own
 client still connects locally. Windows Firewall: allow inbound 3724/8085 (and 8090 for sign-up) on the Tailscale interface only.
+
+## Client updater (owner 2026-12-22)
+- **Publish** (`arpg/scripts/publish-client.ps1`, by hand, never automatic): copies patch, `arpg/addons/Arpg*`, exe and `play.ps1`
+  into `ServerData\client-publish\files\<sha256>` and then swaps `manifest.json` (path, size, sha256). Files are stored by
+  checksum, so a mate who is mid-download never gets a mix of two versions. Blobs of the previous manifest are kept.
+- **Serve:** `signup.py`, same port: `/client/manifest.json`, `/client/files/<sha256>`, `/client/kit.zip`. Names are matched
+  exactly (64 hex digits), no path from the request reaches the disk.
+- **Update** (`arpg/client-updater/play.ps1` in the mate's `<client>\ArpgUpdater\`, Windows PowerShell 5.1): the allowed paths are
+  hard-coded in the script, the manifest cannot widen them. The script updates itself the same way.
+- **Kit** = installer + updater only (a few KB): the first run of the updater fetches the rest, so a kit never goes stale.
+- Transport is plain HTTP inside Tailscale's encrypted network. Whoever controls the owner's PC controls what mates install.

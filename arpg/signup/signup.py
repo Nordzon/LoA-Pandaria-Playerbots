@@ -2,6 +2,7 @@
 
 Python stdlib only. Accounts are written like arpg/scripts/new-account.ps1 (sha_pass_hash = UPPER(SHA1(UPPER(name):UPPER(pass))),
 v/s empty -> authserver derives them at the first login), never with GM rights and never over an existing account.
+Also serves the client files published by publish-client.ps1 (/client/...) to the mates' updater (arpg/client-updater).
 Settings: signup.local.json next to this file (see signup.local.json.example); defaults: 127.0.0.1:8090, no invite code, cap 20.
 Run: py -I arpg/signup/signup.py [--port N] [--config FILE]   (arpg/scripts/start-signup.ps1 starts it detached)
 """
@@ -12,6 +13,7 @@ import html
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -28,10 +30,12 @@ NAME_RE = re.compile(r'^[A-Za-z0-9]{3,16}$')
 PASS_RE = re.compile(r'^[A-Za-z0-9]{4,16}$')
 RESERVED = ('RNDBOT', 'ARPG')
 TAG = 'signup'                      # auth.account.invited_by of accounts made here (cap counts them)
+BLOB_RE = re.compile(r'^/client/files/([0-9a-f]{64})$')   # published client files, named by checksum
 RATE_WINDOW = 600                   # seconds; attempts per address in it: CFG rate_max
 
 CFG = {'bind': '127.0.0.1', 'port': 8090, 'invite_code': '', 'max_accounts': 20, 'realm_address': '',
-       'log': r'D:\WoWMoPProject\ServerData\logs\signup.log', 'title': 'Pandaria ARPG', 'rate_max': 5}
+       'log': r'D:\WoWMoPProject\ServerData\logs\signup.log', 'title': 'Pandaria ARPG', 'rate_max': 5,
+       'client_dir': r'D:\WoWMoPProject\ServerData\client-publish'}
 _attempts = {}
 _lock = threading.Lock()
 
@@ -105,25 +109,30 @@ h1 {{ font-size:1.4em; margin-top:0; color:var(--accent); }} label {{ display:bl
 input {{ width:100%; box-sizing:border-box; padding:8px; font-size:1em; margin-top:4px; }}
 button {{ margin-top:18px; width:100%; padding:10px; font-size:1em; background:var(--accent); color:#fff; border:0; border-radius:6px; }}
 .msg {{ padding:10px; border-radius:6px; margin-bottom:12px; }} .bad {{ color:var(--bad); }} .good {{ color:var(--good); }}
-small {{ display:block; margin-top:16px; opacity:.8; }}
+a {{ color:var(--accent); }} small {{ display:block; margin-top:16px; opacity:.8; }}
 </style></head><body><main><h1>{title}</h1>{message}
 <form method="post" action="/register">
 <label>Account name<input name="name" maxlength="16" pattern="[A-Za-z0-9]{{3,16}}" required autocomplete="username"></label>
 <label>Password<input name="password" type="password" maxlength="16" pattern="[A-Za-z0-9]{{4,16}}" required autocomplete="new-password"></label>
 <label>Password again<input name="confirm" type="password" maxlength="16" required autocomplete="new-password"></label>
 {invite}<button type="submit">Create account</button></form>
-<small>Letters and digits only; name 3-16, password 4-16 characters. {realm}</small></main></body></html>'''
+<small>Letters and digits only; name 3-16, password 4-16 characters. {realm}</small>{kit}</main></body></html>'''
 
 
 def render(message='', good=False):
     msg = '<div class="msg %s">%s</div>' % ('good' if good else 'bad', html.escape(message)) if message else ''
     inv = '<label>Invite code<input name="invite" maxlength="64" required></label>' if CFG['invite_code'] else ''
     realm = ('Realm address: <b>%s</b>' % html.escape(CFG['realm_address'])) if CFG['realm_address'] else ''
-    return PAGE.format(title=html.escape(CFG['title']), message=msg, invite=inv, realm=realm).encode()
+    kit = ''
+    if os.path.isfile(os.path.join(CFG['client_dir'], 'kit.zip')):
+        kit = ('<p><a href="/client/kit.zip">Download the client kit</a> - unzip it and run Install.cmd '
+               '(needs your own 5.4.8 enUS client).</p>')
+    return PAGE.format(title=html.escape(CFG['title']), message=msg, invite=inv, realm=realm, kit=kit).encode()
 
 
 class Handler(BaseHTTPRequestHandler):
     server_version = 'signup'
+    timeout = 60                    # a stalled connection does not hold its thread for ever
 
     def send_page(self, body, status=200):
         self.send_response(status)
@@ -134,7 +143,32 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def send_file(self, name, ctype):
+        """Sends one published file. name is a constant or a checked checksum, never text from the request."""
+        try:
+            f = open(os.path.join(CFG['client_dir'], name), 'rb')
+        except OSError:
+            return self.send_page(b'not found', 404)
+        with f:
+            self.send_response(200)
+            self.send_header('Content-Type', ctype)
+            self.send_header('Content-Length', str(os.fstat(f.fileno()).st_size))
+            self.send_header('Cache-Control', 'no-cache')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.end_headers()
+            try:
+                shutil.copyfileobj(f, self.wfile, 256 * 1024)
+            except OSError:            # the mate closed the updater; it starts over next time
+                self.close_connection = True
+
     def do_GET(self):
+        if self.path == '/client/manifest.json':
+            return self.send_file('manifest.json', 'application/json; charset=utf-8')
+        if self.path == '/client/kit.zip':
+            return self.send_file('kit.zip', 'application/zip')
+        blob = BLOB_RE.match(self.path)
+        if blob:
+            return self.send_file(os.path.join('files', blob.group(1)), 'application/octet-stream')
         if self.path not in ('/', '/register'):
             return self.send_page(b'not found', 404)
         self.send_page(render())

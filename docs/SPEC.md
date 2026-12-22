@@ -477,7 +477,9 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   -BindIP`); the realm address is the owner's Tailscale address (`set-realm-address.ps1`), loopback for the owner's own client.
 - **Sign-up page** (`arpg/signup/signup.py`, port 8090): name + password twice -> a normal player account (never GM, never over
   an existing account); invite code, account cap, rate limit; settings in `signup.local.json`. Test: `test-signup.ps1`.
-- **Client kit** (`make-client-kit.ps1`): patch MPQ + ArpgUI + installer (realmlist); mates bring their own 5.4.8 client.
+- **Client kit + updater** (owner 2026-12-22): the kit (`make-client-kit.ps1`, on the sign-up page) installs a small updater; it fetches
+  the patch, all Arpg* addons and the exe from the sign-up web server and starts the game. The owner publishes by hand
+  (`publish-client.ps1`). Mates bring their own 5.4.8 client. Test: `test-client-updater.ps1`.
 - **Backups:** auth + characters before every rebuild (`backup-db.ps1`, last 30); rebuild-and-test won't restart while a real
   player is online. Guide: `docs/FRIENDS.md`.
 - **Rules with several real players** (owner 2026-11-27, "as recommended"): a monster scales to the highest level among the real
@@ -526,7 +528,7 @@ fix problems (water, bug spray, kill the pest, pull weeds...), harvest produce +
 - Upstream sync every 2–4 weeks with `arpg/scripts/update-upstream.ps1` (stable branch, merge not rebase).
 
 ## 7. Later ideas (not scheduled)
-- Multiplayer with friends: GitHub Releases + `update-client.ps1` for the patch/addon; Tailscale/ZeroTier instead of port forwarding;
+- Multiplayer with friends: updater and Tailscale done (4.11);
   group rules (scale to highest-level real player, personal loot, a pet per player, shared Superunique spawns).
 - Reforge-style "Mystic" NPC; Challenge-Mode-based keys; loot pet gathering herbs/ore; daily world affixes on Champion packs.
 - Isolation from work setup (optional): VS Code "WoW" profile, MySQL on 3307 with manual start, no PATH changes, Git `includeIf` identity.

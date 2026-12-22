@@ -26,5 +26,11 @@
 - [x] 4.5 `55-friends.gmtest` with Arpgtest + Arpgtesttwo (account ARPGTEST2, held by rebuild-and-test) - needs the restart - ALL OK 19:20 (Arpgtesttwo parked at `park-stormwind` between tests)
 - [ ] 4.6 Owner: play with a mate; tune
 
+## 4b. Client updater (owner 2026-12-22: "push out client changes, only through Tailscale")
+- [x] 4b.1 `publish-client.ps1` (manifest + files by checksum) and `/client/...` routes in signup.py
+- [x] 4b.2 `arpg/client-updater/play.ps1` (check, download, verify, install, start) + installer; kit rebuilt from them (all 3 addons)
+- [x] 4b.3 `test-client-updater.ps1`: every scenario of "Client updates for friends"
+- [ ] 4b.4 Owner: a mate installs from the page and gets an update
+
 ## 5. Docs
 - [ ] 5.1 SPEC 4.11, CODEMAP, PROGRESS
