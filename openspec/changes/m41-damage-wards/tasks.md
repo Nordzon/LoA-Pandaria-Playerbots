@@ -5,5 +5,5 @@
 - [x] 4 `.arpg test ward`, ids in `.arpg imbue options`, `97-damage-wards.gmtest`
 - [x] 5 Client patch (tooltip lines, item names) built + installed, server copy
 - [x] 6 Build, restart, full run green
-- [ ] 7 `publish-client.ps1` (mates get the new texts)
+- [x] 7 `publish-client.ps1` (mates get the new texts)
 - [ ] 8 Owner check, merge deltas, archive
