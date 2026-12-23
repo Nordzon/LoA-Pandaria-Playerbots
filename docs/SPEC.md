@@ -426,6 +426,9 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   player gets every weapon proficiency + Shield (spell for the client, skill at the level max for the server's equip check)
   at login and on level change. `Arpg.AnyWeapon.Enabled` (1), `.Bots` (0: bots keep their class's weapons), `.DualWield`
   (0). Not covered: items limited to a class by the item itself (`AllowableClass`).
+- **Shield Guard** (owner 2026-12-23, change `m40-shield-guard`): any non-tank spec with a shield equipped blocks 25% of melee hits
+  (30% each, also while casting), takes no critical hits from monsters and 10% less magic damage from them - everywhere, real
+  players only. Tank specs keep the core's rules. `Arpg.Shield.*`; test: `.arpg test shield`.
 - **Class abilities with any weapon** (owner 2026-11-27, change `m6-any-weapon-skills`): no class ability needs a specific
   weapon type or a one-hand/two-hand/off-hand weapon. Class spells whose requirement includes a melee weapon accept any melee
   weapon in any hand (35 spells: Backstab, Mutilate, Dispatch, poisons, Shiv, Envenom, Blade Flurry, Seasoned Soldier,

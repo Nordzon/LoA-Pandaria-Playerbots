@@ -218,6 +218,14 @@ namespace ArpgHooks
     // Soul Fire cast instantly through Molten Core rolls an ordinary crit instead of always critting). castTimeMs = m_casttime.
     using SpellCritRollFn = void (*)(Unit* caster, Unit* target, SpellInfo const* spell, int32 castTimeMs, bool& crit);
     TC_GAME_API extern SpellCritRollFn SpellCritRoll;
+
+    // Unit::GetUnitBlockChance (before its "no block while casting" rule) and Player::UpdateBlockPercentage (character sheet):
+    // true = `chance` is this player's block chance in % (mod_arpg m40 Shield Guard: any non-tank with a shield blocks).
+    using BlockChanceFn = bool (*)(Player const* player, float& chance);
+    TC_GAME_API extern BlockChanceFn BlockChance;
+    // End of Unit::GetUnitCriticalChance: may change `attacker`'s melee / ranged crit chance (%) against `victim` (m40).
+    using CritTakenFn = void (*)(Unit const* attacker, Unit const* victim, float& crit);
+    TC_GAME_API extern CritTakenFn CritTaken;
 }
 
 #endif

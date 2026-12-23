@@ -1,0 +1,55 @@
+# Shield Guard (m40-shield-guard, owner 2026-12-23): a non-tank with a shield blocks 25% (also while casting), takes no critical
+# hits from monsters and 10% less magic damage. Arpgtest is a Warrior without a tank spec. Swings are rolled, not dealt.
+# Shield: 2129 Large Round Shield; slot 16 = off hand.
+
+> .arpg test setup Arpgtest 20 elwynn-northshire
+? ok .*\(online\)
+> .arpg config set Arpg.Shield.Enabled 1
+? ok
+~ 3000
+> .arpg test clearbags Arpgtest
+? ok
+
+# No shield: no guard. A cast in the open: the core never blocks while casting.
+> .arpg test shield Arpgtest
+? ok guard=0 shield=0
+
+# Shield on: 25% in fights and on the sheet (refreshed within a second), and still 25% while casting.
+> .arpg test equip Arpgtest 2129
+? ok equipped item=2129 .*slot=16
+~ 2500
+> .arpg test shield Arpgtest
+? ok guard=1 shield=1 .* block=25\.0 sheet=25\.0 casting=0
+> .arpg test shield Arpgtest cast
+? ok guard=1 .* block=25\.0 sheet=25\.0 casting=1
+
+# 4000 swings of a hostile: no crits, about a quarter blocked, magic 10% less, physical abilities unchanged.
+> .arpg test pack Arpgtest 49871 1
+? spawned=1
+> .arpg test shield Arpgtest 4000
+? guard=1 .* crit_taken=0\.0 rolls=4000 crits=0 blocks=([6-9]\d\d|1[0-3]\d\d) fire1000=900 phys1000=1000
+
+# Every part has its own switch.
+> .arpg config set Arpg.Shield.CritImmune 0
+? ok
+> .arpg config set Arpg.Shield.BlockChance 40
+? ok
+> .arpg config set Arpg.Shield.MagicReductionPct 0
+? ok
+> .arpg test shield Arpgtest 4000
+? guard=1 .* block=40\.0 .* crit_taken=5\.0 rolls=4000 crits=[1-9]\d+ blocks=\d+ fire1000=1000
+
+# Feature off: the core's rules, with the shield still on.
+> .arpg config set Arpg.Shield.Enabled 0
+? ok
+> .arpg test shield Arpgtest 4000
+? guard=0 shield=1 .* crit_taken=5\.0 rolls=4000 crits=[1-9]\d+ .* fire1000=1000
+> .arpg config reset
+? ok
+
+# Shield off: the guard goes with it.
+> .arpg test unequip Arpgtest 16
+? ok unequipped
+~ 2500
+> .arpg test shield Arpgtest 4000
+? guard=0 shield=0 .* block=0\.0 sheet=(0\.0|5\.0) .* crit_taken=5\.0 rolls=4000 crits=[1-9]\d+ blocks=0 fire1000=1000

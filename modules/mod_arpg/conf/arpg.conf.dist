@@ -95,6 +95,19 @@ Arpg.AnyWeapon.DualWield = 0
 Arpg.AnyWeapon.Skills = 1
 Arpg.AnyWeapon.MainHandSpells = 1329 60103 100130
 
+# --- Shield Guard (change m40-shield-guard, owner 2026-12-23) ---------------------------------
+#    A non-tank spec with a shield equipped, everywhere. Tank specs keep the core's rules.
+#    Enabled            1 = on
+#    Bots               1 = bots too (default 0)
+#    CritImmune         1 = monsters cannot land critical hits on them (stock: 5% of swings, double damage)
+#    BlockChance        block chance in %, also while casting (block auras and rating are added; a block stops 30%)
+#    MagicReductionPct  % less magic damage from monsters (hits and damage over time)
+Arpg.Shield.Enabled = 1
+Arpg.Shield.Bots = 0
+Arpg.Shield.CritImmune = 1
+Arpg.Shield.BlockChance = 25
+Arpg.Shield.MagicReductionPct = 10
+
 # --- Starting quests for new race/class pairs (change m6-start-quests) ------------------------
 #    Enabled  1 = a race/class pair Blizzard never had (Night Elf Paladin, ...) may take the Warrior's class quests of its
 #             starting zone (table arpg_quest_proxy); steps at a class trainer complete on accept

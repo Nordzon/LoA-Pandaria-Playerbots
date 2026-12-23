@@ -82,6 +82,8 @@ ArpgHooks::SpeedMultiplierFn ArpgHooks::SpeedMultiplier = nullptr; // ARPG: set 
 ArpgHooks::SwingWhileCastingFn ArpgHooks::SwingWhileCasting = nullptr; // ARPG: set by mod_arpg (m17 Battle Caster)
 ArpgHooks::HitDealtFn ArpgHooks::HitDealt = nullptr; // ARPG: set by mod_arpg (m17 Pyre / Phalanx)
 ArpgHooks::HitTakenFn ArpgHooks::HitTaken = nullptr; // ARPG: set by mod_arpg (m20b warlock tank Vengeance)
+ArpgHooks::BlockChanceFn ArpgHooks::BlockChance = nullptr; // ARPG: set by mod_arpg (m40 Shield Guard)
+ArpgHooks::CritTakenFn ArpgHooks::CritTaken = nullptr; // ARPG: set by mod_arpg (m40 Shield Guard)
 ArpgHooks::PowerGainFn ArpgHooks::PowerGain = nullptr; // ARPG: set by mod_arpg (m17b Overdrive)
 
 float baseMoveSpeed [MAX_MOVE_TYPE] =
@@ -3383,6 +3385,11 @@ float Unit::GetUnitBlockChance() const
             if (eff->GetBase()->HasEffectType(SPELL_AURA_MOD_BLOCK_PERCENT))
                 return GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_PERCENT);
 
+    // ARPG: m40 Shield Guard - a non-tank with a shield blocks, also while casting (not while stunned)
+    float arpgBlock = 0.0f;
+    if (ArpgHooks::BlockChance && GetTypeId() == TYPEID_PLAYER && ArpgHooks::BlockChance(ToPlayer(), arpgBlock))
+        return HasUnitState(UNIT_STATE_CONTROLLED) ? 0.0f : arpgBlock;
+
     if (IsNonMeleeSpellCasted(false) || HasUnitState(UNIT_STATE_CONTROLLED))
         return 0.0f;
 
@@ -3556,6 +3563,9 @@ float Unit::GetUnitCriticalChance(WeaponAttackType attackType, const Unit* victi
         crit += victim->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_CHANCE);
 
     crit += victim->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE);
+
+    if (ArpgHooks::CritTaken)   // ARPG: m40 Shield Guard - no critical hits from monsters
+        ArpgHooks::CritTaken(this, victim, crit);
 
     if (crit < 0.0f)
         crit = 0.0f;

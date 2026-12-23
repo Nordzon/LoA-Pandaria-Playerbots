@@ -18,6 +18,13 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DF. New 2026-12-23 - a shield protects every non-tank (m40, after the restart)
+1. On a DPS or healer: put a shield in the off hand (white 2129: `.additem 2129`). Character sheet, Defense: block about 25%.
+2. Fight a few monsters face to face: "Block" shows up on you, also while you cast, and nothing crits you.
+3. Solo a dungeon with and without it: does the shield save you, and is the damage you give up a fair price?
+
+> Result:
+
 ## CK. New 2026-12-12 afternoon - Superunique slows / stuns fade (m31) + Mender summon
 1. Fight a Superunique that casts Frostbolt or Cone of Cold (or a stun). The first slow on you is full length; every next one
    from the same Superunique in the following 30 s lasts half as long (Frostbolt: 15 s, then 7.5 s). Is it playable now?

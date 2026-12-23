@@ -458,3 +458,15 @@ Champion / Superunique items 2 points moved green -> blue, Unique chance x(1 + 0
 
 Dungeon slider 0-5: monsters + d levels (max 5 over the players), groups use the average; bosses +10% x d chance of an
 extra blue, Unique ladder starts at 20% + 5 x d (45% at +5, still guaranteed by the 5th kill). Not in rifts or raids.
+
+## 18. Shield Guard (m40, owner 2026-12-23)
+A non-tank who gives up a two-hander or off-hand weapon for a shield. Equal-level monster, hits from the front, before armour:
+
+| | Stock shield (5% block, 5% crit) | Shield Guard |
+|---|---|---|
+| Average melee hit | 1.03 | 0.925 (-12% against no shield, 1.05) |
+| Worst swing | 2.0x | 1.0x |
+| Magic from monsters | 1.0 | 0.9 |
+
+Stacks with `Arpg.Dungeon.SoloNonTankDamage` (0.75): alone in a 5-man melee is about 0.69 / 1.05 = 0.66 of a normal group's, magic
+0.675. Block loses 1.5% per monster level above you. Knobs: `Arpg.Shield.*`.

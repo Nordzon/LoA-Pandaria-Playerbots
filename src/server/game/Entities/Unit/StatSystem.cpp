@@ -708,6 +708,8 @@ void Player::UpdateBlockPercentage()
 
         value = value < 0.0f ? 0.0f : value;
     }
+    if (ArpgHooks::BlockChance)   // ARPG: m40 Shield Guard - the sheet shows the block chance a shield gives
+        ArpgHooks::BlockChance(this, value);
     SetStatFloatValue(PLAYER_FIELD_BLOCK_PERCENTAGE, value);
 }
 
