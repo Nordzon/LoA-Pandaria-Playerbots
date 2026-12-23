@@ -54,6 +54,8 @@ namespace
         Placed placed;
         std::vector<ObjectGuid> markers;
         ObjectGuid target;
+        int hitPct = -1;            // m42: a dungeon boss's own hit (-1 = Arpg.Mechanic.HitPct / SmallHitPct)
+        bool keepRoot = false;      // m42: the boss stood rooted before the cast (its script): it stays so
     };
 
     std::mutex g_lock;
@@ -64,6 +66,12 @@ namespace
 
     // A copy: sArpgConfig.Get() returns the settings by value (a reference into it would dangle).
     Arpg::M9Settings M() { return sArpgConfig.Get().m9; }
+
+    // g_state's key: the guid, plus the instance (m42: two copies of a dungeon can hold the same creature guid). Open world: the guid.
+    uint64 Key(Unit const* u)
+    {
+        return u->GetGUID().GetRawValue() ^ (uint64(u->GetInstanceId()) * 0x9E3779B97F4A7C15ull);
+    }
 
     void Rec(Player* p, std::string const& what)
     {
@@ -136,7 +144,7 @@ namespace
             Arpg::Loot::WardMult(u, true);   // m41: of the Bulwark
     }
 
-    bool Start(Player* p, Creature* c, ShapeDef const& def, bool interruptible, bool isSmall, std::string& out)
+    bool Start(Player* p, Creature* c, ShapeDef const& def, bool interruptible, bool isSmall, std::string& out, int hitPct = -1)
     {
         Arpg::M9Settings const m = M();
         SpellInfo const* art = sSpellMgr->GetSpellInfo(m.mechArtSpell);
@@ -171,7 +179,7 @@ namespace
         // State first: the cast-time hook looks it up while the carrier is prepared.
         {
             std::lock_guard<std::mutex> l(g_lock);
-            State& st = g_state[c->GetGUID().GetRawValue()];
+            State& st = g_state[Key(c)];
             if (st.active)
             {
                 out = "a mechanic is already running";
@@ -188,6 +196,8 @@ namespace
             st.placed = pl;
             st.markers.clear();
             st.target = p->GetGUID();
+            st.hitPct = hitPct;
+            st.keepRoot = hitPct >= 0 && c->HasUnitState(UNIT_STATE_ROOT);
         }
         std::vector<ObjectGuid> markers;
         for (Arpg::Core::GroundCircle const& circle : pl.circles)
@@ -208,7 +218,7 @@ namespace
         }
         {
             std::lock_guard<std::mutex> l(g_lock);
-            g_state[c->GetGUID().GetRawValue()].markers = markers;
+            g_state[Key(c)].markers = markers;
         }
         // Rooted for the cast: the carrier's interrupt flags include movement (patrol / chase broke the interruptible one).
         c->StopMoving();
@@ -222,7 +232,7 @@ namespace
         uint32 gen = 0;
         {
             std::lock_guard<std::mutex> l(g_lock);
-            gen = g_state[cg.GetRawValue()].gen;
+            gen = g_state[Key(c)].gen;
         }
         // Interruptible: checked every 250 ms - once the cast is gone (kick, stun, silence) the markers go at once (owner
         // 2026-11-30: "the earthquake animation continues after the cast is interrupted").
@@ -248,7 +258,7 @@ namespace
             if (cur && cur->GetSpellInfo()->Id == carrier)
             {
                 std::lock_guard<std::mutex> l(g_lock);
-                auto it = g_state.find(cg.GetRawValue());
+                auto it = g_state.find(Key(cc));
                 if (it != g_state.end() && it->second.active && it->second.gen == gen)
                     it->second.completed = true;
             }
@@ -273,7 +283,7 @@ namespace
         State st;
         {
             std::lock_guard<std::mutex> l(g_lock);
-            auto it = g_state.find(c->GetGUID().GetRawValue());
+            auto it = g_state.find(Key(c));
             if (it == g_state.end() || !it->second.active || it->second.gen != gen)
                 return;
             st = it->second;
@@ -281,8 +291,10 @@ namespace
             it->second.nextAt = getMSTime() + urand(M().mechEveryMinMs, M().mechEveryMaxMs);   // 10-15 s
         }
         Arpg::M9Settings const m = M();
+        int const smallPct = st.hitPct >= 0 ? st.hitPct : m.mechSmallHitPct, bigPct = st.hitPct >= 0 ? st.hitPct : m.mechHitPct;
         Player* target = ObjectAccessor::FindPlayer(st.target);   // may have left the map (dodged by teleport)
-        c->SetControlled(false, UNIT_STATE_ROOT);
+        if (!st.keepRoot)
+            c->SetControlled(false, UNIT_STATE_ROOT);
         bool const fire = c->IsAlive() && (!st.interruptible || st.completed);
         if (!fire)
         {
@@ -318,8 +330,8 @@ namespace
         {
             if (!pl->IsAlive() || !InsideWorld(st.placed, hit, pl->GetPositionX(), pl->GetPositionY()))
                 continue;
-            uint32 const base = st.isSmall ? Arpg::Core::MechanicHitMax(pl->GetMaxHealth(), m.mechSmallHitPct, false, m.mechCompanionPct)
-                                         : Arpg::Core::MechanicHit(pl->GetHealth(), m.mechHitPct, false, m.mechCompanionPct);
+            uint32 const base = st.isSmall ? Arpg::Core::MechanicHitMax(pl->GetMaxHealth(), smallPct, false, m.mechCompanionPct)
+                                         : Arpg::Core::MechanicHit(pl->GetHealth(), bigPct, false, m.mechCompanionPct);
             float const mult = TakenMult(pl, m);
             uint32 const dmg = Arpg::Core::ReducedHit(base, mult, st.isSmall ? 0xFFFFFFFFu : (pl->GetHealth() > 1 ? pl->GetHealth() - 1 : 0));
             if (!dmg)
@@ -339,8 +351,8 @@ namespace
         {
             if (!pet->IsAlive() || !InsideWorld(st.placed, hit, pet->GetPositionX(), pet->GetPositionY()))
                 continue;
-            uint32 const base = st.isSmall ? Arpg::Core::MechanicHitMax(pet->GetMaxHealth(), m.mechSmallHitPct, true, m.mechCompanionPct)
-                                         : Arpg::Core::MechanicHit(pet->GetHealth(), m.mechHitPct, true, m.mechCompanionPct);
+            uint32 const base = st.isSmall ? Arpg::Core::MechanicHitMax(pet->GetMaxHealth(), smallPct, true, m.mechCompanionPct)
+                                         : Arpg::Core::MechanicHit(pet->GetHealth(), bigPct, true, m.mechCompanionPct);
             uint32 const dmg = Arpg::Core::ReducedHit(base, TakenMult(pet, m),
                 st.isSmall ? 0xFFFFFFFFu : (pet->GetHealth() > 1 ? pet->GetHealth() - 1 : 0));
             if (!dmg)
@@ -422,7 +434,7 @@ namespace
             std::string shape;
             {
                 std::lock_guard<std::mutex> l(g_lock);
-                auto it = g_state.find(attacker->GetGUID().GetRawValue());
+                auto it = g_state.find(Key(attacker));
                 if (it == g_state.end() || !it->second.active)
                     return;
                 active = true;
@@ -510,7 +522,7 @@ namespace
             if (!caster)
                 return;
             std::lock_guard<std::mutex> l(g_lock);
-            auto it = g_state.find(caster->GetGUID().GetRawValue());
+            auto it = g_state.find(Key(caster));
             if (it != g_state.end() && it->second.active && it->second.carrier == GetSpellInfo()->Id)
                 it->second.completed = true;
         }
@@ -530,7 +542,7 @@ namespace
         if (spellId != m.mechCarrierInterrupt && spellId != m.mechCarrierSolid)
             return;
         std::lock_guard<std::mutex> l(g_lock);
-        auto it = g_state.find(caster->GetGUID().GetRawValue());
+        auto it = g_state.find(Key(caster));
         if (it != g_state.end() && it->second.active && it->second.carrier == spellId)
             castTime = int32(it->second.castMs ? it->second.castMs : m.mechCastMs);
     }
@@ -590,7 +602,7 @@ namespace Arpg::Monsters
         if (!m.mechEnabled || !p || !c || !c->IsAlive())
             return;
         uint32 const now = getMSTime();
-        uint64 const key = c->GetGUID().GetRawValue();
+        uint64 const key = Key(c);
         {
             std::lock_guard<std::mutex> l(g_lock);
             if (!c->IsInCombat())
@@ -655,6 +667,30 @@ namespace Arpg::Monsters
         if (c && c->HasUnitState(UNIT_STATE_CASTING))
             c->InterruptNonMeleeSpells(true);
         return Start(p, c, def, interruptible, isSmall, out);
+    }
+
+    bool BossMechanic(Player* p, Creature* c, bool quick, int hitPct, std::string& out)
+    {
+        ShapeDef shapes[4];
+        if (!ShapesOf4(c->GetEntry(), shapes))
+        {
+            out = "no shapes";
+            return false;
+        }
+        return Start(p, c, quick ? shapes[2] : shapes[1], quick, quick, out, std::max(0, hitPct));
+    }
+
+    bool MechanicRunning(Creature* c)
+    {
+        std::lock_guard<std::mutex> l(g_lock);
+        auto it = g_state.find(Key(c));
+        return it != g_state.end() && it->second.active;
+    }
+
+    void AbandonMechanic(Creature* c)
+    {
+        std::lock_guard<std::mutex> l(g_lock);
+        g_state.erase(Key(c));
     }
 
     bool MechanicDue(uint64 creatureGuid)

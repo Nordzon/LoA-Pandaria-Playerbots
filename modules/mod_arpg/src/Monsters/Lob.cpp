@@ -41,6 +41,7 @@ namespace
         std::vector<Pool> pools;           // pools on the ground
         std::set<ObjectGuid> affected;     // units carrying this Superunique's debuff
         uint32 debuff = 0;                 // the debuff spell those carry
+        int tickPct = -1;                  // m42: a dungeon boss's own tick (-1 = Arpg.Lob.TickPct)
         ObjectGuid launcher;               // invisible thrower above the Superunique, summoned before the throw is due
     };
 
@@ -48,6 +49,13 @@ namespace
     std::unordered_map<uint64, LobState> g_state;   // Superunique raw guid -> state
 
     Arpg::M9Settings M() { return sArpgConfig.Get().m9; }
+
+    // g_state's key: the guid, plus the instance (m42: two copies of a dungeon can hold the same creature guid).
+    uint64 Key(WorldObject const* where, uint64 raw)
+    {
+        return raw ^ (uint64(where->GetInstanceId()) * 0x9E3779B97F4A7C15ull);
+    }
+    uint64 Key(Creature const* c) { return Key(c, c->GetGUID().GetRawValue()); }
 
     void Rec(Player* p, std::string const& what)
     {
@@ -139,9 +147,10 @@ namespace
         std::vector<Pool> pools, expired;
         std::set<ObjectGuid> affected;
         uint32 debuff = 0;
+        int tickPct = m.lobTickPct;
         {
             std::lock_guard<std::mutex> l(g_lock);
-            auto it = g_state.find(suRaw);
+            auto it = g_state.find(Key(helper, suRaw));
             if (it == g_state.end())
                 return;
             for (Pool const& p : it->second.pools)
@@ -149,6 +158,8 @@ namespace
             it->second.pools = pools;
             affected = it->second.affected;
             debuff = it->second.debuff;
+            if (it->second.tickPct >= 0)
+                tickPct = it->second.tickPct;
         }
         for (Pool const& p : expired)
             if (AreaTrigger* at = ObjectAccessor::GetAreaTrigger(*helper, p.art))
@@ -175,7 +186,7 @@ namespace
             {
                 if (Aura* a = c->AddAura(debuff, u))
                 {
-                    uint32 const dmg = Arpg::Core::LobTick(u->GetMaxHealth(), m.lobTickPct, pet, m.lobPetPct);
+                    uint32 const dmg = Arpg::Core::LobTick(u->GetMaxHealth(), tickPct, pet, m.lobPetPct);
                     for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
                         if (AuraEffect* e = a->GetEffect(i))
                             if (e->GetAuraType() == SPELL_AURA_PERIODIC_DAMAGE)
@@ -200,7 +211,7 @@ namespace
                 now_affected.insert(u->GetGUID());
         }
         std::lock_guard<std::mutex> l(g_lock);
-        auto it = g_state.find(suRaw);
+        auto it = g_state.find(Key(helper, suRaw));
         if (it == g_state.end())
             return;
         it->second.affected = now_affected;
@@ -223,7 +234,7 @@ namespace
         return t;
     }
 
-    bool Throw(Player* p, Creature* c, LobColour colour, std::string& out)
+    bool Throw(Player* p, Creature* c, LobColour colour, std::string& out, int tickPct = -1)
     {
         Arpg::M9Settings const m = M();
         uint32 const missile = Arpg::Core::LobPick(m.lobMissiles, colour);
@@ -248,8 +259,8 @@ namespace
             ObjectGuid lg;
             {
                 std::lock_guard<std::mutex> l(g_lock);
-                lg = g_state[c->GetGUID().GetRawValue()].launcher;
-                g_state[c->GetGUID().GetRawValue()].launcher = ObjectGuid::Empty;
+                lg = g_state[Key(c)].launcher;
+                g_state[Key(c)].launcher = ObjectGuid::Empty;
             }
             Creature* t = lg.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*c, lg);
             if (t && t->IsInWorld())
@@ -275,7 +286,8 @@ namespace
         uint64 const suRaw = c->GetGUID().GetRawValue();
         {
             std::lock_guard<std::mutex> l(g_lock);
-            g_state[suRaw].debuff = debuff;
+            g_state[Key(c)].debuff = debuff;
+            g_state[Key(c)].tickPct = tickPct;
         }
         uint32 const flight = m.lobFlightMs;
         ObjectGuid const cg = c->GetGUID();
@@ -298,7 +310,7 @@ namespace
             pool.art = DrawArt(cc, art, artRadius, m.lobPoolRadius, x, y, z, int32(m.lobPoolMs));
             {
                 std::lock_guard<std::mutex> l(g_lock);
-                g_state[suRaw].pools.push_back(pool);
+                g_state[Key(cc)].pools.push_back(pool);
             }
             for (uint32 t = 0; t < m.lobPoolMs; t += m.lobScanMs)
                 h->Schedule(Milliseconds(t), [suRaw](Unit* hh) { if (hh) Scan(hh, suRaw, false); });
@@ -323,7 +335,7 @@ namespace Arpg::Monsters
         if (!m.lobOn || !p || !c || !c->IsAlive() || !c->IsInCombat())
             return false;
         uint32 const now = getMSTime();
-        uint64 const key = c->GetGUID().GetRawValue();
+        uint64 const key = Key(c);
         bool due = false, prepare = false;
         {
             std::lock_guard<std::mutex> l(g_lock);
@@ -348,7 +360,7 @@ namespace Arpg::Monsters
         if (!due)
             return false;
         // Not during a ground skill's cast (owner: the Lob goes first when both are due, it does not stack on a cast).
-        if (!p->IsAlive() || MechanicActive(key) || c->HasUnitState(UNIT_STATE_STUNNED) || c->GetExactDist2d(p) > 40.0f)
+        if (!p->IsAlive() || MechanicRunning(c) || c->HasUnitState(UNIT_STATE_STUNNED) || c->GetExactDist2d(p) > 40.0f)
             return false;
         std::string out;
         bool const ok = Throw(p, c, ColourOf(c), out);
@@ -357,7 +369,7 @@ namespace Arpg::Monsters
         return ok;
     }
 
-    bool ForceLob(Player* p, Creature* c, std::string const& colour, std::string& out)
+    bool ForceLob(Player* p, Creature* c, std::string const& colour, std::string& out, int tickPct)
     {
         LobColour col = ColourOf(c);
         if (!colour.empty() && !Arpg::Core::LobColourFromName(colour, col))
@@ -370,7 +382,33 @@ namespace Arpg::Monsters
             out = "the Superunique is not in combat";
             return false;
         }
-        return Throw(p, c, col, out);
+        return Throw(p, c, col, out, tickPct);
+    }
+
+    void PrepareLob(Creature* c)
+    {
+        Arpg::M9Settings const m = M();
+        if (m.lobLaunchHeight <= 0.0f || !m.lobLaunchPrepareMs)
+            return;
+        ObjectGuid old;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            old = g_state[Key(c)].launcher;
+        }
+        if (!old.IsEmpty() && ObjectAccessor::GetCreature(*c, old))
+            return;
+        TempSummon* t = SummonLauncher(c, m);
+        std::lock_guard<std::mutex> l(g_lock);
+        g_state[Key(c)].launcher = t ? t->GetGUID() : ObjectGuid::Empty;
+    }
+
+    bool IsLobDebuff(uint32 spell)
+    {
+        std::string const list = M().lobDebuffs;
+        for (int i = 0; i < int(LobColour::Count); ++i)
+            if (Arpg::Core::LobPick(list, LobColour(i)) == spell)
+                return true;
+        return false;
     }
 
     bool PreviewLob(Player* p, uint32 missileSpell, uint32 artSpell, float artRadius, std::string& out)
@@ -412,7 +450,7 @@ namespace Arpg::Monsters
     {
         uint32 const now = getMSTime();
         std::lock_guard<std::mutex> l(g_lock);
-        auto it = g_state.find(c->GetGUID().GetRawValue());
+        auto it = g_state.find(Key(c));
         int pools = 0;
         bool inside = false, debuff = false;
         int32 next = -1;

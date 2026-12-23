@@ -66,6 +66,15 @@ namespace ArpgHooks
     // mod_arpg may lower it (dungeon level selector, m5).
     using InstanceLevelFn = void (*)(Map* map, uint8& level);
     TC_GAME_API extern InstanceLevelFn InstanceLevel;
+
+    // AutoBalance OnCreatureSelectLevel, after a dungeon creature's multipliers are set: an extra factor on its melee damage
+    // (m42: soft low-level bosses get a minimum damage multiplier). originalLevel = before the level scaling.
+    using InstanceBossMeleeFn = float (*)(Creature* creature, uint8 originalLevel);
+    TC_GAME_API extern InstanceBossMeleeFn InstanceBossMelee;
+    // AutoBalance DamageHealingMultiplier, a dungeon creature's spell without its own scaling class: returns the multiplier to
+    // use (m42: the spell's own level growth is taken out - it was counted twice; the Lob's pool is exempt).
+    using InstanceCreatureSpellFn = float (*)(SpellInfo const* spell, bool healing, uint8 originalLevel, uint8 level, float multiplier);
+    TC_GAME_API extern InstanceCreatureSpellFn InstanceCreatureSpell;
     // AuctionHouseBotSeller::AddNewAuctions, after the seller created and priced a new listing: mod_arpg may roll affixes
     // on it and raise its prices (living auction house, m7).
     using AuctionBotItemFn = void (*)(Item* item, uint32& buyout, uint32& bid);

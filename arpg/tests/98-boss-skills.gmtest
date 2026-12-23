@@ -1,0 +1,113 @@
+# Dungeon boss skills, melee floor of soft bosses, creature spell growth (change m42-boss-skills, owner 2026-12-23). Needs
+# Arpgtest online. Skum (Wailing Caverns, damage multiplier 2.2) is alone in his pool.
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg config set Arpg.BossSkill.Enabled 0
+? ok
+> .arpg test setup Arpgtest 20 elwynn-northshire
+? ok .*\(online\)
+~ 6000
+> .arpg dungeon reset Arpgtest
+? ok
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test setup Arpgtest 20 wc-skum
+? ok .*\(online\)
+~ 10000
+
+# The boss: multiplier 2.2 -> at least 6; skills off for the forced part.
+> .arpg dungeon boss Arpgtest info
+? ok boss entry=3674 original=20 level=2\d .* floor=2\.[67]\d skills=0
+> .arpg dungeon boss Arpgtest fight
+? ok boss fight entry=3674 in_combat=1
+
+# Slow: no kick helps, 60% of current health, never lethal.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg dungeon boss Arpgtest slow
+? ok boss skill mechanic shape=\w+ interruptible=0 .*casting=1 carrier=25150 .*small=0
+> .arpg dungeon boss Arpgtest interrupt
+? ok interrupted=1
+~ 5600
+> .arpg test events Arpgtest
+? mechanic end shape=\w+ result=(hit|dodged)
+! result=interrupted
+
+# Quick: a kick ends it.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg dungeon boss Arpgtest quick
+? ok boss skill mechanic shape=\w+ interruptible=1 .*casting=1 carrier=24995 .*small=1
+~ 800
+> .arpg dungeon boss Arpgtest interrupt
+? ok interrupted=1
+~ 500
+> .arpg test events Arpgtest
+? mechanic end shape=\w+ result=interrupted
+! mechanic hit
+
+# Lob: 5% of maximum health per second.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg dungeon boss Arpgtest lob
+? ok boss skill lob colour=\w+
+~ 4500
+> .arpg test events Arpgtest
+? lob throw
+? lob enter spell=9102\d\d tick=4\d
+~ 9000
+
+# On its own: the rotation starts in the fight, quick - slow - lob.
+> .arpg config set Arpg.BossSkill.FirstMinMs 1000
+? ok
+> .arpg config set Arpg.BossSkill.FirstMaxMs 1000
+? ok
+> .arpg config set Arpg.BossSkill.EveryMinMs 1000
+? ok
+> .arpg config set Arpg.BossSkill.EveryMaxMs 1000
+? ok
+> .arpg config set Arpg.BossSkill.QuickPct 1
+? ok
+> .arpg config set Arpg.BossSkill.SlowPct 1
+? ok
+> .arpg config set Arpg.BossSkill.LobPct 0
+? ok
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg config set Arpg.BossSkill.Enabled 1
+? ok
+> .arpg dungeon boss Arpgtest fight
+? ok
+~ 14000
+> .arpg test events Arpgtest
+? boss skill quick entry=3674 ok=1
+? boss skill slow entry=3674 ok=1
+*30 boss skill lob entry=3674 ok=1
+
+# Above the level limit: none.
+> .arpg config set Arpg.BossSkill.MaxLevel 10
+? ok
+> .arpg dungeon boss Arpgtest info
+? skills=0
+> .arpg config set Arpg.Dungeon.BossMinDamage 0
+? ok
+> .arpg dungeon boss Arpgtest info
+? floor=1\.00
+
+> .arpg test setup Arpgtest 90 elwynn-northshire
+? ok .*\(online\)
+~ 6000
+> .arpg dungeon reset Arpgtest
+? ok
+> .arpg config set Arpg.BossSkill.MaxLevel 60
+? ok
+> .arpg config set Arpg.Dungeon.BossMinDamage 6
+? ok

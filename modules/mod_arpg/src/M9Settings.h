@@ -379,6 +379,20 @@ namespace Arpg
         float lobMarkerRadius = 3.0f;       // Arpg.Lob.MarkerRadius (yd it is drawn at)
         float lobLaunchHeight = 8.0f;       // Arpg.Lob.LaunchHeight (yd above the Superunique; 0 = thrown by the Superunique itself)
         uint32_t lobLaunchPrepareMs = 1000; // Arpg.Lob.LaunchPrepareMs (the thrower appears this long before the throw: client sees it)
+        // m42-boss-skills (owner 2026-12-23): 5-man bosses, smaller hits than a Superunique's.
+        bool bossSkillOn = true;            // Arpg.BossSkill.Enabled
+        int bossSkillMaxLevel = 60;         // Arpg.BossSkill.MaxLevel (original level of the boss)
+        uint32_t bossSkillFirstMinMs = 5000;   // Arpg.BossSkill.FirstMinMs / FirstMaxMs (into the fight)
+        uint32_t bossSkillFirstMaxMs = 8000;
+        uint32_t bossSkillEveryMinMs = 8000;   // Arpg.BossSkill.EveryMinMs / EveryMaxMs (after the last one ended)
+        uint32_t bossSkillEveryMaxMs = 12000;
+        int bossSkillQuickPct = 30;         // Arpg.BossSkill.QuickPct (% of MAXIMUM health)
+        int bossSkillSlowPct = 60;          // Arpg.BossSkill.SlowPct (% of current health)
+        int bossSkillLobPct = 5;            // Arpg.BossSkill.LobPct (% of maximum health per second)
+        bool bossSkillWithBots = false;     // Arpg.BossSkill.WithBots
+        float bossMinDamage = 6.0f;         // Arpg.Dungeon.BossMinDamage (0 = off)
+        int bossMinDamageMaxLevel = 60;     // Arpg.Dungeon.BossMinDamageMaxLevel
+        bool dungeonSpellLevelOnce = true;  // Arpg.Dungeon.SpellLevelOnce
         float mechRange = 40.0f;            // Arpg.Mechanic.Range (the player must be this close)
 
         void Load(Core::ConfigFile const& f)
@@ -723,6 +737,19 @@ namespace Arpg
             lobMarkerRadius = std::clamp(f.GetFloat("Arpg.Lob.MarkerRadius", 3.0f), 0.5f, 30.0f);
             lobLaunchHeight = std::clamp(f.GetFloat("Arpg.Lob.LaunchHeight", 8.0f), 0.0f, 40.0f);
             lobLaunchPrepareMs = uint32_t(std::clamp(f.GetInt("Arpg.Lob.LaunchPrepareMs", 1000), 0, 5000));
+            bossSkillOn = f.GetBool("Arpg.BossSkill.Enabled", true);
+            bossSkillMaxLevel = std::clamp(f.GetInt("Arpg.BossSkill.MaxLevel", 60), 0, 100);
+            bossSkillFirstMinMs = uint32_t(std::clamp(f.GetInt("Arpg.BossSkill.FirstMinMs", 5000), 500, 600000));
+            bossSkillFirstMaxMs = std::max(bossSkillFirstMinMs, uint32_t(std::clamp(f.GetInt("Arpg.BossSkill.FirstMaxMs", 8000), 500, 600000)));
+            bossSkillEveryMinMs = uint32_t(std::clamp(f.GetInt("Arpg.BossSkill.EveryMinMs", 8000), 1000, 600000));
+            bossSkillEveryMaxMs = std::max(bossSkillEveryMinMs, uint32_t(std::clamp(f.GetInt("Arpg.BossSkill.EveryMaxMs", 12000), 1000, 600000)));
+            bossSkillQuickPct = std::clamp(f.GetInt("Arpg.BossSkill.QuickPct", 30), 0, 100);
+            bossSkillSlowPct = std::clamp(f.GetInt("Arpg.BossSkill.SlowPct", 60), 0, 100);
+            bossSkillLobPct = std::clamp(f.GetInt("Arpg.BossSkill.LobPct", 5), 0, 100);
+            bossSkillWithBots = f.GetBool("Arpg.BossSkill.WithBots", false);
+            bossMinDamage = std::clamp(f.GetFloat("Arpg.Dungeon.BossMinDamage", 6.0f), 0.0f, 100.0f);
+            bossMinDamageMaxLevel = std::clamp(f.GetInt("Arpg.Dungeon.BossMinDamageMaxLevel", 60), 0, 100);
+            dungeonSpellLevelOnce = f.GetBool("Arpg.Dungeon.SpellLevelOnce", true);
             mechRange = std::clamp(f.GetFloat("Arpg.Mechanic.Range", 40.0f), 5.0f, 100.0f);
             uniqueAlertRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertRange", 100.0f), 0.0f, 500.0f);
             uniqueLeaveRange = std::clamp(f.GetFloat("Arpg.Superunique.AlertLeaveRange", 350.0f), uniqueAlertRange, 2000.0f);
@@ -740,7 +767,7 @@ namespace Arpg
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
                                   "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",
-                                  "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi.", "Arpg.AltCatchUp.", "Arpg.Farm.", "Arpg.Craft.", "Arpg.Script." })
+                                  "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi.", "Arpg.AltCatchUp.", "Arpg.Farm.", "Arpg.Craft.", "Arpg.Script.", "Arpg.BossSkill.", "Arpg.Dungeon.BossMinDamage", "Arpg.Dungeon.SpellLevelOnce" })
                 if (key.rfind(p, 0) == 0)
                     return true;
             return false;

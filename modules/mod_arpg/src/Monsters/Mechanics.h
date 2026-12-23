@@ -27,6 +27,13 @@ namespace Arpg::Monsters
     // Starts one now (tests / owner): shape name, interruptible or not, small (m18: 2 s, % of max health, interruptible).
     bool ForceMechanic(Player* player, Creature* superunique, std::string const& shape, bool interruptible, bool isSmall,
                        std::string& out);
+    // m42: a dungeon boss's ground skill - quick = its small interruptible one, else its slow one that can't be interrupted;
+    // hitPct instead of Arpg.Mechanic.SmallHitPct / HitPct. Shapes are stable per creature entry.
+    bool BossMechanic(Player* player, Creature* boss, bool quick, int hitPct, std::string& out);
+    // The same as MechanicActive, for creatures in instances (guids repeat between copies of a dungeon).
+    bool MechanicRunning(Creature* creature);
+    // Forgets a running skill too (a new fight after a wipe).
+    void AbandonMechanic(Creature* creature);
     // Drops the creature's mechanic state (death / despawn); its markers expire on their own.
     void ForgetMechanics(uint64 creatureGuid);
     // A ground mechanic of this creature is being cast right now.

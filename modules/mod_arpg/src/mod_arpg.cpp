@@ -60,6 +60,7 @@
 #include "World/Shrines.h"
 #include "Monsters/TreasureGoblin.h"
 #include "Dungeons/Rifts.h"
+#include "Dungeons/BossSkills.h"
 #include "Commands/M9Commands.h"
 
 #include "Chat.h"
@@ -147,6 +148,7 @@ void AddSC_mod_arpg()
     Arpg::Loot::InstallPotions();
     Arpg::Paragon::InstallParagon();
     Arpg::Dungeons::InstallInstanceScaling();
+    Arpg::Dungeons::InstallBossSkills();       // m42: Superunique skills, damage floor and spell growth for dungeon bosses
     Arpg::Dungeons::InstallLfgSolo();          // owner 2026-12-08: Dungeon Finder alone, no travel
     Arpg::World::InstallQuestSparkle();        // owner 2026-12-08: quest summon objects (Bad Corn) sparkle
     Arpg::World::InstallFlightCatchUp();       // m22: a new flight path brings the lower zones' paths

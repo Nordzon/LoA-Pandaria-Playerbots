@@ -480,3 +480,16 @@ Blood Presence 0.90 -> 0.81, Guardian (Thick Hide) 0.75 -> 0.675, Brewmaster (St
 neck + 2 rings = 25% (x0.75); without a shield 15%. Added up, then multiplied with everything else. Non-tank with a perfect set and
 Shield Guard, average equal-level hits: melee 0.925 x 0.75 = 0.69, magic 0.9 x 0.75 = 0.675; alone in a 5-man x0.75 on top (0.52 /
 0.51). Blood DK, no shield: magic 0.81 x 0.85 = 0.69. Knobs: `arpg_affix_tier` 91-94 (`gen_affix_sql.py`), weights 40 / 30.
+
+## 20. Low-level dungeon bosses (m42, owner 2026-12-23)
+One swing, share of an ungeared warrior's health, alone (30% damage), before m42: Gelihast 1.4% (every 1.2 s), Adarogg / Gordoth 1.9%,
+Skum 2.3%, Hogger 12%, Glubtok 13%. The database's damage multiplier explains it: 2-5 for most old bosses, 10-18 in the Deadmines and
+the Stockade. Floor 6: Skum x2.7, Adarogg and Gordoth x3, Hogger and Glubtok unchanged. The floor counts for swings, not spells.
+
+| Skill | Superunique | Dungeon boss | Can kill |
+|---|---|---|---|
+| Quick, 2.5 s, interruptible | 50% of maximum | 30% of maximum | yes |
+| Slow, 4.8 s at 20, not interruptible | 90% of current | 60% of current | no |
+| Lob, per second in the pool | 10% of maximum | 5% of maximum | yes |
+
+One every 8-12 s after the last one ended (Superunique: 3-5 s, the Lob on its own timer). The skills ignore the solo reduction.

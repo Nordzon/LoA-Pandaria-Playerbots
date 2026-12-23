@@ -1310,6 +1310,8 @@ namespace
             return cs.damageMultiplier;
         if (kind == AmountKind::Spell && spellInfo && UsesWeaponDamage(spellInfo))
             return cs.meleeDamageMultiplier;
+        if (ArpgHooks::InstanceCreatureSpell && spellInfo) // ARPG
+            return ArpgHooks::InstanceCreatureSpell(spellInfo, healing, cs.unmodifiedLevel, cs.selectedLevel, cs.spellDamageMultiplier);
         return cs.spellDamageMultiplier;
     }
 
@@ -1953,6 +1955,8 @@ uint8 AutoBalance::OnCreatureSelectLevel(Creature* creature, CreatureTemplate co
     creatureState.boss = boss;
     creatureState.stamp = state->stamp;
     ComputeCreatureMultipliers(creatureState, cinfo, *state, *settings, map); // ARPG: map
+    if (ArpgHooks::InstanceBossMelee) // ARPG: after the rewards were worked out, so they stay the same
+        creatureState.meleeDamageMultiplier *= ArpgHooks::InstanceBossMelee(creature, unmodifiedLevel);
 
     if (selectedLevel != unmodifiedLevel)
         expansionColumn = int32(ExpansionColumnForLevel(selectedLevel));

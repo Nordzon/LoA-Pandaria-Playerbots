@@ -20,7 +20,12 @@ namespace Arpg::Monsters
     bool LobTick(Player* player, Creature* superunique);
 
     // Throws now at the player (tests / owner). colour "" = the Superunique's own.
-    bool ForceLob(Player* player, Creature* superunique, std::string const& colour, std::string& out);
+    // m42: tickPct = a dungeon boss's own share of maximum health per second (-1 = Arpg.Lob.TickPct).
+    bool ForceLob(Player* player, Creature* superunique, std::string const& colour, std::string& out, int tickPct = -1);
+    // m42: the invisible thrower for a Lob due within a second or so (LobTick does this for Superuniques).
+    void PrepareLob(Creature* creature);
+    // One of the pool debuffs (their damage is a share of the target's health: dungeon scaling leaves it alone).
+    bool IsLobDebuff(uint32 spell);
 
     // Look only: a helper 15 yd in front of the player throws `missileSpell` at the player's spot and `artSpell` is drawn
     // there (scaled from artRadius yd to Arpg.Lob.PoolRadius) for Arpg.Lob.PoolMs. No damage.

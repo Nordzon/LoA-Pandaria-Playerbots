@@ -15,6 +15,7 @@ What's where, and what we've touched. All paths below were checked against this 
 | `modules/mod_arpg/src/Loot/LootPet.{h,cpp}` | m2b loot companion (creature 1000001): follow, kill queue + 2 s corpse scan (m2d), walk to corpse (reach timeout), transfer via StoreLootItem, walk back beside the player (m2c), re-summon, `character_arpg_lootpet`, `.arpg lootpet on|off|info` |
 | `modules/mod_arpg/src/Loot/LootFilter.{h,cpp}` + `Core/LootFilter` | m2b loot filter: ordered rules per character (`character_arpg_lootfilter`), applied in `PlanLoot` (sell = gold now, leave = out of the loot), `.arpg filter …` |
 | `modules/mod_arpg/src/Dungeons/InstanceScaling.{h,cpp}` + `Core/InstanceScale` | m5: party-size table x raid tier x solo role replaces AutoBalance's curve, solo tank/healer damage dealt, dungeon level selector (`character_arpg_dungeon_level`), `.arpg dungeon info|level` |
+| `modules/mod_arpg/src/Dungeons/BossSkills.{h,cpp}` + `Core/BossSkills` | m42: rotation quick / slow / Lob for 5-man bosses up to original level 60 (uses `Monsters/Mechanics` + `Lob` with own hit sizes; their state is keyed guid + instance), melee floor, creature spell growth; `.arpg dungeon boss <char> info\|fight\|quick\|slow\|lob\|interrupt` |
 | `modules/mod_arpg/sql/tools/gen_any_race_class.py` | generates `2026_11_23_04_arpg_any_race_class.sql` (any race x any class) + `arpg/client-patch/charbaseinfo_rows.csv` for the client CharBaseInfo |
 | `modules/mod_arpg/src/Loot/AuctionRolls.{h,cpp}` | living AH: affixes on a share of AuctionHouseBot gear listings (`RollForAuction`, playerless roll in AffixRoller); `Arpg.AH.*`; `.arpg test ah` |
 | `modules/mod_arpg/src/Bots/BotItemScore.{h,cpp}` | party bots count affixes when scoring gear (playerbots `StatsWeightCalculator::ExtraItemStats`); `.arpg test botscore` |
@@ -133,6 +134,7 @@ M mechanics, O, P Paragon, R rifts, S, T professions, U, V loot preview / Vows, 
 | `ArpgHooks::CreatureLevel` (our hook in `Creature::SelectLevel`) | `WorldScaling.cpp` `CreatureLevelHook` | m1 |
 | `ArpgHooks::RespawnDelay` (our hook in `Creature::LoadFromDB`) | `WorldScaling.cpp` `RespawnDelayHook` (`Arpg.Respawn.MinSeconds`, open world) | 2026-12-13 |
 | `ArpgHooks::InstanceScale` / `InstanceLevel` (in `Maps/AutoBalanceLevelScaling.cpp` ComputeCreatureMultipliers / RecountPlayers) | `Dungeons/InstanceScaling.cpp` | m5; m39: a raised level sets `arpgForceLevel` so `OutsideSkipRange` scales on-level dungeons too |
+| `ArpgHooks::InstanceBossMelee` / `InstanceCreatureSpell` (in `Maps/AutoBalanceLevelScaling.cpp` OnCreatureSelectLevel / DamageHealingMultiplier, defined in ScriptMgr.cpp) | `Dungeons/BossSkills.cpp` | m42 |
 | `ArpgHooks::ItemPickup` (in `ScriptMgr::OnItemPickup`) | `Loot/AffixRoller.cpp` `PickupHook` | m2 |
 | `ArpgHooks::ItemBonuses` (in `Player::_ApplyItemBonuses`) + `PlayerScript::OnLogout` | `Loot/AffixStats.cpp` | m2 |
 | `PlayerScript::OnUpdate`, `OnLogout` | `ArpgScalingPlayerScript` | m1 |

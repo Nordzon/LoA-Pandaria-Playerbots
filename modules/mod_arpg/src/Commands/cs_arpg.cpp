@@ -45,6 +45,7 @@
 #include "Paragon/Paragon.h"
 #include "Dungeons/InstanceScaling.h"
 #include "Dungeons/LfgSolo.h"
+#include "Dungeons/BossSkills.h"
 #include "World/Farm.h"
 #include "World/QuestCredit.h"
 #include "World/QuestBreadcrumbs.h"
@@ -417,6 +418,7 @@ public:
             { "info",  &HandleDungeonInfo,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "level", &HandleDungeonLevel, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "reset", &HandleDungeonReset, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "boss",  &HandleDungeonBoss,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> filterTable =
         {
@@ -4731,6 +4733,52 @@ public:
         int level = std::max(0, std::min(atoi(t[2].c_str()), int(p->GetLevel())));
         Arpg::Dungeons::SetChosenLevel(p, map, level);
         handler->PSendSysMessage("ok dungeon level map=%u level=%d", map, Arpg::Dungeons::ChosenLevel(p, map));
+        return true;
+    }
+
+    // .arpg dungeon boss <char> info|fight|quick|slow|lob|interrupt   the nearest dungeon boss within 60 yd (m42): its numbers,
+    // start a fight with the character, use one of its three skills now, interrupt its cast (like a kick).
+    static bool HandleDungeonBoss(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg dungeon boss <char> info|fight|quick|slow|lob|interrupt");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        Creature* c = Arpg::Dungeons::NearestDungeonBoss(p, 60.0f);
+        if (!c)
+            return Fail(handler, "no dungeon boss within 60 yd");
+        if (t[1] == "info")
+        {
+            handler->PSendSysMessage("ok %s", Arpg::Dungeons::DescribeBoss(p, c).c_str());
+            return true;
+        }
+        if (t[1] == "fight")
+        {
+            if (!p->IsAlive())
+            {
+                p->ResurrectPlayer(1.0f);
+                p->SpawnCorpseBones();
+            }
+            p->SetFullHealth();
+            c->GetThreatManager().AddThreat(p, 100000.0f, nullptr, true, true);
+            if (c->AI())
+                c->AI()->AttackStart(p);
+            handler->PSendSysMessage("ok boss fight entry=%u in_combat=%d", c->GetEntry(), c->IsInCombat() ? 1 : 0);
+            return true;
+        }
+        if (t[1] == "interrupt")
+        {
+            bool const casting = c->HasUnitState(UNIT_STATE_CASTING);
+            c->InterruptNonMeleeSpells(true);
+            handler->PSendSysMessage("ok interrupted=%u", casting ? 1u : 0u);
+            return true;
+        }
+        std::string out;
+        if (!Arpg::Dungeons::ForceBossSkill(p, c, t[1], out))
+            return Fail(handler, out);
+        handler->PSendSysMessage("ok boss skill %s", out.c_str());
         return true;
     }
 

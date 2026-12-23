@@ -20,6 +20,8 @@
 
 ArpgHooks::InstanceScaleFn ArpgHooks::InstanceScale = nullptr; // ARPG: set by mod_arpg (dungeon/raid scaling)
 ArpgHooks::InstanceLevelFn ArpgHooks::InstanceLevel = nullptr; // ARPG: set by mod_arpg (dungeon level selector)
+ArpgHooks::InstanceBossMeleeFn ArpgHooks::InstanceBossMelee = nullptr; // ARPG: set by mod_arpg (soft bosses, m42)
+ArpgHooks::InstanceCreatureSpellFn ArpgHooks::InstanceCreatureSpell = nullptr; // ARPG: set by mod_arpg (spell growth, m42)
 ArpgHooks::AuctionBotItemFn ArpgHooks::AuctionBotItem = nullptr; // ARPG: set by mod_arpg (affixed auction listings)
 ArpgHooks::CraftedItemFn ArpgHooks::CraftedItem = nullptr; // ARPG: set by mod_arpg (crafted gear -> typed blank base)
 ArpgHooks::ItemPickupFn ArpgHooks::ItemPickup = nullptr; // ARPG: set by mod_arpg (affix roll on new items)

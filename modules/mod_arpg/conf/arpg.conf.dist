@@ -292,6 +292,27 @@ Arpg.Dungeon.SoloNonTankDamage = 0.75
 Arpg.Dungeon.SoloTankDamageDealt = 1.25
 Arpg.Dungeon.SoloHealerDamageDealt = 1.6
 Arpg.Dungeon.RaidTierStep = 0.15
+#    m42 (owner 2026-12-23): most old bosses have a damage multiplier of 2-5 (Deadmines 15-18). A 5-man boss of original level
+#    up to BossMinDamageMaxLevel swings with at least BossMinDamage (0 = off), at any party size. Its spells are unchanged.
+#    SpellLevelOnce 1: a dungeon creature's spell gets the level step once (its own growth with level came on top: a Wailing
+#    Caverns bolt did 405,939 to a level 90). Both apply when a creature (re)spawns / a new instance opens.
+Arpg.Dungeon.BossMinDamage = 6
+Arpg.Dungeon.BossMinDamageMaxLevel = 60
+Arpg.Dungeon.SpellLevelOnce = 1
+#    Boss skills: 5-man bosses of original level up to MaxLevel use three Superunique skills in turn - quick (interruptible, 2.5 s,
+#    QuickPct % of maximum health), slow (not interruptible, SlowPct % of current health, never kills), a Lob (LobPct % of maximum
+#    health per second in the pool). The first FirstMinMs-FirstMaxMs into the fight, then EveryMinMs-EveryMaxMs after the last one
+#    ended. Shapes, cast times and the pool come from Arpg.Mechanic.* / Arpg.Lob.*. WithBots 0 = off while a bot is in the dungeon.
+Arpg.BossSkill.Enabled = 1
+Arpg.BossSkill.MaxLevel = 60
+Arpg.BossSkill.FirstMinMs = 5000
+Arpg.BossSkill.FirstMaxMs = 8000
+Arpg.BossSkill.EveryMinMs = 8000
+Arpg.BossSkill.EveryMaxMs = 12000
+Arpg.BossSkill.QuickPct = 30
+Arpg.BossSkill.SlowPct = 60
+Arpg.BossSkill.LobPct = 5
+Arpg.BossSkill.WithBots = 0
 
 # --- Paragon (SPEC 4.5, change m4-paragon) ----------------------------------------------
 #    From the max level all XP becomes Paragon XP. XP to the next Paragon level = XpBase x XpGrowth^level
