@@ -245,6 +245,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-23 ground telegraph research (no code; corrects m13 "client has no shaped decals"): 5.4.8 does project flat art on the ground (CVar `projectedTextures`, skin batch flag 0x4). Best template `SPELLS\Stranglethorn_DiamondMines_Circle_Effect_(Solid_)Red.M2`: 4 vertices, 1 texture, no particles; stock spells that seem to use it: 133550 "Radius Marker", 135913 (with arrow). Own cone / line / ring textures on copies of it look feasible via our client patch; SpellVisual* tables are .db2 since 17266 (the .dbc are empty). Not tried in game. Waiting for the owner (m43).
 - 2026-12-23 m42-boss-skills: quick / slow / Lob on low-level dungeon bosses, damage floor for soft bosses, caster-bolt bug fixed; live 11:19, full run ALL OK (71 GM files).
 - 2026-12-23 dungeon difficulty investigation (no code): solo factors, real boss swings, soft old bosses, 405k caster-bolt bug at 90; waiting for the owner's choice (m42).
 - 2026-12-23 m41-damage-wards: of the Bulwark / of Spellbane on shields, rings, necks; client patch; test setup XP + fight helper fixes; full run ALL OK (70 GM files).
