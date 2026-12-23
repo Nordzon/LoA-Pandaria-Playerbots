@@ -81,6 +81,9 @@ EFFECTS = [
     ('dot_proc_nova', '{v}% chance when your periodic damage ticks to blast nearby enemies with shadow'),
     ('dot_proc_chain', '{v}% chance when your periodic damage ticks to cast a chain of shadow'),
     ('dot_proc_spread', '{v}% chance when your periodic damage ticks to spread it to a nearby enemy'),
+    # m41-damage-wards (2026-12-23)
+    ('phys_dr_pct', '-{v}% physical damage taken'),
+    ('magic_dr_pct', '-{v}% magic damage taken'),
 ]
 EFFECT_ROWS_PER = 1000
 

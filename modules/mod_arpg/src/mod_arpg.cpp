@@ -41,6 +41,7 @@
 #include "Loot/LootPet.h"
 #include "Character/AnyWeapon.h"
 #include "Character/ShieldGuard.h"
+#include "Loot/DamageWards.h"
 #include "Character/SwingLog.h"
 #include "Character/AbilityAttack.h"
 #include "Character/AnyWeaponSkills.h"
@@ -158,6 +159,7 @@ void AddSC_mod_arpg()
     Arpg::Character::InstallDeathKnight();        // m15: Death Knights from level 1   // m14: 3+ quest chain ends give a scaled blue/epic blank
     Arpg::Character::InstallAnyWeapon();
     Arpg::Character::InstallShieldGuard();      // m40: a shield protects everyone, shieldless tanks too
+    Arpg::Loot::InstallDamageWards();           // m41: of the Bulwark / of Spellbane (after InstallChampions)
     Arpg::Character::InstallAbilityAttack();    // c2-swing-log: melee abilities start the auto-attack server-side
     Arpg::Character::InstallSwingLog();         // c2-swing-log: attack / equip packets to the server log
     Arpg::Character::InstallStartQuests();

@@ -17,6 +17,7 @@ import os
 
 # Slot groups (bit per group). Item slot -> group mapping lives in the game code (m2 task 4.1).
 WEAPON, OFFHAND, HEAD, SHOULDER, CHEST, WRIST, HANDS, WAIST, LEGS, FEET, NECK, FINGER, BACK = (1 << i for i in range(13))
+SHIELD = 1 << 13   # m41: shields only (they are in OFFHAND too, with held books and orbs)
 ARMOUR = HEAD | SHOULDER | CHEST | WRIST | HANDS | WAIST | LEGS | FEET | BACK
 JEWEL = NECK | FINGER
 ANY = ARMOUR | JEWEL | WEAPON | OFFHAND
@@ -113,6 +114,12 @@ POOL = [
     (88, 'Withering',   'prefix', 'dot_proc_nova',   WEAPON | OFFHAND | HANDS, 0, 15, 22, 0, 0, 'pct', 1000, 1500, 3000, 3500),
     (89, 'Blighted',    'prefix', 'dot_proc_chain',  WEAPON | OFFHAND | HANDS, 0, 15, 22, 0, 0, 'pct', 1000, 1500, 3000, 3500),
     (90, 'of Contagion', 'suffix', 'dot_proc_spread', WEAPON | OFFHAND | HANDS, 0, 15, 22, 0, 0, 'pct', 1000, 1500, 3000, 3500),
+    # ---- m41-damage-wards (owner 2026-12-23): up to 10% on shields, 5% on rings / necks; T6-T8 = the maximum
+    # (2026_12_23_01_arpg_damage_wards.sql) ----
+    (91, 'of the Bulwark', 'suffix', 'phys_dr_pct',  SHIELD, 0, 40, 0, 0, 0, 'pct', 200, 300, 800, 1000),
+    (92, 'of Spellbane',   'suffix', 'magic_dr_pct', SHIELD, 0, 40, 0, 0, 0, 'pct', 200, 300, 800, 1000),
+    (93, 'of the Bulwark', 'suffix', 'phys_dr_pct',  JEWEL, 0, 30, 0, 0, 0, 'pct', 100, 150, 400, 500),
+    (94, 'of Spellbane',   'suffix', 'magic_dr_pct', JEWEL, 0, 30, 0, 0, 0, 'pct', 100, 150, 400, 500),
 ]
 
 # Affixes that roll only on items carrying a stat (owner 2026-11-28: caster / healer power on caster gear): id -> stat.

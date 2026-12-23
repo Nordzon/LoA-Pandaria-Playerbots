@@ -55,6 +55,7 @@ namespace
     {
         G_WEAPON = 1 << 0, G_OFFHAND = 1 << 1, G_HEAD = 1 << 2, G_SHOULDER = 1 << 3, G_CHEST = 1 << 4, G_WRIST = 1 << 5,
         G_HANDS = 1 << 6, G_WAIST = 1 << 7, G_LEGS = 1 << 8, G_FEET = 1 << 9, G_NECK = 1 << 10, G_FINGER = 1 << 11, G_BACK = 1 << 12,
+        G_SHIELD = 1 << 13,   // m41: on top of G_OFFHAND, for affixes that books and orbs must not get
     };
 
     struct AffixInfo
@@ -128,6 +129,12 @@ namespace
             case INVTYPE_SHIELD: case INVTYPE_WEAPONOFFHAND: case INVTYPE_HOLDABLE: return G_OFFHAND;
             default: return 0; // shirts, tabards, trinkets, bags...: no affixes in v1
         }
+    }
+
+    // The bits an affix's slot_mask is checked against: the slot group, plus G_SHIELD for a shield.
+    uint32 SlotBits(ItemTemplate const* p)
+    {
+        return SlotGroup(p) | (p->InventoryType == INVTYPE_SHIELD ? uint32(G_SHIELD) : 0u);
     }
 
     uint8 Material(ItemTemplate const* p)
@@ -521,7 +528,7 @@ namespace Arpg::Loot
         if (!SourceRolls(source)) { why = "source does not roll"; return false; }
         if (proto->Quality < ITEM_QUALITY_UNCOMMON || proto->Quality > ITEM_QUALITY_EPIC) { why = "quality"; return false; }
         if (proto->RandomProperty || proto->RandomSuffix) { why = "has Blizzard random stats"; return false; }
-        uint32 slot = SlotGroup(proto);
+        uint32 slot = SlotBits(proto);
         if (!slot) { why = "slot has no affixes"; return false; }
 
         std::vector<Core::AffixDef> pool;
@@ -838,7 +845,7 @@ namespace Arpg::Loot
     {
         std::vector<StoredAffix> out;
         ItemTemplate const* proto = item ? item->GetTemplate() : nullptr;
-        uint32 const slot = proto ? SlotGroup(proto) : 0;
+        uint32 const slot = proto ? SlotBits(proto) : 0;
         if (!slot)
             return out;
         std::lock_guard<std::mutex> l(g_lock);
@@ -892,7 +899,7 @@ namespace Arpg::Loot
         if (!proto) { why = "no item"; return 0; }
         if (proto->Quality < ITEM_QUALITY_UNCOMMON || proto->Quality > ITEM_QUALITY_EPIC) { why = "quality"; return 0; }
         if (proto->RandomProperty || proto->RandomSuffix) { why = "has Blizzard random stats"; return 0; }
-        uint32 slot = SlotGroup(proto);
+        uint32 slot = SlotBits(proto);
         if (!slot) { why = "slot has no affixes"; return 0; }
         std::vector<Core::AffixDef> pool;
         std::vector<Core::TierRule> tiers;

@@ -3,6 +3,7 @@
 #include "ArpgConfig.h"
 #include "ArpgHooks.h"
 #include "Core/GroundShapes.h"
+#include "Loot/DamageWards.h"
 #include "Core/Mechanics.h"
 #include "Monsters/Superuniques.h"
 #include "Scaling/WorldScaling.h"
@@ -131,7 +132,8 @@ namespace
     {
         if (!m.mechReductionOn || !u)
             return 1.0f;
-        return u->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, SPELL_SCHOOL_MASK_NORMAL);
+        return u->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, SPELL_SCHOOL_MASK_NORMAL) *
+            Arpg::Loot::WardMult(u, true);   // m41: of the Bulwark
     }
 
     bool Start(Player* p, Creature* c, ShapeDef const& def, bool interruptible, bool isSmall, std::string& out)

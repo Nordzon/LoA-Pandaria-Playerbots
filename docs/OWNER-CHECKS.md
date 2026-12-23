@@ -18,6 +18,13 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DG. New 2026-12-23 - "of the Bulwark" and "of Spellbane" (m41; start WoW fresh, the client patch is new)
+1. Imbue a shield, ring or neck from your bags: both suffixes are on offer. The tooltip says "-9% physical damage taken" (or magic).
+2. Farm a little: shields, rings and necks drop with them. Too common, too rare, about right?
+3. With a few on you, does a dungeon feel better without feeling free?
+
+> Result:
+
 ## DF. New 2026-12-23 - a shield protects every non-tank (m40, after the restart)
 1. On a DPS or healer: put a shield in the off hand (white 2129: `.additem 2129`). Character sheet, Defense: block about 25%.
 2. Fight a few monsters face to face: "Block" shows up on you, also while you cast, and nothing crits you.

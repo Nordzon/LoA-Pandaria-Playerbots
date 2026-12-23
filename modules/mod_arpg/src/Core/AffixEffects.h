@@ -30,6 +30,8 @@ namespace Arpg::Core
         AllyAtonementPct,
         // m24-exotic-crafting (owner 2026-12-10): procs on the player's own DoT ticks
         DotProcNova, DotProcChain, DotProcSpread,
+        // m41-damage-wards (owner 2026-12-23): less physical / magic damage taken (shields, rings, necks)
+        PhysDrPct, MagicDrPct,
         Count
     };
 
@@ -103,6 +105,10 @@ namespace Arpg::Core
 
     // Percent-of helper: amount * hundredths / 10000, rounded down, never negative.
     uint32_t PctOf(uint32_t amount, int32_t hundredths);
+
+    // m41: the effect that lowers this kind of damage taken, and what is left of a hit (total in hundredths of a percent).
+    Effect WardEffect(bool physical);
+    uint32_t AfterWard(uint32_t damage, int32_t hundredths);
 
     // Proc check: chance in hundredths of a percent vs a roll in [0, 10000). Force = always.
     bool ProcRoll(int32_t chanceHundredths, uint32_t roll0to9999, bool force);

@@ -1,0 +1,84 @@
+# m41-damage-wards (owner 2026-12-23): "of the Bulwark" (physical) and "of Spellbane" (magic) lower damage taken; up to 10% on
+# shields (affixes 91, 92), up to 5% on rings and necks (93, 94). Imbue "add <affix id>" puts a named affix on an item with the
+# game's own slot rules. Items (epic, level 85): 55069 shield, 59319 neck, 59484 held book.
+
+> .arpg test setup Arpgtest 90 elwynn-northshire
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test learnall Arpgtest
+? ok
+> .arpg test setskill Arpgtest 333 600
+? ok
+> .arpg config set Arpg.Test.ForceAffixCount 2
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+
+# Shield: both suffixes fit, the jewellery ones do not; the added line is T5 (8-10%).
+> .arpg test give Arpgtest 55069
+? ok .*affixes=2
+> .arpg imbue options Arpgtest last
+! ids=.*\b9[34]\b
+> .arpg test give Arpgtest 700003
+? item=700003
+> .arpg imbue add Arpgtest last 93
+? refused imbue That affix can't go on this item
+> .arpg imbue add Arpgtest last 91
+? (ok imbue Imbued|refused imbue That affix can't go on this item)
+> .arpg loot last Arpgtest
+? of the Bulwark T[1-5]=([2-9]\d\d|1000)\b
+
+# Neck: only the jewellery ones, T5 is 4-5%.
+> .arpg test give Arpgtest 59319
+? ok .*affixes=2
+> .arpg imbue options Arpgtest last
+! ids=.*\b9[12]\b
+> .arpg test give Arpgtest 700003
+? item=700003
+> .arpg imbue add Arpgtest last 91
+? refused imbue That affix can't go on this item
+> .arpg imbue add Arpgtest last 94
+? (ok imbue Imbued|refused imbue That affix can't go on this item)
+> .arpg loot last Arpgtest
+? of Spellbane T[1-5]=([1-4]\d\d|500)\b
+
+# A held off-hand (a book) gets neither.
+> .arpg test give Arpgtest 59484
+? ok .*affixes=2
+> .arpg imbue options Arpgtest last
+? ok imbue options=[1-9]
+! ids=.*\b9[1-4]\b
+> .arpg config set Arpg.Test.ForceAffixCount 0
+? ok
+> .arpg test clearbags Arpgtest
+? ok
+
+# The hooks: 10% physical, 5% magic. Self damage and heal ticks are untouched; ground skills count as physical.
+> .arpg test pack Arpgtest 49871 1
+? spawned=1
+> .arpg test ward Arpgtest
+? ok ward physical=0 magic=0 melee1000=1000 phys1000=1000 fire1000=1000 self1000=1000 hot1000=1000 mechanic=1\.000
+> .arpg test effect Arpgtest phys_dr_pct 1000
+? ok effects .*phys_dr_pct=1000
+> .arpg test effect Arpgtest magic_dr_pct 500
+? ok effects .*magic_dr_pct=500
+> .arpg test ward Arpgtest
+? ok ward physical=1000 magic=500 melee1000=900 phys1000=900 fire1000=950 self1000=1000 hot1000=1000 mechanic=0\.900
+# A real swing goes through the hook.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test struck Arpgtest 8
+? ok struck
+> .arpg test events Arpgtest
+? fx ward physical \d+->\d+
+> .arpg test effect Arpgtest phys_dr_pct -1000
+? ok
+> .arpg test effect Arpgtest magic_dr_pct -500
+? ok
+> .arpg test ward Arpgtest
+? ok ward physical=0 magic=0
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg config set Arpg.Test.RecordEvents 0
+? ok

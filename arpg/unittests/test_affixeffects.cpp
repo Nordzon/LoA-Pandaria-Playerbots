@@ -121,3 +121,27 @@ TEST(procs_totals_average_damage_and_cap)
     CHECK(!ProcCooldownReady(999, 1000));
     CHECK(ProcCooldownReady(5u, 0xFFFFFFF0u));                       // wrap-safe
 }
+
+// m41-damage-wards (owner 2026-12-23)
+TEST(damage_wards)
+{
+    CHECK(EffectFromName("phys_dr_pct") == Effect::PhysDrPct);
+    CHECK(EffectFromName("magic_dr_pct") == Effect::MagicDrPct);
+    CHECK_EQ(int(Effect::PhysDrPct), 51);                           // the client patch's row ids use these numbers
+    CHECK_EQ(int(Effect::MagicDrPct), 52);
+    CHECK(WardEffect(true) == Effect::PhysDrPct);
+    CHECK(WardEffect(false) == Effect::MagicDrPct);
+    EffectTotals t;
+    t.Add(Effect::PhysDrPct, 1000);                                 // shield + neck + two rings
+    for (int i = 0; i < 3; ++i)
+        t.Add(Effect::PhysDrPct, 500);
+    CHECK_EQ(t.Get(Effect::PhysDrPct), 2500);
+    CHECK_EQ(t.Get(Effect::MagicDrPct), 0);
+    t.Add(Effect::PhysDrPct, 9000);
+    CHECK_EQ(t.Get(Effect::PhysDrPct), 5000);                       // cap
+    CHECK_EQ(AfterWard(1000, 1000), 900u);
+    CHECK_EQ(AfterWard(1000, 0), 1000u);
+    CHECK_EQ(AfterWard(0, 1000), 0u);
+    CHECK_EQ(AfterWard(1000, 20000), 0u);
+    CHECK_EQ(AfterWard(4000000000u, 1000), 3600000000u);            // no overflow
+}

@@ -34,6 +34,7 @@ namespace Arpg::Core
             { Effect::AllyAtonementPct, "ally_atonement_pct" },
             { Effect::DotProcNova, "dot_proc_nova" }, { Effect::DotProcChain, "dot_proc_chain" },
             { Effect::DotProcSpread, "dot_proc_spread" },
+            { Effect::PhysDrPct, "phys_dr_pct" }, { Effect::MagicDrPct, "magic_dr_pct" },
         };
     }
 
@@ -66,7 +67,7 @@ namespace Arpg::Core
             case Effect::LeechPct: case Effect::SpellLeechPct: return std::min(v, 2000);
             case Effect::SteadyPct: return std::min(v, 9000);
             case Effect::HealShieldPct: return std::min(v, 5000);
-            case Effect::DrVsElitePct: return std::min(v, 5000);
+            case Effect::DrVsElitePct: case Effect::PhysDrPct: case Effect::MagicDrPct: return std::min(v, 5000);
             default: return ProcKindOf(e) != ProcKind::None ? std::min(v, 10000) : v;   // m24: proc chances at most 100%
         }
     }
@@ -77,6 +78,16 @@ namespace Arpg::Core
             if (v)
                 return true;
         return false;
+    }
+
+    Effect WardEffect(bool physical)
+    {
+        return physical ? Effect::PhysDrPct : Effect::MagicDrPct;
+    }
+
+    uint32_t AfterWard(uint32_t damage, int32_t hundredths)
+    {
+        return damage - std::min(damage, PctOf(damage, std::clamp(hundredths, 0, 10000)));
     }
 
     int32_t HealProcDamagePct(int32_t chance, bool nova)

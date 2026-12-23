@@ -64,4 +64,6 @@ ArpgEffectTexts = {
   [48] = "{v}% chance when your periodic damage ticks to blast nearby enemies with shadow",
   [49] = "{v}% chance when your periodic damage ticks to cast a chain of shadow",
   [50] = "{v}% chance when your periodic damage ticks to spread it to a nearby enemy",
+  [51] = "-{v}% physical damage taken",
+  [52] = "-{v}% magic damage taken",
 }

@@ -474,3 +474,9 @@ Stacks with `Arpg.Dungeon.SoloNonTankDamage` (0.75): alone in a 5-man melee is a
 Tanks (`Arpg.Shield.Tanks`) get the 0.9 on magic on top of their own passive, no extra block. Magic taken from the spell data:
 Blood Presence 0.90 -> 0.81, Guardian (Thick Hide) 0.75 -> 0.675, Brewmaster (Sturdy Ox) 0.75 -> 0.675, Protection Paladin
 (Sanctuary) 0.85 -> 0.765, Dark Apotheosis 0.85 -> 0.765.
+
+## 19. Damage wards (m41, owner 2026-12-23)
+"of the Bulwark" (physical) and "of Spellbane" (magic): shield up to 10%, ring / neck up to 5% each. Best case per kind: shield +
+neck + 2 rings = 25% (x0.75); without a shield 15%. Added up, then multiplied with everything else. Non-tank with a perfect set and
+Shield Guard, average equal-level hits: melee 0.925 x 0.75 = 0.69, magic 0.9 x 0.75 = 0.675; alone in a 5-man x0.75 on top (0.52 /
+0.51). Blood DK, no shield: magic 0.81 x 0.85 = 0.69. Knobs: `arpg_affix_tier` 91-94 (`gen_affix_sql.py`), weights 40 / 30.

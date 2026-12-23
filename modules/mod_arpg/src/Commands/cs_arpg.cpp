@@ -13,6 +13,7 @@
 #include "Character/Vows.h"
 #include "Character/WarlockTank.h"
 #include "Character/ShieldGuard.h"
+#include "Loot/DamageWards.h"
 #include "Loot/Imbue.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
@@ -287,6 +288,7 @@ public:
             { "disenchant", &HandleTestDisenchant, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "catchup",  &HandleTestCatchUp,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "weapons",  &HandleTestWeapons,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "ward",     &HandleTestWard,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "shield",   &HandleTestShield,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "unitstate", &HandleTestUnitState, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "flightdump", &HandleTestFlightDump, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -698,6 +700,8 @@ public:
             }
             if (int(p->GetLevel()) != level)
                 p->GiveLevel(uint8(level));
+            // GiveLevel keeps the XP: what earlier tests left made one kill jump several levels (2026-12-23, test 31).
+            p->SetUInt32Value(PLAYER_FIELD_XP, 0);
             p->SetFullHealth();
             p->TeleportTo(map, x, y, z, o);
             handler->PSendSysMessage("ok %s level=%d spot=%s (online)", name.c_str(), level, t[2].c_str());
@@ -1484,7 +1488,14 @@ public:
         if (!p)
             return false;
         auto lines = Arpg::Loot::ImbueOptions(p, ImbueItemArg(p, t[1]));
-        handler->PSendSysMessage("ok imbue options=%u first=%s", uint32(lines.size() - 1), lines.size() > 1 ? lines[0].c_str() : "none");
+        std::string ids;   // the affix ids on offer (field 4 of "ARPGI|opt|guid|id|...")
+        for (std::string const& l : lines)
+            if (l.compare(0, 10, "ARPGI|opt|") == 0)
+            {
+                size_t const at = l.find('|', 10) + 1;
+                ids += (ids.empty() ? "" : ",") + l.substr(at, l.find('|', at) - at);
+            }
+        handler->PSendSysMessage("ok imbue options=%u first=%s ids=%s", uint32(lines.size() - 1), lines.size() > 1 ? lines[0].c_str() : "none", ids.c_str());
         return true;
     }
 
@@ -3657,6 +3668,23 @@ public:
         handler->SendSysMessage(line.c_str());
         return true;
     }
+    // .arpg test ward <char>   m41 damage wards: the character's totals and what 1000 damage of each kind from the nearest
+    // hostile creature becomes.
+    static bool HandleTestWard(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test ward <char>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        Creature* c = NearestHostile(p);
+        if (!c)
+            return Fail(handler, "no hostile creature within 30 yards");
+        handler->PSendSysMessage("ok %s", Arpg::Loot::DescribeWards(p, c).c_str());
+        return true;
+    }
+
     static bool HandleTestStruck(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
@@ -4320,6 +4348,19 @@ public:
             c = Arpg::Monsters::ZoneSuperunique(p);
         if (!c || !c->IsAlive())
             return Fail(handler, "no live superunique in reach");
+        // The core refuses combat with a dead character or a monster on its way home (2026-12-23, test 31: in_combat=0 now and
+        // then): put both right, and say so.
+        bool const wasDead = !p->IsAlive(), wasEvading = c->HasUnitState(UNIT_STATE_EVADE);
+        if (wasDead)
+        {
+            p->ResurrectPlayer(1.0f);
+            p->SpawnCorpseBones();
+        }
+        if (wasEvading)
+        {
+            c->GetMotionMaster()->Clear();
+            c->ClearUnitState(UNIT_STATE_EVADE);
+        }
         p->SetHealth(p->GetMaxHealth());
         // Test tool: the character holds aggro for sure (Goldshire guards would otherwise take it - and the kit would rightly
         // go at them, the aggro holder).
@@ -4327,7 +4368,9 @@ public:
         c->GetThreatManager().FixateTarget(p);
         if (c->IsAIEnabled)
             c->AI()->AttackStart(p);
-        handler->PSendSysMessage("ok %s fighting entry=%u in_combat=%d", p->GetName().c_str(), Arpg::Monsters::BaseEntry(c->GetEntry()), c->IsInCombat() ? 1 : 0);
+        handler->PSendSysMessage("ok %s fighting entry=%u in_combat=%d was_dead=%d was_evading=%d friendly=%d same_phase=%d", p->GetName().c_str(),
+            Arpg::Monsters::BaseEntry(c->GetEntry()), c->IsInCombat() ? 1 : 0, wasDead ? 1 : 0, wasEvading ? 1 : 0, c->IsFriendlyTo(p) ? 1 : 0,
+            c->InSamePhase(p) ? 1 : 0);
         return true;
     }
 

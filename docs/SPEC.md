@@ -141,6 +141,8 @@ mapped to what MoP can do. "Spell" effects reuse existing client spells (level-s
 | of Freedom | Suffix | Shorter slows/snares (Cannot Be Frozen, partial) | Boots, legs | 5% → 25% | 20 | Addon |
 | of the Phoenix | Suffix | Below 35% health: heal for % of max, once per 60 s (Phoenix "when struck") | Chest, amulet | 8% → 20% | 10 | Addon |
 | of Warding | Suffix | Entering combat: absorb shield, % of max health (Shield/"Bone Armor" feel) | Shield, chest, cloak | 3% → 12% | 15 | Addon |
+| of the Bulwark | Suffix | Less physical damage taken (m41, owner 2026-12-23; all worn lines add up) | Shield / ring, amulet | shield 2-3% → 8-10%, jewellery 1-1.5% → 4-5% (hard maximum, Ascended too) | 40 / 30 | Addon |
+| of Spellbane | Suffix | Less magic damage taken, every non-physical school (m41; adds up) | Shield / ring, amulet | shield 2-3% → 8-10%, jewellery 1-1.5% → 4-5% (hard maximum, Ascended too) | 40 / 30 | Addon |
 | of Light | Suffix | +loot pet range and Highlight beam radius (Light Radius) | Helm, ring | 10% → 40% | 20 | Addon |
 | of the Magus | Suffix | +% spell damage and healing (+Skills feel for casters) | Weapon, off-hand, amulet | 2% → 10% | 30 | Addon |
 | of Alacrity | Suffix | +% cast speed only (Faster Cast Rate) | Cloth, jewellery | 2% → 8% | 25 | Addon |

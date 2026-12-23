@@ -1,4 +1,5 @@
 #include "Monsters/Champions.h"
+#include "Loot/DamageWards.h"
 #include "Loot/PersonalLoot.h"
 #include "Loot/BossPity.h"
 #include "Loot/Uniques.h"
@@ -100,6 +101,7 @@ namespace
     {
         if (!amount || !victim || !victim->IsAlive())
             return;
+        amount = Arpg::Loot::AfterWards(victim, amount, (school & SPELL_SCHOOL_MASK_NORMAL) != 0);   // m41
         Guard g;
         Unit* from = source && source->IsAlive() ? source : victim;
         SpellNonMeleeDamage d(from, victim, spellId, school);

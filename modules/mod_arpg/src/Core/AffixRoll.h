@@ -28,7 +28,7 @@ namespace Arpg::Core
     struct RollRequest
     {
         int quality = QUALITY_UNCOMMON;
-        uint32_t slotBit = 0;        // the item's slot group bit
+        uint32_t slotBit = 0;        // the item's slot group bit (a shield: off-hand + shield, m41)
         int playerLevel = 1;
         int tierBonus = 0;           // Champion kill +1, magic find shift, ...
         int absoluteMaxTier = 5;     // T5 normally; Ascended tiers raise it (m5)
