@@ -5,5 +5,5 @@
 - [x] 4 `.arpg test shape`, `99-ground-shapes.gmtest`
 - [x] 5 Build, restart, new test, full run
 - [x] 6 Client patch installed (client closed, old one backed up)
-- [ ] 7 Owner looks at the shapes (outdoors, Wailing Caverns): size, direction, colour, no crash
+- [ ] 7 Owner looks at the shapes (outdoors, Wailing Caverns): size, direction, colour, no crash - outdoors OK 2026-12-24, cave + real fight open
 - [ ] 8 Switch on by default, publish to friends, merge deltas, archive

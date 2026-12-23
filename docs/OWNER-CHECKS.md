@@ -28,7 +28,7 @@ Stand outdoors first, then on a cave floor in Wailing Caverns. Art only, no dama
    Do you get hit exactly when you stand in the shape? `Arpg.Mechanic.ShapeCirclePct 0` = shapes without the old circles.
 If the client crashes: note which shape; everything stays off in fights until you switch it on.
 
-> Result:
+> Result: 2026-12-24, on Ranira outdoors (circle, cone, lane, pool): all showed, flat, followed the terrain, cone faces with the character, size / brightness / colours right. Still open: step 4 (real fights; switched on live 01:15) and a cave floor.
 
 ## DH. New 2026-12-23 - harder low-level dungeon bosses (m42, after the restart)
 Alone in Wailing Caverns, Ragefire, Blackfathom or the Deadmines at about its level:
