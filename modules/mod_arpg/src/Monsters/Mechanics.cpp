@@ -5,6 +5,7 @@
 #include "Core/GroundShapes.h"
 #include "Loot/DamageWards.h"
 #include "Core/Mechanics.h"
+#include "Monsters/GroundArt.h"
 #include "Monsters/Superuniques.h"
 #include "Scaling/WorldScaling.h"
 #include "Test/TestEvents.h"
@@ -37,7 +38,15 @@ namespace
     uint32 const CompanionEntry = 1000001;   // Loot/LootPet
 
     struct ShapeDef { std::string name; Arpg::Core::GroundShape shape; float size; uint32 castMs = 0; };   // castMs 0 = Arpg.Mechanic.CastMs
-    struct Placed { float ox, oy, oz, angle; std::vector<Arpg::Core::GroundCircle> circles; };
+    // exact (m43): our own shape is drawn and is the hit area; else the circles are.
+    struct Placed
+    {
+        float ox, oy, oz, angle;
+        std::vector<Arpg::Core::GroundCircle> circles;
+        Arpg::Core::GroundShape shape = Arpg::Core::GroundShape::Circle;
+        float size = 0.0f;
+        bool exact = false;
+    };
 
     struct State
     {
@@ -111,11 +120,13 @@ namespace
         y = pl.oy + c.x * std::sin(pl.angle) + c.y * std::cos(pl.angle);
     }
 
-    bool InsideWorld(Placed const& pl, std::vector<Arpg::Core::GroundCircle> const& hit, float wx, float wy)
+    bool InsideWorld(Placed const& pl, std::vector<Arpg::Core::GroundCircle> const& hit, float margin, float wx, float wy)
     {
         float const dx = wx - pl.ox, dy = wy - pl.oy;
         float const lx = dx * std::cos(pl.angle) + dy * std::sin(pl.angle);
         float const ly = -dx * std::sin(pl.angle) + dy * std::cos(pl.angle);
+        if (pl.exact)
+            return Arpg::Core::InsideShape(pl.shape, pl.size, lx, ly, margin);
         return Arpg::Core::InsideCircles(hit, lx, ly);
     }
 
@@ -175,6 +186,9 @@ namespace
         pl.oz = origin->GetPositionZ();
         pl.angle = angle;
         pl.circles = Arpg::Core::ShapeCircles(def.shape, size);
+        pl.shape = def.shape;
+        pl.size = size;
+        pl.exact = m.mechShapes;
 
         // State first: the cast-time hook looks it up while the carrier is prepared.
         {
@@ -200,21 +214,39 @@ namespace
             st.keepRoot = hitPct >= 0 && c->HasUnitState(UNIT_STATE_ROOT);
         }
         std::vector<ObjectGuid> markers;
+        float const circleScale = pl.exact ? float(m.mechShapeCirclePct) / 100.0f : 1.0f;   // m43: inside our shape's outline
         for (Arpg::Core::GroundCircle const& circle : pl.circles)
         {
+            if (circleScale <= 0.0f)
+                break;
             float wx, wy;
             ToWorld(pl, circle, wx, wy);
             float wz = c->GetMap()->GetHeight(c->GetPhaseMask(), wx, wy, pl.oz + 5.0f);
             if (wz < pl.oz - 20.0f)
                 wz = pl.oz;
             AreaTrigger* at = new AreaTrigger;
-            at->SetArpgOverrides(circle.r / 8.0f, int32(castMs + 400));   // Earthquake art is ~8 yd at scale 1
+            at->SetArpgOverrides(circle.r / 8.0f * circleScale, int32(castMs + 400));   // Earthquake art is ~8 yd at scale 1
             if (!at->CreateAreaTrigger(c->GetMap()->GenerateLowGuid<HighGuid::AreaTrigger>(), 0, c, art, Position(wx, wy, wz)))
             {
                 delete at;
                 continue;
             }
             markers.push_back(at->GetGUID());
+        }
+        size_t const circlesDrawn = markers.size();
+        bool shapeDrawn = false;
+        if (pl.exact)
+        {
+            float oz = c->GetMap()->GetHeight(c->GetPhaseMask(), pl.ox, pl.oy, pl.oz + 5.0f);
+            if (oz < pl.oz - 20.0f)
+                oz = pl.oz;
+            ObjectGuid const g = Arpg::Monsters::DrawShape(c, Arpg::Core::ShapeArtIndex(def.shape, interruptible), size, pl.ox, pl.oy, oz,
+                pl.angle, int32(castMs + 150));
+            if (!g.IsEmpty())
+            {
+                shapeDrawn = true;
+                markers.push_back(g);
+            }
         }
         {
             std::lock_guard<std::mutex> l(g_lock);
@@ -272,8 +304,9 @@ namespace
         std::string const name = c->GetName();
         SendLine(p, "ARPGM|start|" + std::string(interruptible ? "1" : "0") + "|" + std::to_string(castMs) + "|" + def.name + "|" + name);
         out = "mechanic shape=" + def.name + " interruptible=" + (interruptible ? "1" : "0") + " circles=" +
-            std::to_string(markers.size()) + " casting=" + (casting ? "1" : "0") + " carrier=" + std::to_string(carrier) +
-            " cast_ms=" + std::to_string(castTime) + " small=" + (isSmall ? "1" : "0") + " size=" + std::to_string(int(size + 0.5f));
+            std::to_string(circlesDrawn) + " casting=" + (casting ? "1" : "0") + " carrier=" + std::to_string(carrier) +
+            " cast_ms=" + std::to_string(castTime) + " small=" + (isSmall ? "1" : "0") + " size=" + std::to_string(int(size + 0.5f)) +
+            " exact=" + (pl.exact ? "1" : "0") + " shape_drawn=" + (shapeDrawn ? "1" : "0");
         Rec(p, "mechanic start " + out);
         return true;
     }
@@ -321,6 +354,7 @@ namespace
         }
         // The hit: everyone inside the circles shrunk to HitZonePct (players and bots full, the companion half).
         std::vector<Arpg::Core::GroundCircle> const hit = Arpg::Core::HitCircles(st.placed.circles, m.mechHitZonePct);
+        float const margin = Arpg::Core::ShapeHitMargin(st.placed.size, m.mechHitZonePct);
         SpellInfo const* carrierInfo = sSpellMgr->GetSpellInfo(st.carrier);
         std::list<Player*> players;
         c->GetPlayerListInGrid(players, 100.0f);
@@ -328,7 +362,7 @@ namespace
         int hits = 0;
         for (Player* pl : players)
         {
-            if (!pl->IsAlive() || !InsideWorld(st.placed, hit, pl->GetPositionX(), pl->GetPositionY()))
+            if (!pl->IsAlive() || !InsideWorld(st.placed, hit, margin, pl->GetPositionX(), pl->GetPositionY()))
                 continue;
             uint32 const base = st.isSmall ? Arpg::Core::MechanicHitMax(pl->GetMaxHealth(), smallPct, false, m.mechCompanionPct)
                                          : Arpg::Core::MechanicHit(pl->GetHealth(), bigPct, false, m.mechCompanionPct);
@@ -349,7 +383,7 @@ namespace
         c->GetCreatureListWithEntryInGrid(pets, CompanionEntry, 100.0f);
         for (Creature* pet : pets)
         {
-            if (!pet->IsAlive() || !InsideWorld(st.placed, hit, pet->GetPositionX(), pet->GetPositionY()))
+            if (!pet->IsAlive() || !InsideWorld(st.placed, hit, margin, pet->GetPositionX(), pet->GetPositionY()))
                 continue;
             uint32 const base = st.isSmall ? Arpg::Core::MechanicHitMax(pet->GetMaxHealth(), smallPct, true, m.mechCompanionPct)
                                          : Arpg::Core::MechanicHit(pet->GetHealth(), bigPct, true, m.mechCompanionPct);

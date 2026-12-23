@@ -177,6 +177,10 @@ class AreaTrigger : public WorldObject, public GridObject<AreaTrigger>, public M
         void SetArpgOverrides(float scale, int32 durationMs) { m_arpgScale = scale; m_arpgDurationMs = durationMs; }
         float m_arpgScale = 0.0f;
         int32 m_arpgDurationMs = 0;
+        // ARPG: our own client art (m43): the spell / spell visual ids the client is told, when > 0 (set before CreateAreaTrigger)
+        void SetArpgVisual(uint32 spellId, uint32 visualId) { m_arpgSpell = spellId; m_arpgVisual = visualId; }
+        uint32 m_arpgSpell = 0;
+        uint32 m_arpgVisual = 0;
 
         // Some area trigers which are created by SPELL_AURA_AREA_TIRGGER must be attached to the fake transport.
         // Because for some reason their visual provided by area tirgger itself and not by aura, I don't know why.

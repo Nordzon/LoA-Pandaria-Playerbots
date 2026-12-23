@@ -278,6 +278,11 @@ namespace Arpg
         int mechCompanionPct = 50;          // Arpg.Mechanic.CompanionPct (% of the hit the loot companion takes)
         int mechHitZonePct = 95;            // Arpg.Mechanic.HitZonePct (damage circle radius vs the drawn one)
         uint32_t mechArtSpell = 61882;      // Arpg.Mechanic.ArtSpell (Earthquake ground art)
+        bool mechShapes = false;            // Arpg.Mechanic.Shapes (m43: our own ground shapes under the circles; the hit = the shape)
+        uint32_t mechShapeVisualBase = 60000;   // Arpg.Mechanic.ShapeVisualBase (client ids, arpg/client-patch/ground_shapes.py)
+        uint32_t mechShapeSpellBase = 910300;   // Arpg.Mechanic.ShapeSpellBase
+        float mechShapeArtScale = 1.0f;     // Arpg.Mechanic.ShapeArtScale (drawn size correction)
+        int mechShapeCirclePct = 75;        // Arpg.Mechanic.ShapeCirclePct (Earthquake circles on top of a shape; 0 = none)
         uint32_t mechBoomSmall = 60081;     // Arpg.Mechanic.BoomSmall (explosion on circles below BoomSmallBelow yd)
         uint32_t mechBoomBig = 46419;       // Arpg.Mechanic.BoomBig
         float mechBoomSmallBelow = 4.0f;    // Arpg.Mechanic.BoomSmallBelow (radius, yd)
@@ -645,6 +650,11 @@ namespace Arpg
             mechCompanionPct = std::clamp(f.GetInt("Arpg.Mechanic.CompanionPct", 50), 0, 100);
             mechHitZonePct = std::clamp(f.GetInt("Arpg.Mechanic.HitZonePct", 95), 50, 100);
             mechArtSpell = uint32_t(std::max(0, f.GetInt("Arpg.Mechanic.ArtSpell", 61882)));
+            mechShapes = f.GetInt("Arpg.Mechanic.Shapes", 0) != 0;
+            mechShapeVisualBase = uint32_t(std::max(1, f.GetInt("Arpg.Mechanic.ShapeVisualBase", 60000)));
+            mechShapeSpellBase = uint32_t(std::max(1, f.GetInt("Arpg.Mechanic.ShapeSpellBase", 910300)));
+            mechShapeArtScale = std::clamp(f.GetFloat("Arpg.Mechanic.ShapeArtScale", 1.0f), 0.1f, 10.0f);
+            mechShapeCirclePct = std::clamp(f.GetInt("Arpg.Mechanic.ShapeCirclePct", 75), 0, 100);
             mechBoomSmall = uint32_t(std::max(0, f.GetInt("Arpg.Mechanic.BoomSmall", 60081)));
             mechBoomBig = uint32_t(std::max(0, f.GetInt("Arpg.Mechanic.BoomBig", 46419)));
             mechBoomSmallBelow = std::max(0.0f, f.GetFloat("Arpg.Mechanic.BoomSmallBelow", 4.0f));

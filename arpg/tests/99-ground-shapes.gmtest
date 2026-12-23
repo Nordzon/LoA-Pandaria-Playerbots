@@ -1,0 +1,147 @@
+# Our own ground shapes (change m43-ground-shapes, owner 2026-12-23). Needs Arpgtest online. The shape is drawn under the
+# circles and the hit is its outline: a circle of size 16 has radius 8 (hit up to 7.6).
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg config set Arpg.Lob.Enabled 0
+? ok
+> .arpg config set Arpg.Mechanic.Enabled 0
+? ok
+> .arpg config set Arpg.Superunique.SquareSize 0
+? ok
+> .arpg config set Arpg.Champion.Camps 0
+? ok
+> .arpg config set Arpg.Superunique.RespawnDelay 5
+? ok
+> .arpg config set Arpg.Mechanic.Shapes 1
+? ok
+> .arpg test setup Arpgtest 30 mulgore-quiet
+? ok .*\(online\)
+~ 2500
+
+# Every marker can be drawn (art only).
+> .arpg test shape Arpgtest circle 20 1 move
+? ok shape=circle art=0
+> .arpg test shape Arpgtest cone 20 1 kick
+? ok shape=cone art=12
+> .arpg test shape Arpgtest square 20 1 move
+? ok shape=square art=2
+> .arpg test shape Arpgtest triangle 20 1 kick
+? ok shape=triangle art=14
+> .arpg test shape Arpgtest nova 20 1 move
+? ok shape=nova art=4
+> .arpg test shape Arpgtest checkers 20 1 kick
+? ok shape=checkers art=16
+> .arpg test shape Arpgtest x 20 1 move
+? ok shape=x art=6
+> .arpg test shape Arpgtest spiral 20 1 kick
+? ok shape=spiral art=18
+> .arpg test shape Arpgtest lane 20 1 move
+? ok shape=lane art=8
+> .arpg test shape Arpgtest halfmoon 20 1 kick
+? ok shape=halfmoon art=20
+> .arpg test shape Arpgtest meteors 20 1 move
+? ok shape=meteors art=10
+> .arpg test shape Arpgtest pool 12 1 5
+? ok shape=pool art=27
+
+> .arpg superunique next Arpgtest
+? ok
+~ 2500
+> .arpg superunique spawn Arpgtest 1184
+? ok Arpgtest superunique id=1184
+~ 1500
+
+# Standing still: hit.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest circle 0
+? ok mechanic shape=circle interruptible=0 circles=1 .* exact=1 shape_drawn=1
+~ 5800
+> .arpg test events Arpgtest
+? mechanic hit shape=circle dmg=[1-9]\d*
+? mechanic end shape=circle result=hit
+
+# 6.5 yd from the middle: still inside the outline.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest circle 0
+? ok mechanic shape=circle .* exact=1 shape_drawn=1
+> .arpg test step Arpgtest 6.5
+? ok step
+~ 5800
+> .arpg test events Arpgtest
+? mechanic end shape=circle result=hit
+
+# 9.5 yd: outside, no hit.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest circle 0
+? ok mechanic shape=circle .* exact=1 shape_drawn=1
+> .arpg test step Arpgtest -9.5
+? ok step
+~ 5800
+> .arpg test events Arpgtest
+? mechanic end shape=circle result=dodged
+! mechanic hit
+
+# From the Superunique to the character: cone, lane and half-moon hit a character that stays.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest cone 0
+? ok mechanic shape=cone .* exact=1 shape_drawn=1
+~ 5800
+> .arpg test events Arpgtest
+? mechanic end shape=cone result=hit
+
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest lane 0
+? ok mechanic shape=lane .* exact=1 shape_drawn=1
+~ 5800
+> .arpg test events Arpgtest
+? mechanic end shape=lane result=hit
+
+# Interrupted: the shape goes with the circles, no hit. Without circles on top the shape is drawn alone.
+> .arpg config set Arpg.Mechanic.ShapeCirclePct 0
+? ok
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest square 1
+? ok mechanic shape=square interruptible=1 circles=0 .* exact=1 shape_drawn=1
+~ 800
+> .arpg superunique interrupt Arpgtest
+? ok interrupted=1
+~ 500
+> .arpg test events Arpgtest
+? mechanic end shape=square result=interrupted
+! mechanic hit
+
+# Off: circles only, as before.
+> .arpg config set Arpg.Mechanic.Shapes 0
+? ok
+> .arpg superunique mechanic Arpgtest circle s
+? ok mechanic shape=circle .* circles=1 .* exact=0 shape_drawn=0
+~ 3300
+
+> .arpg config set Arpg.Mechanic.ShapeCirclePct 75
+? ok
+> .arpg config set Arpg.Superunique.RespawnDelay 300
+? ok
+> .arpg config set Arpg.Mechanic.Enabled 1
+? ok
+> .arpg config set Arpg.Lob.Enabled 1
+? ok
+> .arpg config set Arpg.Test.RecordEvents 0
+? ok

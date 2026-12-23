@@ -18,6 +18,18 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DI. New 2026-12-23 - our own ground shapes (m43; start WoW fresh, the client patch is new)
+Stand outdoors first, then on a cave floor in Wailing Caverns. Art only, no damage (last number = seconds):
+1. `.arpg test shape Lokond circle 16 15` - does it lie flat, follow the ground, and is it red with a bright edge? Walk from the middle to the
+   edge: it should be about 8 yards.
+2. `.arpg test shape Lokond cone 20 15 kick` (orange) and `.arpg test shape Lokond lane 30 15` - do they point where you look?
+3. The rest: square, triangle, nova, checkers, x, spiral, halfmoon, meteors; a pool: `.arpg test shape Lokond pool 12 15 2` (last number = colour 0-5).
+4. If they look right, switch them on in fights: `.arpg config set Arpg.Mechanic.Shapes 1` and fight a Superunique or a low dungeon boss.
+   Do you get hit exactly when you stand in the shape? `Arpg.Mechanic.ShapeCirclePct 0` = shapes without the old circles.
+If the client crashes: note which shape; everything stays off in fights until you switch it on.
+
+> Result:
+
 ## DH. New 2026-12-23 - harder low-level dungeon bosses (m42, after the restart)
 Alone in Wailing Caverns, Ragefire, Blackfathom or the Deadmines at about its level:
 1. Bosses now use a quick ground skill (kick it), a slow one (walk out), and a Lob, one every 8-12 seconds. Does the pace feel right next to

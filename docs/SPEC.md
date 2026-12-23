@@ -222,6 +222,9 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   in the player's party, a pet. The full kit is used on the tank-at-the-time, damage always as a % of *that* target's max
   health. They only act while a real player is near (~100 yd).
   Loot: three items from the Superunique drop table (`Arpg.Superunique.DropCount` 3, owner 2026-12-10, change `m24b`), plus a separate Unique roll, essences and a catalyst (m33, below).
+- **Ground shapes (change `m43-ground-shapes`, owner 2026-12-23):** our own flat markers from the client patch under the circles:
+  red = move out, orange = can be interrupted, Lob pools in their colour; the hit is exactly the drawn outline (up to 0.5 yd
+  inside). `Arpg.Mechanic.Shapes`, off until the owner has seen them in game. (The 5.4.8 client CAN show shaped markings.)
 - **Ground mechanics (change `m13-superunique-mechanics`, owner 2026-11-30):** two per Superunique (one interruptible, one
   not; which goes off is random), shapes drawn only with circles of Earthquake art (circle, cone mob->player, square,
   triangle, nova with a centre circle, checkers, X, spiral, lane, half-moon, meteors); cast + countdown 5.0 s at level 10,

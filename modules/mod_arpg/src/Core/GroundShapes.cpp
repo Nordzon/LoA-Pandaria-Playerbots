@@ -157,6 +157,134 @@ namespace Arpg::Core
         return out;
     }
 
+    namespace
+    {
+        float const Pi = 3.14159265f;
+
+        float Disc(float x, float y, float cx, float cy, float r) { return std::hypot(x - cx, y - cy) - r; }
+
+        // Box with half extents hx, hy, turned by angle a around its centre.
+        float Box(float x, float y, float cx, float cy, float hx, float hy, float a = 0.0f)
+        {
+            float const dx = x - cx, dy = y - cy;
+            float const qx = std::fabs(dx * std::cos(a) + dy * std::sin(a)) - hx;
+            float const qy = std::fabs(-dx * std::sin(a) + dy * std::cos(a)) - hy;
+            return std::hypot(std::max(qx, 0.0f), std::max(qy, 0.0f)) + std::min(std::max(qx, qy), 0.0f);
+        }
+
+        float Segment(float x, float y, float ax, float ay, float bx, float by)
+        {
+            float const vx = bx - ax, vy = by - ay;
+            float const t = std::clamp(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy), 0.0f, 1.0f);
+            return std::hypot(x - ax - t * vx, y - ay - t * vy);
+        }
+    }
+
+    // All numbers are parts of the size (size 1). Keep in step with arpg/client-patch/ground_shapes.py.
+    float ShapeDistance(GroundShape shape, float s, float wx, float wy)
+    {
+        if (s <= 0.0f)
+            return 1.0f;
+        float const x = wx / s, y = wy / s;
+        float d = 1e6f;
+        switch (shape)
+        {
+            case GroundShape::Circle:
+                d = Disc(x, y, 0, 0, 0.5f);
+                break;
+            case GroundShape::Cone:   // slice of 36 degrees, a little longer than the old circles
+            {
+                float const h = Pi / 10.0f;
+                d = std::max(std::hypot(x, y) - 1.15f, std::fabs(y) * std::cos(h) - x * std::sin(h));
+                break;
+            }
+            case GroundShape::Square:
+                d = Box(x, y, 0, 0, 0.58f, 0.58f);
+                break;
+            case GroundShape::Triangle:   // pointing forward; 0.4 from the middle to each side
+                for (int i = 0; i < 3; ++i)
+                {
+                    float const a = Pi + 2.0f * Pi * float(i) / 3.0f;
+                    float const side = x * std::cos(a) + y * std::sin(a) - 0.4f;
+                    d = i ? std::max(d, side) : side;
+                }
+                break;
+            case GroundShape::Nova:
+            {
+                float const r = std::hypot(x, y);
+                float const ring[4] = { 0.45f, 0.9f, 1.35f, 1.8f }, half[4] = { 0.07f, 0.07f, 0.1f, 0.1f };
+                d = r - 0.22f;
+                for (int i = 0; i < 4; ++i)
+                    d = std::min(d, std::fabs(r - ring[i]) - half[i]);
+                break;
+            }
+            case GroundShape::Checkers:
+                for (int i = 0; i < 5; ++i)
+                    for (int j = 0; j < 5; ++j)
+                        if ((i + j) % 2 == 0)
+                            d = std::min(d, Box(x, y, float(i - 2) * 0.2f, float(j - 2) * 0.2f, 0.095f, 0.095f));
+                break;
+            case GroundShape::Cross:
+            {
+                float const c[5][2] = { { 0, 0 }, { 0.5f, 0.5f }, { 0.5f, -0.5f }, { -0.5f, 0.5f }, { -0.5f, -0.5f } };
+                for (auto const& m : c)
+                    for (float a : { Pi / 4.0f, -Pi / 4.0f })
+                        d = std::min(d, Box(x, y, m[0], m[1], 0.4f, 0.055f, a));
+                break;
+            }
+            case GroundShape::Spiral:
+                for (int arm = 0; arm < 3; ++arm)
+                {
+                    float px = 0.0f, py = 0.0f;
+                    for (int i = 0; i <= 12; ++i)
+                    {
+                        float const r = 0.1f + 0.4f * float(i) / 12.0f;
+                        float const a = 2.0f * Pi * float(arm) / 3.0f + r * 2.0f * (2.0f * Pi / 3.0f);
+                        float const qx = std::cos(a) * r, qy = std::sin(a) * r;
+                        if (i)
+                            d = std::min(d, Segment(x, y, px, py, qx, qy) - 0.05f);
+                        px = qx;
+                        py = qy;
+                    }
+                }
+                break;
+            case GroundShape::Lane:
+                d = Box(x, y, 0.515f, 0, 0.515f, 0.1f);
+                break;
+            case GroundShape::HalfMoon:
+                d = std::max(std::hypot(x, y) - 0.56f, -x);
+                break;
+            case GroundShape::Meteors:
+                for (int i = 0; i < 7; ++i)
+                {
+                    float const r = 0.375f * std::sqrt(float(i) / 6.0f), a = float(i) * 2.39996f;
+                    d = std::min(d, Disc(x, y, std::cos(a) * r, std::sin(a) * r, 0.125f));
+                }
+                break;
+        }
+        return d * s;
+    }
+
+    bool InsideShape(GroundShape shape, float size, float x, float y, float margin)
+    {
+        return ShapeDistance(shape, size, x, y) <= -margin;
+    }
+
+    float ShapeHitMargin(float size, int pct)
+    {
+        return std::clamp(size * 0.5f * float(100 - pct) / 100.0f, 0.0f, 0.5f);
+    }
+
+    int ShapeArtIndex(GroundShape shape, bool interruptible)
+    {
+        return int(shape) + (interruptible ? 11 : 0);
+    }
+
+    int PoolArtIndex(int colour)
+    {
+        return 22 + std::clamp(colour, 0, 5);
+    }
+
     bool InsideCircles(std::vector<GroundCircle> const& cs, float x, float y)
     {
         for (GroundCircle const& c : cs)

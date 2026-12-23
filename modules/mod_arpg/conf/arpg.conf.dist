@@ -403,6 +403,15 @@ Arpg.Mechanic.HitPct = 90
 Arpg.Mechanic.CompanionPct = 50
 Arpg.Mechanic.HitZonePct = 95
 Arpg.Mechanic.ArtSpell = 61882
+#    m43: Shapes 1 = our own ground shapes from the client patch (red = move, orange = can be interrupted, Lob pools in their
+#    colour) lie under the circles, and the hit is exactly the drawn outline (HitZonePct 95 keeps it up to half a yard inside).
+#    0 = circles only, as before. ShapeCirclePct = size of the Earthquake circles on top (0 = shape only), ShapeArtScale =
+#    correction if the drawing is bigger or smaller than the hit. Look at one: .arpg test shape <char> cone
+Arpg.Mechanic.Shapes = 0
+Arpg.Mechanic.ShapeCirclePct = 75
+Arpg.Mechanic.ShapeArtScale = 1.0
+Arpg.Mechanic.ShapeVisualBase = 60000
+Arpg.Mechanic.ShapeSpellBase = 910300
 Arpg.Mechanic.BoomSmall = 60081
 Arpg.Mechanic.BoomBig = 46419
 Arpg.Mechanic.BoomSmallBelow = 4

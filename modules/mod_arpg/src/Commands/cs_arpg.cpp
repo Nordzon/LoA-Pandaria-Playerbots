@@ -118,6 +118,7 @@
 #include "AreaTrigger.h"
 #include "SpellMgr.h"
 #include "Core/GroundShapes.h"
+#include "Monsters/GroundArt.h"
 
 namespace
 {
@@ -319,6 +320,7 @@ public:
             { "party",    &HandleTestParty,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "events",   &HandleTestEvents,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "marker",   &HandleTestMarker,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "shape",    &HandleTestShape,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "pack",     &HandleTestPack,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "give",     &HandleTestGive,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "clearbags", &HandleTestClearBags, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -5202,6 +5204,35 @@ public:
         if (!c)
             return Fail(handler, "no Superunique within 80 yd");
         handler->PSendSysMessage("ok lob %s", Arpg::Monsters::DescribeLob(p, c).c_str());
+        return true;
+    }
+
+    // .arpg test shape <char> <shape|pool> [size] [seconds=10] [move|kick | pool colour 0-5]   (m43): draws one of our own ground
+    // shapes from the client patch at the character (cone / lane / half-moon point where it looks). Art only, no damage.
+    static bool HandleTestShape(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        char const* usage = "usage: .arpg test shape <char> <circle|cone|square|triangle|nova|checkers|x|spiral|lane|halfmoon|meteors|pool> [size] [seconds=10] [move|kick | pool colour 0-5]";
+        if (t.size() < 2 || !IsNameLike(t[0]))
+            return Fail(handler, usage);
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        bool const pool = t[1] == "pool";
+        Arpg::Core::GroundShape shape = Arpg::Core::GroundShape::Circle;
+        if (!pool && !Arpg::Core::GroundShapeFromName(t[1], shape))
+            return Fail(handler, usage);
+        float const size = t.size() > 2 ? float(std::atof(t[2].c_str())) : pool ? 12.0f : 20.0f;
+        uint32 const secs = t.size() > 3 ? uint32(std::strtoul(t[3].c_str(), nullptr, 10)) : 10u;
+        std::string const kind = t.size() > 4 ? t[4] : "move";
+        if (size <= 0.0f || size > 60.0f || !secs || secs > 120)
+            return Fail(handler, "bad size (0-60) / seconds (1-120)");
+        int const art = pool ? Arpg::Core::PoolArtIndex(std::atoi(kind.c_str())) : Arpg::Core::ShapeArtIndex(shape, kind == "kick");
+        ObjectGuid const g = Arpg::Monsters::DrawShape(p, art, size, p->GetPositionX(), p->GetPositionY(), p->GetPositionZ(),
+            p->GetOrientation(), int32(secs * 1000));
+        if (g.IsEmpty())
+            return Fail(handler, "could not draw");
+        handler->PSendSysMessage("ok shape=%s art=%d size=%.1f seconds=%u", t[1].c_str(), art, size, secs);
         return true;
     }
 

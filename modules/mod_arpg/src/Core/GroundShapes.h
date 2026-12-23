@@ -23,6 +23,17 @@ namespace Arpg::Core
     // Spots for fixed-size bursts (each covering burstRadius) that together cover a circle of radius r centred on (0,0):
     // the centre, then overlapping rings until r is covered. Used for the end explosion of a marker.
     std::vector<GroundCircle> FillCircle(float r, float burstRadius);
+    // m43-ground-shapes: the exact outline drawn by our own client art (arpg/client-patch/ground_shapes.py has the same
+    // formulas; unit test groundshapes_exact_matches_client_art keeps the two equal). Signed distance in yards to the edge
+    // of the shape: negative = inside. Same local frame and size as ShapeCircles.
+    float ShapeDistance(GroundShape shape, float size, float x, float y);
+    // The hit area: inside the drawn outline by at least margin yards.
+    bool InsideShape(GroundShape shape, float size, float x, float y, float margin);
+    // Yards the hit area stays inside the outline for Arpg.Mechanic.HitZonePct (95 = 5% of half the size, at most 0.5 yd).
+    float ShapeHitMargin(float size, int hitZonePct);
+    // Client art: index in the visual / spell id block (22 = 11 shapes x red "move", then x orange "kick", then the 6 Lob pools).
+    int ShapeArtIndex(GroundShape shape, bool interruptible);
+    int PoolArtIndex(int lobColour);
     // Inside any of the circles (local coordinates).
     bool InsideCircles(std::vector<GroundCircle> const& circles, float x, float y);
 }

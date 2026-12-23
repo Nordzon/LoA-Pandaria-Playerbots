@@ -3,6 +3,8 @@
 #include "ArpgConfig.h"
 #include "Core/Lob.h"
 #include "Monsters/Champions.h"
+#include "Core/GroundShapes.h"
+#include "Monsters/GroundArt.h"
 #include "Monsters/Mechanics.h"
 #include "Scaling/WorldScaling.h"
 #include "Test/TestEvents.h"
@@ -33,7 +35,7 @@ namespace
 
     uint32 const CompanionEntry = 1000001;   // Loot/LootPet: the loot companion takes no part
 
-    struct Pool { float x = 0, y = 0, z = 0, r = 0; uint32 endsAt = 0; ObjectGuid art; };
+    struct Pool { float x = 0, y = 0, z = 0, r = 0; uint32 endsAt = 0; ObjectGuid art; ObjectGuid shape; };
 
     struct LobState
     {
@@ -162,8 +164,9 @@ namespace
                 tickPct = it->second.tickPct;
         }
         for (Pool const& p : expired)
-            if (AreaTrigger* at = ObjectAccessor::GetAreaTrigger(*helper, p.art))
-                at->Remove();
+            for (ObjectGuid const& g : { p.art, p.shape })
+                if (AreaTrigger* at = g.IsEmpty() ? nullptr : ObjectAccessor::GetAreaTrigger(*helper, g))
+                    at->Remove();
         std::vector<Unit*> units;
         if (!pools.empty())
             Candidates(helper, m.lobPoolRadius + 40.0f, units);
@@ -283,6 +286,10 @@ namespace
         // "X marks the spot" until the pool appears (Arpg.Lob.MarkerArt).
         bool const marked = m.lobMarkerArt && sSpellMgr->GetSpellInfo(m.lobMarkerArt) &&
             !DrawArt(c, m.lobMarkerArt, m.lobMarkerArtRadius, m.lobMarkerRadius, x, y, z, int32(m.lobFlightMs)).IsEmpty();
+        // m43: the pool's full outline in its colour, already during the flight.
+        int const shapeArt = m.mechShapes ? Arpg::Core::PoolArtIndex(int(colour)) : -1;
+        bool const shaped = shapeArt >= 0 &&
+            !Arpg::Monsters::DrawShape(c, shapeArt, m.lobPoolRadius * 2.0f, x, y, z, 0.0f, int32(m.lobFlightMs)).IsEmpty();
         uint64 const suRaw = c->GetGUID().GetRawValue();
         {
             std::lock_guard<std::mutex> l(g_lock);
@@ -291,7 +298,7 @@ namespace
         }
         uint32 const flight = m.lobFlightMs;
         ObjectGuid const cg = c->GetGUID();
-        c->Schedule(Milliseconds(flight), [cg, x, y, z, art, artRadius, suRaw](Unit* u)
+        c->Schedule(Milliseconds(flight), [cg, x, y, z, art, artRadius, suRaw, shapeArt](Unit* u)
         {
             Creature* cc = u ? u->ToCreature() : nullptr;
             if (!cc || cc->GetGUID() != cg || !cc->IsAlive() || !cc->IsInCombat())
@@ -308,6 +315,8 @@ namespace
             pool.r = m.lobPoolRadius;
             pool.endsAt = getMSTime() + m.lobPoolMs;
             pool.art = DrawArt(cc, art, artRadius, m.lobPoolRadius, x, y, z, int32(m.lobPoolMs));
+            if (shapeArt >= 0)
+                pool.shape = Arpg::Monsters::DrawShape(cc, shapeArt, m.lobPoolRadius * 2.0f, x, y, z, 0.0f, int32(m.lobPoolMs));
             {
                 std::lock_guard<std::mutex> l(g_lock);
                 g_state[Key(cc)].pools.push_back(pool);
@@ -319,7 +328,7 @@ namespace
         out = "lob colour=" + std::string(Arpg::Core::LobColourName(colour)) + " missile=" + std::to_string(missile) +
             " debuff=" + std::to_string(debuff) + " art=" + std::to_string(art) + " dist=" + std::to_string(int(dist)) +
             " flight_ms=" + std::to_string(flight) + " launch=" + (fromAbove ? (prepared ? "above_ready" : "above") : "self") +
-            " marker=" + (marked ? std::to_string(m.lobMarkerArt) : "0") + " spell_delay_ms=" + std::to_string(SpellDelayMs(sSpellMgr->GetSpellInfo(missile), dist));
+            " marker=" + (marked ? std::to_string(m.lobMarkerArt) : "0") + " shape=" + (shaped ? "1" : "0") + " spell_delay_ms=" + std::to_string(SpellDelayMs(sSpellMgr->GetSpellInfo(missile), dist));
         SendLine(p, "ARPGM|lob|throw|" + std::string(Arpg::Core::LobColourName(colour)) + "|" + std::to_string(flight) + "|" +
             std::to_string(m.lobPoolMs) + "|" + c->GetName());
         Rec(p, "lob throw " + out);

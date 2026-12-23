@@ -674,7 +674,7 @@ def append_dbc_records(src_path, out_path, records, overrides=None):
     return added
 
 
-def build_vow_spells(files, spell_src):
+def build_vow_spells(files, spell_src, extra=None):
     """m17-vows: the Vow buff spells (name, tooltip, icon) from vow_spells.json (sql/tools/gen_vow_spells.py writes it
     together with the server's spell_dbc rows). Spell.dbc goes into the patch whole (13 MB) once Vows exist."""
     # m19: every *_spells.json next to this script (vow_spells.json, lob_spells.json, ...) goes in together.
@@ -688,6 +688,8 @@ def build_vow_spells(files, spell_src):
                 data[k] += part.get(k, [])
             for t in part.get('spell_text', []):
                 texts.setdefault(int(t['id']), {}).update({int(f): v for f, v in t['fields'].items()})
+    for k in data:   # m43: ground marker rows
+        data[k] += (extra or {}).get(k, [])
     if not data['spell']:
         return 0
     spell_out = os.path.join(OUT_DIR, 'Spell.vows.client.dbc')
@@ -717,12 +719,32 @@ def build_mpq(files, mpq_path):
     if os.path.exists(mpq_path):
         os.remove(mpq_path)
     h = ctypes.c_void_p()
-    if not s.SFileCreateArchive(mpq_path, V4 | LISTFILE | ATTRIBUTES, 16, ctypes.byref(h)):
+    if not s.SFileCreateArchive(mpq_path, V4 | LISTFILE | ATTRIBUTES, 2 * len(files) + 16, ctypes.byref(h)):
         raise SystemExit('SFileCreateArchive failed')
     try:
         for inner, local in files.items():
             if not s.SFileAddFileEx(h, local, inner, COMPRESS | REPLACE, ZLIB, ZLIB):
                 raise SystemExit(f'SFileAddFileEx failed for {inner!r}')
+    finally:
+        s.SFileCloseArchive(h)
+    # Read back (m43: with room for too few files StormLib dropped the later ones without an error).
+    s.SFileOpenArchive.argtypes = [ctypes.c_wchar_p, wintypes.DWORD, wintypes.DWORD, ctypes.POINTER(ctypes.c_void_p)]
+    s.SFileOpenFileEx.argtypes = [ctypes.c_void_p, ctypes.c_char_p, wintypes.DWORD, ctypes.POINTER(ctypes.c_void_p)]
+    s.SFileGetFileSize.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.DWORD)]
+    s.SFileGetFileSize.restype = wintypes.DWORD
+    s.SFileCloseFile.argtypes = [ctypes.c_void_p]
+    h = ctypes.c_void_p()
+    if not s.SFileOpenArchive(mpq_path, 0, 0x100, ctypes.byref(h)):
+        raise SystemExit('cannot reopen the built patch')
+    try:
+        for inner, local in files.items():
+            f = ctypes.c_void_p()
+            if not s.SFileOpenFileEx(h, inner, 0, ctypes.byref(f)):
+                raise SystemExit(f'{inner!r} is missing in the built patch')
+            size = s.SFileGetFileSize(f, None)
+            s.SFileCloseFile(f)
+            if size != os.path.getsize(local):
+                raise SystemExit(f'{inner!r}: {size} bytes in the patch, {os.path.getsize(local)} expected')
     finally:
         s.SFileCloseArchive(h)
 
@@ -920,7 +942,15 @@ def main():
         spell = os.path.join(OUT_DIR, 'Spell.client.dbc')
         spells = build_spell_descriptions(spell)
         files[b'DBFilesClient\\Spell.dbc'] = spell
-    vows = build_vow_spells(files, files.get(b'DBFilesClient\\Spell.dbc', SERVER_SPELL_DBC))   # m17-vows buff spells
+    # m43: our own ground shapes (models, textures, visual tables, marker spells)
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location('ground_shapes', os.path.join(here, 'ground_shapes.py'))
+    ground_shapes = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ground_shapes)
+    shapes = ground_shapes.build(files, OUT_DIR, CLIENT_DATA, DLL)
+    lob = json.load(open(os.path.join(here, 'lob_spells.json'), encoding='utf-8'))
+    vows = build_vow_spells(files, files.get(b'DBFilesClient\\Spell.dbc', SERVER_SPELL_DBC), ground_shapes.spell_rows(lob))   # m17-vows buff spells
     build_mpq(files, mpq)
     print(f'built {mpq} ({os.path.getsize(mpq)} bytes): {rows} affix display rows (stats {base + 1}..{base + len(STATS) * stride - 1}, '
           f'effects {effect_base + EFFECT_ROWS_PER}..{effect_base + (len(EFFECTS) + 1) * EFFECT_ROWS_PER - 1})')
@@ -930,6 +960,7 @@ def main():
     print(f'  + GemProperties: {gems} exotic gems (m24)')
     print(f'  + Spell: {spells} potion tooltips (% heal / mana, shared cooldown)')
     print(f'  + Vow buffs: {vows} spells (Spell / SpellMisc / SpellEffect)')
+    print(f'  + Ground shapes: {shapes} markers (m43)')
     print(f'  + Indoor ground mounts: {indoor} SpellMisc rows without OUTDOORS_ONLY')
     print(f'  + no soulbound: {unbound} items do not bind (Item-sparse.db2)' if unbound else '  + binding: stock')
     print(f'  + level-up glow hidden, {levelup} level-up sounds muted' if levelup else '  + level-up effect: stock')

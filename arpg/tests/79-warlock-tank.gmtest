@@ -33,6 +33,12 @@
 
 # --- m20c-warlock-tank-dps (owner 2026-12-15): single-target damage for the Dark Apotheosis tank.
 # Demonic Slash refills a charge every 3 s (stock 4.5 s); a Molten Core proc makes Soul Fire instant.
+# Away from the Northshire crowd first (2026-12-23: 15 monsters killed the character here, a dead one keeps no Molten Core).
+> .arpg test setup Arpgtest 30 mulgore-quiet
+? ok .*\(online\)
+~ 2000
+> .arpg test heal Arpgtest 9999999
+? ok
 > .arpg warlock info Arpgtest
 ? ok warlock slash_charges=3 slash_recharge_ms=3000 soulfire_cast_ms=[1-9]\d* molten_core=0
 > .arpg test aura Arpgtest 122355

@@ -120,3 +120,67 @@ TEST(groundshapes_new_four_spiral_lane_halfmoon_meteors)
     CHECK_EQ(mt.size(), size_t(7));
     CHECK(InsideCircles(mt, 0, 0));             // one lands on the player
 }
+
+// --- m43-ground-shapes: exact shapes drawn by our client art ---
+#include "ground_shape_samples.inc"   // written by arpg/client-patch/ground_shapes.py --samples
+
+TEST(groundshapes_exact_matches_client_art)
+{
+    int const n = GroundSampleGrid;
+    for (auto const& smp : GroundSamples)
+    {
+        GroundShape sh;
+        CHECK(GroundShapeFromName(smp.name, sh));
+        int wrong = 0, inside = 0;
+        for (int i = 0; i < n; ++i)       // row = x (forward), column = y (left), -2..2 sizes
+            for (int j = 0; j < n; ++j)
+            {
+                float const x = (float(i) / float(n - 1) * 4.0f - 2.0f) * 20.0f, y = (float(j) / float(n - 1) * 4.0f - 2.0f) * 20.0f;
+                float const d = ShapeDistance(sh, 20.0f, x, y);
+                bool const want = smp.rows[i][j] == '#';
+                inside += want;
+                if (std::fabs(d) > 0.01f && (d < 0.0f) != want)   // points on the very edge may round either way
+                    ++wrong;
+            }
+        CHECK_EQ(wrong, 0);
+        CHECK(inside > 0);
+    }
+}
+
+TEST(groundshapes_exact_safe_zones)
+{
+    using G = GroundShape;
+    CHECK(InsideShape(G::Cone, 20, 18, 0, 0));
+    CHECK(!InsideShape(G::Cone, 20, -1, 0, 0));      // behind the caster
+    CHECK(!InsideShape(G::Cone, 20, 10, 5, 0));      // beside the slice
+    CHECK(InsideShape(G::Lane, 30, 15, 2, 0));
+    CHECK(!InsideShape(G::Lane, 30, 15, 4, 0));      // a sidestep clears it
+    CHECK(!InsideShape(G::HalfMoon, 24, -1, 0, 0));
+    CHECK(InsideShape(G::Nova, 18, 0, 0, 0));
+    CHECK(!InsideShape(G::Nova, 18, 5.5f, 0, 0));    // safe band
+    CHECK(!InsideShape(G::Spiral, 30, 0, 0, 0));
+    CHECK(InsideShape(G::Checkers, 25, 0, 0, 0));
+    CHECK(!InsideShape(G::Checkers, 25, 5, 0, 0));
+    CHECK(!InsideShape(G::Cross, 30, 10, 0, 0));
+    CHECK(InsideShape(G::Meteors, 32, 0, 0, 0));
+}
+
+TEST(groundshapes_every_targeted_shape_covers_its_target)
+{
+    // Shapes placed on the player hit a player who does not move; cone / lane / half-moon reach a target in front.
+    for (GroundShape g : { GroundShape::Circle, GroundShape::Square, GroundShape::Triangle, GroundShape::Checkers, GroundShape::Cross, GroundShape::Meteors })
+        CHECK(InsideShape(g, 12, 0, 0, 0.5f));
+    for (GroundShape g : { GroundShape::Cone, GroundShape::Lane })
+        CHECK(InsideShape(g, 20, 14, 0, 0.5f));
+}
+
+TEST(groundshapes_hit_margin_and_art_index)
+{
+    CHECK(std::fabs(ShapeHitMargin(16, 95) - 0.4f) < 0.001f);
+    CHECK(std::fabs(ShapeHitMargin(40, 95) - 0.5f) < 0.001f);   // never more than half a yard
+    CHECK(std::fabs(ShapeHitMargin(40, 100)) < 0.001f);
+    CHECK_EQ(ShapeArtIndex(GroundShape::Circle, false), 0);
+    CHECK_EQ(ShapeArtIndex(GroundShape::Meteors, true), 21);
+    CHECK_EQ(PoolArtIndex(0), 22);
+    CHECK_EQ(PoolArtIndex(5), 27);
+}

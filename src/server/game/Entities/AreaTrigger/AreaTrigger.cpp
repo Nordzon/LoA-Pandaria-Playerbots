@@ -277,6 +277,11 @@ bool AreaTrigger::CreateAreaTrigger(uint32 guidlow, uint32 triggerEntry, Unit* c
     SetGuidValue(AREATRIGGER_FIELD_CASTER, caster->GetGUID());
     SetUInt32Value(AREATRIGGER_FIELD_SPELL_ID, spell->Id);
     SetUInt32Value(AREATRIGGER_FIELD_SPELL_VISUAL_ID, spell->SpellVisual[0]);
+    if (m_arpgVisual)   // ARPG: our own ground shapes (mod_arpg m43)
+    {
+        SetUInt32Value(AREATRIGGER_FIELD_SPELL_ID, m_arpgSpell);
+        SetUInt32Value(AREATRIGGER_FIELD_SPELL_VISUAL_ID, m_arpgVisual);
+    }
     SetInt32Value(AREATRIGGER_FIELD_DURATION, duration);
     // TODO: Find proper scaling of areatriggers
     float scale = 1.0f;
