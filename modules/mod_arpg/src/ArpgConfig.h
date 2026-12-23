@@ -102,9 +102,10 @@ namespace Arpg
         bool anyWeaponEnabled = true;          // Arpg.AnyWeapon.Enabled (every weapon proficiency + Shield for real players)
         bool anyWeaponBots = false;            // Arpg.AnyWeapon.Bots
         bool anyWeaponDualWield = false;       // Arpg.AnyWeapon.DualWield
-        // m40 Shield Guard (owner 2026-12-23): a non-tank with a shield equipped
+        // m40 Shield Guard (owner 2026-12-23): anyone with a shield equipped, and tanks that use none
         bool shieldEnabled = true;             // Arpg.Shield.Enabled
         bool shieldBots = false;               // Arpg.Shield.Bots
+        bool shieldTanks = true;               // Arpg.Shield.Tanks (no crits + less magic for tanks; block stays the core's)
         bool shieldCritImmune = true;          // Arpg.Shield.CritImmune (monsters cannot crit them)
         float shieldBlockChance = 25.0f;       // Arpg.Shield.BlockChance (%, plus block auras and rating)
         float shieldMagicReductionPct = 10.0f; // Arpg.Shield.MagicReductionPct (monsters' spells and DoTs)

@@ -1,5 +1,6 @@
 # Shield Guard (m40-shield-guard, owner 2026-12-23): a non-tank with a shield blocks 25% (also while casting), takes no critical
-# hits from monsters and 10% less magic damage. Arpgtest is a Warrior without a tank spec. Swings are rolled, not dealt.
+# hits from monsters and 10% less magic damage. Tanks get the last two: Protection with a shield, the others without one
+# (third argument of test shield = as if the character had that spec). Arpgtest is a Warrior without a tank spec. Swings are rolled, not dealt.
 # Shield: 2129 Large Round Shield; slot 16 = off hand.
 
 > .arpg test setup Arpgtest 20 elwynn-northshire
@@ -29,6 +30,10 @@
 > .arpg test shield Arpgtest 4000
 ? guard=1 .* crit_taken=0\.0 rolls=4000 crits=0 blocks=([6-9]\d\d|1[0-3]\d\d) fire1000=900 phys1000=1000
 
+# Protection (73) with the shield: no crits and less magic, the block chance stays the core's.
+> .arpg test shield Arpgtest 4000 73
+? guard=1 shield=1 spec=73 ownblock=0 .* crit_taken=0\.0 rolls=4000 crits=0 .* fire1000=900 phys1000=1000
+
 # Every part has its own switch.
 > .arpg config set Arpg.Shield.CritImmune 0
 ? ok
@@ -53,3 +58,31 @@
 ~ 2500
 > .arpg test shield Arpgtest 4000
 ? guard=0 shield=0 .* block=0\.0 sheet=(0\.0|5\.0) .* crit_taken=5\.0 rolls=4000 crits=[1-9]\d+ blocks=0 fire1000=1000
+
+# Tanks that use no shield: Blood (250), Guardian (104), Brewmaster (268) are protected without one; no block.
+> .arpg test shield Arpgtest 4000 250
+? guard=1 shield=0 spec=250 ownblock=0 .* crit_taken=0\.0 rolls=4000 crits=0 blocks=0 fire1000=900 phys1000=1000
+> .arpg test shield Arpgtest 4000 104
+? guard=1 shield=0 spec=104 .* crits=0 blocks=0 fire1000=900 phys1000=1000
+> .arpg test shield Arpgtest 4000 268
+? guard=1 shield=0 spec=268 .* crits=0 blocks=0 fire1000=900 phys1000=1000
+
+# Protection without its shield: nothing. The switch turns the tank part off.
+> .arpg test shield Arpgtest 4000 73
+? guard=0 shield=0 spec=73 .* crit_taken=5\.0 .* fire1000=1000
+> .arpg config set Arpg.Shield.Tanks 0
+? ok
+> .arpg test shield Arpgtest 4000 250
+? guard=0 shield=0 spec=250 .* crit_taken=5\.0 .* fire1000=1000
+> .arpg config reset
+? ok
+
+# A warlock's Dark Apotheosis counts as a tank stance. The spec is back to the character's own.
+> .arpg test aura Arpgtest 114168
+? ok aura spell=114168
+> .arpg test shield Arpgtest 4000
+? guard=1 shield=0 .* crits=0 blocks=0 fire1000=900 phys1000=1000
+> .arpg test aura Arpgtest 114168 remove
+? ok
+> .arpg test shield Arpgtest 4000
+? guard=0 shield=0 .* fire1000=1000

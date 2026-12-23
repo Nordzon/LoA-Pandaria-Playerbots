@@ -3622,16 +3622,17 @@ public:
 
     // .arpg test struck <char> [n]   the nearest hostile creature swings n times at the character (victim-side affixes).
     // Shield Guard state (m40). "cast" = also while casting (Hearthstone, interrupted at once); a number = that many swings of the
-    // nearest hostile creature, rolled with the core's functions but not dealt.
+    // nearest hostile creature, rolled with the core's functions but not dealt. [spec] = as if the character had that
+    // specialization id (put back before the command returns).
     static bool HandleTestShield(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
-        if (t.empty() || t.size() > 2 || !IsNameLike(t[0]))
-            return Fail(handler, "usage: .arpg test shield <char> [cast|rolls]");
+        if (t.empty() || t.size() > 3 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test shield <char> [cast|rolls [spec]]");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
-        bool const cast = t.size() == 2 && t[1] == "cast";
+        bool const cast = t.size() >= 2 && t[1] == "cast";
         Creature* c = nullptr;
         int rolls = 0;
         if (cast)
@@ -3639,14 +3640,18 @@ public:
             p->RemoveSpellCooldown(8690);
             p->CastSpell(p, 8690, false);
         }
-        else if (t.size() == 2)
+        else if (t.size() >= 2)
         {
             rolls = std::max(1, std::min(10000, atoi(t[1].c_str())));
             c = NearestHostile(p);
             if (!c)
                 return Fail(handler, "no hostile creature within 30 yards");
         }
+        Specializations const spec = Specializations(p->GetTalentSpecialization());
+        if (t.size() == 3)
+            p->SetTalentSpecialization(p->GetActiveSpec(), Specializations(atoi(t[2].c_str())));
         std::string const line = "ok " + Arpg::Character::DescribeShieldGuard(p, c, rolls);
+        p->SetTalentSpecialization(p->GetActiveSpec(), spec);
         if (cast)
             p->InterruptNonMeleeSpells(false);
         handler->SendSysMessage(line.c_str());

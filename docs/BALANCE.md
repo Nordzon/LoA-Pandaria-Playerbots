@@ -470,3 +470,7 @@ A non-tank who gives up a two-hander or off-hand weapon for a shield. Equal-leve
 
 Stacks with `Arpg.Dungeon.SoloNonTankDamage` (0.75): alone in a 5-man melee is about 0.69 / 1.05 = 0.66 of a normal group's, magic
 0.675. Block loses 1.5% per monster level above you. Knobs: `Arpg.Shield.*`.
+
+Tanks (`Arpg.Shield.Tanks`) get the 0.9 on magic on top of their own passive, no extra block. Magic taken from the spell data:
+Blood Presence 0.90 -> 0.81, Guardian (Thick Hide) 0.75 -> 0.675, Brewmaster (Sturdy Ox) 0.75 -> 0.675, Protection Paladin
+(Sanctuary) 0.85 -> 0.765, Dark Apotheosis 0.85 -> 0.765.

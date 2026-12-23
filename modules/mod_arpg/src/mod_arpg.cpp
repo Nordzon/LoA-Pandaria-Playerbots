@@ -157,7 +157,7 @@ void AddSC_mod_arpg()
     Arpg::Loot::InstallQuestChainRewards();
     Arpg::Character::InstallDeathKnight();        // m15: Death Knights from level 1   // m14: 3+ quest chain ends give a scaled blue/epic blank
     Arpg::Character::InstallAnyWeapon();
-    Arpg::Character::InstallShieldGuard();      // m40: a shield protects every non-tank
+    Arpg::Character::InstallShieldGuard();      // m40: a shield protects everyone, shieldless tanks too
     Arpg::Character::InstallAbilityAttack();    // c2-swing-log: melee abilities start the auto-attack server-side
     Arpg::Character::InstallSwingLog();         // c2-swing-log: attack / equip packets to the server log
     Arpg::Character::InstallStartQuests();

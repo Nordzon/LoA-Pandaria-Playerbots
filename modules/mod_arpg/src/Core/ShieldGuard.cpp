@@ -5,9 +5,20 @@
 
 namespace Arpg::Core
 {
-    bool ShieldGuardApplies(bool enabled, bool shieldEquipped, uint32_t specId)
+    bool IsShieldlessTank(uint32_t specId)
     {
-        return enabled && shieldEquipped && RoleForSpec(specId) != SpecRole::Tank;
+        return specId == 250 || specId == 104 || specId == 268;
+    }
+
+    ShieldGuardParts ShieldGuardFor(bool enabled, bool tanks, bool shieldEquipped, uint32_t specId, bool tankStance)
+    {
+        ShieldGuardParts parts;
+        if (!enabled)
+            return parts;
+        bool const tankSpec = RoleForSpec(specId) == SpecRole::Tank;
+        parts.block = shieldEquipped && !tankSpec;
+        parts.protect = parts.block || (tanks && (tankSpec ? shieldEquipped || IsShieldlessTank(specId) : tankStance));
+        return parts;
     }
 
     float ShieldGuardBlock(float basePct, float auraPct, float ratingPct)

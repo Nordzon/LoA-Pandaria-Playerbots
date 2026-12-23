@@ -6,13 +6,36 @@ using namespace Arpg::Core;
 
 TEST(shield_guard_who)
 {
-    CHECK(ShieldGuardApplies(true, true, 71));      // Arms
-    CHECK(ShieldGuardApplies(true, true, 65));      // Holy Paladin
-    CHECK(ShieldGuardApplies(true, true, 0));       // no spec yet
-    CHECK(!ShieldGuardApplies(true, false, 71));    // no shield
-    CHECK(!ShieldGuardApplies(false, true, 71));    // switched off
-    for (uint32_t tank : { 73u, 66u, 250u, 104u, 268u })
-        CHECK(!ShieldGuardApplies(true, true, tank));
+    // "protect block" as two digits; on = enabled, tanks, shield, spec, stance
+    auto parts = [](bool on, bool tanks, bool shield, uint32_t spec, bool stance = false)
+    {
+        ShieldGuardParts const p = ShieldGuardFor(on, tanks, shield, spec, stance);
+        return (p.protect ? 10 : 0) + (p.block ? 1 : 0);
+    };
+    for (uint32_t spec : { 71u, 65u, 0u })                  // Arms, Holy Paladin, no spec yet
+    {
+        CHECK(parts(true, true, true, spec) == 11);
+        CHECK(parts(true, false, true, spec) == 11);
+        CHECK(parts(true, true, false, spec) == 0);         // no shield
+        CHECK(parts(false, true, true, spec) == 0);         // switched off
+    }
+    for (uint32_t spec : { 73u, 66u })                      // Protection: only with the shield, block stays the core's
+    {
+        CHECK(parts(true, true, true, spec) == 10);
+        CHECK(parts(true, true, false, spec) == 0);
+        CHECK(parts(true, false, true, spec) == 0);
+    }
+    for (uint32_t spec : { 250u, 104u, 268u })              // Blood, Guardian, Brewmaster: always
+    {
+        CHECK(parts(true, true, false, spec) == 10);
+        CHECK(parts(true, true, true, spec) == 10);
+        CHECK(parts(true, false, false, spec) == 0);
+        CHECK(parts(false, true, false, spec) == 0);
+    }
+    CHECK(parts(true, true, false, 266, true) == 10);       // warlock in Dark Apotheosis
+    CHECK(parts(true, true, true, 266, true) == 11);
+    CHECK(parts(true, false, false, 266, true) == 0);
+    CHECK(parts(true, true, false, 266, false) == 0);
 }
 
 TEST(shield_guard_block)

@@ -18,6 +18,8 @@
 
 namespace
 {
+    uint32 const DarkApotheosis = 114168;
+
     bool HasShield(Player const* p)
     {
         Item const* item = p->GetUseableItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
@@ -26,13 +28,20 @@ namespace
     }
 
     // These run for every swing in the world: the cheap checks come first, the settings (a copy) last.
-    bool Guarded(Player const* p, Arpg::Settings& s)
+    Arpg::Core::ShieldGuardParts Guard(Player const* p, Arpg::Settings& s)
     {
-        if (!p || !HasShield(p))
-            return false;
+        if (!p)
+            return {};
+        uint32 const spec = uint32(p->GetTalentSpecialization());
+        bool const shield = HasShield(p);
+        bool const stance = p->HasAura(DarkApotheosis);
+        if (!shield && !stance && !Arpg::Core::IsShieldlessTank(spec))
+            return {};
         bool const real = Arpg::Scaling::IsRealPlayer(const_cast<Player*>(p));
         s = sArpgConfig.Get();
-        return (real || s.shieldBots) && Arpg::Core::ShieldGuardApplies(s.shieldEnabled, true, uint32(p->GetTalentSpecialization()));
+        if (!real && !s.shieldBots)
+            return {};
+        return Arpg::Core::ShieldGuardFor(s.shieldEnabled, s.shieldTanks, shield, spec, stance);
     }
 
     bool IsMonster(Unit const* u)
@@ -43,7 +52,7 @@ namespace
     bool BlockChanceHook(Player const* p, float& chance)
     {
         Arpg::Settings s;
-        if (!Guarded(p, s))
+        if (!Guard(p, s).block)
             return false;
         chance = Arpg::Core::ShieldGuardBlock(s.shieldBlockChance, float(p->GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_PERCENT)),
             p->GetRatingBonusValue(CR_BLOCK));
@@ -55,7 +64,7 @@ namespace
         if (crit <= 0.0f || !victim || victim->GetTypeId() != TYPEID_PLAYER || !IsMonster(attacker))
             return;
         Arpg::Settings s;
-        if (Guarded(victim->ToPlayer(), s) && s.shieldCritImmune)
+        if (Guard(victim->ToPlayer(), s).protect && s.shieldCritImmune)
             crit = 0.0f;
     }
 
@@ -65,7 +74,7 @@ namespace
         if (damage <= 0 || !spell || spell->IsPositive() || !target || target->GetTypeId() != TYPEID_PLAYER || !IsMonster(attacker))
             return;
         Arpg::Settings s;
-        if (Guarded(target->ToPlayer(), s))
+        if (Guard(target->ToPlayer(), s).protect)
             damage = Arpg::Core::ShieldGuardMagic(damage, (spell->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL) != 0, s.shieldMagicReductionPct);
     }
 
@@ -119,10 +128,10 @@ namespace Arpg::Character
     std::string DescribeShieldGuard(Player* p, Creature* c, int rolls)
     {
         Arpg::Settings s;
-        bool const guard = Guarded(p, s);
+        Core::ShieldGuardParts const guard = Guard(p, s);
         char buf[300];
-        std::snprintf(buf, sizeof(buf), "guard=%d shield=%d spec=%u block=%.1f sheet=%.1f casting=%d", guard ? 1 : 0, HasShield(p) ? 1 : 0,
-            uint32(p->GetTalentSpecialization()), p->GetUnitBlockChance(), p->GetFloatValue(PLAYER_FIELD_BLOCK_PERCENTAGE),
+        std::snprintf(buf, sizeof(buf), "guard=%d shield=%d spec=%u ownblock=%d block=%.1f sheet=%.1f casting=%d", guard.protect ? 1 : 0, HasShield(p) ? 1 : 0,
+            uint32(p->GetTalentSpecialization()), guard.block ? 1 : 0, p->GetUnitBlockChance(), p->GetFloatValue(PLAYER_FIELD_BLOCK_PERCENTAGE),
             p->IsNonMeleeSpellCasted(false) ? 1 : 0);
         std::string out = buf;
         if (!c)

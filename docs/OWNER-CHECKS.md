@@ -22,6 +22,7 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 1. On a DPS or healer: put a shield in the off hand (white 2129: `.additem 2129`). Character sheet, Defense: block about 25%.
 2. Fight a few monsters face to face: "Block" shows up on you, also while you cast, and nothing crits you.
 3. Solo a dungeon with and without it: does the shield save you, and is the damage you give up a fair price?
+4. On a tank (Blood DK without a shield, Protection with one): magic-heavy bosses hit 10% softer and nothing crits you. Too easy?
 
 > Result:
 
