@@ -6,4 +6,4 @@
 - [x] 5 Build, restart, new test, full run
 - [x] 6 Client patch installed (client closed, old one backed up)
 - [x] 7 Owner looked (2026-12-24): right outdoors and in a Superunique fight; cave floor goes on in m44
-- [ ] 8 On by default (done with m44); publish, merge deltas and archive together with m44
+- [x] 8 On by default (with m44); published 2026-12-24, deltas merged, archived
