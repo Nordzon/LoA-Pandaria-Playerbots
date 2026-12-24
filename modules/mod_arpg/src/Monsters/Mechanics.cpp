@@ -244,13 +244,14 @@ namespace
         }
         size_t const circlesDrawn = markers.size();
         bool shapeDrawn = false;
-        int fills = 0;
+        int fills = 0, contour = 0;
         if (pl.exact)
         {
             Arpg::Monsters::ShapeArt const sa = Arpg::Monsters::DrawShape(c, def.shape, interruptible, size, pl.ox, pl.oy, pl.gz, pl.angle,
                 int32(castMs + 150), castMs);
             shapeDrawn = !sa.guids.empty();
             fills = sa.fills;
+            contour = sa.contour;
             markers.insert(markers.end(), sa.guids.begin(), sa.guids.end());
         }
         {
@@ -311,7 +312,7 @@ namespace
         out = "mechanic shape=" + def.name + " interruptible=" + (interruptible ? "1" : "0") + " circles=" +
             std::to_string(circlesDrawn) + " casting=" + (casting ? "1" : "0") + " carrier=" + std::to_string(carrier) +
             " cast_ms=" + std::to_string(castTime) + " small=" + (isSmall ? "1" : "0") + " size=" + std::to_string(int(size + 0.5f)) +
-            " exact=" + (pl.exact ? "1" : "0") + " shape_drawn=" + (shapeDrawn ? "1" : "0") + " fills=" + std::to_string(fills);
+            " exact=" + (pl.exact ? "1" : "0") + " shape_drawn=" + (shapeDrawn ? "1" : "0") + " fills=" + std::to_string(fills) + " contour=" + std::to_string(contour);
         Rec(p, "mechanic start " + out);
         return true;
     }

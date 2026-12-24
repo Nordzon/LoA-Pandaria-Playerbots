@@ -248,7 +248,7 @@ TEST(groundshapes_visual_steps)
     for (int t = 0; t < tn; ++t)
         for (int p = 0; p < pn; ++p)
             CHECK_EQ(FillVisual(23, GroundFillPcts[p], GroundFillMs[t]), 560 + 23 + 24 * (p + pn * t));
-    CHECK_EQ(FillVisual(23, 100, 60000), GroundVisuals - 1);
+    CHECK_EQ(FillVisual(23, 100, 60000), GroundBarFirst - 1);
     CHECK_EQ(FillVisual(0, 27, 3550), FillVisual(0, 25, 3400));   // nearest strength, never later than the cast
     CHECK_EQ(FillVisual(0, 25, 900), FillVisual(0, 25, 0));
 }

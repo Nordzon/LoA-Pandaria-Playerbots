@@ -18,6 +18,14 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DK. New 2026-12-24 - height rule and contour line (m44 / m45; start WoW fresh, the client patch is new)
+On uneven ground (Blasted Lands spot): ask Claude to "draw them", or as ARPGADMIN `.arpg test shape <name> nova 18 20`.
+1. Does the line sit where the red ends? If not: `.arpg config set Arpg.Mechanic.HitHeight 2` (or 3).
+2. Thickness: `Arpg.Mechanic.ContourThickness` (0.2 now), strength `ContourPct`, off: `Arpg.Mechanic.Contour 0`, `Arpg.Lob.Contour 0`.
+3. In a fight: safe when you climb out of the red, hit when inside the line?
+
+> Result:
+
 ## DJ. New 2026-12-24 - shapes that fill up (m44; start WoW fresh, the client patch is new)
 1. Fight a Superunique or a Wailing Caverns boss: does the fill reach the edge when the cast ends, and does the cone / lane fill from the monster?
 2. Do checkers, X, meteors and nova keep their gaps clear, and do the small pieces lie flat (also on a cave floor)?

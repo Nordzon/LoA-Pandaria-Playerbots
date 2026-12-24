@@ -8,6 +8,7 @@ Each marker is a copy of the client's flat, ground-projected circle (SPELLS\\Str
   Spell / SpellMisc rows 910300 + art index         the spell ids the client is told
 Visuals (= Core::OutlineVisual / FillVisual, so strength and fill time are server settings and need no new patch):
   n = art + 28 * level                              outline, strength (level + 1) * 5 %
+  n = 4592 + colour + 8 * (bar + 8 * level)         contour bar (Core::BarVisual), strength (level + 1) * 10 %
   n = 560 + fill art + 24 * (strength + 8 * time)   fill: FILL_PCT[strength], full after FILL_MS[time] (0 = at once)
 The fill grows the way the client's own Archimonde_Fire_V2 does: scale track in Stand, constant in Hold.
 distance() = Core::ShapeDistance (modules/mod_arpg/src/Core/GroundShapes.cpp). After changing shapes or lists:
@@ -35,6 +36,10 @@ FILLS = ['circle', 'cone', 'square', 'triangle', 'spiral', 'lane', 'halfmoon', '
 FILL_PCT = [10, 15, 20, 25, 30, 40, 50, 60]                                                          # = Core FillPcts
 FILL_MS = [0, 1000, 1500, 2000, 2250, 2500, 2750, 3000, 3200, 3400, 3600, 3800, 4000, 4200, 4400, 4600, 4800, 5000, 6000, 8000, 11000]
 OUTLINE_LEVELS = 20
+# m45: contour bars (where a shape stops because of the height): round ends, length in thicknesses. Drawn at BAR_YD yd thickness
+# for scale 1, so their scale stays near 1.
+BARS, BAR_LEVELS, BAR_YD = [2, 4, 8, 14, 25, 45, 70, 100], 10, 0.1                                       # = Core::BarAspects
+EXTENT.update({'bar%d' % k: (-(k + 1.4) / 2, (k + 1.4) / 2, .7, 256 if k < 25 else 512) for k in BARS})
 FADES = ('rings', 'spiral')   # fade in at full size: while growing they would cover the safe gaps
 # opacity at full strength: outline texture = faint inside, glow towards the edge, edge; fill texture = inside, bright rim
 FAINT, EDGE, GLOW, EDGE_YD = 0.06, 1.0, 0.30, 0.35   # edge width in yd at MODEL_SIZE
@@ -94,6 +99,9 @@ def distance(shape, x, y):
         return _box(x, y, .515, 0, .515, .1)
     if shape == 'halfmoon':
         return max(math.hypot(x, y) - .56, -x)
+    if shape.startswith('bar'):
+        k = int(shape[3:])
+        return _seg(x, y, -k / 2, 0, k / 2, 0) - .5
     if shape == 'xpiece':
         return min(_box(x, y, 0, 0, .4, .055, a) for a in (PI / 4, -PI / 4))
     if shape == 'rings':
@@ -131,7 +139,8 @@ def make_blp(shape, fill=False):
     mips, offs, w = [], [], n
     while True:
         px, py = (x1 - x0) / w, 2 * yh / w      # sizes per pixel (row = x, column = y, as the template's texture corners)
-        soft = max(px, py) * MODEL_SIZE
+        size = unit(shape)
+        soft = max(px, py) * size
         reach = math.hypot(px, py) * 2.9        # half a 4x4 block plus the soft pixel, in sizes
         out, cache = [], {}
         for br in range(0, w, 4):
@@ -139,10 +148,10 @@ def make_blp(shape, fill=False):
                 d = distance(shape, x0 + (br + 2) * px, -yh + (bc + 2) * py)
                 if d > reach:
                     vals = (0,) * 16
-                elif d < -reach - (EDGE_YD + 3.0) / MODEL_SIZE:
+                elif d < -reach - (EDGE_YD + 3.0) / size:
                     vals = (int((FILL_IN if fill else FAINT) * 255 + .5),) * 16
                 else:
-                    vals = tuple(int(255 * opacity(MODEL_SIZE * distance(shape, x0 + (br + r + .5) * px, -yh + (bc + c + .5) * py), soft, fill) + .5)
+                    vals = tuple(int(255 * opacity(size * distance(shape, x0 + (br + r + .5) * px, -yh + (bc + c + .5) * py), soft, fill) + .5)
                                  if br + r < w and bc + c < w else 0 for r in range(4) for c in range(4))
                 if vals not in cache:
                     cache[vals] = _dxt5_alpha(vals)
@@ -159,6 +168,10 @@ def make_blp(shape, fill=False):
     return struct.pack('<4sIBBBBII', b'BLP2', 1, 2, 8, 7, 1, n, n) + struct.pack('<16I16I', *offsets, *sizes) + bytes(1024) + b''.join(mips)
 
 
+def unit(shape):
+    return BAR_YD if shape.startswith('bar') else MODEL_SIZE
+
+
 def make_model(tpl_m2, tpl_skin, shape, tint, strength=1.0, fill=False, grow_ms=0):
     """The template with our corners, bounds, tint, strength, texture path and alpha blending. grow_ms: full after that time
     (scale from the origin; FADES fade in instead)."""
@@ -167,7 +180,7 @@ def make_model(tpl_m2, tpl_skin, shape, tint, strength=1.0, fill=False, grow_ms=
     assert m[:4] == b'MD20' and u32(m, 4) == 272 and k[:4] == b'SKIN', 'unexpected template version'
     assert (u32(m, 60), u32(m, 72), u32(m, 80), u32(m, 112), u32(m, 88), u32(m, 28), u32(k, 28), u32(k, 36)) == (4, 1, 1, 1, 1, 3, 1, 1), 'unexpected template'
     x0, x1, yh, _ = EXTENT[shape]
-    x0, x1, yh, z = x0 * MODEL_SIZE, x1 * MODEL_SIZE, yh * MODEL_SIZE, 0.2777778
+    x0, x1, yh, z = x0 * unit(shape), x1 * unit(shape), yh * unit(shape), 0.2777778
     cx, rad = (x0 + x1) / 2, math.hypot(max(abs(x0), abs(x1)), yh)
     vo = u32(m, 64)
     for i, (x, y) in enumerate(((x0, -yh), (x1, -yh), (x0, yh), (x1, yh))):   # the template's corner order; its texture corners stay
@@ -229,7 +242,8 @@ def fill_table():
 def visual_table():
     """[(shape, tint, strength, fill, grow_ms)], index = visual id - BASE."""
     out = [(s, t, (l + 1) / OUTLINE_LEVELS, False, 0) for l in range(OUTLINE_LEVELS) for s, t in index_table()]
-    return out + [(s, t, pct / 100 / FILL_IN, True, ms) for ms in FILL_MS for pct in FILL_PCT for s, t in fill_table()]
+    out += [(s, t, pct / 100 / FILL_IN, True, ms) for ms in FILL_MS for pct in FILL_PCT for s, t in fill_table()]
+    return out + [('bar%d' % k, t, (l + 1) / BAR_LEVELS, True, 0) for l in range(BAR_LEVELS) for k in BARS for t in [RED, ORANGE] + POOLS]
 
 
 def _db2_append(b, rows, texts=()):
@@ -307,7 +321,7 @@ def build(files, out_dir, client_data, dll):
         files[inner.encode()] = p
 
     stamp = hashlib.sha1(open(os.path.abspath(__file__), 'rb').read()).hexdigest()[:10]
-    for s, fill in [(s, False) for s in SHAPES] + [(s, True) for s in FILLS]:   # slow: kept until this script changes
+    for s, fill in [(s, False) for s in SHAPES] + [(s, True) for s in FILLS + ['bar%d' % k for k in BARS]]:   # slow: kept until this script changes
         name = '%s_%s' % ('Fill' if fill else 'Shape', s)
         p = os.path.join(d, '%s.%s.blp' % (name, stamp))
         if not os.path.exists(p):
@@ -373,6 +387,8 @@ def write_samples():
         L.append('    } },')
     L += ['};', 'static int const GroundFillPcts[] = { %s };' % ', '.join(map(str, FILL_PCT)),
           'static uint32_t const GroundFillMs[] = { %s };' % ', '.join(map(str, FILL_MS)),
+          'static int const GroundBars[] = { %s };' % ', '.join(map(str, BARS)),
+          'static int const GroundBarFirst = %d;' % (len(visual_table()) - 8 * len(BARS) * BAR_LEVELS),
           'static int const GroundVisuals = %d;' % len(visual_table())]
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'unittests', 'ground_shape_samples.inc')
     open(p, 'w', newline='\n').write('\n'.join(L + ['']))

@@ -227,7 +227,8 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   inside). `Arpg.Mechanic.Shapes`, on by default (owner 2026-12-24). (The 5.4.8 client CAN show shaped markings.) During the cast a fill grows inside the outline
   (change `m44-shape-fill`; split shapes piece by piece, nova rings + spiral fade in); strengths live in `Arpg.Mechanic.Shape*Pct` / `Arpg.Lob.*Pct`.
   The client paints only a slice of ground a few yards high; shapes and Lob pools hit only within `Arpg.Mechanic.HitHeight` (2.5 yd) above or
-  below, so climbing out of the drawing is a way to dodge (owner 2026-12-24).
+  below, so climbing out of the drawing is a way to dodge (owner 2026-12-24). A line in the shape's colour marks where that
+  ends on slopes (change `m45-height-contour`, `Arpg.Mechanic.Contour*`, `Arpg.Lob.Contour`).
 - **Ground mechanics (change `m13-superunique-mechanics`, owner 2026-11-30):** two per Superunique (one interruptible, one
   not; which goes off is random), shapes drawn only with circles of Earthquake art (circle, cone mob->player, square,
   triangle, nova with a centre circle, checkers, X, spiral, lane, half-moon, meteors); cast + countdown 5.0 s at level 10,

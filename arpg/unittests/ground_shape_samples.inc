@@ -1668,4 +1668,6 @@ static GroundSample const GroundFillSamples[] = {   // Core::FillKind order
 };
 static int const GroundFillPcts[] = { 10, 15, 20, 25, 30, 40, 50, 60 };
 static uint32_t const GroundFillMs[] = { 0, 1000, 1500, 2000, 2250, 2500, 2750, 3000, 3200, 3400, 3600, 3800, 4000, 4200, 4400, 4600, 4800, 5000, 6000, 8000, 11000 };
-static int const GroundVisuals = 4592;
+static int const GroundBars[] = { 2, 4, 8, 14, 25, 45, 70, 100 };
+static int const GroundBarFirst = 4592;
+static int const GroundVisuals = 5232;

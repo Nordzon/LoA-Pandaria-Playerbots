@@ -12,8 +12,8 @@ class Unit;
 
 namespace Arpg::Monsters
 {
-    struct ShapeArt { std::vector<ObjectGuid> guids; bool outline = false; int fills = 0; };
-    // Outline + fill (m44), size as in Core::ShapeDistance (yd), angle = the shape's forward direction. fillMs = when the fill
+    struct ShapeArt { std::vector<ObjectGuid> guids; bool outline = false; int fills = 0; int contour = 0; };
+    // Outline + fill (m44) + the line where the hit ends because of the height (m45), size as in Core::ShapeDistance (yd), angle = the shape's forward direction. fillMs = when the fill
     // reaches the outline. Strengths come from Arpg.Mechanic.Shape*. The markers belong to caster (gone with it).
     ShapeArt DrawShape(Unit* caster, Core::GroundShape shape, bool interruptible, float size, float x, float y, float z, float angle,
         int32 durationMs, uint32 fillMs);

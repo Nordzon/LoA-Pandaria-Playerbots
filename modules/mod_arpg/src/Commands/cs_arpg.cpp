@@ -5237,8 +5237,8 @@ public:
                 p->GetOrientation(), int32(secs * 1000), secs * 1000);
         if (sa.guids.empty())
             return Fail(handler, "could not draw");
-        handler->PSendSysMessage("ok shape=%s art=%d size=%.1f seconds=%u outline=%d fills=%d", t[1].c_str(), art, size, secs,
-            int(sa.outline), sa.fills);
+        handler->PSendSysMessage("ok shape=%s art=%d size=%.1f seconds=%u outline=%d fills=%d contour=%d", t[1].c_str(), art, size, secs,
+            int(sa.outline), sa.fills, sa.contour);
         return true;
     }
 

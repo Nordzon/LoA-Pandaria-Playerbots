@@ -636,7 +636,10 @@ namespace Arpg::Character
             out = "no enemy within 30 yd";
             return false;
         }
+        // Never misses here (2026-12-24: a miss rolls no crit - 13 of 162 casts - and failed 79 in full runs now and then).
+        p->m_modSpellHitChance += 100.0f;
         p->CastSpell(best, SoulFire, TRIGGERED_FULL_MASK);   // triggered = no cast time, like a Molten Core one
+        p->m_modSpellHitChance -= 100.0f;
         out = "target=" + std::to_string(best->GetEntry());
         return true;
     }
