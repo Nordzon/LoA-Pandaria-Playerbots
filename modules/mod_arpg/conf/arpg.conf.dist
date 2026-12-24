@@ -421,15 +421,15 @@ Arpg.Mechanic.ShapeOutlinePct = 75
 #    HitHeight = yards above / below a shape or Lob pool that are still hit. The client paints only a slice of ground a few yards
 #    high, so who climbs out of it is safe (owner 2026-12-24); a jump alone (~1.6 yd) must not be enough. 0 = any height.
 Arpg.Mechanic.HitHeight = 2.5
-#    m45: a line in the shape's colour where it ends because the ground rises or drops past HitHeight (= where the hit ends).
+#    m45 (OFF, looks wrong on rough ground, see the archived change m45-height-contour): a line in the shape's colour where it ends because the ground rises or drops past HitHeight (= where the hit ends).
 #    Contour 0 = off (Lob pools: Arpg.Lob.Contour), ContourPct = strength (steps of 10), ContourThickness = yards (0.05-2; owner 2026-12-24:
 #    0.2, a thick line looks stretched on slopes), ContourMaxPieces = most line pieces per shape (fewer = rougher line), ContourStep = yards between the ground samples.
-Arpg.Mechanic.Contour = 1
+Arpg.Mechanic.Contour = 0
 Arpg.Mechanic.ContourPct = 100
 Arpg.Mechanic.ContourThickness = 0.2
 Arpg.Mechanic.ContourMaxPieces = 40
 Arpg.Mechanic.ContourStep = 1.0
-Arpg.Lob.Contour = 1
+Arpg.Lob.Contour = 0
 #    ShapeLift = yards the shapes (also Lob pools) are placed above the ground, if they sink into it.
 Arpg.Mechanic.ShapeLift = 0.0
 Arpg.Mechanic.ShapeFill = 1

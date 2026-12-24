@@ -284,12 +284,12 @@ namespace Arpg
         float mechShapeArtScale = 1.0f;     // Arpg.Mechanic.ShapeArtScale (drawn size correction)
         int mechShapeCirclePct = 75;        // Arpg.Mechanic.ShapeCirclePct (Earthquake circles on top of a shape; 0 = none)
         float mechHitHeight = 2.5f;         // Arpg.Mechanic.HitHeight (yd above / below a shape or pool that still hit; 0 = any)
-        bool mechContour = true;            // Arpg.Mechanic.Contour (m45: line where a shape ends because of the height)
+        bool mechContour = false;           // Arpg.Mechanic.Contour (m45: line where a shape ends because of the height)
         int mechContourPct = 100;           // Arpg.Mechanic.ContourPct (strength, steps of 10; 0 = none)
         float mechContourThickness = 0.2f;  // Arpg.Mechanic.ContourThickness (yd)
         int mechContourMax = 40;            // Arpg.Mechanic.ContourMaxPieces (per shape; fewer = rougher line)
         float mechContourStep = 1.0f;       // Arpg.Mechanic.ContourStep (yd between ground samples)
-        bool lobContour = true;             // Arpg.Lob.Contour
+        bool lobContour = false;            // Arpg.Lob.Contour
         float mechShapeLift = 0.0f;         // Arpg.Mechanic.ShapeLift (yd the shapes are placed above the ground)
         int mechShapeOutlinePct = 75;       // Arpg.Mechanic.ShapeOutlinePct (m44: strength of the outline, steps of 5; 0 = none)
         bool mechShapeFill = true;          // Arpg.Mechanic.ShapeFill (grows during the cast; false = full from the start)
@@ -671,12 +671,12 @@ namespace Arpg
             mechShapeArtScale = std::clamp(f.GetFloat("Arpg.Mechanic.ShapeArtScale", 1.0f), 0.1f, 10.0f);
             mechShapeCirclePct = std::clamp(f.GetInt("Arpg.Mechanic.ShapeCirclePct", 75), 0, 100);
             mechHitHeight = std::clamp(f.GetFloat("Arpg.Mechanic.HitHeight", 2.5f), 0.0f, 100.0f);
-            mechContour = f.GetInt("Arpg.Mechanic.Contour", 1) != 0;
+            mechContour = f.GetInt("Arpg.Mechanic.Contour", 0) != 0;
             mechContourPct = std::clamp(f.GetInt("Arpg.Mechanic.ContourPct", 100), 0, 100);
             mechContourThickness = std::clamp(f.GetFloat("Arpg.Mechanic.ContourThickness", 0.2f), 0.05f, 2.0f);
             mechContourMax = std::clamp(f.GetInt("Arpg.Mechanic.ContourMaxPieces", 40), 0, 150);
             mechContourStep = std::clamp(f.GetFloat("Arpg.Mechanic.ContourStep", 1.0f), 0.5f, 5.0f);
-            lobContour = f.GetInt("Arpg.Lob.Contour", 1) != 0;
+            lobContour = f.GetInt("Arpg.Lob.Contour", 0) != 0;
             mechShapeLift = std::clamp(f.GetFloat("Arpg.Mechanic.ShapeLift", 0.0f), -5.0f, 10.0f);
             mechShapeOutlinePct = std::clamp(f.GetInt("Arpg.Mechanic.ShapeOutlinePct", 75), 0, 100);
             mechShapeFill = f.GetInt("Arpg.Mechanic.ShapeFill", 1) != 0;
