@@ -2609,8 +2609,8 @@ public:
     static bool HandleTestStep(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
-        if (t.size() != 2 || !IsNameLike(t[0]))
-            return Fail(handler, "usage: .arpg test step <char> <yards>");
+        if (t.size() < 2 || t.size() > 3 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test step <char> <yards> [yards up]");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
@@ -2620,7 +2620,8 @@ public:
         float z = p->GetMap()->GetHeight(p->GetPhaseMask(), x, y, p->GetPositionZ() + 5.0f);
         if (z < p->GetPositionZ() - 20.0f)
             z = p->GetPositionZ();
-        p->NearTeleportTo(x, y, z + 0.5f, p->GetOrientation());
+        float const up = t.size() > 2 ? std::clamp(float(std::atof(t[2].c_str())), 0.0f, 50.0f) : 0.0f;
+        p->NearTeleportTo(x, y, z + 0.5f + up, p->GetOrientation());
         handler->PSendSysMessage("ok step %.1f", d);
         return true;
     }

@@ -18,6 +18,8 @@ from ctypes import wintypes
 
 SHAPES = ['circle', 'cone', 'square', 'triangle', 'nova', 'checkers', 'x', 'spiral', 'lane', 'halfmoon', 'meteors']  # = Core::GroundShape
 MODEL_SIZE = 20.0          # yd the models are drawn for: area trigger scale = size / MODEL_SIZE
+REACH_Z = 15.0             # model bounds above and below, as the big stock ones (-11..+25 on 42 yd). Does NOT raise the painted slice
+                           # of ground: the client paints only a few yd up and down (owner screenshots 2026-12-24)
 BASE = 60000               # EffectName / Kit / Visual ids (stock ends below 45000) = Arpg.Mechanic.ShapeVisualBase
 SPELL_BASE = 910300        # = Arpg.Mechanic.ShapeSpellBase
 RED, ORANGE = (1.0, 0.06, 0.03), (1.0, 0.60, 0.0)
@@ -170,7 +172,7 @@ def make_model(tpl_m2, tpl_skin, shape, tint, strength=1.0, fill=False, grow_ms=
     vo = u32(m, 64)
     for i, (x, y) in enumerate(((x0, -yh), (x1, -yh), (x0, yh), (x1, yh))):   # the template's corner order; its texture corners stay
         struct.pack_into('<3f', m, vo + 48 * i, x, y, z)
-    box = (x0, -yh, z, x1, yh, z, rad)
+    box = (x0, -yh, z - REACH_Z, x1, yh, z + REACH_Z, math.hypot(rad, REACH_Z))
     struct.pack_into('<7f', m, 160, *box)
     for i in range(3):
         struct.pack_into('<7f', m, u32(m, 32) + 64 * i + 32, *box)

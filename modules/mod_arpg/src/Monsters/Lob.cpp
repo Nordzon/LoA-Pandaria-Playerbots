@@ -120,7 +120,8 @@ namespace
     bool InsideAny(std::vector<Pool> const& pools, Unit const* u, uint32 now)
     {
         for (Pool const& p : pools)
-            if (int32(p.endsAt - now) > 0 && Arpg::Core::InsidePool(p.x, p.y, p.r, u->GetPositionX(), u->GetPositionY()))
+            if (int32(p.endsAt - now) > 0 && Arpg::Core::InsidePool(p.x, p.y, p.r, u->GetPositionX(), u->GetPositionY()) &&
+                (p.shape.empty() || Arpg::Core::WithinHeight(p.z, u->GetPositionZ(), M().mechHitHeight)))   // m44: as high as it is drawn
                 return true;
         return false;
     }

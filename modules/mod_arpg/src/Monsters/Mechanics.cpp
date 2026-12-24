@@ -42,6 +42,7 @@ namespace
     struct Placed
     {
         float ox, oy, oz, angle;
+        float gz = 0.0f;   // ground under the origin = the height our shape is drawn at
         std::vector<Arpg::Core::GroundCircle> circles;
         Arpg::Core::GroundShape shape = Arpg::Core::GroundShape::Circle;
         float size = 0.0f;
@@ -120,8 +121,11 @@ namespace
         y = pl.oy + c.x * std::sin(pl.angle) + c.y * std::cos(pl.angle);
     }
 
-    bool InsideWorld(Placed const& pl, std::vector<Arpg::Core::GroundCircle> const& hit, float margin, float wx, float wy)
+    bool InsideWorld(Placed const& pl, std::vector<Arpg::Core::GroundCircle> const& hit, float margin, float wx, float wy, float wz)
     {
+        // The client paints only a slice of ground around the shape's height; who stands above or below it is safe (m44).
+        if (pl.exact && !Arpg::Core::WithinHeight(pl.gz, wz, M().mechHitHeight))
+            return false;
         float const dx = wx - pl.ox, dy = wy - pl.oy;
         float const lx = dx * std::cos(pl.angle) + dy * std::sin(pl.angle);
         float const ly = -dx * std::sin(pl.angle) + dy * std::cos(pl.angle);
@@ -184,6 +188,9 @@ namespace
         pl.ox = origin->GetPositionX();
         pl.oy = origin->GetPositionY();
         pl.oz = origin->GetPositionZ();
+        pl.gz = c->GetMap()->GetHeight(c->GetPhaseMask(), pl.ox, pl.oy, pl.oz + 5.0f);
+        if (pl.gz < pl.oz - 20.0f)
+            pl.gz = pl.oz;
         pl.angle = angle;
         pl.circles = Arpg::Core::ShapeCircles(def.shape, size);
         pl.shape = def.shape;
@@ -224,6 +231,8 @@ namespace
             float wz = c->GetMap()->GetHeight(c->GetPhaseMask(), wx, wy, pl.oz + 5.0f);
             if (wz < pl.oz - 20.0f)
                 wz = pl.oz;
+            if (pl.exact && !Arpg::Core::WithinHeight(pl.gz, wz, m.mechHitHeight))
+                continue;   // no art where nobody is hit
             AreaTrigger* at = new AreaTrigger;
             at->SetArpgOverrides(circle.r / 8.0f * circleScale, int32(castMs + 400));   // Earthquake art is ~8 yd at scale 1
             if (!at->CreateAreaTrigger(c->GetMap()->GenerateLowGuid<HighGuid::AreaTrigger>(), 0, c, art, Position(wx, wy, wz)))
@@ -238,10 +247,7 @@ namespace
         int fills = 0;
         if (pl.exact)
         {
-            float oz = c->GetMap()->GetHeight(c->GetPhaseMask(), pl.ox, pl.oy, pl.oz + 5.0f);
-            if (oz < pl.oz - 20.0f)
-                oz = pl.oz;
-            Arpg::Monsters::ShapeArt const sa = Arpg::Monsters::DrawShape(c, def.shape, interruptible, size, pl.ox, pl.oy, oz, pl.angle,
+            Arpg::Monsters::ShapeArt const sa = Arpg::Monsters::DrawShape(c, def.shape, interruptible, size, pl.ox, pl.oy, pl.gz, pl.angle,
                 int32(castMs + 150), castMs);
             shapeDrawn = !sa.guids.empty();
             fills = sa.fills;
@@ -343,6 +349,8 @@ namespace
             float wz = c->GetMap()->GetHeight(c->GetPhaseMask(), wx, wy, st.placed.oz + 5.0f);
             if (wz < st.placed.oz - 20.0f)
                 wz = st.placed.oz;
+            if (st.placed.exact && !Arpg::Core::WithinHeight(st.placed.gz, wz, m.mechHitHeight))
+                continue;
             if (Creature* h = c->SummonCreature(WORLD_TRIGGER, wx, wy, wz, 0.0f, TEMPSUMMON_TIMED_DESPAWN, Milliseconds(3000)))
             {
                 h->SetFaction(35);
@@ -361,7 +369,7 @@ namespace
         int hits = 0;
         for (Player* pl : players)
         {
-            if (!pl->IsAlive() || !InsideWorld(st.placed, hit, margin, pl->GetPositionX(), pl->GetPositionY()))
+            if (!pl->IsAlive() || !InsideWorld(st.placed, hit, margin, pl->GetPositionX(), pl->GetPositionY(), pl->GetPositionZ()))
                 continue;
             uint32 const base = st.isSmall ? Arpg::Core::MechanicHitMax(pl->GetMaxHealth(), smallPct, false, m.mechCompanionPct)
                                          : Arpg::Core::MechanicHit(pl->GetHealth(), bigPct, false, m.mechCompanionPct);
@@ -382,7 +390,7 @@ namespace
         c->GetCreatureListWithEntryInGrid(pets, CompanionEntry, 100.0f);
         for (Creature* pet : pets)
         {
-            if (!pet->IsAlive() || !InsideWorld(st.placed, hit, margin, pet->GetPositionX(), pet->GetPositionY()))
+            if (!pet->IsAlive() || !InsideWorld(st.placed, hit, margin, pet->GetPositionX(), pet->GetPositionY(), pet->GetPositionZ()))
                 continue;
             uint32 const base = st.isSmall ? Arpg::Core::MechanicHitMax(pet->GetMaxHealth(), smallPct, true, m.mechCompanionPct)
                                          : Arpg::Core::MechanicHit(pet->GetHealth(), bigPct, true, m.mechCompanionPct);

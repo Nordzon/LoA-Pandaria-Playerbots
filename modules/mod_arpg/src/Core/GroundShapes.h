@@ -32,6 +32,8 @@ namespace Arpg::Core
     bool InsideShape(GroundShape shape, float size, float x, float y, float margin);
     // Yards the hit area stays inside the outline for Arpg.Mechanic.HitZonePct (95 = 5% of half the size, at most 0.5 yd).
     float ShapeHitMargin(float size, int hitZonePct);
+    // m44: at most height yd above or below the shape (0 = any height).
+    bool WithinHeight(float shapeZ, float z, float height);
     // Client art: index in the visual / spell id block (22 = 11 shapes x red "move", then x orange "kick", then the 6 Lob pools).
     int ShapeArtIndex(GroundShape shape, bool interruptible);
     int PoolArtIndex(int lobColour);

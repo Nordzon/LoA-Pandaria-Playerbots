@@ -44,6 +44,14 @@
 > .arpg test shape Arpgtest pool 12 1 5
 ? ok shape=pool art=27 .* outline=1 fills=1
 
+# Placed higher: still drawn.
+> .arpg config set Arpg.Mechanic.ShapeLift 1.5
+? ok
+> .arpg test shape Arpgtest circle 20 1 move
+? ok shape=circle .* outline=1 fills=1
+> .arpg config set Arpg.Mechanic.ShapeLift 0
+? ok
+
 # m44: strengths are live settings; 0 = not drawn.
 > .arpg config set Arpg.Mechanic.ShapeFillPct 0
 ? ok
@@ -105,6 +113,38 @@
 > .arpg test events Arpgtest
 ? mechanic end shape=circle result=dodged
 ! mechanic hit
+
+# 8 yd above the shape: not drawn there, no hit; with no height limit it hits.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest circle 0
+? ok mechanic shape=circle .* exact=1 shape_drawn=1
+> .arpg test step Arpgtest 0 8
+? ok step
+~ 5800
+> .arpg test events Arpgtest
+? mechanic end shape=circle result=dodged
+! mechanic hit
+> .arpg test step Arpgtest 0
+? ok step
+> .arpg config set Arpg.Mechanic.HitHeight 0
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest circle 0
+? ok mechanic shape=circle .* exact=1 shape_drawn=1
+> .arpg test step Arpgtest 0 8
+? ok step
+~ 5800
+> .arpg test events Arpgtest
+? mechanic end shape=circle result=hit
+> .arpg config set Arpg.Mechanic.HitHeight 2.5
+? ok
+# The Superunique walked right under the character: 5 yd away again, or the cone starts at its feet and misses.
+> .arpg test step Arpgtest 5
+? ok step
 
 # From the Superunique to the character: cone, lane and half-moon hit a character that stays.
 > .arpg test heal Arpgtest 9999999

@@ -226,6 +226,8 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   red = move out, orange = can be interrupted, Lob pools in their colour; the hit is exactly the drawn outline (up to 0.5 yd
   inside). `Arpg.Mechanic.Shapes`, on by default (owner 2026-12-24). (The 5.4.8 client CAN show shaped markings.) During the cast a fill grows inside the outline
   (change `m44-shape-fill`; split shapes piece by piece, nova rings + spiral fade in); strengths live in `Arpg.Mechanic.Shape*Pct` / `Arpg.Lob.*Pct`.
+  The client paints only a slice of ground a few yards high; shapes and Lob pools hit only within `Arpg.Mechanic.HitHeight` (2.5 yd) above or
+  below, so climbing out of the drawing is a way to dodge (owner 2026-12-24).
 - **Ground mechanics (change `m13-superunique-mechanics`, owner 2026-11-30):** two per Superunique (one interruptible, one
   not; which goes off is random), shapes drawn only with circles of Earthquake art (circle, cone mob->player, square,
   triangle, nova with a centre circle, checkers, X, spiral, lane, half-moon, meteors); cast + countdown 5.0 s at level 10,

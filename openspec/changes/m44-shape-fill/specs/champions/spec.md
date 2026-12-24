@@ -19,3 +19,15 @@ The strength of outline and fill SHALL follow `Arpg.Mechanic.ShapeOutlinePct`, `
 #### Scenario: No fill
 - **WHEN** `Arpg.Mechanic.ShapeFillPct` is 0 and a shape is drawn
 - **THEN** only the outline is drawn
+
+### Requirement: Shapes hit only at their own height
+A ground shape or Lob pool drawn with `Arpg.Mechanic.Shapes` SHALL affect only characters within `Arpg.Mechanic.HitHeight` yards above
+or below it; 0 SHALL mean any height.
+
+#### Scenario: Above the shape
+- **WHEN** a circle ends and the character is inside its outline but 8 yd higher
+- **THEN** the character takes no damage
+
+#### Scenario: Above a pool
+- **WHEN** a character in a Lob pool moves 8 yd up
+- **THEN** the pool's effect ends, and it comes back when the character is down again

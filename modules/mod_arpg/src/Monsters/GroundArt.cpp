@@ -25,7 +25,7 @@ namespace
         AreaTrigger* at = new AreaTrigger;
         at->SetArpgOverrides(size / modelSize * m.mechShapeArtScale, durationMs);
         at->SetArpgVisual(m.mechShapeSpellBase + uint32(spellIndex), m.mechShapeVisualBase + uint32(visual));
-        if (!at->CreateAreaTrigger(caster->GetMap()->GenerateLowGuid<HighGuid::AreaTrigger>(), 0, caster, si, Position(x, y, z, angle)))
+        if (!at->CreateAreaTrigger(caster->GetMap()->GenerateLowGuid<HighGuid::AreaTrigger>(), 0, caster, si, Position(x, y, z + m.mechShapeLift, angle)))
         {
             delete at;
             return false;
@@ -50,14 +50,7 @@ namespace Arpg::Monsters
         for (Core::FillPiece const& p : Core::FillPieces(shape, size))
         {
             float const wx = x + p.x * std::cos(angle) - p.y * std::sin(angle), wy = y + p.x * std::sin(angle) + p.y * std::cos(angle);
-            float wz = z;
-            if (p.x != 0.0f || p.y != 0.0f)   // the pieces of a split shape lie on their own bit of ground
-            {
-                wz = caster->GetMap()->GetHeight(caster->GetPhaseMask(), wx, wy, z + 5.0f);
-                if (wz < z - 20.0f)
-                    wz = z;
-            }
-            if (Draw(caster, Core::FillVisual(Core::FillArtIndex(p.kind, interruptible), m.mechShapeFillPct, grow), art, p.size, wx, wy, wz,
+            if (Draw(caster, Core::FillVisual(Core::FillArtIndex(p.kind, interruptible), m.mechShapeFillPct, grow), art, p.size, wx, wy, z,
                 angle, durationMs, r.guids))
                 ++r.fills;
         }

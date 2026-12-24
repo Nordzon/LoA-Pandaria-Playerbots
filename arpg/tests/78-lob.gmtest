@@ -55,6 +55,17 @@
 ? lob enter spell=910213 tick=[1-9]\d*
 > .arpg lob info Arpgtest
 ? ok lob colour=\w+ .* pools=1 inside=1 debuff=1
+# m44: 8 yd above the pool (off the drawn slice of ground) it does nothing; back down it does.
+> .arpg test step Arpgtest 0 8
+? ok step
+~ 1200
+> .arpg lob info Arpgtest
+? ok lob .* pools=1 inside=0 debuff=0
+> .arpg test step Arpgtest 0
+? ok step
+~ 1200
+> .arpg lob info Arpgtest
+? ok lob .* pools=1 inside=1 debuff=1
 > .arpg test events Arpgtest clear
 ? ok
 > .arpg test step Arpgtest 15

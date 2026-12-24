@@ -418,6 +418,11 @@ Arpg.Mechanic.ShapeArtScale = 1.0
 #    cast in between is full slightly early, below 1 s at once.
 #    Lobs: ShapeOutlinePct (flight + pool), ShapeFillPct (grows while the Lob flies), PoolFillPct (the pool itself).
 Arpg.Mechanic.ShapeOutlinePct = 75
+#    HitHeight = yards above / below a shape or Lob pool that are still hit. The client paints only a slice of ground a few yards
+#    high, so who climbs out of it is safe (owner 2026-12-24); a jump alone (~1.6 yd) must not be enough. 0 = any height.
+Arpg.Mechanic.HitHeight = 2.5
+#    ShapeLift = yards the shapes (also Lob pools) are placed above the ground, if they sink into it.
+Arpg.Mechanic.ShapeLift = 0.0
 Arpg.Mechanic.ShapeFill = 1
 Arpg.Mechanic.ShapeFillPct = 25
 Arpg.Mechanic.ShapeFillLeadMs = 0

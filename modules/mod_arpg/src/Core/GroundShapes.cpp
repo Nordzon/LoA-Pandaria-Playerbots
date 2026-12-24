@@ -275,6 +275,11 @@ namespace Arpg::Core
         return std::clamp(size * 0.5f * float(100 - pct) / 100.0f, 0.0f, 0.5f);
     }
 
+    bool WithinHeight(float shapeZ, float z, float height)
+    {
+        return height <= 0.0f || std::fabs(z - shapeZ) <= height;
+    }
+
     int ShapeArtIndex(GroundShape shape, bool interruptible)
     {
         return int(shape) + (interruptible ? 11 : 0);

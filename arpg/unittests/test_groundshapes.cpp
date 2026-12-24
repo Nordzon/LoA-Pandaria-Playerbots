@@ -227,6 +227,15 @@ TEST(groundshapes_fill_covers_exactly_the_shape)
     }
 }
 
+TEST(groundshapes_height_slice)
+{
+    CHECK(WithinHeight(100, 102.4f, 2.5f));
+    CHECK(WithinHeight(100, 97.6f, 2.5f));
+    CHECK(!WithinHeight(100, 103, 2.5f));
+    CHECK(!WithinHeight(100, 97, 2.5f));
+    CHECK(WithinHeight(100, 150, 0));   // 0 = no limit
+}
+
 TEST(groundshapes_visual_steps)
 {
     CHECK_EQ(OutlineVisual(0, 0), -1);

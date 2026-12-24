@@ -283,6 +283,8 @@ namespace Arpg
         uint32_t mechShapeSpellBase = 910300;   // Arpg.Mechanic.ShapeSpellBase
         float mechShapeArtScale = 1.0f;     // Arpg.Mechanic.ShapeArtScale (drawn size correction)
         int mechShapeCirclePct = 75;        // Arpg.Mechanic.ShapeCirclePct (Earthquake circles on top of a shape; 0 = none)
+        float mechHitHeight = 2.5f;         // Arpg.Mechanic.HitHeight (yd above / below a shape or pool that still hit; 0 = any)
+        float mechShapeLift = 0.0f;         // Arpg.Mechanic.ShapeLift (yd the shapes are placed above the ground)
         int mechShapeOutlinePct = 75;       // Arpg.Mechanic.ShapeOutlinePct (m44: strength of the outline, steps of 5; 0 = none)
         bool mechShapeFill = true;          // Arpg.Mechanic.ShapeFill (grows during the cast; false = full from the start)
         int mechShapeFillPct = 25;          // Arpg.Mechanic.ShapeFillPct (strength of the fill; 0 = none)
@@ -662,6 +664,8 @@ namespace Arpg
             mechShapeSpellBase = uint32_t(std::max(1, f.GetInt("Arpg.Mechanic.ShapeSpellBase", 910300)));
             mechShapeArtScale = std::clamp(f.GetFloat("Arpg.Mechanic.ShapeArtScale", 1.0f), 0.1f, 10.0f);
             mechShapeCirclePct = std::clamp(f.GetInt("Arpg.Mechanic.ShapeCirclePct", 75), 0, 100);
+            mechHitHeight = std::clamp(f.GetFloat("Arpg.Mechanic.HitHeight", 2.5f), 0.0f, 100.0f);
+            mechShapeLift = std::clamp(f.GetFloat("Arpg.Mechanic.ShapeLift", 0.0f), -5.0f, 10.0f);
             mechShapeOutlinePct = std::clamp(f.GetInt("Arpg.Mechanic.ShapeOutlinePct", 75), 0, 100);
             mechShapeFill = f.GetInt("Arpg.Mechanic.ShapeFill", 1) != 0;
             mechShapeFillPct = std::clamp(f.GetInt("Arpg.Mechanic.ShapeFillPct", 25), 0, 60);
