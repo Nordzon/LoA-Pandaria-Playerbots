@@ -1,12 +1,16 @@
-"""m43-ground-shapes: our own ground markers for the 5.4.8 client (red "move", orange "kick", six Lob pool colours).
+"""m43 / m44: our own ground markers for the 5.4.8 client (red "move", orange "kick", six Lob pool colours).
 
 Each marker is a copy of the client's flat, ground-projected circle (SPELLS\\Stranglethorn_DiamondMines_Circle_Effect_Solid_Red:
-4 corners, 1 texture, no particles) with our texture, size and tint. Everything is generated; no art files are stored.
-  SPELLS\\ARPG\\Shape_<shape>.blp                white fill + bright edge, see-through elsewhere (DXT5)
-  SPELLS\\ARPG\\Shape_<index>.M2 / 00.skin       one per index (Core::ShapeArtIndex / PoolArtIndex)
-  SpellVisualEffectName / Kit / Visual .db2     one row each per index, ids BASE + index
-  Spell / SpellMisc rows 910300 + index         so a lookup by spell id finds the same art
-distance() = Core::ShapeDistance (modules/mod_arpg/src/Core/GroundShapes.cpp). After changing either:
+4 corners, 1 texture, no particles) with our texture, size, tint and strength. Everything is generated; no art files are stored.
+  SPELLS\\ARPG\\Shape_<shape>.blp / Fill_<kind>.blp   outline / growing fill, see-through elsewhere (DXT5)
+  SPELLS\\ARPG\\Shape_<n>.M2 / 00.skin              one per visual, n = visual id - BASE
+  SpellVisualEffectName / Kit / Visual .db2         one row each per n
+  Spell / SpellMisc rows 910300 + art index         the spell ids the client is told
+Visuals (= Core::OutlineVisual / FillVisual, so strength and fill time are server settings and need no new patch):
+  n = art + 28 * level                              outline, strength (level + 1) * 5 %
+  n = 560 + fill art + 24 * (strength + 8 * time)   fill: FILL_PCT[strength], full after FILL_MS[time] (0 = at once)
+The fill grows the way the client's own Archimonde_Fire_V2 does: scale track in Stand, constant in Hold.
+distance() = Core::ShapeDistance (modules/mod_arpg/src/Core/GroundShapes.cpp). After changing shapes or lists:
     py -I arpg/client-patch/ground_shapes.py --samples     # rewrites arpg/unittests/ground_shape_samples.inc, then run the unit tests
 """
 import ctypes, glob, hashlib, math, os, struct, sys
@@ -21,8 +25,18 @@ POOLS = [(0.25, 0.9, 0.1), (1.0, 0.3, 0.0), (0.25, 0.65, 1.0), (0.6, 0.15, 0.95)
 # drawn area in sizes: x0, x1 (forward), y half width, texture pixels
 EXTENT = {'circle': (-.52, .52, .52, 512), 'cone': (-.03, 1.18, .40, 512), 'square': (-.6, .6, .6, 512), 'triangle': (-.43, .83, .73, 512),
           'nova': (-1.93, 1.93, 1.93, 1024), 'checkers': (-.52, .52, .52, 512), 'x': (-.85, .85, .85, 512), 'spiral': (-.57, .57, .57, 512),
-          'lane': (-.03, 1.06, .13, 512), 'halfmoon': (-.03, .59, .59, 512), 'meteors': (-.52, .52, .52, 512)}
-FILL, EDGE, EDGE_YD = 0.38, 1.0, 0.35   # opacity of the fill and the edge, edge width in yd at MODEL_SIZE
+          'lane': (-.03, 1.06, .13, 512), 'halfmoon': (-.03, .59, .59, 512), 'meteors': (-.52, .52, .52, 512),
+          'xpiece': (-.36, .36, .36, 256), 'rings': (-1.93, 1.93, 1.93, 1024)}
+# m44: fills. Split shapes are filled piece by piece (Core::FillPieces): checkers = squares, meteors = circles, x = five
+# xpieces, nova = a circle + the rings, which fade in (growing rings would sweep over the safe bands).
+FILLS = ['circle', 'cone', 'square', 'triangle', 'spiral', 'lane', 'halfmoon', 'xpiece', 'rings']   # = Core::FillKind
+FILL_PCT = [10, 15, 20, 25, 30, 40, 50, 60]                                                          # = Core FillPcts
+FILL_MS = [0, 1000, 1500, 2000, 2250, 2500, 2750, 3000, 3200, 3400, 3600, 3800, 4000, 4200, 4400, 4600, 4800, 5000, 6000, 8000, 11000]
+OUTLINE_LEVELS = 20
+FADES = ('rings', 'spiral')   # fade in at full size: while growing they would cover the safe gaps
+# opacity at full strength: outline texture = faint inside, glow towards the edge, edge; fill texture = inside, bright rim
+FAINT, EDGE, GLOW, EDGE_YD = 0.06, 1.0, 0.30, 0.35   # edge width in yd at MODEL_SIZE
+FILL_IN = 0.60             # inside of a fill (the rim is 1.0), so FILL_PCT 60 = full strength
 TEMPLATE = 'SPELLS\\Stranglethorn_DiamondMines_Circle_Effect_Solid_Red'
 PI = math.pi
 
@@ -78,19 +92,26 @@ def distance(shape, x, y):
         return _box(x, y, .515, 0, .515, .1)
     if shape == 'halfmoon':
         return max(math.hypot(x, y) - .56, -x)
+    if shape == 'xpiece':
+        return min(_box(x, y, 0, 0, .4, .055, a) for a in (PI / 4, -PI / 4))
+    if shape == 'rings':
+        r = math.hypot(x, y)
+        return min(abs(r - .45) - .07, abs(r - .9) - .07, abs(r - 1.35) - .1, abs(r - 1.8) - .1)
     if shape == 'meteors':
         return min(math.hypot(x - a, y - b) for a, b in _METEORS) - .125
     raise ValueError(shape)
 
 
-def opacity(d, px):
+def opacity(d, px, fill=False):
     """d = distance in yd at MODEL_SIZE, px = yd per pixel (soft edge)."""
     if d >= px / 2:
         return 0.0
     cover = min(1.0, .5 - d / px)
     edge = min(1.0, max(0.0, (d + EDGE_YD) / px + .5))
-    glow = .30 * math.exp(min(0.0, d + EDGE_YD) / 0.5)   # a little brighter towards the edge
-    return cover * max(FILL + glow * (1 - edge), EDGE * edge)
+    if fill:
+        return cover * max(FILL_IN, edge)
+    glow = GLOW * math.exp(min(0.0, d + EDGE_YD) / 0.5)   # a little brighter towards the edge
+    return cover * max(FAINT + glow * (1 - edge), EDGE * edge)
 
 
 def _dxt5_alpha(vals):
@@ -103,7 +124,7 @@ def _dxt5_alpha(vals):
     return bytes((hi, lo)) + bits.to_bytes(6, 'little') + b'\xff\xff\xff\xff\0\0\0\0'   # colour: plain white
 
 
-def make_blp(shape):
+def make_blp(shape, fill=False):
     x0, x1, yh, n = EXTENT[shape]
     mips, offs, w = [], [], n
     while True:
@@ -117,9 +138,9 @@ def make_blp(shape):
                 if d > reach:
                     vals = (0,) * 16
                 elif d < -reach - (EDGE_YD + 3.0) / MODEL_SIZE:
-                    vals = (int(FILL * 255 + .5),) * 16
+                    vals = (int((FILL_IN if fill else FAINT) * 255 + .5),) * 16
                 else:
-                    vals = tuple(int(255 * opacity(MODEL_SIZE * distance(shape, x0 + (br + r + .5) * px, -yh + (bc + c + .5) * py), soft) + .5)
+                    vals = tuple(int(255 * opacity(MODEL_SIZE * distance(shape, x0 + (br + r + .5) * px, -yh + (bc + c + .5) * py), soft, fill) + .5)
                                  if br + r < w and bc + c < w else 0 for r in range(4) for c in range(4))
                 if vals not in cache:
                     cache[vals] = _dxt5_alpha(vals)
@@ -136,8 +157,9 @@ def make_blp(shape):
     return struct.pack('<4sIBBBBII', b'BLP2', 1, 2, 8, 7, 1, n, n) + struct.pack('<16I16I', *offsets, *sizes) + bytes(1024) + b''.join(mips)
 
 
-def make_model(tpl_m2, tpl_skin, shape, tint):
-    """The template with our corners, bounds, tint, texture path and alpha blending; nothing else changes."""
+def make_model(tpl_m2, tpl_skin, shape, tint, strength=1.0, fill=False, grow_ms=0):
+    """The template with our corners, bounds, tint, strength, texture path and alpha blending. grow_ms: full after that time
+    (scale from the origin; FADES fade in instead)."""
     m, k = bytearray(tpl_m2), bytearray(tpl_skin)
     u32 = lambda b, o: struct.unpack_from('<I', b, o)[0]
     assert m[:4] == b'MD20' and u32(m, 4) == 272 and k[:4] == b'SKIN', 'unexpected template version'
@@ -156,14 +178,37 @@ def make_model(tpl_m2, tpl_skin, shape, tint):
     assert u32(m, co + 12) == 1, 'colour track'
     struct.pack_into('<3f', m, u32(m, u32(m, co + 16) + 4), *tint)
     wo = u32(m, 92)
-    struct.pack_into('<h', m, u32(m, u32(m, wo + 16) + 4), 32767)              # texture weight: full (the texture has the opacity)
+    full = int(32767 * strength + .5)
+    struct.pack_into('<h', m, u32(m, u32(m, wo + 16) + 4), full)                # texture weight = strength
+
+    def add(data):
+        at = len(m)
+        m.extend(data + bytes(-len(data) % 16))
+        return at
+
+    def track(o, lines, fmt):
+        """Linear track at o; lines = one [(ms, value tuple)] per animation (Stand, Hold, Decay)."""
+        ts = [(len(l), add(struct.pack('<%dI' % len(l), *[t for t, _ in l]))) for l in lines]
+        vs = [(len(l), add(b''.join(struct.pack(fmt, *v) for _, v in l))) for l in lines]
+        to, vo = add(struct.pack('<6I', *sum(ts, ()))), add(struct.pack('<6I', *sum(vs, ())))
+        struct.pack_into('<HhIIII', m, o, 1, -1, 3, to, 3, vo)
+
+    if grow_ms:
+        assert [struct.unpack_from('<H', m, u32(m, 32) + 64 * i)[0] for i in range(3)] == [0, 158, 159], 'animations'
+        struct.pack_into('<I', m, u32(m, 32) + 4, grow_ms)                       # Stand lasts as long as it grows, then Hold
+        if shape in FADES:
+            track(wo, [[(0, (0,)), (grow_ms, (full,))], [(0, (full,))], [(0, (full,))]], '<h')
+        else:
+            bo, one = u32(m, 48), [(0, (1., 1., 1.))]
+            struct.pack_into('<I', m, bo + 4, u32(m, bo + 4) | 0x200)            # animated bone
+            struct.pack_into('<3f', m, bo + 76, 0, 0, z)                         # grows from the shape's own origin
+            track(bo + 56, [[(0, (.02, .02, 1.)), (grow_ms, (1., 1., 1.))], one, one], '<3f')
     mo = u32(m, 116)
     assert struct.unpack_from('<HH', m, mo) == (21, 4), 'material'
     struct.pack_into('<HH', m, mo, 21, 2)                                       # painted (alpha), not added light: shows on bright ground
-    path = ('SPELLS\\ARPG\\Shape_%s.blp' % shape).encode() + b'\0'
+    path = ('SPELLS\\ARPG\\%s_%s.blp' % ('Fill' if fill else 'Shape', shape)).encode() + b'\0'
     to = u32(m, 84)
-    struct.pack_into('<II', m, to + 8, len(path), len(m))
-    m += path + bytes(-(len(m) + len(path)) % 16)
+    struct.pack_into('<II', m, to + 8, len(path), add(path))
     so = u32(k, 32)
     struct.pack_into('<7f', k, so + 20, cx, 0, z, cx, 0, z, math.hypot((x1 - x0) / 2, yh))
     return bytes(m), bytes(k)
@@ -172,6 +217,17 @@ def make_model(tpl_m2, tpl_skin, shape, tint):
 def index_table():
     """[(shape, tint)] in Core::ShapeArtIndex / PoolArtIndex order."""
     return [(s, RED) for s in SHAPES] + [(s, ORANGE) for s in SHAPES] + [('circle', c) for c in POOLS]
+
+
+def fill_table():
+    """[(kind, tint)] in Core::FillArtIndex order."""
+    return [(s, RED) for s in FILLS] + [(s, ORANGE) for s in FILLS] + [('circle', c) for c in POOLS]
+
+
+def visual_table():
+    """[(shape, tint, strength, fill, grow_ms)], index = visual id - BASE."""
+    out = [(s, t, (l + 1) / OUTLINE_LEVELS, False, 0) for l in range(OUTLINE_LEVELS) for s, t in index_table()]
+    return out + [(s, t, pct / 100 / FILL_IN, True, ms) for ms in FILL_MS for pct in FILL_PCT for s, t in fill_table()]
 
 
 def _db2_append(b, rows, texts=()):
@@ -249,20 +305,22 @@ def build(files, out_dir, client_data, dll):
         files[inner.encode()] = p
 
     stamp = hashlib.sha1(open(os.path.abspath(__file__), 'rb').read()).hexdigest()[:10]
-    for s in SHAPES:   # textures take a while: kept until this script changes
-        p = os.path.join(d, 'Shape_%s.%s.blp' % (s, stamp))
+    for s, fill in [(s, False) for s in SHAPES] + [(s, True) for s in FILLS]:   # slow: kept until this script changes
+        name = '%s_%s' % ('Fill' if fill else 'Shape', s)
+        p = os.path.join(d, '%s.%s.blp' % (name, stamp))
         if not os.path.exists(p):
-            open(p, 'wb').write(make_blp(s))
-        files[('SPELLS\\ARPG\\Shape_%s.blp' % s).encode()] = p
-    table = index_table()
+            open(p, 'wb').write(make_blp(s, fill))
+        files[('SPELLS\\ARPG\\%s.blp' % name).encode()] = p
+    table = visual_table()
+    assert BASE + len(table) <= 65536, 'visual ids'
     one, fl = 0x3F800000, lambda x: struct.unpack('<I', struct.pack('<f', x))[0]
     names, kits, visuals, texts = [], [], [], {}
-    for i, (shape, tint) in enumerate(table):
-        m2, skin = make_model(src['m2'], src['skin'], shape, tint)
-        put('SPELLS\\ARPG\\Shape_%02d.M2' % i, 'Shape_%02d.M2' % i, m2)
-        put('SPELLS\\ARPG\\Shape_%02d00.skin' % i, 'Shape_%02d00.skin' % i, skin)
+    for i, (shape, tint, strength, fill, grow) in enumerate(table):
+        m2, skin = make_model(src['m2'], src['skin'], shape, tint, strength, fill, grow)
+        put('SPELLS\\ARPG\\Shape_%04d.M2' % i, 'Shape_%04d.M2' % i, m2)
+        put('SPELLS\\ARPG\\Shape_%04d00.skin' % i, 'Shape_%04d00.skin' % i, skin)
         names.append([BASE + i, 0, one, one, fl(.01), fl(100), 0, one, 0])   # as the stock rows: name, area size, scale, min, max
-        texts[i] = {1: 'Spells\\ARPG\\Shape_%02d.mdx' % i}
+        texts[i] = {1: 'Spells\\ARPG\\Shape_%04d.mdx' % i}
         kit = [BASE + i, 0xFFFFFFFF, 0xFFFFFFFF] + [0] * 36
         kit[15] = BASE + i                                                       # the art, as in the kits of Earthquake / Frost Trap
         kit[18:22] = [0xFFFFFFFF] * 4
@@ -305,8 +363,17 @@ def write_samples():
         L.append('    { "%s", {' % s)
         L += ['        "%s",' % ''.join('#' if distance(s, x, y) < 0 else '.' for y in g) for x in g]
         L.append('    } },')
+    L.append('};')
+    L.append('static GroundSample const GroundFillSamples[] = {   // Core::FillKind order')
+    for s in FILLS:
+        L.append('    { "%s", {' % s)
+        L += ['        "%s",' % ''.join('#' if distance(s, x, y) < 0 else '.' for y in g) for x in g]
+        L.append('    } },')
+    L += ['};', 'static int const GroundFillPcts[] = { %s };' % ', '.join(map(str, FILL_PCT)),
+          'static uint32_t const GroundFillMs[] = { %s };' % ', '.join(map(str, FILL_MS)),
+          'static int const GroundVisuals = %d;' % len(visual_table())]
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'unittests', 'ground_shape_samples.inc')
-    open(p, 'w', newline='\n').write('\n'.join(L + ['};', '']))
+    open(p, 'w', newline='\n').write('\n'.join(L + ['']))
     print('wrote', os.path.normpath(p))
 
 

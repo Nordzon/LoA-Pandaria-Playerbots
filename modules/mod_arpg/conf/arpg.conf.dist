@@ -407,9 +407,23 @@ Arpg.Mechanic.ArtSpell = 61882
 #    colour) lie under the circles, and the hit is exactly the drawn outline (HitZonePct 95 keeps it up to half a yard inside).
 #    0 = circles only, as before. ShapeCirclePct = size of the Earthquake circles on top (0 = shape only), ShapeArtScale =
 #    correction if the drawing is bigger or smaller than the hit. Look at one: .arpg test shape <char> cone
-Arpg.Mechanic.Shapes = 0
+Arpg.Mechanic.Shapes = 1
 Arpg.Mechanic.ShapeCirclePct = 75
 Arpg.Mechanic.ShapeArtScale = 1.0
+#    m44: a fill grows inside the outline and reaches the edge when the cast ends (cone / lane / half-moon from the monster's
+#    end, the others from the middle, split shapes piece by piece; nova rings and the spiral fade in). All of this is live: .arpg config set / .arpg reload, no new
+#    client patch. ShapeOutlinePct = strength of the outline (0-100, steps of 5; 0 = no outline), ShapeFillPct = strength of the
+#    fill (nearest of 10 15 20 25 30 40 50 60; 0 = no fill), ShapeFill 0 = the fill is there at once instead of growing,
+#    ShapeFillLeadMs = full this many ms before the cast ends. The client has fill times of 1-5 s in small steps, 6, 8 and 11 s: a
+#    cast in between is full slightly early, below 1 s at once.
+#    Lobs: ShapeOutlinePct (flight + pool), ShapeFillPct (grows while the Lob flies), PoolFillPct (the pool itself).
+Arpg.Mechanic.ShapeOutlinePct = 75
+Arpg.Mechanic.ShapeFill = 1
+Arpg.Mechanic.ShapeFillPct = 25
+Arpg.Mechanic.ShapeFillLeadMs = 0
+Arpg.Lob.ShapeOutlinePct = 75
+Arpg.Lob.ShapeFillPct = 25
+Arpg.Lob.PoolFillPct = 25
 Arpg.Mechanic.ShapeVisualBase = 60000
 Arpg.Mechanic.ShapeSpellBase = 910300
 Arpg.Mechanic.BoomSmall = 60081

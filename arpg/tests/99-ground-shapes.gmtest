@@ -28,11 +28,11 @@
 > .arpg test shape Arpgtest triangle 20 1 kick
 ? ok shape=triangle art=14
 > .arpg test shape Arpgtest nova 20 1 move
-? ok shape=nova art=4
+? ok shape=nova art=4 .* outline=1 fills=2
 > .arpg test shape Arpgtest checkers 20 1 kick
-? ok shape=checkers art=16
+? ok shape=checkers art=16 .* fills=13
 > .arpg test shape Arpgtest x 20 1 move
-? ok shape=x art=6
+? ok shape=x art=6 .* fills=5
 > .arpg test shape Arpgtest spiral 20 1 kick
 ? ok shape=spiral art=18
 > .arpg test shape Arpgtest lane 20 1 move
@@ -40,9 +40,25 @@
 > .arpg test shape Arpgtest halfmoon 20 1 kick
 ? ok shape=halfmoon art=20
 > .arpg test shape Arpgtest meteors 20 1 move
-? ok shape=meteors art=10
+? ok shape=meteors art=10 .* fills=7
 > .arpg test shape Arpgtest pool 12 1 5
-? ok shape=pool art=27
+? ok shape=pool art=27 .* outline=1 fills=1
+
+# m44: strengths are live settings; 0 = not drawn.
+> .arpg config set Arpg.Mechanic.ShapeFillPct 0
+? ok
+> .arpg test shape Arpgtest circle 20 1 move
+? ok shape=circle .* outline=1 fills=0
+> .arpg config set Arpg.Mechanic.ShapeFillPct 40
+? ok
+> .arpg config set Arpg.Mechanic.ShapeOutlinePct 0
+? ok
+> .arpg test shape Arpgtest circle 20 1 move
+? ok shape=circle .* outline=0 fills=1
+> .arpg config set Arpg.Mechanic.ShapeOutlinePct 75
+? ok
+> .arpg config set Arpg.Mechanic.ShapeFillPct 25
+? ok
 
 > .arpg superunique next Arpgtest
 ? ok
@@ -57,7 +73,7 @@
 > .arpg test events Arpgtest clear
 ? ok
 > .arpg superunique mechanic Arpgtest circle 0
-? ok mechanic shape=circle interruptible=0 circles=1 .* exact=1 shape_drawn=1
+? ok mechanic shape=circle interruptible=0 circles=1 .* exact=1 shape_drawn=1 fills=1
 ~ 5800
 > .arpg test events Arpgtest
 ? mechanic hit shape=circle dmg=[1-9]\d*
@@ -135,6 +151,9 @@
 ? ok mechanic shape=circle .* circles=1 .* exact=0 shape_drawn=0
 ~ 3300
 
+# Back to the defaults.
+> .arpg config set Arpg.Mechanic.Shapes 1
+? ok
 > .arpg config set Arpg.Mechanic.ShapeCirclePct 75
 ? ok
 > .arpg config set Arpg.Superunique.RespawnDelay 300

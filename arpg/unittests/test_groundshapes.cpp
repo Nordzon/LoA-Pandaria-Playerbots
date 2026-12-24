@@ -184,3 +184,62 @@ TEST(groundshapes_hit_margin_and_art_index)
     CHECK_EQ(PoolArtIndex(0), 22);
     CHECK_EQ(PoolArtIndex(5), 27);
 }
+
+// --- m44-shape-fill ---
+TEST(groundshapes_fill_kinds_match_client_art)
+{
+    int const n = GroundSampleGrid;
+    int kind = 0;
+    for (auto const& smp : GroundFillSamples)
+    {
+        int wrong = 0;
+        for (int i = 0; i < n; ++i)
+            for (int j = 0; j < n; ++j)
+            {
+                float const d = FillDistance(FillKind(kind), 20.0f, (float(i) / float(n - 1) * 4.0f - 2.0f) * 20.0f, (float(j) / float(n - 1) * 4.0f - 2.0f) * 20.0f);
+                if (std::fabs(d) > 0.01f && (d < 0.0f) != (smp.rows[i][j] == '#'))
+                    ++wrong;
+            }
+        CHECK_EQ(wrong, 0);
+        ++kind;
+    }
+    CHECK_EQ(kind, 9);
+}
+
+TEST(groundshapes_fill_covers_exactly_the_shape)
+{
+    // The full-grown pieces together = the outline: no red on a safe spot, no gap where it hits.
+    for (int g = 0; g < 11; ++g)
+    {
+        std::vector<FillPiece> const pieces = FillPieces(GroundShape(g), 20.0f);
+        int wrong = 0;
+        for (float x = -40.0f; x <= 40.0f; x += 0.25f)
+            for (float y = -40.0f; y <= 40.0f; y += 0.25f)
+            {
+                float const d = ShapeDistance(GroundShape(g), 20.0f, x, y);
+                float f = 1e6f;
+                for (FillPiece const& p : pieces)
+                    f = std::min(f, FillDistance(p.kind, p.size, x - p.x, y - p.y));
+                if (std::fabs(d) > 0.02f && (d < 0.0f) != (f < 0.0f))
+                    ++wrong;
+            }
+        CHECK_EQ(wrong, 0);
+    }
+}
+
+TEST(groundshapes_visual_steps)
+{
+    CHECK_EQ(OutlineVisual(0, 0), -1);
+    CHECK_EQ(OutlineVisual(0, 1), 0);
+    CHECK_EQ(OutlineVisual(3, 75), 3 + 28 * 14);
+    CHECK_EQ(OutlineVisual(27, 100), 559);
+    CHECK_EQ(FillVisual(0, 0, 5000), -1);
+    CHECK_EQ(FillVisual(0, 10, 0), 560);
+    int const pn = int(sizeof(GroundFillPcts) / sizeof(int)), tn = int(sizeof(GroundFillMs) / sizeof(uint32_t));
+    for (int t = 0; t < tn; ++t)
+        for (int p = 0; p < pn; ++p)
+            CHECK_EQ(FillVisual(23, GroundFillPcts[p], GroundFillMs[t]), 560 + 23 + 24 * (p + pn * t));
+    CHECK_EQ(FillVisual(23, 100, 60000), GroundVisuals - 1);
+    CHECK_EQ(FillVisual(0, 27, 3550), FillVisual(0, 25, 3400));   // nearest strength, never later than the cast
+    CHECK_EQ(FillVisual(0, 25, 900), FillVisual(0, 25, 0));
+}

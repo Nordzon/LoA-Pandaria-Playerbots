@@ -235,18 +235,17 @@ namespace
         }
         size_t const circlesDrawn = markers.size();
         bool shapeDrawn = false;
+        int fills = 0;
         if (pl.exact)
         {
             float oz = c->GetMap()->GetHeight(c->GetPhaseMask(), pl.ox, pl.oy, pl.oz + 5.0f);
             if (oz < pl.oz - 20.0f)
                 oz = pl.oz;
-            ObjectGuid const g = Arpg::Monsters::DrawShape(c, Arpg::Core::ShapeArtIndex(def.shape, interruptible), size, pl.ox, pl.oy, oz,
-                pl.angle, int32(castMs + 150));
-            if (!g.IsEmpty())
-            {
-                shapeDrawn = true;
-                markers.push_back(g);
-            }
+            Arpg::Monsters::ShapeArt const sa = Arpg::Monsters::DrawShape(c, def.shape, interruptible, size, pl.ox, pl.oy, oz, pl.angle,
+                int32(castMs + 150), castMs);
+            shapeDrawn = !sa.guids.empty();
+            fills = sa.fills;
+            markers.insert(markers.end(), sa.guids.begin(), sa.guids.end());
         }
         {
             std::lock_guard<std::mutex> l(g_lock);
@@ -306,7 +305,7 @@ namespace
         out = "mechanic shape=" + def.name + " interruptible=" + (interruptible ? "1" : "0") + " circles=" +
             std::to_string(circlesDrawn) + " casting=" + (casting ? "1" : "0") + " carrier=" + std::to_string(carrier) +
             " cast_ms=" + std::to_string(castTime) + " small=" + (isSmall ? "1" : "0") + " size=" + std::to_string(int(size + 0.5f)) +
-            " exact=" + (pl.exact ? "1" : "0") + " shape_drawn=" + (shapeDrawn ? "1" : "0");
+            " exact=" + (pl.exact ? "1" : "0") + " shape_drawn=" + (shapeDrawn ? "1" : "0") + " fills=" + std::to_string(fills);
         Rec(p, "mechanic start " + out);
         return true;
     }

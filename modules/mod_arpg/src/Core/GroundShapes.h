@@ -4,6 +4,7 @@
 #ifndef ARPG_CORE_GROUNDSHAPES_H
 #define ARPG_CORE_GROUNDSHAPES_H
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -34,6 +35,18 @@ namespace Arpg::Core
     // Client art: index in the visual / spell id block (22 = 11 shapes x red "move", then x orange "kick", then the 6 Lob pools).
     int ShapeArtIndex(GroundShape shape, bool interruptible);
     int PoolArtIndex(int lobColour);
+    // m44-shape-fill: the fill that grows inside the outline during the cast. Shapes of several parts are filled piece by piece,
+    // so the safe gaps stay clear; a piece = one marker of its kind, size as ShapeDistance, middle at (x, y).
+    enum class FillKind { Circle, Cone, Square, Triangle, Spiral, Lane, HalfMoon, CrossPiece, Rings };
+    struct FillPiece { FillKind kind; float x, y, size; };
+    std::vector<FillPiece> FillPieces(GroundShape shape, float size);
+    float FillDistance(FillKind kind, float size, float x, float y);
+    int FillArtIndex(FillKind kind, bool interruptible);
+    int PoolFillArtIndex(int lobColour);
+    // Client visual = visual base + this; -1 = draw nothing (pct <= 0). The client has fixed steps (ground_shapes.py): outline
+    // every 5 %, fill the nearest of 10 15 20 25 30 40 50 60 %, the longest fill time not above fillMs (0 / below 1 s = at once).
+    int OutlineVisual(int artIndex, int pct);
+    int FillVisual(int fillArtIndex, int pct, uint32_t fillMs);
     // Inside any of the circles (local coordinates).
     bool InsideCircles(std::vector<GroundCircle> const& circles, float x, float y);
 }

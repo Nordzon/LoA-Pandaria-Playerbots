@@ -35,7 +35,7 @@ namespace
 
     uint32 const CompanionEntry = 1000001;   // Loot/LootPet: the loot companion takes no part
 
-    struct Pool { float x = 0, y = 0, z = 0, r = 0; uint32 endsAt = 0; ObjectGuid art; ObjectGuid shape; };
+    struct Pool { float x = 0, y = 0, z = 0, r = 0; uint32 endsAt = 0; ObjectGuid art; std::vector<ObjectGuid> shape; };
 
     struct LobState
     {
@@ -164,9 +164,13 @@ namespace
                 tickPct = it->second.tickPct;
         }
         for (Pool const& p : expired)
-            for (ObjectGuid const& g : { p.art, p.shape })
+        {
+            std::vector<ObjectGuid> marks = p.shape;
+            marks.push_back(p.art);
+            for (ObjectGuid const& g : marks)
                 if (AreaTrigger* at = g.IsEmpty() ? nullptr : ObjectAccessor::GetAreaTrigger(*helper, g))
                     at->Remove();
+        }
         std::vector<Unit*> units;
         if (!pools.empty())
             Candidates(helper, m.lobPoolRadius + 40.0f, units);
@@ -287,9 +291,10 @@ namespace
         bool const marked = m.lobMarkerArt && sSpellMgr->GetSpellInfo(m.lobMarkerArt) &&
             !DrawArt(c, m.lobMarkerArt, m.lobMarkerArtRadius, m.lobMarkerRadius, x, y, z, int32(m.lobFlightMs)).IsEmpty();
         // m43: the pool's full outline in its colour, already during the flight.
-        int const shapeArt = m.mechShapes ? Arpg::Core::PoolArtIndex(int(colour)) : -1;
-        bool const shaped = shapeArt >= 0 &&
-            !Arpg::Monsters::DrawShape(c, shapeArt, m.lobPoolRadius * 2.0f, x, y, z, 0.0f, int32(m.lobFlightMs)).IsEmpty();
+        // m44: filling up until it lands.
+        int const shapeColour = m.mechShapes ? int(colour) : -1;
+        bool const shaped = shapeColour >= 0 &&
+            !Arpg::Monsters::DrawPool(c, shapeColour, m.lobPoolRadius, x, y, z, int32(m.lobFlightMs), m.lobFlightMs).guids.empty();
         uint64 const suRaw = c->GetGUID().GetRawValue();
         {
             std::lock_guard<std::mutex> l(g_lock);
@@ -298,7 +303,7 @@ namespace
         }
         uint32 const flight = m.lobFlightMs;
         ObjectGuid const cg = c->GetGUID();
-        c->Schedule(Milliseconds(flight), [cg, x, y, z, art, artRadius, suRaw, shapeArt](Unit* u)
+        c->Schedule(Milliseconds(flight), [cg, x, y, z, art, artRadius, suRaw, shapeColour](Unit* u)
         {
             Creature* cc = u ? u->ToCreature() : nullptr;
             if (!cc || cc->GetGUID() != cg || !cc->IsAlive() || !cc->IsInCombat())
@@ -315,8 +320,8 @@ namespace
             pool.r = m.lobPoolRadius;
             pool.endsAt = getMSTime() + m.lobPoolMs;
             pool.art = DrawArt(cc, art, artRadius, m.lobPoolRadius, x, y, z, int32(m.lobPoolMs));
-            if (shapeArt >= 0)
-                pool.shape = Arpg::Monsters::DrawShape(cc, shapeArt, m.lobPoolRadius * 2.0f, x, y, z, 0.0f, int32(m.lobPoolMs));
+            if (shapeColour >= 0)
+                pool.shape = Arpg::Monsters::DrawPool(cc, shapeColour, m.lobPoolRadius, x, y, z, int32(m.lobPoolMs), 0).guids;
             {
                 std::lock_guard<std::mutex> l(g_lock);
                 g_state[Key(cc)].pools.push_back(pool);

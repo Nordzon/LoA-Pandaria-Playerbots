@@ -224,7 +224,8 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   Loot: three items from the Superunique drop table (`Arpg.Superunique.DropCount` 3, owner 2026-12-10, change `m24b`), plus a separate Unique roll, essences and a catalyst (m33, below).
 - **Ground shapes (change `m43-ground-shapes`, owner 2026-12-23):** our own flat markers from the client patch under the circles:
   red = move out, orange = can be interrupted, Lob pools in their colour; the hit is exactly the drawn outline (up to 0.5 yd
-  inside). `Arpg.Mechanic.Shapes`, off until the owner has seen them in game. (The 5.4.8 client CAN show shaped markings.)
+  inside). `Arpg.Mechanic.Shapes`, on by default (owner 2026-12-24). (The 5.4.8 client CAN show shaped markings.) During the cast a fill grows inside the outline
+  (change `m44-shape-fill`; split shapes piece by piece, nova rings + spiral fade in); strengths live in `Arpg.Mechanic.Shape*Pct` / `Arpg.Lob.*Pct`.
 - **Ground mechanics (change `m13-superunique-mechanics`, owner 2026-11-30):** two per Superunique (one interruptible, one
   not; which goes off is random), shapes drawn only with circles of Earthquake art (circle, cone mob->player, square,
   triangle, nova with a centre circle, checkers, X, spiral, lane, half-moon, meteors); cast + countdown 5.0 s at level 10,

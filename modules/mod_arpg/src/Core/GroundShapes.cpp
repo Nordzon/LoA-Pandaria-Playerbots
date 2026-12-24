@@ -285,6 +285,100 @@ namespace Arpg::Core
         return 22 + std::clamp(colour, 0, 5);
     }
 
+    std::vector<FillPiece> FillPieces(GroundShape shape, float s)
+    {
+        std::vector<FillPiece> out;
+        switch (shape)
+        {
+            case GroundShape::Circle:   return { { FillKind::Circle, 0, 0, s } };
+            case GroundShape::Cone:     return { { FillKind::Cone, 0, 0, s } };
+            case GroundShape::Square:   return { { FillKind::Square, 0, 0, s } };
+            case GroundShape::Triangle: return { { FillKind::Triangle, 0, 0, s } };
+            case GroundShape::Spiral:   return { { FillKind::Spiral, 0, 0, s } };
+            case GroundShape::Lane:     return { { FillKind::Lane, 0, 0, s } };
+            case GroundShape::HalfMoon: return { { FillKind::HalfMoon, 0, 0, s } };
+            case GroundShape::Nova:     return { { FillKind::Circle, 0, 0, s * 0.44f }, { FillKind::Rings, 0, 0, s } };
+            case GroundShape::Checkers:
+                for (int i = 0; i < 5; ++i)
+                    for (int j = 0; j < 5; ++j)
+                        if ((i + j) % 2 == 0)
+                            out.push_back({ FillKind::Square, float(i - 2) * 0.2f * s, float(j - 2) * 0.2f * s, s * 0.095f / 0.58f });
+                break;
+            case GroundShape::Cross:
+                out.push_back({ FillKind::CrossPiece, 0, 0, s });
+                for (float x : { 0.5f, -0.5f })
+                    for (float y : { 0.5f, -0.5f })
+                        out.push_back({ FillKind::CrossPiece, x * s, y * s, s });
+                break;
+            case GroundShape::Meteors:
+                for (int i = 0; i < 7; ++i)
+                {
+                    float const r = 0.375f * std::sqrt(float(i) / 6.0f) * s, a = float(i) * 2.39996f;
+                    out.push_back({ FillKind::Circle, std::cos(a) * r, std::sin(a) * r, s * 0.25f });
+                }
+                break;
+        }
+        return out;
+    }
+
+    float FillDistance(FillKind kind, float s, float wx, float wy)
+    {
+        switch (kind)
+        {
+            case FillKind::Circle:   return ShapeDistance(GroundShape::Circle, s, wx, wy);
+            case FillKind::Cone:     return ShapeDistance(GroundShape::Cone, s, wx, wy);
+            case FillKind::Square:   return ShapeDistance(GroundShape::Square, s, wx, wy);
+            case FillKind::Triangle: return ShapeDistance(GroundShape::Triangle, s, wx, wy);
+            case FillKind::Spiral:   return ShapeDistance(GroundShape::Spiral, s, wx, wy);
+            case FillKind::Lane:     return ShapeDistance(GroundShape::Lane, s, wx, wy);
+            case FillKind::HalfMoon: return ShapeDistance(GroundShape::HalfMoon, s, wx, wy);
+            case FillKind::CrossPiece:
+                return s * std::min(Box(wx / s, wy / s, 0, 0, 0.4f, 0.055f, Pi / 4.0f), Box(wx / s, wy / s, 0, 0, 0.4f, 0.055f, -Pi / 4.0f));
+            case FillKind::Rings:
+            {
+                float const r = std::hypot(wx, wy) / s;
+                return s * std::min({ std::fabs(r - 0.45f) - 0.07f, std::fabs(r - 0.9f) - 0.07f, std::fabs(r - 1.35f) - 0.1f,
+                    std::fabs(r - 1.8f) - 0.1f });
+            }
+        }
+        return 1e6f;
+    }
+
+    int FillArtIndex(FillKind kind, bool interruptible)
+    {
+        return int(kind) + (interruptible ? 9 : 0);
+    }
+
+    int PoolFillArtIndex(int colour)
+    {
+        return 18 + std::clamp(colour, 0, 5);
+    }
+
+    // Lists and numbering as in arpg/client-patch/ground_shapes.py (visual_table).
+    int OutlineVisual(int artIndex, int pct)
+    {
+        if (pct <= 0 || artIndex < 0)
+            return -1;
+        return artIndex + 28 * (std::clamp((pct + 2) / 5, 1, 20) - 1);
+    }
+
+    int FillVisual(int fillArtIndex, int pct, uint32_t fillMs)
+    {
+        static int const pcts[] = { 10, 15, 20, 25, 30, 40, 50, 60 };
+        static uint32_t const times[] = { 0, 1000, 1500, 2000, 2250, 2500, 2750, 3000, 3200, 3400, 3600, 3800, 4000, 4200, 4400, 4600,
+            4800, 5000, 6000, 8000, 11000 };
+        if (pct <= 0 || fillArtIndex < 0)
+            return -1;
+        int p = 0, t = 0;
+        for (int i = 1; i < 8; ++i)
+            if (std::abs(pcts[i] - pct) < std::abs(pcts[p] - pct))
+                p = i;
+        for (int i = 1; i < 21; ++i)
+            if (times[i] <= fillMs)
+                t = i;
+        return 560 + fillArtIndex + 24 * (p + 8 * t);
+    }
+
     bool InsideCircles(std::vector<GroundCircle> const& cs, float x, float y)
     {
         for (GroundCircle const& c : cs)

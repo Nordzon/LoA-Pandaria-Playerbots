@@ -18,6 +18,15 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DJ. New 2026-12-24 - shapes that fill up (m44; start WoW fresh, the client patch is new)
+1. Fight a Superunique or a Wailing Caverns boss: does the fill reach the edge when the cast ends, and does the cone / lane fill from the monster?
+2. Do checkers, X, meteors and nova keep their gaps clear, and do the small pieces lie flat (also on a cave floor)?
+3. Strength: outline 75, fill 25. Live (as ARPGADMIN or ask Claude): `.arpg config set Arpg.Mechanic.ShapeOutlinePct 60`, `Arpg.Mechanic.ShapeFillPct 15`,
+   `Arpg.Mechanic.ShapeFillLeadMs 300` (full a little earlier), `Arpg.Mechanic.ShapeFill 0` (no growing), Lobs: `Arpg.Lob.ShapeOutlinePct`,
+   `Arpg.Lob.ShapeFillPct`, `Arpg.Lob.PoolFillPct`. To keep a value, put it in `arpg.conf`.
+
+> Result:
+
 ## DI. New 2026-12-23 - our own ground shapes (m43; start WoW fresh, the client patch is new)
 Stand outdoors first, then on a cave floor in Wailing Caverns. Art only, no damage (last number = seconds):
 1. `.arpg test shape Lokond circle 16 15` - does it lie flat, follow the ground, and is it red with a bright edge? Walk from the middle to the
@@ -28,7 +37,7 @@ Stand outdoors first, then on a cave floor in Wailing Caverns. Art only, no dama
    Do you get hit exactly when you stand in the shape? `Arpg.Mechanic.ShapeCirclePct 0` = shapes without the old circles.
 If the client crashes: note which shape; everything stays off in fights until you switch it on.
 
-> Result: 2026-12-24, on Ranira outdoors (circle, cone, lane, pool): all showed, flat, followed the terrain, cone faces with the character, size / brightness / colours right. Still open: step 4 (real fights; switched on live 01:15) and a cave floor.
+> Result: 2026-12-24, on Ranira outdoors (circle, cone, lane, pool): all showed, flat, followed the terrain, cone faces with the character, size / brightness / colours right. Superunique fight: shapes followed the animations very well, safe spots easy to find, "keep them". Still open: a cave floor (Wailing Caverns).
 
 ## DH. New 2026-12-23 - harder low-level dungeon bosses (m42, after the restart)
 Alone in Wailing Caverns, Ragefire, Blackfathom or the Deadmines at about its level:

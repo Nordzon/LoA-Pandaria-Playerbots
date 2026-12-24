@@ -2,16 +2,23 @@
 #ifndef ARPG_MONSTERS_GROUNDART_H
 #define ARPG_MONSTERS_GROUNDART_H
 
+#include "Core/GroundShapes.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+
+#include <vector>
 
 class Unit;
 
 namespace Arpg::Monsters
 {
-    // artIndex: Core::ShapeArtIndex / PoolArtIndex. size as in Core::ShapeDistance (yd), angle = the shape's forward direction.
-    // The marker belongs to caster (gone with it). Empty guid when it can't be made.
-    ObjectGuid DrawShape(Unit* caster, int artIndex, float size, float x, float y, float z, float angle, int32 durationMs);
+    struct ShapeArt { std::vector<ObjectGuid> guids; bool outline = false; int fills = 0; };
+    // Outline + fill (m44), size as in Core::ShapeDistance (yd), angle = the shape's forward direction. fillMs = when the fill
+    // reaches the outline. Strengths come from Arpg.Mechanic.Shape*. The markers belong to caster (gone with it).
+    ShapeArt DrawShape(Unit* caster, Core::GroundShape shape, bool interruptible, float size, float x, float y, float z, float angle,
+        int32 durationMs, uint32 fillMs);
+    // A Lob pool's circle; fillMs > 0 = still flying (fill grows), 0 = the pool itself. Strengths: Arpg.Lob.*.
+    ShapeArt DrawPool(Unit* caster, int lobColour, float radius, float x, float y, float z, int32 durationMs, uint32 fillMs);
 }
 
 #endif

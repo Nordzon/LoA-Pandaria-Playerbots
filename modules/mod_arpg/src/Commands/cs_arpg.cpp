@@ -5228,11 +5228,16 @@ public:
         if (size <= 0.0f || size > 60.0f || !secs || secs > 120)
             return Fail(handler, "bad size (0-60) / seconds (1-120)");
         int const art = pool ? Arpg::Core::PoolArtIndex(std::atoi(kind.c_str())) : Arpg::Core::ShapeArtIndex(shape, kind == "kick");
-        ObjectGuid const g = Arpg::Monsters::DrawShape(p, art, size, p->GetPositionX(), p->GetPositionY(), p->GetPositionZ(),
-            p->GetOrientation(), int32(secs * 1000));
-        if (g.IsEmpty())
+        // The fill (m44) takes the whole time, as in a cast; a pool shows its flight.
+        Arpg::Monsters::ShapeArt const sa = pool
+            ? Arpg::Monsters::DrawPool(p, std::atoi(kind.c_str()), size / 2.0f, p->GetPositionX(), p->GetPositionY(), p->GetPositionZ(),
+                int32(secs * 1000), secs * 1000)
+            : Arpg::Monsters::DrawShape(p, shape, kind == "kick", size, p->GetPositionX(), p->GetPositionY(), p->GetPositionZ(),
+                p->GetOrientation(), int32(secs * 1000), secs * 1000);
+        if (sa.guids.empty())
             return Fail(handler, "could not draw");
-        handler->PSendSysMessage("ok shape=%s art=%d size=%.1f seconds=%u", t[1].c_str(), art, size, secs);
+        handler->PSendSysMessage("ok shape=%s art=%d size=%.1f seconds=%u outline=%d fills=%d", t[1].c_str(), art, size, secs,
+            int(sa.outline), sa.fills);
         return true;
     }
 
