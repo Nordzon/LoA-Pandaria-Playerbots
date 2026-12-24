@@ -93,7 +93,12 @@ try {
   if ((Get-Process worldserver -ErrorAction SilentlyContinue) -and -not $confChanged) {
     try { $up = ((& (Join-Path $PSScriptRoot 'gm.ps1') '.server info' 2>&1 | Out-String) -match '(?i)uptime') } catch { }
   }
-  if ($up) { Say 'Servers already running.' 'Green' }
+  if ($up -and -not (Get-Process authserver -ErrorAction SilentlyContinue)) {
+    Say 'World server is running, login server is not: starting only the login server' 'Yellow'
+    & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'restart-world.ps1') -AuthOnly | Out-Host
+    if ($LASTEXITCODE -ne 0) { Fail "Login server start failed (code $LASTEXITCODE). Logs: D:\WoWMoPProject\ServerData\logs" }
+  }
+  elseif ($up) { Say 'Servers already running.' 'Green' }
   else {
     Say 'Starting servers (first start with bots can take several minutes)...'
     & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'restart-world.ps1') -StartTimeout 3600 | Out-Host

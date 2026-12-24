@@ -248,6 +248,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-24 desktop shortcut (start-stack) also starts a login server that is down on its own; world left running (tested live 23:56).
 - 2026-12-24 client patch published to the mates' updater (shapes + fill); m43 + m44 merged and archived.
 - 2026-12-24 m45-height-contour off + archived (issues: whole terrain triangles tinted, stretched lines; ~5-6 ms per shape measured).
 - 2026-12-24 m44 height rule + m45-height-contour; 79-warlock-tank explained: the test's Soul Fire could miss (13 of 162 casts), now always hits; 72/72 GM files.

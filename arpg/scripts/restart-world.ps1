@@ -13,11 +13,13 @@
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File arpg\scripts\restart-world.ps1
   powershell -ExecutionPolicy Bypass -File arpg\scripts\restart-world.ps1 -Stop        # stop both servers
+  powershell -ExecutionPolicy Bypass -File arpg\scripts\restart-world.ps1 -AuthOnly    # start only a missing authserver
 #>
 [CmdletBinding()]
 param(
   [string]$BinDir,
   [switch]$Stop,
+  [switch]$AuthOnly,
   [int]$StartTimeout = 900,
   [int]$StopTimeout = 90,
   [int]$SettleSeconds = 60
@@ -77,6 +79,17 @@ function Disable-QuickEdit([int]$ProcessId) {
     (Join-Path $PSScriptRoot 'no-quickedit.ps1'), '-ProcessId', $ProcessId | Out-Null
 }
 
+function Start-Auth {
+  if (Get-Process authserver -ErrorAction SilentlyContinue) { Write-Step 'authserver already running'; return }
+  Write-Step 'Starting authserver: logins open'
+  $auth = Start-Process -FilePath (Join-Path $BinDir 'authserver.exe') -WorkingDirectory $BinDir -WindowStyle Minimized -PassThru
+  Disable-QuickEdit $auth.Id
+  Start-Sleep 3
+  if ($auth.HasExited) { Write-Step "authserver exited during startup (code $($auth.ExitCode)); see Auth.log in LogsDir"; exit 4 }
+}
+
+if ($AuthOnly) { Start-Auth; exit 0 }   # the running world is left alone
+
 Stop-World
 # Login server down while the world loads: nobody can connect before it is ready (started again at the end).
 if (Get-Process authserver -ErrorAction SilentlyContinue) {
@@ -93,9 +106,7 @@ while ((Get-Date) -lt $deadline) {
   if (Test-Soap) {
     Write-Step "worldserver up, SOAP OK (pid $($proc.Id)); settling $SettleSeconds s before the login server starts"
     Start-Sleep $SettleSeconds
-    Write-Step 'Starting authserver: logins open'
-    $auth = Start-Process -FilePath (Join-Path $BinDir 'authserver.exe') -WorkingDirectory $BinDir -WindowStyle Minimized -PassThru
-    Disable-QuickEdit $auth.Id
+    Start-Auth
     exit 0
   }
   Start-Sleep 5
