@@ -25,7 +25,7 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
    `Arpg.Mechanic.ShapeFillLeadMs 300` (full a little earlier), `Arpg.Mechanic.ShapeFill 0` (no growing), Lobs: `Arpg.Lob.ShapeOutlinePct`,
    `Arpg.Lob.ShapeFillPct`, `Arpg.Lob.PoolFillPct`. To keep a value, put it in `arpg.conf`.
 
-> Result:
+> Result: 2026-12-24: "working extremely well so far, visual clarity is amazing for dodging". Not mentioned: split shapes, cave floor, strength.
 
 ## DI. New 2026-12-23 - our own ground shapes (m43; start WoW fresh, the client patch is new)
 Stand outdoors first, then on a cave floor in Wailing Caverns. Art only, no damage (last number = seconds):

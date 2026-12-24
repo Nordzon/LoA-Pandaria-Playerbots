@@ -4,5 +4,5 @@
 - [x] 3 Skills, Lobs, `.arpg test shape`; settings; shapes on by default; `99-ground-shapes.gmtest`
 - [x] 4 Client patch installed (old one: `backups\wow-update-enUS-20000.before-m44.MPQ`)
 - [x] 5 Build, restart, new test, full run
-- [ ] 6 Owner looks: fill timing and direction, strength, split shapes, cave floor
+- [x] 6 Owner looked (2026-12-24): very happy with the clarity; cave floor / split shapes not mentioned separately
 - [ ] 7 Publish to friends, merge m43 + m44 deltas, archive
