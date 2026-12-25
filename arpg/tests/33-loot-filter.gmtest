@@ -47,6 +47,27 @@
 > .arpg test events Arpgtest
 ? filter item=\d+ action=leave rule=1
 
+# Dismantle (m48): a green gives its essences into the bags; a grey can't be dismantled and goes on to the next rule.
+> .arpg filter reset Arpgtest
+? filter 1 rules
+> .arpg filter add Arpgtest quality<=3 gear=1 -> dismantle
+? 2: quality<=3 gear=1 -> dismantle
+> .arpg filter move Arpgtest 2 1
+? 1: quality<=3 gear=1 -> dismantle \| 2: quality<=0 -> sell
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Champion.DropTable 1:100/0/0
+? ok
+> .arpg champion make Arpgtest 49871
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg champion kill Arpgtest
+? ok .* killed champion
+> .arpg test events Arpgtest
+? filter item=\d+ action=dismantle essences=[1-9]\d* rule=1
+! action=dismantle essences=\d+ mailed
+
 > .arpg filter reset Arpgtest
 ? filter 1 rules
 

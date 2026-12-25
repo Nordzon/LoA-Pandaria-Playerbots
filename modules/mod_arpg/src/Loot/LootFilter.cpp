@@ -3,6 +3,8 @@
 #include "ArpgConfig.h"
 #include "Core/AffixValue.h"
 #include "Core/LootFilter.h"
+#include "Loot/GiveItem.h"
+#include "Loot/Salvage.h"
 #include "Scaling/WorldScaling.h"
 #include "Test/TestEvents.h"
 
@@ -21,6 +23,8 @@ namespace
 {
     std::mutex g_lock;
     std::unordered_map<uint32, std::vector<std::string>> g_rules;   // player guid -> rule texts in order
+
+    uint32 const SalvagedEssence = 700010;
 
     char const* const DefaultRule = "quality<=0 -> sell";
 
@@ -190,7 +194,7 @@ namespace Arpg::Loot
         Core::FilterRule r;
         if (!Core::RuleFromText(text, r))
         {
-            error = "bad rule: " + text + " (e.g. quality<=0 -> sell; keys quality class sub usable affixes tier vs ids; actions pickup leave sell highlight)";
+            error = "bad rule: " + text + " (e.g. quality<=0 -> sell; keys quality class sub usable affixes tier vs ids; actions pickup leave sell dismantle highlight)";
             return false;
         }
         auto rules = Load(player->GetGUID().GetCounter());
@@ -298,6 +302,7 @@ namespace Arpg::Loot
         f.equippedItemLevel = Core::NeedsEquippedLevel(rules) ? EquippedItemLevel(player, proto) : -1;
         f.quest = li.needs_quest || proto->StartQuest || proto->Class == ITEM_CLASS_QUEST;
         f.unique = unique;
+        f.essences = EssencesForLoot(f.quality, affixCount, bestTier, unique);
         int matched = -1;
         Core::FilterAction a = Core::EvaluateFilter(rules, f, matched);
         if (a == Core::FilterAction::Pickup || a == Core::FilterAction::Highlight)
@@ -315,11 +320,16 @@ namespace Arpg::Loot
             if (gold)
                 player->ModifyMoney(int64(gold));
         }
+        bool mailed = false;
+        if (a == Core::FilterAction::Dismantle && !GiveItem(player, SalvagedEssence, uint32(f.essences), 0, "Salvaged Essence", mailed, false))
+            return true;   // no essences given: keep the item
         li.is_looted = true;
         if (loot.unlootedCount)
             --loot.unlootedCount;
         Arpg::TestEvents::Record(player->GetGUID().GetCounter(), "filter item=" + std::to_string(li.itemid) + " action=" +
-            (a == Core::FilterAction::AutoSell ? "sell gold=" + std::to_string(gold) : std::string("leave")) + " rule=" + std::to_string(matched + 1));
+            (a == Core::FilterAction::AutoSell ? "sell gold=" + std::to_string(gold) :
+             a == Core::FilterAction::Dismantle ? "dismantle essences=" + std::to_string(f.essences) + (mailed ? " mailed" : "") :
+             std::string("leave")) + " rule=" + std::to_string(matched + 1));
         return false;
     }
 }

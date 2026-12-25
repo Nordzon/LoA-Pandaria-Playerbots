@@ -10,7 +10,7 @@
 
 namespace Arpg::Core
 {
-    enum class FilterAction : uint8_t { Pickup = 0, Leave = 1, AutoSell = 2, Highlight = 3 };
+    enum class FilterAction : uint8_t { Pickup = 0, Leave = 1, AutoSell = 2, Highlight = 3, Dismantle = 4 };
 
     // What the filter knows about one looted item (filled by the game side).
     struct ItemFacts
@@ -27,6 +27,7 @@ namespace Arpg::Core
         int equippedItemLevel = -1;   // item level of what the character wears in that slot (-1 = nothing / not gear)
         bool quest = false;
         bool unique = false;          // an ARPG Unique
+        int essences = 0;             // Salvaged Essence it gives when dismantled (0 = can't be: a dismantle rule skips it)
     };
 
     // A rule: every condition left at "any" (-1, or an empty id list) matches everything.
@@ -45,6 +46,7 @@ namespace Arpg::Core
         bool enabled = true;          // "off ..." in text form: listed, never applied (presets, owner 2026-11-30)
     };
 
+    // A dismantle rule matches only what can be dismantled, so other items go on to the next rule (m48).
     bool RuleMatches(FilterRule const& r, ItemFacts const& f);
 
     // The action for an item: protected items -> Pickup; else the first matching rule; else Pickup.

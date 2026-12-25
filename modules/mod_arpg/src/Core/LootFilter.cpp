@@ -1,12 +1,14 @@
 #include "LootFilter.h"
 
 #include <algorithm>
+#include <iterator>
 #include <sstream>
 
 namespace Arpg::Core
 {
     bool RuleMatches(FilterRule const& r, ItemFacts const& f)
     {
+        if (r.action == FilterAction::Dismantle && f.essences <= 0) return false;
         if (r.minQuality >= 0 && f.quality < r.minQuality) return false;
         if (r.maxQuality >= 0 && f.quality > r.maxQuality) return false;
         if (r.usable >= 0 && f.usable != (r.usable == 1)) return false;
@@ -53,7 +55,7 @@ namespace Arpg::Core
 
     namespace
     {
-        char const* const ActionNames[] = { "pickup", "leave", "sell", "highlight" };
+        char const* const ActionNames[] = { "pickup", "leave", "sell", "highlight", "dismantle" };
     }
 
     std::string RuleToText(FilterRule const& r)
@@ -102,7 +104,7 @@ namespace Arpg::Core
                 if (!(in >> a))
                     return false;
                 bool found = false;
-                for (int i = 0; i < 4; ++i)
+                for (int i = 0; i < int(std::size(ActionNames)); ++i)
                     if (a == ActionNames[i])
                     {
                         r.action = FilterAction(i);

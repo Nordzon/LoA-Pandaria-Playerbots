@@ -12,9 +12,9 @@ local fields = {
     { key = "affixes", label = "Affixes at least", options = { "any", "1", "2", "3", "4", "5" } },
     { key = "tier", label = "Best affix tier at least", options = { "any", "T1", "T2", "T3", "T4", "T5" } },
     { key = "vs", label = "Compared to equipped", options = { "any", "worse", "upgrade" } },
-    { key = "action", label = "Then", options = { "sell", "leave on the corpse", "pick up", "highlight" } },
+    { key = "action", label = "Then", options = { "sell", "dismantle (essences)", "leave on the corpse", "pick up", "highlight" } },
 }
-local ACTIONS = { "sell", "leave", "pickup", "highlight" }
+local ACTIONS = { "sell", "dismantle", "leave", "pickup", "highlight" }
 local state = {}
 
 local function BuildRule()

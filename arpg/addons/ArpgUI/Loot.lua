@@ -42,7 +42,7 @@ local function Pretty(rule)
     if string.find(cond, "ids=") then parts[#parts + 1] = "listed items" end
     if string.find(cond, "class=") then parts[#parts + 1] = "item class " .. string.match(cond, "class=(%d+)") end
     local what = #parts > 0 and table.concat(parts, ", ") or "everything"
-    local verbs = { pickup = "|cff00ff00pick up|r", leave = "|cffff8000leave|r", sell = "|cffffd100sell|r", highlight = "|cff66ccffhighlight|r" }
+    local verbs = { pickup = "|cff00ff00pick up|r", leave = "|cffff8000leave|r", sell = "|cffffd100sell|r", dismantle = "|cffb48cffdismantle|r", highlight = "|cff66ccffhighlight|r" }
     return what .. ": " .. (verbs[action] or action)
 end
 
@@ -122,7 +122,7 @@ add:SetText("Add")
 add:SetScript("OnClick", function() edit:GetScript("OnEnterPressed")(edit) end)
 local syntax = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 syntax:SetPoint("BOTTOMLEFT", edit, "TOPLEFT", -4, 4)
-syntax:SetText("Rule: quality<=0 gear=1 usable=0 affixes>=3 tier>=5 vs=0 class=4 ids=1,2 -> sell|leave|pickup|highlight")
+syntax:SetText("Rule: quality<=0 gear=1 usable=0 affixes>=3 tier>=5 vs=0 ids=1,2 -> sell|dismantle|leave|pickup|highlight")
 
 -- Quick rules.
 local quick = {

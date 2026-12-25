@@ -4,6 +4,12 @@
 # Item 2317 = Dark Leather Tunic (green leather chest, requires 15).
 
 # Level 20 in Northshire: loot level 20; the tunic (15) is within the 5-level gap -> kept.
+# No random spec / class swaps, also when this file runs without 00-smoke (2026-12-25).
+> .arpg config set Arpg.Loot.SpecDropPct 0
+? ok
+> .arpg config set Arpg.Loot.ClassDropPct 0
+? ok
+
 > .arpg test setup Arpgtest 20 elwynn-northshire
 ? ok .*\(online\)
 ~ 4000

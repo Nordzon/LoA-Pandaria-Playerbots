@@ -18,6 +18,8 @@ namespace Arpg::Loot
         int essences = 0;
     };
 
+    // Essences one looted item (not in the bags yet) gives by the same rules; 0 = can't be dismantled (loot filter, m48).
+    int EssencesForLoot(int quality, int affixCount, int bestTier, bool unique);
     // What "Salvage" would take now.
     SalvagePreview PreviewSalvage(Player* player);
     // Destroys those items, adds the essences. `out` = one-line summary.

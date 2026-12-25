@@ -77,6 +77,23 @@ TEST(filter_text_round_trip_and_bad_input)
     CHECK(!RuleFromText("quality<=1 -> burn", bad));        // unknown action
 }
 
+TEST(filter_dismantle_only_what_gives_essences)
+{
+    std::vector<FilterRule> rules = { Rule("quality<=3 gear=1 -> dismantle"), Rule("quality<=1 -> sell") };
+    ItemFacts green; green.quality = 2; green.gear = true; green.affixCount = 2; green.essences = 2;
+    ItemFacts white; white.quality = 1; white.gear = true;            // no affixes: goes on to the next rule
+    ItemFacts plainBlue; plainBlue.quality = 3; plainBlue.gear = true; // can't be dismantled, no other rule: kept
+    ItemFacts unique = green; unique.unique = true;
+    int m = 0;
+    CHECK(EvaluateFilter(rules, green, m) == FilterAction::Dismantle);
+    CHECK_EQ(m, 0);
+    CHECK(EvaluateFilter(rules, white, m) == FilterAction::AutoSell);
+    CHECK_EQ(m, 1);
+    CHECK(EvaluateFilter(rules, plainBlue, m) == FilterAction::Pickup);
+    CHECK(EvaluateFilter(rules, unique, m) == FilterAction::Pickup);   // protected
+    CHECK(RuleToText(rules[0]) == "quality<=3 gear=1 -> dismantle");
+}
+
 TEST(filter_gear_only)
 {
     // Owner 2026-11-28: "White: Sell" sold copper ore and rough stones - gear=1 limits a rule to weapons / armour.

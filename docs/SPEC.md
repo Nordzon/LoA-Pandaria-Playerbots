@@ -337,7 +337,8 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   group-roll items stay in the roll. Builds on MoP's native area looting.
 - Filter (server-side, applies to pet and manual looting): ordered rules per character (`character_arpg_lootfilter`) matching
   quality, "not usable by my class", item class/subclass, affix count, best tier, ilvl vs equipped, item ID lists.
-  Actions: Pick up / Leave / Auto-sell (vendor price as gold) / Highlight (beam on corpse). Quest items, Uniques, gold always kept.
+  Actions: Pick up / Leave / Auto-sell (vendor price as gold) / Dismantle (Salvaged Essence by the companion's Salvage rules; items that can't be
+  dismantled go on to the next rule, m48) / Highlight (beam on corpse). Quest items, Uniques, gold always kept.
   ArpgUI panel + `.arpg filter` commands.
 - **Away while flying (m47-flying-pets, owner 2026-12-25):** on a flying mount, in flight form or on a taxi the companion and a warlock's Wild Imps are put away and come back on landing; a ground mount leaves them out.
 - **Companion roles** (owner request 2026-11-22): the loot pet is a multi-role companion. One creature template carries native

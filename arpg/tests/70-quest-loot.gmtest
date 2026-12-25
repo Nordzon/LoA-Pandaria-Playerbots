@@ -1,5 +1,11 @@
 # Quest loot and down-scaled blues/epics (m10-quest-loot, owner 2026-11-29). Needs Arpgtest (a Warrior: mail + Strength
 # below level 40) online.
+# No random spec / class swaps, also when this file runs without 00-smoke (2026-12-25).
+> .arpg config set Arpg.Loot.SpecDropPct 0
+? ok
+> .arpg config set Arpg.Loot.ClassDropPct 0
+? ok
+
 > .arpg test setup Arpgtest 25 elwynn-wilds
 ? ok .*\(online\)
 > .arpg test clearbags Arpgtest

@@ -92,6 +92,16 @@ namespace
 
 namespace Arpg::Loot
 {
+    int EssencesForLoot(int quality, int affixCount, int bestTier, bool unique)
+    {
+        Arpg::Core::SalvageItem si;
+        si.quality = quality;
+        si.affixCount = affixCount;
+        si.unique = unique;
+        si.ascended = bestTier >= AscendedTier;
+        return Arpg::Core::EssencesFor(si, Rules());
+    }
+
     SalvagePreview PreviewSalvage(Player* player)
     {
         SalvagePreview p;
