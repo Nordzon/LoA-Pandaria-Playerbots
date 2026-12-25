@@ -48,7 +48,7 @@ namespace Arpg
         float championChancePct = 0.0f;  // Arpg.Champion.Chance (% extra random Champions on top of camps, rolled once per life on first sight)
         float championScale = 1.25f;     // Arpg.Champion.Scale (model size multiplier)
         float championXpMult = 2.0f;     // Arpg.Champion.XpMult (m34: kill XP x this; 1 = the core's)
-        float superuniqueXpMult = 5.0f;  // Arpg.Superunique.XpMult (m34: kill XP x this; 1 = the core's)
+        float superuniqueXpMult = 7.0f;  // Arpg.Superunique.XpMult (m34: kill XP x this; 1 = the core's)
         // m35-difficulty (personal difficulty, BALANCE §17): Arpg.Difficulty.*
         bool difficultyEnabled = true;          // Enabled (0: everyone plays at difficulty 0 / normal / tier 0)
         int difficultyMaxLevel = 5;             // MaxLevel: highest personal difficulty

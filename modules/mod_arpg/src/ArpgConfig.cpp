@@ -205,7 +205,7 @@ namespace Arpg
         s.championChancePct = std::max(0.0f, file.GetFloat("Arpg.Champion.Chance", 0.0f));
         s.championScale = std::max(0.0f, file.GetFloat("Arpg.Champion.Scale", 1.25f));
         s.championXpMult = std::max(0.0f, file.GetFloat("Arpg.Champion.XpMult", 2.0f));
-        s.superuniqueXpMult = std::max(0.0f, file.GetFloat("Arpg.Superunique.XpMult", 5.0f));
+        s.superuniqueXpMult = std::max(0.0f, file.GetFloat("Arpg.Superunique.XpMult", 7.0f));
         s.difficultyEnabled = file.GetBool("Arpg.Difficulty.Enabled", true);
         s.difficultyMaxLevel = std::clamp(file.GetInt("Arpg.Difficulty.MaxLevel", 5), 0, 20);
         s.difficultyMaxAbove = std::clamp(file.GetInt("Arpg.Difficulty.MaxAbove", 5), 0, 20);

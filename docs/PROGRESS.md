@@ -252,6 +252,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-26 Superunique kill XP 5 -> 7 (owner; live by reload, code default + test 94 changed, test 94 not rerun yet: owner online).
 - 2026-12-26 m51-game-guide: ArpgGuide addon written, tested outside the game.
 - 2026-12-26 m50-shield-shaman live, full run 75 / 75.
 - 2026-12-25 m48 live, confirmed ("working great"), archived; m49-enhancement-weapon coded (Mental Quickness % follows the weapon).
