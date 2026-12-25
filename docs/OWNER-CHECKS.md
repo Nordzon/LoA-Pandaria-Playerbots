@@ -18,6 +18,11 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DM. New 2026-12-25 - Enhancement spell power follows the weapon (m49)
+Enhancement shaman: swap a plain weapon for one with Cruel. Spell power on the character sheet and Lightning Bolt go up within a second or two?
+
+> Result:
+
 ## DL. New 2026-12-25 - flying and quest drops (m46, m47)
 1. Demonology, imps and loot companion out: mount a flying mount (all go), land (all come back)? On a ground mount they stay.
 2. Bonechewer Blood: about every third orc now?

@@ -45,4 +45,17 @@ namespace Arpg::Core
         double const hi = std::max(lo, capPct / 100.0);
         return std::min(hi, std::max(lo, f));
     }
+
+    double DualWieldDps(double mainDps, double offDps)
+    {
+        return offDps < 0.0 ? mainDps : (mainDps + 0.5 * offDps) / 1.5;
+    }
+
+    int WeaponSpellPowerPct(int stockPct, double weaponPart, double totalPct, uint32_t strengthPct, uint32_t floorPct,
+                            uint32_t capPct)
+    {
+        double const factor = std::max(weaponPart, floorPct / 100.0) * std::max(0.0, totalPct);
+        double const f = std::min(capPct / 100.0, std::max(0.0, 1.0 + (factor - 1.0) * strengthPct / 100.0));
+        return int(stockPct * f + 0.5);
+    }
 }

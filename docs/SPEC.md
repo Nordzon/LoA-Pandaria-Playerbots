@@ -367,6 +367,9 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 
 - **Loot filter gear rules + builder (owner 2026-11-28):** rule condition `gear=1/0` (weapons+armour / everything else); quick buttons sell only grey/white **gear**; ArpgUI "New rule..." window (`/lootrule`, LootFilterBuilder.lua) builds rules from cycle buttons.
 
+- **Enhancement weapon scaling (m49, owner 2026-12-25):** Mental Quickness (spell power = 65% of attack power) follows the final weapon damage of both hands
+  (Cruel included) against the normal weapon of the level; strength / floor / cap in `Arpg.Shaman.Weapon*`. A normal weapon = stock, a weaker one too (never below stock; Cruel always adds).
+
 ### 4.8 All professions (m1b)
 - Primary-profession limit 2 → 11: `MaxPrimaryTradeSkill = 11` (config, no core patch; set by `write-confs.ps1`). ArpgUI professions panel
   (spellbook only shows 2 primaries).

@@ -29,6 +29,8 @@ namespace Arpg::Character
     // m32: .arpg dk weapon - the weapon factor and its parts (dps, AP, reference, weapon damage %).
     std::string DescribeDkWeapon(Player* player);
     bool DkWeaponScales(uint32 spellId);
+    // The normal (blue) weapon dps of a level from arpg_weapon_ref; 0 = table empty. Also used by Enhancement (m49).
+    double WeaponReferenceDps(uint32 level, bool twoHand);
 }
 
 #endif

@@ -536,6 +536,11 @@ namespace Arpg::Character
         return buf;
     }
 
+    double WeaponReferenceDps(uint32 level, bool twoHand)
+    {
+        return Arpg::Core::ReferenceDps(WData()->ref, level, twoHand);
+    }
+
     bool DkWeaponScales(uint32 spellId)
     {
         return WData()->spells.count(spellId) > 0;

@@ -71,6 +71,7 @@
 #include "Loot/Blanks.h"
 #include "Loot/QuestChainRewards.h"
 #include "Character/DeathKnight.h"
+#include "Character/Enhancement.h"
 #include "Commands/M9Commands.h"
 #include "Charms/Charms.h"
 #include "World/Shrines.h"
@@ -470,6 +471,10 @@ public:
             { "skip", &HandleDkSkip, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "weapon", &HandleDkWeapon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
+        static std::vector<ChatCommand> shamanTable =
+        {
+            { "weapon", &HandleShamanWeapon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+        };
         static std::vector<ChatCommand> questChainTable =
         {
             { "info",   &HandleQuestChainInfo,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -503,6 +508,7 @@ public:
             { "lfgtank", &HandleArpgLfgTank, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questchain", questChainTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "dk",      dkTable,         rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "shaman",  shamanTable,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "charm",   Arpg::Commands::CharmTable(),  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "shrine",  Arpg::Commands::ShrineTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "station", Arpg::Commands::StationTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -1866,6 +1872,17 @@ public:
         if (!p)
             return false;
         handler->PSendSysMessage("ok %s", Arpg::Character::DescribeDkWeapon(p).c_str());
+        return true;
+    }
+
+    // .arpg shaman weapon <char>   m49: Enhancement's weapon factor, its parts and the spell power percentage in force
+    static bool HandleShamanWeapon(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg shaman weapon <char>");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok %s", Arpg::Character::DescribeEnhancementWeapon(p).c_str());
         return true;
     }
 

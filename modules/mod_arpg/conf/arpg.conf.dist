@@ -895,6 +895,15 @@ Arpg.DeathKnight.LevelOne = 1
 Arpg.DeathKnight.WeaponScaling = 1
 Arpg.DeathKnight.WeaponFloorPct = 50
 Arpg.DeathKnight.WeaponCapPct = 200
+#    Arpg.Shaman.WeaponScaling (m49, owner 2026-12-25) 1 = Enhancement: Mental Quickness (spell power = 65% of attack power)
+#    follows the final weapon damage of both hands (Cruel included, off hand counts half) against a normal weapon of the level
+#    (arpg_weapon_ref). WeaponStrengthPct = how much of the difference carries over (100 = like Stormstrike, 0 = stock);
+#    WeaponFloorPct = a weaker weapon counts as at least this % of a normal one (100 = never weaker than stock, Cruel always
+#    adds; owner). WeaponCapPct = highest, in % of the stock 65.
+Arpg.Shaman.WeaponScaling = 1
+Arpg.Shaman.WeaponStrengthPct = 100
+Arpg.Shaman.WeaponFloorPct = 100
+Arpg.Shaman.WeaponCapPct = 200
 Arpg.Gather.NextTierMin = 1
 Arpg.Gather.NextTierMax = 4
 Arpg.Gather.AnySkill = 1

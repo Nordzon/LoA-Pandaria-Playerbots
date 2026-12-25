@@ -204,6 +204,10 @@ namespace Arpg
         int materialMultMin = 2;            // Arpg.Loot.MaterialMultMin (trade goods in loot x min..max, rolled per stack)
         int materialMultMax = 4;            // Arpg.Loot.MaterialMultMax
         bool dkLevelOne = true;             // Arpg.DeathKnight.LevelOne (m15: DK spell levels, plate at 40, quest skip, outfit)
+        bool shamanWeaponScaling = true;    // Arpg.Shaman.WeaponScaling (m49: Mental Quickness % follows the weapon)
+        uint32_t shamanWeaponStrengthPct = 100; // Arpg.Shaman.WeaponStrengthPct (share of the weapon's difference carried over)
+        uint32_t shamanWeaponFloorPct = 100; // Arpg.Shaman.WeaponFloorPct (a weaker weapon counts as this % of a normal one)
+        uint32_t shamanWeaponCapPct = 200;  // Arpg.Shaman.WeaponCapPct (highest, % of the stock 65)
         bool dkWeaponScaling = true;        // Arpg.DeathKnight.WeaponScaling (m32: weapon-blind DK damage x weapon factor)
         uint32_t dkWeaponFloorPct = 50;     // Arpg.DeathKnight.WeaponFloorPct (m32: safety floor of the factor, %)
         uint32_t dkWeaponCapPct = 200;      // Arpg.DeathKnight.WeaponCapPct (m32: safety cap of the factor, %)
@@ -604,6 +608,10 @@ namespace Arpg
             materialMultMin = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMin", 2), 1, 20);
             materialMultMax = std::clamp(f.GetInt("Arpg.Loot.MaterialMultMax", 4), materialMultMin, 20);
             dkLevelOne = f.GetBool("Arpg.DeathKnight.LevelOne", true);
+            shamanWeaponScaling = f.GetBool("Arpg.Shaman.WeaponScaling", true);
+            shamanWeaponStrengthPct = uint32_t(std::clamp(f.GetInt("Arpg.Shaman.WeaponStrengthPct", 100), 0, 300));
+            shamanWeaponFloorPct = uint32_t(std::clamp(f.GetInt("Arpg.Shaman.WeaponFloorPct", 100), 0, 100));
+            shamanWeaponCapPct = uint32_t(std::clamp(f.GetInt("Arpg.Shaman.WeaponCapPct", 200), 100, 1000));
             dkWeaponScaling = f.GetBool("Arpg.DeathKnight.WeaponScaling", true);
             dkWeaponFloorPct = uint32_t(std::clamp(f.GetInt("Arpg.DeathKnight.WeaponFloorPct", 50), 0, 100));
             dkWeaponCapPct = uint32_t(std::clamp(f.GetInt("Arpg.DeathKnight.WeaponCapPct", 200), 100, 1000));
@@ -809,7 +817,7 @@ namespace Arpg
                                   "Arpg.Companion.FreeRespec", "Arpg.Stations.", "Arpg.Hotfix.", "Arpg.Vow.",
                                   "Arpg.Proc.", "Arpg.Disenchant.", "Arpg.ItemLock.",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
-                                  "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
+                                  "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Shaman.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",
                                   "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi.", "Arpg.AltCatchUp.", "Arpg.Farm.", "Arpg.Craft.", "Arpg.Script.", "Arpg.BossSkill.", "Arpg.Dungeon.BossMinDamage", "Arpg.Dungeon.SpellLevelOnce" })
                 if (key.rfind(p, 0) == 0)

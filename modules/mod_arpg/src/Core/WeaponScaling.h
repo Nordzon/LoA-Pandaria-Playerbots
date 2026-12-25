@@ -30,6 +30,15 @@ namespace Arpg::Core
     // 1.25 = Cruel 25%). floorPct / capPct in % (50 / 200). Returns 1.0 when the reference is unknown.
     double WeaponFactor(double weaponDps, bool twoHand, double attackPower, double refDps, double totalPct,
                         uint32_t floorPct, uint32_t capPct);
+
+    // m49 Enhancement shaman: both hands as one dps; the off hand counts half, as its strikes do. offDps < 0 = no weapon there.
+    double DualWieldDps(double mainDps, double offDps);
+    // m49: the spell power percentage of attack power (Mental Quickness, stock 65) raised by the weapon. weaponPart =
+    // the weapon against the normal one (WeaponFactor without weapon damage %), counted as at least floorPct (100: a weak
+    // weapon never costs anything, owner 2026-12-25); totalPct = weapon damage % (Cruel 25% = 1.25) on top, so affixes always
+    // count. strengthPct = share of the difference carried over (100 = all, 0 = stock); cap in % of the stock value.
+    int WeaponSpellPowerPct(int stockPct, double weaponPart, double totalPct, uint32_t strengthPct, uint32_t floorPct,
+                            uint32_t capPct);
 }
 
 #endif

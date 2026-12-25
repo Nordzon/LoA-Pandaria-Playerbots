@@ -1,0 +1,68 @@
+# m49-enhancement-weapon (owner 2026-12-25): Mental Quickness (30814, spell power = 65% of attack power) follows the final weapon
+# damage against a normal weapon of the level. Arpgtest is a Warrior who learns the passive: the rule hangs on the passive.
+> .arpg test setup Arpgtest 30 mulgore-quiet
+? ok
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Shaman.WeaponScaling 1
+? ok
+> .arpg test spell Arpgtest 30814 learn
+? ok spell=30814 known=1
+
+# The normal one-hander of level 30 (Sword of Decay, blue, item level 35): weapon part 1 = stock 65 (more if it rolled Cruel).
+> .arpg test equip Arpgtest 1727
+? ok
+~ 2500
+> .arpg shaman weapon Arpgtest
+? ok shamanweapon on=1 passive=1 level=30 main=2[234]\.\d off=0\.0 .* base=(0\.9[89]|1\.0[01])\d .* stock=65 want=(6[4-9]|7\d) now=(6[4-9]|7\d) sp=[1-9]\d*
+
+# Cruel +50%: about half as much again, on the passive, the spell power and the number the client gets.
+> .arpg test effect Arpgtest weapon_dmg_pct 5000
+? ok
+~ 2500
+> .arpg shaman weapon Arpgtest
+? stock=65 want=(9[5-9]|10\d) now=(9[5-9]|10\d) sp=[1-9]\d* sheet=(9[5-9]|10\d)
+# Half strength, then a low cap.
+> .arpg config set Arpg.Shaman.WeaponStrengthPct 50
+? ok
+~ 2500
+> .arpg shaman weapon Arpgtest
+? now=(8[0-7]) 
+> .arpg config set Arpg.Shaman.WeaponStrengthPct 100
+? ok
+> .arpg config set Arpg.Shaman.WeaponCapPct 110
+? ok
+~ 2500
+> .arpg shaman weapon Arpgtest
+? now=7[12] 
+# Off: stock again.
+> .arpg config set Arpg.Shaman.WeaponScaling 0
+? ok
+~ 2500
+> .arpg shaman weapon Arpgtest
+? on=0 .* now=65 .* sheet=65
+> .arpg config reset
+? ok
+> .arpg test effect Arpgtest weapon_dmg_pct -5000
+? ok
+
+# A weaker (green) weapon: never below stock (owner), and Cruel on it still counts in full.
+> .arpg test equip Arpgtest 865
+? ok
+~ 2500
+> .arpg shaman weapon Arpgtest
+? base=0\.[89]\d\d .* stock=65 want=(6[5-9]|7\d) now=(6[5-9]|7\d) 
+> .arpg test effect Arpgtest weapon_dmg_pct 5000
+? ok
+~ 2500
+> .arpg shaman weapon Arpgtest
+? base=0\.[89]\d\d .* now=(9[89]|10\d) 
+> .arpg test effect Arpgtest weapon_dmg_pct -5000
+? ok
+> .arpg test spell Arpgtest 30814 forget
+? ok spell=30814 known=0
+~ 1500
+> .arpg shaman weapon Arpgtest
+? passive=0 
+> .arpg test clearbags Arpgtest
+? ok

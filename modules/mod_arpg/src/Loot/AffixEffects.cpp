@@ -256,6 +256,9 @@ namespace
 
     uint32 PowerOf(Player* p)
     {
+        // Spell power that is a share of attack power (Enhancement; m49 raises it with the weapon): procs stay on attack power.
+        if (p->HasAuraType(SPELL_AURA_OVERRIDE_SPELL_POWER_BY_AP_PCT))
+            return uint32(std::max(0.0f, p->GetTotalAttackPowerValue(BASE_ATTACK)));
         return Arpg::Core::PowerStat(uint32(std::max(0.0f, p->GetTotalAttackPowerValue(BASE_ATTACK))),
             uint32(std::max(0, p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_ALL))));
     }

@@ -46,6 +46,7 @@
 #include "Character/AbilityAttack.h"
 #include "Character/AnyWeaponSkills.h"
 #include "Character/IndoorMounts.h"
+#include "Character/Enhancement.h"
 #include "Character/FlyingPets.h"
 #include "Character/StartQuests.h"
 #include "Loot/AffixDisplayRepair.h"
@@ -161,6 +162,7 @@ void AddSC_mod_arpg()
     Arpg::Loot::InstallBlanks();
     Arpg::Loot::InstallQuestChainRewards();
     Arpg::Character::InstallDeathKnight();        // m15: Death Knights from level 1   // m14: 3+ quest chain ends give a scaled blue/epic blank
+    Arpg::Character::InstallEnhancement();        // m49: Enhancement spell power follows the weapon
     Arpg::Character::InstallAnyWeapon();
     Arpg::Character::InstallShieldGuard();      // m40: a shield protects everyone, shieldless tanks too
     Arpg::Loot::InstallDamageWards();           // m41: of the Bulwark / of Spellbane (after InstallChampions)

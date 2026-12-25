@@ -39,3 +39,27 @@ TEST(weapon_reference_lookup)
     CHECK_NEAR(ReferenceDps(rows, 90, false), 24.0, 1e-9);  // above the table
     CHECK_NEAR(ReferenceDps({}, 30, true), 0.0, 1e-9);
 }
+
+TEST(enhancement_spell_power_follows_the_weapon)
+{
+    CHECK_EQ(WeaponSpellPowerPct(65, 1.0, 1.0, 100, 100, 200), 65);    // a normal weapon: stock
+    CHECK_EQ(WeaponSpellPowerPct(65, 1.4, 1.0, 100, 100, 200), 91);    // as much as a strike gains
+    CHECK_EQ(WeaponSpellPowerPct(65, 1.0, 1.2, 100, 100, 200), 78);    // Cruel 20%
+    CHECK_EQ(WeaponSpellPowerPct(65, 1.4, 1.0, 50, 100, 200), 78);     // half strength
+    CHECK_EQ(WeaponSpellPowerPct(65, 1.4, 1.2, 0, 100, 200), 65);      // off
+    CHECK_EQ(WeaponSpellPowerPct(65, 9.0, 1.0, 100, 100, 200), 130);   // cap
+}
+
+TEST(enhancement_weak_weapon_never_below_stock)
+{
+    CHECK_EQ(WeaponSpellPowerPct(65, 0.1, 1.0, 100, 100, 200), 65);    // owner: no weapon makes them weaker
+    CHECK_EQ(WeaponSpellPowerPct(65, 0.8, 1.2, 100, 100, 200), 78);    // and Cruel on it still counts in full
+    CHECK_EQ(WeaponSpellPowerPct(60, 0.1, 1.0, 100, 50, 200), 30);     // a lower floor is possible by config
+}
+
+TEST(enhancement_both_hands_count)
+{
+    CHECK_NEAR(DualWieldDps(30.0, 30.0), 30.0, 1e-9);   // two equal weapons = one of them
+    CHECK_NEAR(DualWieldDps(30.0, -1.0), 30.0, 1e-9);   // shield / nothing: the main hand alone
+    CHECK_NEAR(DualWieldDps(30.0, 15.0), 25.0, 1e-9);   // the off hand counts half
+}
