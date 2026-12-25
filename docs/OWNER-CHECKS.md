@@ -18,6 +18,13 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DN. New 2026-12-25 - Enhancement with a shield (m50)
+1. One-hander + shield: does the damage feel close to two weapons, and do Maelstrom stacks come often enough? (Tuning: `Arpg.Shaman.Shield*` in arpg.conf, then `.arpg reload`.)
+2. Flame Shock, then Lava Lash in a group: does Flame Shock spread?
+3. When you block, does the attacker take a small fire hit (Flametongue Attack)?
+
+> Result:
+
 ## DM. New 2026-12-25 - Enhancement spell power follows the weapon (m49)
 Enhancement shaman: swap a plain weapon for one with Cruel. Spell power on the character sheet and Lightning Bolt go up within a second or two?
 

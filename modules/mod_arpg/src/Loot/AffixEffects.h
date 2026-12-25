@@ -46,6 +46,8 @@ namespace Arpg::Loot
 
     // Capped total of one effect for a character (0 if none).
     int32 EffectTotal(Player* player, Core::Effect e);
+    // What the weapon damage % lines (Cruel) do to the hands: each line multiplies (25% + 25% = 1.5625), as on the strikes.
+    double WeaponDamageMultiplier(Player* player);
     // ".arpg loot effects <char>": every non-zero effect total.
     std::string DescribeEffects(Player* player);
     // ".arpg test effect <char> <name> <value>": adds (or with a negative value removes) a test effect line.

@@ -235,6 +235,13 @@ namespace ArpgHooks
     // End of Unit::GetUnitCriticalChance: may change `attacker`'s melee / ranged crit chance (%) against `victim` (m40).
     using CritTakenFn = void (*)(Unit const* attacker, Unit const* victim, float& crit);
     TC_GAME_API extern CritTakenFn CritTaken;
+    // Unit::GetPPMProcChance: a factor on a procs-per-minute chance (m50: Maelstrom Weapon with a shield). 1 = unchanged.
+    using ProcPpmFactorFn = float (*)(Unit const* unit, SpellInfo const* proc);
+    TC_GAME_API extern ProcPpmFactorFn ProcPpmFactor;
+    // spell_sha_lava_lash without an off-hand weapon (m50): bit 1 = the main hand counts as the off hand (Flame Shock spread and
+    // damage bonuses), bit 2 = the shield counts as carrying Flametongue.
+    using LavaLashNoOffhandFn = uint32 (*)(Player const* player);
+    TC_GAME_API extern LavaLashNoOffhandFn LavaLashNoOffhand;
 }
 
 #endif

@@ -474,6 +474,8 @@ public:
         static std::vector<ChatCommand> shamanTable =
         {
             { "weapon", &HandleShamanWeapon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "shield", &HandleShamanShield, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "lavalash", &HandleShamanLavaLash, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> questChainTable =
         {
@@ -1883,6 +1885,31 @@ public:
         if (!p)
             return false;
         handler->PSendSysMessage("ok %s", Arpg::Character::DescribeEnhancementWeapon(p).c_str());
+        return true;
+    }
+
+    // .arpg shaman shield <char>   m50: what the shield gives an Enhancement shaman now
+    static bool HandleShamanShield(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg shaman shield <char>");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok %s", Arpg::Character::DescribeShieldShaman(p).c_str());
+        return true;
+    }
+
+    // .arpg shaman lavalash <char> [count]   m50 test: Flame Shock + Lava Lash on the nearest enemy; count = who burns now
+    static bool HandleShamanLavaLash(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        bool const count = t.size() == 2 && t[1] == "count";
+        if (count)
+            t.pop_back();
+        Player* p = OnlineChar(handler, t, "usage: .arpg shaman lavalash <char> [count]");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok %s", Arpg::Character::LavaLashTest(p, !count).c_str());
         return true;
     }
 

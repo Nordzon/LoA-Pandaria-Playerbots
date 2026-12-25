@@ -35,6 +35,7 @@
 #include "TotemAI.h"
 #include "Pet.h"
 #include "Random.h"
+#include "ArpgHooks.h"   // ARPG: m50 Lava Lash without an off-hand weapon
 
 enum ShamanSpells
 {
@@ -1732,6 +1733,9 @@ class spell_sha_lava_lash : public SpellScript
             return;
 
         Item const* offhand = shaman->GetWeaponForAttack(OFF_ATTACK);
+        uint32 const noOffhand = !offhand && ArpgHooks::LavaLashNoOffhand ? ArpgHooks::LavaLashNoOffhand(shaman) : 0;   // ARPG: m50
+        if (noOffhand & 1)
+            offhand = shaman->GetWeaponForAttack(BASE_ATTACK);
         if (!offhand)
             return;
 
@@ -1743,7 +1747,7 @@ class spell_sha_lava_lash : public SpellScript
         int32 bonusPct = 0;
 
         // Damage is increased by 40% if your off-hand weapon is enchanted with Flametongue.
-        if (offhand->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT) == 5)
+        if (offhand->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT) == 5 || (noOffhand & 2))   // ARPG: m50
             bonusPct += 40;
 
         if (Aura* searingFlame = shaman->GetAura(SPELL_SHA_SEARING_FLAMES_EFFECT))

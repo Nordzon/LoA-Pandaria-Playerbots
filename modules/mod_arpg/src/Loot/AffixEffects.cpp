@@ -51,6 +51,7 @@ namespace
     struct PlayerFx
     {
         EffectTotals totals;
+        std::vector<int32> weaponPctLines;   // weapon damage % lines in force: they multiply on the hands (WeaponDamageMultiplier)
         uint32 absorbPool = 0;      // Warding: refilled when a fight starts
         bool inCombat = false;
         uint32 phoenixReadyAt = 0;  // getMSTime() when Phoenix may trigger again
@@ -1124,6 +1125,13 @@ namespace Arpg::Loot
                     fx.totals.Add(Effect(el.effect), el.value, el.damage);
                 else
                     fx.totals.Remove(Effect(el.effect), el.value, el.damage);
+                if (Effect(el.effect) == Effect::WeaponDmgPct && el.value > 0)
+                {
+                    if (apply)
+                        fx.weaponPctLines.push_back(el.value);
+                    else if (auto w = std::find(fx.weaponPctLines.begin(), fx.weaponPctLines.end(), el.value); w != fx.weaponPctLines.end())
+                        fx.weaponPctLines.erase(w);
+                }
             }
             fx.aurasDirty = true;
         }
@@ -1166,6 +1174,17 @@ namespace Arpg::Loot
     {
         EffectTotals t;
         return TotalsOf(player, t) ? t.Get(e) : 0;
+    }
+
+    double WeaponDamageMultiplier(Player* player)
+    {
+        double m = 1.0;
+        std::lock_guard<std::mutex> l(g_lock);
+        auto it = player ? g_fx.find(player->GetGUID().GetCounter()) : g_fx.end();
+        if (it != g_fx.end())
+            for (int32 v : it->second.weaponPctLines)
+                m *= 1.0 + v / 10000.0;
+        return m;
     }
 
     std::string DescribeEffects(Player* player)

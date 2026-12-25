@@ -278,7 +278,7 @@ namespace Arpg::Character
             }
             f.ap = p->GetTotalAttackPowerValue(BASE_ATTACK);
             f.refDps = Arpg::Core::ReferenceDps(d.ref, p->GetLevel(), f.twoHand);
-            f.weaponPct = 1.0 + double(Arpg::Loot::EffectTotal(p, Arpg::Core::Effect::WeaponDmgPct)) / 10000.0;
+            f.weaponPct = Arpg::Loot::WeaponDamageMultiplier(p);
             f.factor = Arpg::Core::WeaponFactor(f.dps, f.twoHand, f.ap, f.refDps, f.weaponPct, c.floorPct, c.capPct);
             return f;
         }

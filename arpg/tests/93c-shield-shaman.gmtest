@@ -1,0 +1,144 @@
+# m50-shield-shaman (owner 2026-12-25): Enhancement with a shield. Arpgtest is a Warrior who learns the passive (30814) and
+# Flametongue Weapon (8024): the rules hang on those, not on the class. 2129 = shield, 1727 = one-hander.
+# maelstrom = Maelstrom Weapon proc chance (%) of a 2.6 s weapon at 10 procs per minute: 43.3 stock, 78.0 at x1.8.
+> .arpg test setup Arpgtest 30 elwynn-northshire
+? ok
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg config set Arpg.Test.ForceAffixCount 1
+? ok
+> .arpg test equip Arpgtest 2129
+? ok equipped item=2129 .*slot=16
+> .arpg test equip Arpgtest 1727
+? ok
+> .arpg test spell Arpgtest 8024 learn
+? ok
+
+# A shield without the passive: nothing (only Lava Lash's main hand rule, which serves everyone).
+~ 2500
+> .arpg shaman shield Arpgtest
+? ok shieldshaman on=1 style=0 lavalash=1 ftpassive=0 firepct=1\.000 maelstrom=43\.3 cruelcopy=0
+
+# With the passive: Flametongue on the shield (+7%), Lava Lash bonus (3 = both bits), Maelstrom x1.8.
+> .arpg test spell Arpgtest 30814 learn
+? ok spell=30814 known=1
+~ 2500
+> .arpg shaman shield Arpgtest
+? style=1 lavalash=3 ftpassive=1 firepct=1\.070 maelstrom=78\.0
+
+# Cruel 25% written on the sword: counted a second time, and at the configured share.
+> .arpg test procline Arpgtest 12 1 2500
+? ok procline affix=12 tier=1 value=2500
+~ 2500
+> .arpg shaman shield Arpgtest
+? cruelcopy=2500 weaponpct=1\.[2-9]
+> .arpg config set Arpg.Shaman.ShieldCruelPct 40
+? ok
+~ 2500
+> .arpg shaman shield Arpgtest
+? cruelcopy=1000 
+> .arpg config set Arpg.Shaman.ShieldCruelPct 0
+? ok
+> .arpg config set Arpg.Shaman.ShieldMaelstromPct 100
+? ok
+> .arpg config set Arpg.Shaman.ShieldFlametongue 0
+? ok
+~ 2500
+> .arpg shaman shield Arpgtest
+? style=1 lavalash=1 ftpassive=0 firepct=1\.000 maelstrom=43\.3 cruelcopy=0 
+> .arpg config set Arpg.Shaman.ShieldCruelPct 100
+? ok
+> .arpg config set Arpg.Shaman.ShieldMaelstromPct 180
+? ok
+> .arpg config set Arpg.Shaman.ShieldFlametongue 1
+? ok
+
+# A block burns the attacker (ForceProcs: every hit counts as blocked).
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 4 aggro
+? spawned=4
+> .arpg config set Arpg.Test.ForceProcs 1
+? ok
+~ 1500
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test struck Arpgtest 3
+? ok struck
+~ 1000
+> .arpg test events Arpgtest
+? shield flametongue burn=[1-9]\d*
+> .arpg config set Arpg.Shaman.ShieldBlockBurnPct 0
+? ok
+# The burns may have killed the first pack.
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 4 aggro
+? spawned=4
+~ 1500
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test struck Arpgtest 3
+? ok struck
+~ 1000
+> .arpg test events Arpgtest
+! shield flametongue burn
+> .arpg config set Arpg.Test.ForceProcs 0
+? ok
+
+# Lava Lash without an off-hand weapon: off = only the target burns, on = Flame Shock spreads.
+> .arpg config set Arpg.Shaman.ShieldLavaLash 0
+? ok
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 4 aggro
+? spawned=4
+~ 1500
+> .arpg shaman lavalash Arpgtest
+? ok cast target=\d+ enemies=[4-9]
+~ 1000
+> .arpg shaman lavalash Arpgtest count
+? burning=[01]\b
+> .arpg config set Arpg.Shaman.ShieldLavaLash 1
+? ok
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 4 aggro
+? spawned=4
+~ 1500
+> .arpg shaman lavalash Arpgtest
+? ok cast target=\d+ enemies=[4-9]
+~ 1000
+> .arpg shaman lavalash Arpgtest count
+? burning=[2-9]\b
+> .arpg test pack Arpgtest clear
+? ok
+
+# Shield off: all of it goes. Two Cruel lines multiply (1.5 x 1.5), as on the strikes.
+> .arpg test unequip Arpgtest 16
+? ok unequipped
+~ 2500
+> .arpg shaman shield Arpgtest
+? style=0 lavalash=1 ftpassive=0 firepct=1\.000 maelstrom=43\.3 cruelcopy=0 
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test effect Arpgtest weapon_dmg_pct 5000
+? ok
+> .arpg test effect Arpgtest weapon_dmg_pct 5000
+? ok
+> .arpg shaman shield Arpgtest
+? weaponpct=2\.250
+> .arpg test effect Arpgtest weapon_dmg_pct -5000
+? ok
+> .arpg test effect Arpgtest weapon_dmg_pct -5000
+? ok
+> .arpg shaman shield Arpgtest
+? weaponpct=1\.000
+> .arpg test spell Arpgtest 30814 forget
+? ok
+> .arpg test spell Arpgtest 8024 forget
+? ok
+> .arpg config reset
+? ok

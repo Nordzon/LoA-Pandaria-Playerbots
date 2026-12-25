@@ -208,6 +208,12 @@ namespace Arpg
         uint32_t shamanWeaponStrengthPct = 100; // Arpg.Shaman.WeaponStrengthPct (share of the weapon's difference carried over)
         uint32_t shamanWeaponFloorPct = 100; // Arpg.Shaman.WeaponFloorPct (a weaker weapon counts as this % of a normal one)
         uint32_t shamanWeaponCapPct = 200;  // Arpg.Shaman.WeaponCapPct (highest, % of the stock 65)
+        bool shamanShieldEnabled = true;    // Arpg.Shaman.ShieldEnabled (m50: Enhancement with a shield; the parts below except ShieldLavaLash)
+        bool shamanShieldLavaLash = true;   // Arpg.Shaman.ShieldLavaLash (no off-hand weapon: spread and bonuses on the main hand)
+        bool shamanShieldFlametongue = true; // Arpg.Shaman.ShieldFlametongue (the shield counts as carrying Flametongue)
+        uint32_t shamanShieldBlockBurnPct = 100; // Arpg.Shaman.ShieldBlockBurnPct (a block burns the attacker, % of a Flametongue hit)
+        uint32_t shamanShieldMaelstromPct = 180; // Arpg.Shaman.ShieldMaelstromPct (Maelstrom Weapon proc rate, 100 = stock)
+        uint32_t shamanShieldCruelPct = 100; // Arpg.Shaman.ShieldCruelPct (share of the main weapon's Cruel applied again)
         bool dkWeaponScaling = true;        // Arpg.DeathKnight.WeaponScaling (m32: weapon-blind DK damage x weapon factor)
         uint32_t dkWeaponFloorPct = 50;     // Arpg.DeathKnight.WeaponFloorPct (m32: safety floor of the factor, %)
         uint32_t dkWeaponCapPct = 200;      // Arpg.DeathKnight.WeaponCapPct (m32: safety cap of the factor, %)
@@ -612,6 +618,12 @@ namespace Arpg
             shamanWeaponStrengthPct = uint32_t(std::clamp(f.GetInt("Arpg.Shaman.WeaponStrengthPct", 100), 0, 300));
             shamanWeaponFloorPct = uint32_t(std::clamp(f.GetInt("Arpg.Shaman.WeaponFloorPct", 100), 0, 100));
             shamanWeaponCapPct = uint32_t(std::clamp(f.GetInt("Arpg.Shaman.WeaponCapPct", 200), 100, 1000));
+            shamanShieldEnabled = f.GetBool("Arpg.Shaman.ShieldEnabled", true);
+            shamanShieldLavaLash = f.GetBool("Arpg.Shaman.ShieldLavaLash", true);
+            shamanShieldFlametongue = f.GetBool("Arpg.Shaman.ShieldFlametongue", true);
+            shamanShieldBlockBurnPct = uint32_t(std::clamp(f.GetInt("Arpg.Shaman.ShieldBlockBurnPct", 100), 0, 1000));
+            shamanShieldMaelstromPct = uint32_t(std::clamp(f.GetInt("Arpg.Shaman.ShieldMaelstromPct", 180), 0, 1000));
+            shamanShieldCruelPct = uint32_t(std::clamp(f.GetInt("Arpg.Shaman.ShieldCruelPct", 100), 0, 300));
             dkWeaponScaling = f.GetBool("Arpg.DeathKnight.WeaponScaling", true);
             dkWeaponFloorPct = uint32_t(std::clamp(f.GetInt("Arpg.DeathKnight.WeaponFloorPct", 50), 0, 100));
             dkWeaponCapPct = uint32_t(std::clamp(f.GetInt("Arpg.DeathKnight.WeaponCapPct", 200), 100, 1000));

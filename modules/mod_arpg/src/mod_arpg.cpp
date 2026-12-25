@@ -162,7 +162,6 @@ void AddSC_mod_arpg()
     Arpg::Loot::InstallBlanks();
     Arpg::Loot::InstallQuestChainRewards();
     Arpg::Character::InstallDeathKnight();        // m15: Death Knights from level 1   // m14: 3+ quest chain ends give a scaled blue/epic blank
-    Arpg::Character::InstallEnhancement();        // m49: Enhancement spell power follows the weapon
     Arpg::Character::InstallAnyWeapon();
     Arpg::Character::InstallShieldGuard();      // m40: a shield protects everyone, shieldless tanks too
     Arpg::Loot::InstallDamageWards();           // m41: of the Bulwark / of Spellbane (after InstallChampions)
@@ -184,6 +183,7 @@ void AddSC_mod_arpg()
     Arpg::Loot::InstallStations();
     Arpg::Items::InstallHotfixFresh();
     Arpg::Character::InstallVows();
+    Arpg::Character::InstallEnhancement();   // m49 weapon scaling, m50 shield (after InstallVows: chains its HitDealt hook)
     Arpg::Character::InstallDifficulty();   // m35: personal difficulty, Champion mode, tier
     Arpg::Character::InstallBodyguard();
     Arpg::Monsters::InstallTreasureGoblins();

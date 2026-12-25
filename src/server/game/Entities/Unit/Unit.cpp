@@ -84,6 +84,8 @@ ArpgHooks::HitDealtFn ArpgHooks::HitDealt = nullptr; // ARPG: set by mod_arpg (m
 ArpgHooks::HitTakenFn ArpgHooks::HitTaken = nullptr; // ARPG: set by mod_arpg (m20b warlock tank Vengeance)
 ArpgHooks::BlockChanceFn ArpgHooks::BlockChance = nullptr; // ARPG: set by mod_arpg (m40 Shield Guard)
 ArpgHooks::CritTakenFn ArpgHooks::CritTaken = nullptr; // ARPG: set by mod_arpg (m40 Shield Guard)
+ArpgHooks::ProcPpmFactorFn ArpgHooks::ProcPpmFactor = nullptr; // ARPG: set by mod_arpg (m50 shield shaman)
+ArpgHooks::LavaLashNoOffhandFn ArpgHooks::LavaLashNoOffhand = nullptr; // ARPG: set by mod_arpg (m50 shield shaman)
 ArpgHooks::PowerGainFn ArpgHooks::PowerGain = nullptr; // ARPG: set by mod_arpg (m17b Overdrive)
 
 float baseMoveSpeed [MAX_MOVE_TYPE] =
@@ -11745,6 +11747,8 @@ float Unit::GetPPMProcChance(uint32 WeaponSpeed, float PPM, SpellInfo const* spe
     if (spellProto)
         if (Player* modOwner = GetSpellModOwner())
             modOwner->ApplySpellMod(spellProto->Id, SPELLMOD_PROC_PER_MINUTE, PPM);
+    if (spellProto && ArpgHooks::ProcPpmFactor)   // ARPG: m50 Maelstrom Weapon with a shield
+        PPM *= ArpgHooks::ProcPpmFactor(this, spellProto);
 
     return (WeaponSpeed * PPM) / 600.0f;   // result is chance in percents (probability = Speed_in_sec * (PPM / 60))
 }

@@ -3,6 +3,9 @@
 // weapon counts as a normal one: never below stock), so the elemental
 // half (Lightning Bolt, shocks, Flametongue, totems...) grows with the weapon like the strikes. The aura's own amount is
 // changed: damage, healing, the character sheet and tooltips all read it. Arpg.Shaman.Weapon*.
+// With a shield (m50-shield-shaman): Lava Lash keeps its Flame Shock spread and bonuses on the main hand, the shield counts as
+// carrying Flametongue (+7% magic damage, a block burns the attacker), Maelstrom Weapon procs more often and the main
+// weapon's Cruel counts twice. Arpg.Shaman.Shield*.
 #ifndef ARPG_CHARACTER_ENHANCEMENT_H
 #define ARPG_CHARACTER_ENHANCEMENT_H
 
@@ -15,6 +18,10 @@ namespace Arpg::Character
     void InstallEnhancement();
     // .arpg shaman weapon <char>: the factor, its parts and the percentage in force.
     std::string DescribeEnhancementWeapon(Player* player);
+    // .arpg shaman shield <char>: what the shield gives now.
+    std::string DescribeShieldShaman(Player* player);
+    // .arpg shaman lavalash <char> [count]: Flame Shock + Lava Lash on the nearest enemy (count: only counts who burns).
+    std::string LavaLashTest(Player* player, bool cast);
 }
 
 #endif

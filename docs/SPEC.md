@@ -369,6 +369,8 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 
 - **Enhancement weapon scaling (m49, owner 2026-12-25):** Mental Quickness (spell power = 65% of attack power) follows the final weapon damage of both hands
   (Cruel included) against the normal weapon of the level; strength / floor / cap in `Arpg.Shaman.Weapon*`. A normal weapon = stock, a weaker one too (never below stock; Cruel always adds).
+- **Enhancement with a shield (m50, owner 2026-12-25):** close to dual wield: Lava Lash bonuses / spread from the main hand, Flametongue on the shield (+7% magic, a block burns the attacker),
+  Maelstrom procs x1.8, the main weapon's Cruel counts twice. All in `Arpg.Shaman.Shield*`. Several Cruel lines multiply.
 
 ### 4.8 All professions (m1b)
 - Primary-profession limit 2 → 11: `MaxPrimaryTradeSkill = 11` (config, no core patch; set by `write-confs.ps1`). ArpgUI professions panel
