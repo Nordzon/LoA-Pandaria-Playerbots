@@ -18,10 +18,9 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
-## DL. New 2026-12-25 - flying, quest drops, dismantle filter (m46-m48)
+## DL. New 2026-12-25 - flying and quest drops (m46, m47)
 1. Demonology, imps and loot companion out: mount a flying mount (all go), land (all come back)? On a ground mount they stay.
 2. Bonechewer Blood: about every third orc now?
-3. Loot filter (m48): "New rule..." -> Then: dismantle (essences); loot a green it matches: item gone, essences in the bags?
 
 > Result:
 

@@ -4,4 +4,4 @@
 - [x] 1.3 Build, loot tests (owner: no full run for this one)
 - [x] 1.4 Commit + push
 - [ ] 1.5 Publish the addon to mates (owner's OK)
-- [ ] 2.1 Owner: make a dismantle rule in the window and loot a green
+- [x] 2.1 Owner ("working great", 2026-12-25): make a dismantle rule in the window and loot a green
