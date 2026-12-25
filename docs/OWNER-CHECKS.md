@@ -18,6 +18,13 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DO. New 2026-12-26 - in-game guide (m51)
+Restart the client (a new addon is not found by /reload). Click "?" by the minimap or type `/guide`.
+1. Does the window look right (text readable, nothing cut off, scrolling, search)?
+2. Is anything wrong, missing or too long?
+
+> Result:
+
 ## DN. New 2026-12-25 - Enhancement with a shield (m50)
 1. One-hander + shield: does the damage feel close to two weapons, and do Maelstrom stacks come often enough? (Tuning: `Arpg.Shaman.Shield*` in arpg.conf, then `.arpg reload`.)
 2. Flame Shock, then Lava Lash in a group: does Flame Shock spread?

@@ -1,0 +1,8 @@
+## Interface: 50400
+## Title: ArpgGuide
+## Notes: Pandaria ARPG: the in-game guide. What is different on this server, starter tips, class changes. /guide or the "?" button by the minimap.
+## Version: 0.1
+## SavedVariablesPerCharacter: ArpgGuideDB
+## OptionalDeps: ArpgUI
+Pages.lua
+Guide.lua

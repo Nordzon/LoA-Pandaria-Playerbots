@@ -523,6 +523,9 @@ Any class may take any Vow; first slot at level 20, second at 80 (same pool); sw
 Warden (stun skill + longer CC). Monster rebalance afterwards (m18-balance).
 Catalogue and numbers: `openspec/changes/m17-vows/proposal.md`; tuning later through monster numbers.
 
+### 4.14 In-game guide (m51, owner 2026-12-26)
+Client addon `ArpgGuide` (`/guide`, "?" button): searchable catalogue of starter tips and our changes, links and window buttons. Text in `Pages.lua`.
+
 ### 4.13 Sunsong Ranch farm (q5, owner 2026-12-09)
 Each character has their own farm at Sunsong Ranch (16 plots in blocks of 4, unlocked through the Tillers): till, plant seeds,
 fix problems (water, bug spray, kill the pest, pull weeds...), harvest produce + quest credit. Grow time `Arpg.Farm.GrowMinutes`
