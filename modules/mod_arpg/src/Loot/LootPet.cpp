@@ -3,6 +3,7 @@
 #include "Loot/Stations.h"
 #include "Character/Vows.h"
 #include "Character/AltCatchUp.h"
+#include "Character/FlyingPets.h"
 #include "Dungeons/Rifts.h"
 
 #include "ArpgConfig.h"
@@ -298,6 +299,23 @@ namespace
                 st.queue.clear();
                 st.target = 0;
             }
+            return;
+        }
+        // m47 (owner 2026-12-25): away while the player flies (it stayed on the ground and pulled monsters), back on landing.
+        if (s.m9.lootPetHideFlying && Arpg::Character::IsFlyingAway(p))
+        {
+            if (petGuid)
+            {
+                Despawn(p, petGuid);
+                Arpg::TestEvents::Record(key, "lootpet away (flying)");
+            }
+            // Corpses left behind are not chased after landing; those near the player are found by the scan again.
+            std::lock_guard<std::mutex> l(g_lock);
+            PetState& st = State(key);
+            st.pet = 0;
+            st.queue.clear();
+            st.target = 0;
+            st.returnStart = 0;
             return;
         }
         if (!p->IsAlive() || p->IsInFlight())

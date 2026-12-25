@@ -18,6 +18,12 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DL. New 2026-12-25 - flying and quest drops (m46, m47)
+1. Demonology, imps and loot companion out: mount a flying mount (all go), land (all come back)? On a ground mount they stay.
+2. Bonechewer Blood: about every third orc now?
+
+> Result:
+
 ## DK. New 2026-12-24 - height rule (m44)
 In a fight on uneven ground: safe when you climb out of the red, hit when inside it? If you are hit just outside the red:
 `.arpg config set Arpg.Mechanic.HitHeight 2` (2.5 now). (The contour line was switched off, m45 archived.)

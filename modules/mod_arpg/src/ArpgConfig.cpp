@@ -19,7 +19,7 @@ namespace
         "Arpg.Craft.MaxSkill", "Arpg.Craft.UniqueChance", "Arpg.Craft.UniquePityStep", "Arpg.Potion.DropMult",
         "Arpg.Companion.Vendor", "Arpg.Companion.Repair", "Arpg.Companion.Bank", "Arpg.Companion.Mail",
         "Arpg.Companion.Reforge", "Arpg.Companion.Transmog", "Arpg.Companion.VoidStorage", "Arpg.Companion.InCombat",
-        "Arpg.LootPet.Enabled", "Arpg.LootPet.WaitForCombatEnd", "Arpg.LootPet.ReachTimeoutMs", "Arpg.LootPet.FollowSpeedPct",
+        "Arpg.LootPet.Enabled", "Arpg.LootPet.WaitForCombatEnd", "Arpg.LootPet.ReachTimeoutMs", "Arpg.LootPet.FollowSpeedPct", "Arpg.LootPet.HideFlying",
         "Arpg.AnyWeapon.Enabled", "Arpg.AnyWeapon.Bots", "Arpg.AnyWeapon.DualWield", "Arpg.AnyWeapon.Skills", "Arpg.AnyWeapon.MainHandSpells", "Arpg.Shield.Enabled", "Arpg.Shield.Bots", "Arpg.Shield.Tanks", "Arpg.Shield.CritImmune", "Arpg.Shield.BlockChance", "Arpg.Shield.MagicReductionPct", "Arpg.StartQuests.Enabled", "Arpg.Quest.SkipBreadcrumbs", "Arpg.Quest.BreadcrumbRewards",
         "Arpg.MountShop.Enabled", "Arpg.MountShop.Price", "Arpg.GlyphShop.Enabled", "Arpg.GlyphShop.VendorBase", "Arpg.Mount.IndoorGround", "Arpg.Blank.Enabled", "Arpg.Blank.DropChance", "Arpg.Blank.Crafted", "Arpg.Blank.EssenceCost.Green", "Arpg.Blank.EssenceCost.Blue", "Arpg.Blank.EssenceCost.Epic", "Arpg.Bots.AffixScoring", "Arpg.Bots.PartyGear", "Arpg.Bots.PartyAffixTierOffset", "Arpg.AH.AffixShare", "Arpg.AH.TierOffset", "Arpg.AH.AffixMarkup",
         "Arpg.Catalyst.ChampionChance", "Arpg.Catalyst.SuperuniqueChance", "Arpg.Catalyst.AutoUse", "Arpg.Catalyst.EssenceCostLesser",

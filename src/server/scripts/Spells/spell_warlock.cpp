@@ -1822,6 +1822,10 @@ struct npc_wild_imp : public npc_warlock_guardian
         if (spell->GetSpellInfo()->Id == SPELL_FEL_FIREBOLT)
             --remainedCasts;
     }
+
+    // ARPG: casts left, so an imp put away while its warlock flies comes back as it was (mod_arpg FlyingPets)
+    uint32 GetData(uint32 id) const override { return id == 1 && !toDespawn ? remainedCasts : 0; }
+    void SetData(uint32 id, uint32 value) override { if (id == 1) remainedCasts = value; }
 };
 
 // Guardians summoned by Grimoire of Service (108501)

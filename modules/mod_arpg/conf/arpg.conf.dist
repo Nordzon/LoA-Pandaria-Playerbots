@@ -265,6 +265,9 @@ Arpg.LootPet.ReachTimeoutMs = 3000
 #    Following the player it runs at this % of the player's speed (owner 2026-12-06: at 100% it lagged a lot - it never
 #    closes the gap it starts with). Its loot runs use its own fast speed.
 Arpg.LootPet.FollowSpeedPct = 115
+#    HideFlying (owner 2026-12-25): 1 = the companion is put away while you fly (flying mount, flight form, taxi) and comes back
+#    when you land; on a ground mount it stays with you.
+Arpg.LootPet.HideFlying = 1
 #    ScanRadius: every 2 s, corpses within this many yards that the player may loot are queued too (kills by a pet or
 #    party member; owner 2026-12-01). 0 = only the player's own killing blows.
 Arpg.LootPet.ScanRadius = 40
@@ -579,6 +582,9 @@ Arpg.Warlock.MoltenCoreNormalCrit = 1
 #    ImpThreatToOwner (owner 2026-12-15): 1 = while the warlock is in Dark Apotheosis, all threat its Wild Imps make goes to
 #    the warlock (mobs stay on the tank instead of turning to the imps). 0 = stock (imps hold their own threat).
 Arpg.Warlock.ImpThreatToOwner = 1
+#    ImpsHideFlying (owner 2026-12-25): 1 = Wild Imps are put away while the warlock flies and come back on landing with the
+#    attacks they had left.
+Arpg.Warlock.ImpsHideFlying = 1
 
 # --- Superunique Lob (change m19-superunique-lob, owner 2026-12-04) -----------------------------------------------
 #    On its own timer (EveryMinMs-EveryMaxMs, the first one too) a fighting Superunique throws a missile at the player's

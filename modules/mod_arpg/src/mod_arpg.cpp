@@ -46,6 +46,7 @@
 #include "Character/AbilityAttack.h"
 #include "Character/AnyWeaponSkills.h"
 #include "Character/IndoorMounts.h"
+#include "Character/FlyingPets.h"
 #include "Character/StartQuests.h"
 #include "Loot/AffixDisplayRepair.h"
 #include "Loot/Crafting.h"
@@ -156,6 +157,7 @@ void AddSC_mod_arpg()
     Arpg::World::InstallQuestBreadcrumbs();    // quest pass 27: missing breadcrumbs never gate a quest
     Arpg::World::InstallFarm();                // q5: Sunsong Ranch farm
     Arpg::Loot::InstallLootPet();
+    Arpg::Character::InstallFlyingPets();   // m47
     Arpg::Loot::InstallBlanks();
     Arpg::Loot::InstallQuestChainRewards();
     Arpg::Character::InstallDeathKnight();        // m15: Death Knights from level 1   // m14: 3+ quest chain ends give a scaled blue/epic blank

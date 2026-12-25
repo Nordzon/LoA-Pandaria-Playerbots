@@ -207,6 +207,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 - **Less swarmy (owner 2026-11-29):** aggro radius x0.6 (`Rate.Creature.Aggro`), call-for-help radius 6 / flee-for-help 18
   (stock 10 / 30), set by `write-confs.ps1`.
 - **Rare-exclusive loot floor (m9-rare-loot-floor, owner 2026-11-28):** pooled rares (and so their Unique copies) drop their own exclusive items (<= 3 sources: mounts, toys, pets, special gear) at least 30% (`arpg_rare_loot_floor` keeps stock chances).
+- **Quest item floor (m46-quest-drop-floor, owner 2026-12-25):** quest-only drops of 1-30% (creatures, objects, containers, pickpocketing) drop at 30% (`arpg_quest_drop_floor` keeps stock chances).
 - **Level bands** (owner 2026-11-22, `arpg_monster_band`): Champion and Superunique level offset, health, damage, affix count and ability set grow with the player's level so early characters can kill them (1-14: Champion +0 / 2.0x / 1.15x / 1 soft affix; Superunique +1 / 3.0x / 1.2x, no must-interrupt; full numbers from 35/60). Affix damage is a % of the player's max health. A Champion kill restores 20% health and power (`Arpg.Champion.HealthOrbPct`), a Superunique 40%. Table: `docs/BALANCE.md` §14.
 - **Superuniques:** 1–2 per zone, **every zone**. Most data-driven (existing model + SQL ability kit, one generic C++ script);
   Pandaria's hand-scripted (MoP rare elites are good candidates). Player level +3, patrol path (`waypoint_data`),
@@ -338,6 +339,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   quality, "not usable by my class", item class/subclass, affix count, best tier, ilvl vs equipped, item ID lists.
   Actions: Pick up / Leave / Auto-sell (vendor price as gold) / Highlight (beam on corpse). Quest items, Uniques, gold always kept.
   ArpgUI panel + `.arpg filter` commands.
+- **Away while flying (m47-flying-pets, owner 2026-12-25):** on a flying mount, in flight form or on a taxi the companion and a warlock's Wild Imps are put away and come back on landing; a ground mount leaves them out.
 - **Companion roles** (owner request 2026-11-22): the loot pet is a multi-role companion. One creature template carries native
   NPC flags, so right-click opens the game's own windows - no new UI: **vendor** (sell; buys reagents from `arpg_companion_vendor`),
   **repair**, **bank**, **mailbox**, **reforge**, **transmogrification** (appearance changer) and **void storage**. Each role is a

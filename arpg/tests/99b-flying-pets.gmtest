@@ -1,0 +1,87 @@
+# m47-flying-pets (owner 2026-12-25): Wild Imps and the loot companion are put away on a flying mount and come back on landing;
+# a ground mount leaves them out. Needs Arpgtest online. 55659 = Wild Imp, 1000001 = loot companion.
+> .arpg test setup Arpgtest 60 mulgore-quiet
+? ok .*\(online\)
+~ 2000
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg test spell Arpgtest 34090 learn
+? ok spell=34090 known=1
+> .arpg test spell Arpgtest 90267 learn
+? ok spell=90267 known=1
+> .arpg lootpet on Arpgtest
+? ok lootpet on
+~ 2000
+> .arpg test pack Arpgtest 46647 1
+? spawned=1
+> .arpg warlock imp Arpgtest
+? ok imp target=46647
+> .arpg warlock imp Arpgtest
+? ok imp target=46647
+~ 1000
+> .arpg test npcnear Arpgtest 55659 60
+? found=2 alive=2
+> .arpg test npcnear Arpgtest 1000001 60
+? found=1 alive=1
+
+# Ground mount (Brown Horse 458): both stay.
+> .arpg test aura Arpgtest 458
+? ok aura spell=458
+~ 1500
+> .arpg test npcnear Arpgtest 55659 60
+? found=2 alive=2
+> .arpg test npcnear Arpgtest 1000001 60
+? found=1 alive=1
+> .arpg test aura Arpgtest 458 remove
+? ok aura removed
+~ 1000
+
+# Flying mount (Golden Gryphon 32235): both go.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test aura Arpgtest 32235
+? ok aura spell=32235
+~ 1500
+> .arpg test npcnear Arpgtest 55659 60
+? found=0 alive=0
+> .arpg test npcnear Arpgtest 1000001 60
+? found=0 alive=0
+> .arpg test events Arpgtest
+? imps away n=2 casts=[1-9]\d*
+? lootpet away \(flying\)
+
+# Landing: the same number of imps and the companion are back.
+> .arpg test aura Arpgtest 32235 remove
+? ok aura removed
+~ 2000
+> .arpg test npcnear Arpgtest 55659 60
+? found=2 alive=2
+> .arpg test npcnear Arpgtest 1000001 60
+? found=1 alive=1
+> .arpg test events Arpgtest
+? imps back n=2 casts=[1-9]\d*
+
+# Switched off: they stay out as before.
+> .arpg config set Arpg.Warlock.ImpsHideFlying 0
+? ok
+> .arpg config set Arpg.LootPet.HideFlying 0
+? ok
+> .arpg test aura Arpgtest 32235
+? ok aura spell=32235
+~ 1500
+> .arpg test npcnear Arpgtest 55659 60
+? found=2 alive=2
+> .arpg test npcnear Arpgtest 1000001 60
+? found=1 alive=1
+> .arpg test aura Arpgtest 32235 remove
+? ok aura removed
+> .arpg config reset
+? ok
+> .arpg lootpet off Arpgtest
+? ok lootpet off
+> .arpg test npcnear Arpgtest 46647 60 killall
+? killed [1-9]
+> .arpg test spell Arpgtest 90267 forget
+? ok spell=90267 known=0
+> .arpg test spell Arpgtest 34090 forget
+? ok spell=34090 known=0

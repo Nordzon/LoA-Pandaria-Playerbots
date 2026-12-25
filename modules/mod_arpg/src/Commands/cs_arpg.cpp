@@ -275,6 +275,7 @@ public:
             { "profshop", &HandleTestProfShop, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "glyphshop", &HandleTestGlyphShop, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "indoormount", &HandleTestIndoorMount, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "spell", &HandleTestSpell, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "setskill", &HandleTestSetSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "ahpreview", &HandleTestAhPreview, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "heal",     &HandleTestHeal,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -2602,6 +2603,26 @@ public:
         if (!a)
             return Fail(handler, "aura not applied");
         handler->PSendSysMessage("ok aura spell=%u duration=%d", spell, a->GetMaxDuration());
+        return true;
+    }
+
+    // .arpg test spell <char> <spellId> learn|forget: teaches or removes one spell (m47: riding licences for a flying mount).
+    static bool HandleTestSpell(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 3 || !IsNameLike(t[0]) || (t[2] != "learn" && t[2] != "forget"))
+            return Fail(handler, "usage: .arpg test spell <char> <spellId> learn|forget");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        uint32 const spell = uint32(std::atoi(t[1].c_str()));
+        if (!sSpellMgr->GetSpellInfo(spell))
+            return Fail(handler, "unknown spell");
+        if (t[2] == "learn")
+            p->LearnSpell(spell, false);
+        else
+            p->RemoveSpell(spell);
+        handler->PSendSysMessage("ok spell=%u known=%d", spell, p->HasSpell(spell) ? 1 : 0);
         return true;
     }
 
