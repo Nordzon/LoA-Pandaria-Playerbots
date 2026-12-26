@@ -1,6 +1,7 @@
 #include "Character/AnyWeapon.h"
 
 #include "ArpgConfig.h"
+#include "ArpgHooks.h"
 #include "Scaling/WorldScaling.h"
 
 #include "DBCStores.h"
@@ -117,6 +118,7 @@ namespace Arpg::Character
 
     void InstallAnyWeapon()
     {
+        ArpgHooks::KeepWeaponSkill = [](Player* player) { return Applies(player); };
         new AnyWeaponPlayerScript();
     }
 }

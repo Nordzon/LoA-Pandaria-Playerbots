@@ -164,6 +164,7 @@ ArpgHooks::ItemSellPriceFn ArpgHooks::ItemSellPrice = nullptr; // ARPG: set by m
 ArpgHooks::QuestClassAllowedFn ArpgHooks::QuestClassAllowed = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::QuestPrereqSkippableFn ArpgHooks::QuestPrereqSkippable = nullptr; // ARPG: set by mod_arpg (optional breadcrumbs)
 ArpgHooks::SkillChangedFn ArpgHooks::SkillChanged = nullptr; // ARPG: set by mod_arpg
+ArpgHooks::KeepWeaponSkillFn ArpgHooks::KeepWeaponSkill = nullptr; // ARPG: set by mod_arpg (any-weapon rule)
 ArpgHooks::UnlearnSkillAllowedFn ArpgHooks::UnlearnSkillAllowed = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::CraftSkillRangeFn ArpgHooks::CraftSkillRange = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::DisenchantLootIdFn ArpgHooks::DisenchantLootId = nullptr; // ARPG: set by mod_arpg (m25)

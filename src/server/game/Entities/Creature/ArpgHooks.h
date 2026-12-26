@@ -94,6 +94,10 @@ namespace ArpgHooks
     // profession changes (m9-stacks-trainer, owner 2026-11-28: professions went missing).
     using SkillChangedFn = void (*)(Player* player, uint32 skill, uint32 oldValue, uint32 newValue);
     TC_GAME_API extern SkillChangedFn SkillChanged;
+    // Player::LoadFromDB: upstream drops a Polearms skill the race / class table doesn't list; true = keep it (mod_arpg any-weapon
+    // rule: dropping it would take an equipped polearm off at every login).
+    using KeepWeaponSkillFn = bool (*)(Player* player);
+    TC_GAME_API extern KeepWeaponSkillFn KeepWeaponSkill;
     // CMSG_UNLEARN_SKILL (the client's "abandon profession"): return false to refuse it.
     using UnlearnSkillAllowedFn = bool (*)(Player* player, uint32 skill);
     TC_GAME_API extern UnlearnSkillAllowedFn UnlearnSkillAllowed;
