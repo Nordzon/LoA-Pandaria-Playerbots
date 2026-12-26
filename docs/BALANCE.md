@@ -427,6 +427,13 @@ a monster tier. With friends the monsters follow the **average** of the real pla
 | 75 | +3 / +5 | 1.11 / 1.18 | 1.13 / 1.23 | 1.22 / 1.31 | 1.15 / 1.20 | 0.94 / 0.92 |
 | 86 | +2 / +3 | 1.47 / 1.77 | 1.63 / 2.08 | 1.57 / 1.96 | 1.10 / 1.15 | 0.70 / 0.59 |
 
+The table is for swings. **Spells (m59, owner 2026-12-26):** the core's level formula grows them 7.25% per level (+42% at +5), and a median
+bolt cost a damage dealer 5% of the health at 20, 13% at 63, 24% at 70 and 2-4% from 85 on. Now `Arpg.Scale.SpellDamagePct` (by the
+victim's level: 100% to 40, 60% at 63, 35% at 70, 42% at 80, 100% from 85) brings it to about 8%, and raised levels count half
+(`Arpg.Scale.SpellExtraLevelPct`, +19% at +5). Spells on that formula (a guess in the
+core, not Blizzard's) are lifted from 83 up (`Arpg.Scale.SpellFormulaPct`, x3.3 at 90 = about 6%, like Blizzard's own fixed numbers for
+level 90 mobs). Open world only; percent-of-health skills and weapon strikes are untouched.
+
 **XP rule (difficulty > 0, monster above you):** core XP / core level bonus x health ratio x (1 + 5% x d)
 (`Arpg.Difficulty.XpPremiumPct`). XP per minute after the hit penalty: +1 1.02, +2 1.04, +3 1.03, +4 1.08, +5 1.13.
 At 88+ the server cap (90) limits the difficulty (88: +2).

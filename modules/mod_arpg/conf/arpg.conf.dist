@@ -30,6 +30,19 @@ Arpg.Scale.HealthMod = 1.1
 #    Arpg.Scale.DamageMod    extra multiplier on a scaled creature's melee damage
 Arpg.Scale.DamageMod = 1.1
 
+#    Arpg.Scale.SpellDamagePct   spells of open-world monsters against players and their pets, in %, by the VICTIM's level (level:%,
+#                            in between in a straight line). Owner 2026-12-26: a bolt took 5% of a damage dealer's health at 20, 13% at
+#                            63 and 24% at 70; with this it is about 8% everywhere (from 85 on health jumps: no cut, see SpellFormulaPct). Skills
+#                            that hit for a share of your health (Superuniques, Lobs, Arcane Caster) and weapon strikes stay.
+#    Arpg.Scale.SpellExtraLevelPct   the levels a monster is raised above you (difficulty slider) count this much for spells: 100 =
+#                            fully (+42% at +5), 50 = +19%, 0 = not at all.
+Arpg.Scale.SpellDamagePct = 1:100,40:100,50:70,60:60,63:60,70:35,80:42,85:100
+Arpg.Scale.SpellExtraLevelPct = 50
+#    Arpg.Scale.SpellFormulaPct  the same kind of table on top, only for the reusable old spells (Shadow Bolt, Fireball ...) that grow by
+#                            the core's own guess: it misses the jump in health after 83 (a bolt took 2% at 90). Blizzard's own
+#                            numbers for mobs of 90 are 6% (typical) to 12% (hard) of a damage dealer's health.
+Arpg.Scale.SpellFormulaPct = 1:100,83:100,85:170,88:300,90:330
+
 #    Arpg.Scale.TickMs       how often (ms) each real player's surroundings are checked (min 200)
 Arpg.Scale.TickMs = 500
 

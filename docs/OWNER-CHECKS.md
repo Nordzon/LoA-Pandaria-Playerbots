@@ -18,6 +18,13 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DW. New 2026-12-26 - monster spells toned down (m59)
+- As the warlock tank on +5: bolts about 380-710 instead of 760-1420? With the shaman: does pulling two casters feel fair, not boring?
+  Live: `.arpg config set Arpg.Scale.SpellDamagePct 1:100,40:100,50:70,60:60,63:60,70:35,80:42,85:100` (your level: %) and
+  `.arpg config set Arpg.Scale.SpellExtraLevelPct 50` (how much the slider counts for spells).
+- On a level 85-90 character: old spells (Shadow Bolt, Fireball) now do about 6% of a damage dealer's health instead of 2%. Noticeable, not
+  deadly? Live: `.arpg config set Arpg.Scale.SpellFormulaPct 1:100,83:100,85:170,88:300,90:330`.
+
 ## DV. New 2026-12-26 - shapes follow the terrain (m58)
 Needs the new client patch (restart the client). On a slope or next to a bump: `.arpg test shape <your char> checkers 78 15`, then `x 30 15`, `circle 16 15`.
 - Any gaps or brighter strips on the slope, also with the small and the very big shape? Live: `.arpg config set Arpg.Mechanic.LayerSpacing 3.0` (gaps) or `3.6` (strips).

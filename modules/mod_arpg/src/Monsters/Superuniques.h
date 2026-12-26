@@ -12,6 +12,7 @@
 
 class Creature;
 class Player;
+class Unit;
 
 namespace Arpg::Monsters
 {
@@ -33,6 +34,8 @@ namespace Arpg::Monsters
     bool IsNativeSuperuniqueRare(Creature* c);
     // m18: is this creature (raw guid) one of our live Superuniques?
     bool IsLiveSuperunique(uint64 creatureGuid);
+    // One of this live Superunique's own abilities (their damage is a % of the target's health).
+    bool IsSuperuniqueAbility(Unit* attacker, uint32 spell);
     // The closest living Superunique within range of the player (nullptr = none). m13 marker spike.
     Creature* NearestSuperunique(Player* p, float range, uint32 baseEntry = 0);   // baseEntry 0 = any
     // The nearest one that is running a ground mechanic right now (tests kick that one, not a neighbour), else nearest.

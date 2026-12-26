@@ -12,7 +12,7 @@ namespace
     std::set<std::string> const KnownKeys =
     {
         "Arpg.Scale.Enabled", "Arpg.Respawn.MinSeconds", "Arpg.Respawn.NamedQuestSeconds", "Arpg.Scale.LevelOffset", "Arpg.Scale.LevelBelowMin", "Arpg.Scale.LevelBelowMax", "Arpg.Scale.Radius", "Arpg.Scale.HealthMod",
-        "Arpg.Scale.DamageMod", "Arpg.Scale.TickMs", "Arpg.Test.RecordEvents", "Arpg.Test.SwingLog", "Arpg.Combat.AbilityStartsAttack", "Arpg.Combat.SpellStartsAttack", "Arpg.Loot.EpicIlvlCurve",
+        "Arpg.Scale.DamageMod", "Arpg.Scale.SpellDamagePct", "Arpg.Scale.SpellFormulaPct", "Arpg.Scale.SpellExtraLevelPct", "Arpg.Scale.TickMs", "Arpg.Test.RecordEvents", "Arpg.Test.SwingLog", "Arpg.Combat.AbilityStartsAttack", "Arpg.Combat.SpellStartsAttack", "Arpg.Loot.EpicIlvlCurve",
         "Arpg.Loot.Enabled", "Arpg.Loot.AffixBotItems", "Arpg.Loot.SmartLootPct", "Arpg.Display.Enabled",
         "Arpg.Display.EnchantBase", "Arpg.Display.EnchantStride", "Arpg.Display.EffectBase", "Arpg.Display.SuffixBase", "Arpg.Display.UniqueBase", "Arpg.Test.ForceProcs", "Arpg.Test.ForceAffixCount", "Arpg.Scale.ZoneCapAbove", "Arpg.Scale.UncappedZones",
         "Arpg.Loot.ZoneCeilingMargin", "Arpg.Loot.SubstituteGap", "Arpg.Loot.SellCopperPerAffixLevel", "Arpg.Loot.GodRollPityEvery",
@@ -40,6 +40,8 @@ namespace
         "Arpg.Difficulty.TierMax", "Arpg.Difficulty.TierParagonStep", "Arpg.Difficulty.TierHealthPct", "Arpg.Difficulty.TierDamagePct",
         "Arpg.Difficulty.TierXpPct", "Arpg.Difficulty.TierMagicFindPct", "Arpg.Difficulty.ChampionModes", "Arpg.Difficulty.RewardMagicFindPct", "Arpg.Difficulty.RewardGoldFindPct", "Arpg.Difficulty.RewardBonusItemPct", "Arpg.Difficulty.RewardQualityShift", "Arpg.Difficulty.RewardUniquePct", "Arpg.Difficulty.ChampionModeRewards", "Arpg.Difficulty.DungeonMaxLevel", "Arpg.Difficulty.DungeonBossItemPct", "Arpg.Difficulty.DungeonUniquePoints", "Arpg.Difficulty.SuperuniqueHealthMaxPct", "Arpg.Difficulty.SuperuniqueHealthStepPct", "Arpg.Difficulty.SuperuniqueXpPct", "Arpg.Difficulty.SuperuniqueItemPct", "Arpg.Difficulty.SuperuniqueQualityShift", "Arpg.Difficulty.SuperuniqueUniquePct", "Arpg.Difficulty.SuperuniqueEssencePct",
     };
+    char const* const DefaultSpellFormulaPct = "1:100,83:100,85:170,88:300,90:330";
+    char const* const DefaultSpellDamagePct = "1:100,40:100,50:70,60:60,63:60,70:35,80:42,85:100";
     char const* const DefaultEpicIlvlCurve = "1:6,59:64,60:66,70:115,80:213,85:359,90:463";
 }
 
@@ -62,6 +64,17 @@ namespace Arpg
         s.respawnNamedQuestSeconds = uint32_t(std::clamp(file.GetInt("Arpg.Respawn.NamedQuestSeconds", 30), 0, 86400));
         s.scale.healthMod = file.GetFloat("Arpg.Scale.HealthMod", 1.1f);
         s.scale.damageMod = file.GetFloat("Arpg.Scale.DamageMod", 1.1f);
+        if (!s.scaleSpellFormulaPct.Parse(file.GetString("Arpg.Scale.SpellFormulaPct", DefaultSpellFormulaPct)))
+        {
+            TC_LOG_ERROR("server.loading", "mod_arpg: Arpg.Scale.SpellFormulaPct is malformed; using the default");
+            s.scaleSpellFormulaPct.Parse(DefaultSpellFormulaPct);
+        }
+        if (!s.scaleSpellDamagePct.Parse(file.GetString("Arpg.Scale.SpellDamagePct", DefaultSpellDamagePct)))
+        {
+            TC_LOG_ERROR("server.loading", "mod_arpg: Arpg.Scale.SpellDamagePct is malformed; using the default");
+            s.scaleSpellDamagePct.Parse(DefaultSpellDamagePct);
+        }
+        s.scaleSpellExtraLevelPct = std::clamp(file.GetInt("Arpg.Scale.SpellExtraLevelPct", 50), 0, 100);
         s.scale.maxLevel = int(sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL));
         s.scaleRadius = file.GetFloat("Arpg.Scale.Radius", 100.0f);
         s.scaleTickMs = uint32_t(std::max(200, file.GetInt("Arpg.Scale.TickMs", 1000)));

@@ -295,6 +295,7 @@ public:
             { "catchup",  &HandleTestCatchUp,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "weapons",  &HandleTestWeapons,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "ward",     &HandleTestWard,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "bolt",     &HandleTestBolt,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "shield",   &HandleTestShield,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "unitstate", &HandleTestUnitState, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "flightdump", &HandleTestFlightDump, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -3708,6 +3709,27 @@ public:
             items.empty() ? " -" : items.c_str(), quest.empty() ? " -" : quest.c_str(), slots.c_str(),
             p->GetLootGUID() == c->GetGUID() ? "this" : (p->GetLootGUID().IsEmpty() ? "none" : "other"),
             p->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_LOOTING) ? 1u : 0u, loot.HasLooter(p->GetGUID()) ? 1u : 0u);
+        return true;
+    }
+
+    // .arpg test bolt <char> <spell> [scaled]   m59: 10000 points of that spell from the nearest hostile (scaled) creature, through the core's damage
+    // calculation (nothing is dealt): what is left before absorbs, and the open-world factor.
+    static bool HandleTestBolt(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        bool const scaled = t.size() == 3 && t[2] == "scaled";
+        bool const good = t.size() == 2 || scaled;
+        Player* p = good && IsNameLike(t[0]) ? ObjectAccessor::FindPlayerByName(NormalizeName(t[0])) : nullptr;
+        SpellInfo const* si = good ? sSpellMgr->GetSpellInfo(uint32(std::strtoul(t[1].c_str(), nullptr, 10))) : nullptr;
+        if (!p || !p->IsInWorld() || !si)
+            return Fail(handler, "usage: .arpg test bolt <online char> <spell> [scaled]");
+        Creature* c = scaled ? Arpg::Scaling::FindNearestScaled(p, sArpgConfig.Get().scaleRadius, false) : NearestHostile(p);
+        if (!c)
+            return Fail(handler, "no such creature near");
+        SpellNonMeleeDamage dmg(c, p, si->Id, si->SchoolMask);
+        c->CalculateSpellDamageTaken(&dmg, 10000, si, BASE_ATTACK, false);
+        handler->PSendSysMessage("ok bolt spell=%u attacker=%u level=%u victim=%u factor=%.2f dmg10000=%u", si->Id, c->GetEntry(),
+            uint32(c->GetLevel()), uint32(p->GetLevel()), Arpg::Scaling::SpellFactor(c, p, si), dmg.damage + dmg.absorb + dmg.resist);
         return true;
     }
 

@@ -46,6 +46,23 @@ TEST(spell_growth_level_formula)
     CHECK(Close(SpellGrowthUndo(r, 20, 20), 1.0, 0.0001));
 }
 
+// m59: 63 with the slider at +5; Fireball 9053 (spell level 20) grows by 42% in five levels.
+TEST(world_spell_factor)
+{
+    SpellLevelRule r;
+    r.base = 40.0f;
+    r.spellLevel = 20;
+    r.levelFormula = true;
+    CHECK(Close(WorldSpellFactor(60, r, 63, 63, 63, 50), 0.60, 0.001));
+    CHECK(UsesLevelFormula(r));
+    CHECK(!UsesLevelFormula(SpellLevelRule()));   // a fixed number
+    CHECK(Close(WorldSpellFactor(60, r, 60, 63, 68, 50), 0.60 * 0.8395, 0.002));   // half: 1.42 -> 1.19
+    CHECK(Close(WorldSpellFactor(60, r, 60, 63, 68, 100), 0.60, 0.001));
+    CHECK(Close(WorldSpellFactor(60, r, 60, 63, 68, 0), 0.60 * 0.7047, 0.002));
+    CHECK(Close(WorldSpellFactor(100, r, 70, 63, 70, 50), 1.0, 0.001));             // its own level: as dangerous as ever
+    CHECK(Close(WorldSpellFactor(100, r, 20, 63, 40, 50), 1.0, 0.001));             // below the victim
+}
+
 TEST(spell_growth_per_level_and_plain)
 {
     SpellLevelRule r;

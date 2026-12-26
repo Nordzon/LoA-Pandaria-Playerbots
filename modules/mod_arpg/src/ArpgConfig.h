@@ -25,6 +25,9 @@ namespace Arpg
         Core::ScaleSettings scale;
         uint32_t respawnNamedQuestSeconds = 30;    // Arpg.Respawn.NamedQuestSeconds (m38: arpg_named_quest_mob; 0 = off)
         uint32_t respawnMinSeconds = 180;          // Arpg.Respawn.MinSeconds (open-world minimum respawn; 0 = off)
+        Core::LevelCurve scaleSpellDamagePct;      // Arpg.Scale.SpellDamagePct (m59: victim level -> % of an open-world monster's spell)
+        Core::LevelCurve scaleSpellFormulaPct;     // Arpg.Scale.SpellFormulaPct (on top, only spells on the core's level formula)
+        int scaleSpellExtraLevelPct = 50;          // Arpg.Scale.SpellExtraLevelPct
         float scaleRadius = 100.0f;      // Arpg.Scale.Radius (yards)
         uint32_t scaleTickMs = 1000;     // Arpg.Scale.TickMs
         bool recordEvents = false;       // Arpg.Test.RecordEvents (event recorder for tests)

@@ -8,6 +8,8 @@
 
 class Creature;
 class Player;
+class SpellInfo;
+class Unit;
 
 namespace Arpg::Scaling
 {
@@ -29,6 +31,10 @@ namespace Arpg::Scaling
     std::string Describe(Creature* creature);
     // The world tier multiplier applied to this creature (1 = none / not scaled).
     float TierOf(Creature* creature);
+
+    // m59: what an open-world monster's spell is multiplied with against a player or a player's pet (Arpg.Scale.SpellDamagePct,
+    // SpellFormulaPct and SpellExtraLevelPct). 1 in instances and for spells that already hit for a share of the target's health.
+    float SpellFactor(Unit* attacker, Unit* victim, SpellInfo const* spell);
 
     // Number of creatures currently scaled (all maps).
     size_t ScaledCount();

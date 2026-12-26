@@ -33,6 +33,12 @@ namespace Arpg::Core
     // Dungeon scaling multiplies a creature spell by (health at the new level / health at the original level): that already is the
     // whole level step. This is the factor that takes the spell's own growth back out (value at original / value at new level).
     float SpellGrowthUndo(SpellLevelRule const& r, int originalLevel, int newLevel);
+
+    // m59 open world: factor on a monster's spell. levelPct = Arpg.Scale.SpellDamagePct at the victim's level; the levels a scaled
+    // monster stands above both its own level and the victim count only extraLevelPct % (0-100) of what the spell grows by.
+    float WorldSpellFactor(int levelPct, SpellLevelRule const& r, int originalLevel, int victimLevel, int monsterLevel, int extraLevelPct);
+    // The spell's damage follows the core's level formula (written for a level 20 caster), it has no number of its own.
+    bool UsesLevelFormula(SpellLevelRule const& r);
 }
 
 #endif

@@ -159,6 +159,9 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   now leeches physical damage only.
 
 ### 4.2 World level scaling (m1)
+- **Monster spells (change `m59-monster-spells`, owner 2026-12-26):** direct and periodic spells of open-world monsters do
+  `Arpg.Scale.SpellDamagePct` % by the victim's level (about 8% of a damage dealer's health per bolt), and the levels the slider adds count
+  half (`Arpg.Scale.SpellExtraLevelPct`). Old spells on the core's level formula are lifted from 83 up (`Arpg.Scale.SpellFormulaPct`). Not in instances, not for weapon strikes or percent-of-health skills.
 - Per creature, **upward only**: level = max(normal level, player level + `Arpg.Scale.LevelOffset` (0)); stats recalculated
   from creature base stats × `Arpg.Scale.HealthMod` / `DamageMod`.
 - Only creatures within `Arpg.Scale.Radius` (view range) of a real player scale. High-level zones stay high level.

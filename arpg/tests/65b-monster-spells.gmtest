@@ -1,0 +1,62 @@
+# Spells of open-world monsters (change m59-monster-spells, owner 2026-12-26). Needs Arpgtest online. 10000 points of a Fireball
+# (9053) go through the core's damage calculation, nothing is dealt. At 20 the level table is 100%.
+> .arpg config set Arpg.Superunique.SquareSize 0
+? ok
+> .arpg config set Arpg.Superunique.TestNoSpawn 1
+? ok
+> .arpg config set Arpg.Champion.Chance 0
+? ok
+> .arpg config set Arpg.Scale.LevelBelowMin 0
+? ok
+> .arpg config set Arpg.Scale.LevelBelowMax 0
+? ok
+> .arpg config set Arpg.Scale.ZoneCapAbove 100
+? ok
+> .arpg difficulty Arpgtest level 0
+? ok Arpgtest difficulty=0
+> .arpg test setup Arpgtest 20 elwynn-northshire
+? ok .*\(online\)
+~ 6000
+> .arpg test bolt Arpgtest 9053 scaled
+? ok bolt spell=9053 .* level=20 victim=20 factor=1\.00 dmg10000=(9\d\d\d|10000)
+> .arpg config set Arpg.Scale.SpellDamagePct 1:50,90:50
+? ok
+> .arpg test bolt Arpgtest 9053 scaled
+? ok bolt .* level=20 victim=20 factor=0\.50 dmg10000=(4[5-9]\d\d|5000)
+# The table for spells on the core's level formula comes on top: Fireball yes, a fixed number (124955 Venom Bolt, 23124) no.
+> .arpg config set Arpg.Scale.SpellFormulaPct 1:300,90:300
+? ok
+> .arpg test bolt Arpgtest 9053 scaled
+? ok bolt .* factor=1\.50
+> .arpg test bolt Arpgtest 124955 scaled
+? ok bolt .* factor=0\.50
+> .arpg config set Arpg.Scale.SpellFormulaPct 1:100,90:100
+? ok
+# A weapon strike (Mortal Strike) and the Arcane Caster's nuke (133, a share of the health) are not touched.
+> .arpg test bolt Arpgtest 12294 scaled
+? ok bolt .* factor=1\.00
+> .arpg test bolt Arpgtest 133 scaled
+? ok bolt .* factor=1\.00
+> .arpg config set Arpg.Scale.SpellDamagePct 1:100,90:100
+? ok
+
+# Slider +5: 25 against 20. Fully counted = the spell's own growth stays; not at all = 1 / 1.42; half in between.
+> .arpg difficulty Arpgtest level 5
+? ok Arpgtest difficulty=5
+~ 5000
+> .arpg test bolt Arpgtest 9053 scaled
+? ok bolt .* level=25 victim=20 factor=0\.84
+> .arpg config set Arpg.Scale.SpellExtraLevelPct 100
+? ok
+> .arpg test bolt Arpgtest 9053 scaled
+? ok bolt .* level=25 victim=20 factor=1\.00
+> .arpg config set Arpg.Scale.SpellExtraLevelPct 0
+? ok
+> .arpg test bolt Arpgtest 9053 scaled
+? ok bolt .* level=25 victim=20 factor=0\.70
+
+# Back to the defaults.
+> .arpg difficulty Arpgtest level 0
+? ok
+> .arpg config reset
+? ok

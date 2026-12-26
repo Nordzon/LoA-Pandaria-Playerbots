@@ -4,6 +4,10 @@
 #include "Paragon/Paragon.h"
 #include "Character/Difficulty.h"
 #include "Core/Difficulty.h"
+#include "Core/BossSkills.h"
+#include "Dungeons/BossSkills.h"
+#include "Monsters/Lob.h"
+#include "Monsters/Superuniques.h"
 
 #include "ArpgConfig.h"
 #include "ArpgHooks.h"
@@ -16,6 +20,8 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptMgr.h"
+#include "SpellAuraDefines.h"
+#include "SpellInfo.h"
 #include "Timer.h"
 #include "WorldSession.h"
 #include "DatabaseEnv.h"
@@ -321,6 +327,33 @@ namespace
             g_sweepCounter.erase(player->GetGUID().GetRawValue());
         }
     };
+
+    // m59 (owner 2026-12-26): bolts of ordinary monsters took 5% of a damage dealer's health at 20, 13% at 63 and 24% at 70.
+    class ArpgSpellScalingUnitScript : public UnitScript
+    {
+    public:
+        ArpgSpellScalingUnitScript() : UnitScript("arpg_world_spell_scaling") { }
+
+        void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spell) override
+        {
+            Apply(target, attacker, damage, spell);
+        }
+
+        void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spell) override
+        {
+            Apply(target, attacker, damage, spell);
+        }
+
+    private:
+        static void Apply(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spell)
+        {
+            if (damage <= 0)
+                return;
+            float const f = Arpg::Scaling::SpellFactor(attacker, target, spell);
+            if (f != 1.0f)
+                damage = std::max<int32>(1, int32(float(damage) * f));
+        }
+    };
 }
 
 namespace
@@ -403,6 +436,36 @@ namespace Arpg::Scaling
         ArpgHooks::CreatureLevel = &CreatureLevelHook;
         ArpgHooks::RespawnDelay = &RespawnDelayHook;
         new ArpgScalingPlayerScript();
+        new ArpgSpellScalingUnitScript();
+    }
+
+    float SpellFactor(Unit* attacker, Unit* victim, SpellInfo const* spell)
+    {
+        Creature* c = attacker ? attacker->ToCreature() : nullptr;
+        if (!c || !victim || !spell || !c->IsInWorld() || c->GetMap()->Instanceable() || c->GetCharmerOrOwnerPlayerOrPlayerItself() ||
+            !victim->GetCharmerOrOwnerPlayerOrPlayerItself())
+            return 1.0f;
+        for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+        {
+            SpellEffectInfo const& e = spell->Effects[i];
+            // Weapon strikes grow with the swing (Arpg.Scale.DamageMod); a share of the health stays that share.
+            if (e.Effect == SPELL_EFFECT_WEAPON_DAMAGE || e.Effect == SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL ||
+                e.Effect == SPELL_EFFECT_WEAPON_PERCENT_DAMAGE || e.Effect == SPELL_EFFECT_NORMALIZED_WEAPON_DMG ||
+                e.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE_PERCENT)
+                return 1.0f;
+        }
+        Arpg::Settings const s = sArpgConfig.Get();
+        if (spell->Id == s.championNukeSpell || Arpg::Monsters::IsLobDebuff(spell->Id) || Arpg::Monsters::IsSuperuniqueAbility(c, spell->Id))
+            return 1.0f;
+        ScaledEntry e;
+        int const original = FindEntry(c, e) && e.original ? int(e.original) : int(c->GetLevel());
+        int const level = int(victim->GetLevel());
+        Core::SpellLevelRule rule;
+        if (!Arpg::Dungeons::SpellRuleOf(spell, false, rule))
+            rule = Core::SpellLevelRule();   // grows by a scaling class: only the level table counts
+        // The formula misses the jump in health after 83; numbers Blizzard wrote for these levels are right already.
+        float const formula = Core::UsesLevelFormula(rule) ? float(std::max(0, int(s.scaleSpellFormulaPct.ValueAt(level)))) / 100.0f : 1.0f;
+        return formula * Core::WorldSpellFactor(s.scaleSpellDamagePct.ValueAt(level), rule, original, level, int(c->GetLevel()), s.scaleSpellExtraLevelPct);
     }
 
     float TierOf(Creature* creature)

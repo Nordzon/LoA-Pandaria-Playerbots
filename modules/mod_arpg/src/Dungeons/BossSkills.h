@@ -12,10 +12,16 @@
 
 class Creature;
 class Player;
+class SpellInfo;
+
+namespace Arpg::Core { struct SpellLevelRule; }
 
 namespace Arpg::Dungeons
 {
     void InstallBossSkills();
+
+    // How the spell's first damage (healing: heal) effect grows with the caster's level; false = by a scaling class, or no such effect.
+    bool SpellRuleOf(SpellInfo const* spell, bool healing, Core::SpellLevelRule& out);
 
     // Nearest living dungeon boss (tests), or null.
     Creature* NearestDungeonBoss(Player* player, float range);

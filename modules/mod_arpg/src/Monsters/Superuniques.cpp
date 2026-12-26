@@ -800,6 +800,17 @@ namespace
 
 namespace Arpg::Monsters
 {
+    bool IsSuperuniqueAbility(Unit* attacker, uint32 spell)
+    {
+        Live lv;
+        if (!LiveOf(attacker, lv))
+            return false;
+        for (Ability const& a : lv.abilities)
+            if (a.spell == spell)
+                return true;
+        return false;
+    }
+
     bool IsLiveSuperunique(uint64 creatureGuid)
     {
         std::lock_guard<std::mutex> l(g_lock);

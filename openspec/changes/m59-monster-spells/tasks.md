@@ -1,0 +1,4 @@
+- [x] 1 Rule in `Core/BossSkills` (`WorldSpellFactor`), unit test
+- [x] 2 Hook in `Scaling/WorldScaling`, settings, `.arpg test bolt`
+- [x] 3 Restart, test 65b, commit + push (related tests + full suite skipped, owner 2026-12-26; due with the next feature)
+- [ ] 4 Owner check DW

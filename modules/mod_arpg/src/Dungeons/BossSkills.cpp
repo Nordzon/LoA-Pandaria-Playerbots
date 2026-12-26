@@ -229,27 +229,9 @@ namespace
             return 1.0f;   // already a share of the player's own health
         if (originalLevel == level || !M().dungeonSpellLevelOnce)
             return multiplier;
-        for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
-        {
-            SpellEffectInfo const& e = spell->Effects[i];
-            bool const damage = e.Effect == SPELL_EFFECT_SCHOOL_DAMAGE || e.Effect == SPELL_EFFECT_HEALTH_LEECH ||
-                e.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE || e.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH;
-            bool const heal = e.Effect == SPELL_EFFECT_HEAL || e.ApplyAuraName == SPELL_AURA_PERIODIC_HEAL;
-            if (healing ? !heal : !damage)
-                continue;
-            if (e.ScalingMultiplier != 0.0f)
-                return multiplier;
-            Arpg::Core::SpellLevelRule r;
-            r.base = float(e.BasePoints) + (e.DieSides > 1 ? float(e.DieSides + 1) / 2.0f : float(e.DieSides));
-            r.perLevel = e.RealPointsPerLevel;
-            r.baseLevel = int(spell->BaseLevel);
-            r.maxLevel = int(spell->MaxLevel);
-            r.spellLevel = int(spell->SpellLevel);
-            // The same condition as SpellEffectInfo::CalcValue.
-            r.levelFormula = !spell->GetSpellScaling() && (spell->Attributes & SPELL_ATTR0_LEVEL_DAMAGE_CALCULATION) &&
-                (e.Effect == SPELL_EFFECT_SCHOOL_DAMAGE || e.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE);
+        Arpg::Core::SpellLevelRule r;
+        if (Arpg::Dungeons::SpellRuleOf(spell, healing, r))
             return multiplier * Arpg::Core::SpellGrowthUndo(r, int(originalLevel), int(level));
-        }
         return multiplier;
     }
 
@@ -268,6 +250,32 @@ namespace
 
 namespace Arpg::Dungeons
 {
+    bool SpellRuleOf(SpellInfo const* spell, bool healing, Core::SpellLevelRule& r)
+    {
+        for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+        {
+            SpellEffectInfo const& e = spell->Effects[i];
+            bool const damage = e.Effect == SPELL_EFFECT_SCHOOL_DAMAGE || e.Effect == SPELL_EFFECT_HEALTH_LEECH ||
+                e.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE || e.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH;
+            bool const heal = e.Effect == SPELL_EFFECT_HEAL || e.ApplyAuraName == SPELL_AURA_PERIODIC_HEAL;
+            if (healing ? !heal : !damage)
+                continue;
+            if (e.ScalingMultiplier != 0.0f)
+                return false;
+            r = Core::SpellLevelRule();
+            r.base = float(e.BasePoints) + (e.DieSides > 1 ? float(e.DieSides + 1) / 2.0f : float(e.DieSides));
+            r.perLevel = e.RealPointsPerLevel;
+            r.baseLevel = int(spell->BaseLevel);
+            r.maxLevel = int(spell->MaxLevel);
+            r.spellLevel = int(spell->SpellLevel);
+            // The same condition as SpellEffectInfo::CalcValue.
+            r.levelFormula = !spell->GetSpellScaling() && (spell->Attributes & SPELL_ATTR0_LEVEL_DAMAGE_CALCULATION) &&
+                (e.Effect == SPELL_EFFECT_SCHOOL_DAMAGE || e.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE);
+            return true;
+        }
+        return false;
+    }
+
     void InstallBossSkills()
     {
         ArpgHooks::InstanceBossMelee = &BossMeleeHook;
