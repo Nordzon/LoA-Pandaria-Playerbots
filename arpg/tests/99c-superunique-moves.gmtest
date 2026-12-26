@@ -1,4 +1,4 @@
-# Superunique skills that move the player (change m54-superunique-movement, owner 2026-12-26). Needs Arpgtest online. The test
+# Superunique skills that move the player (changes m54 / m56, owner 2026-12-26). Needs Arpgtest online. The test
 # client does not drift or fly, so suction, wind and the hop are checked by what the server sends; the blink by the position.
 > .arpg config set Arpg.Test.RecordEvents 1
 ? ok
@@ -17,7 +17,7 @@
 ? ok
 ~ 2500
 > .arpg superunique spawn Arpgtest 1184
-? ok Arpgtest superunique id=1184 .* move=(undertow|shockwave|crosswind|displace)\b
+? ok Arpgtest superunique id=1184 .* move=(undertow|shockwave|crosswind|displace|hook|headwind|carousel|trade)\b
 ~ 1500
 
 # Undertow: a circle around the monster (not the character), suction until the end, then nothing left.
@@ -89,6 +89,76 @@
 ? move displace yards=([4-9]|1[0-5])\.\d
 ? mechanic end shape=meteors .* target_d=([3-9]|1[0-6])\.\d
 
+# m56 Headwind: away from the monster, a ring of 12 blocks around it.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest headwind 0
+? ok mechanic shape=wall interruptible=1 .* size=36 exact=1 shape_drawn=1 fills=12 .* move=headwind
+~ 5800
+> .arpg test events Arpgtest
+? move drift kind=out speed=3\.5
+? move drift end
+? mechanic end shape=wall result=
+
+# Carousel: dragged around it between the six cones.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest carousel 0
+? ok mechanic shape=cones interruptible=1 .* move=carousel
+~ 5800
+> .arpg test events Arpgtest
+? move drift kind=spin speed=2\.5
+? move drift end
+? mechanic end shape=cones result=
+
+# Trade Places: swapped first, the half-moon follows and reaches the character.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest trade 0
+? ok mechanic swapped shape=halfmoon move=trade
+~ 6400
+> .arpg test events Arpgtest
+? move trade yards=\d
+? mechanic start mechanic shape=halfmoon interruptible=0 .* move=trade
+? mechanic end shape=halfmoon result=hit
+
+# Hook: still in the lane = yanked, no damage from the lane, the double cross right after.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest hook 0
+? ok mechanic shape=lane interruptible=0 .* cast_ms=2000 .* move=hook
+~ 2700
+> .arpg test events Arpgtest
+? move hook yards=\d
+? mechanic end shape=lane result=hooked
+? mechanic start mechanic shape=doublex interruptible=0
+! mechanic hit
+~ 5500
+
+# Out of the lane in time: nothing follows.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest hook 0
+? ok mechanic shape=lane
+> .arpg test step Arpgtest -45
+? ok step
+~ 2700
+> .arpg test events Arpgtest
+? mechanic end shape=lane result=dodged
+! move hook
+! mechanic start mechanic shape=doublex
+> .arpg test step Arpgtest 45
+? ok step
+~ 1000
+
 # In a fight: with Every 1 each ground skill is the Superunique's own movement skill; below MinLevel none is.
 > .arpg config set Arpg.Move.Every 1
 ? ok
@@ -110,8 +180,8 @@
 ? in_combat=1
 ~ 9000
 > .arpg test events Arpgtest
-? mechanic start .* move=(undertow|shockwave|crosswind|displace)\b
-! mechanic start .* move=none
+? mechanic start .* move=(undertow|shockwave|crosswind|displace|hook|headwind|carousel|trade)\b
+! mechanic start mechanic shape=(?!doublex).* move=none
 > .arpg config set Arpg.Move.MinLevel 31
 ? ok
 ~ 6500
@@ -124,7 +194,7 @@
 ~ 7000
 > .arpg test events Arpgtest
 ? mechanic start .* move=none
-! mechanic start .* move=(undertow|shockwave|crosswind|displace)
+! mechanic start .* move=(undertow|shockwave|crosswind|displace|hook|headwind|carousel|trade)
 
 # Back to the defaults.
 > .arpg config reset

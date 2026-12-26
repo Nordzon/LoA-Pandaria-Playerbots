@@ -69,6 +69,7 @@ namespace
         std::vector<ObjectGuid> markers;
         ObjectGuid target;
         std::set<ObjectGuid> wasIn;   // m52: players seen inside while it was cast (only those whose Unique rewards the dodge)
+        Arpg::Core::MoveSkill move = Arpg::Core::MoveSkill::None;   // m56: Hook's lane does no damage, it yanks
         int hitPct = -1;            // m42: a dungeon boss's own hit (-1 = Arpg.Mechanic.HitPct / SmallHitPct)
         bool keepRoot = false;      // m42: the boss stood rooted before the cast (its script): it stays so
     };
@@ -204,7 +205,7 @@ namespace
             interruptible = true;   // m18: small skills can always be interrupted
         uint32 const carrier = interruptible ? m.mechCarrierInterrupt : m.mechCarrierSolid;
         // Faster with the player's level (5.0 s at 10 -> 3.4 s at 90); the shape's cast_ms is its base. Small: flat.
-        uint32 const castMs = isSmall ? m.mechSmallCastMs : Arpg::Core::MechanicCastMs(def.castMs ? def.castMs : m.mechCastMs,
+        uint32 const castMs = isSmall ? m.mechSmallCastMs : move == Arpg::Core::MoveSkill::Hook ? m.moveHookMs : Arpg::Core::MechanicCastMs(def.castMs ? def.castMs : m.mechCastMs,
             int(p->GetLevel()), m.mechCastBaseLevel, m.mechCastStepMs, m.mechCastStepLevels, m.mechCastMinMs);
         if (!art || !sSpellMgr->GetSpellInfo(carrier))
         {
@@ -222,14 +223,18 @@ namespace
             anchor = Arpg::Core::ShapeAnchor::OnMob;
             size = m.movePullSize;
         }
+        else if (move == Arpg::Core::MoveSkill::Trade)
+            size = Arpg::Core::TradeSize(size, c->GetExactDist2d(p));
         std::string const moveName = Arpg::Core::MoveName(move);
         if (def.shape == Arpg::Core::GroundShape::Cone)
             size = Arpg::Core::ConeLengthFor(c->GetExactDist2d(p), 8.0f, 40.0f);
         else if (anchor == Arpg::Core::ShapeAnchor::MobToPlayer)
             size = std::max(size, c->GetExactDist2d(p) + 6.0f);   // lane / half-moon always reach past the player
+        float const back = anchor == Arpg::Core::ShapeAnchor::MobToPlayer ? Arpg::Core::SetBack(def.shape) : 0.0f;
+        size += back;   // the far end stays where it was
         WorldObject const* origin = anchor == Arpg::Core::ShapeAnchor::OnPlayer ? static_cast<WorldObject const*>(p) : c;
-        pl.ox = origin->GetPositionX();
-        pl.oy = origin->GetPositionY();
+        pl.ox = origin->GetPositionX() - back * std::cos(angle);
+        pl.oy = origin->GetPositionY() - back * std::sin(angle);
         pl.oz = origin->GetPositionZ();
         pl.gz = c->GetMap()->GetHeight(c->GetPhaseMask(), pl.ox, pl.oy, pl.oz + 5.0f);
         if (pl.gz < pl.oz - 20.0f)
@@ -262,6 +267,7 @@ namespace
             st.wasIn.clear();
             st.target = p->GetGUID();
             st.hitPct = hitPct;
+            st.move = move;
             st.keepRoot = hitPct >= 0 && c->HasUnitState(UNIT_STATE_ROOT);
         }
         std::vector<ObjectGuid> markers;
@@ -397,6 +403,26 @@ namespace
             Rec(target, "mechanic end shape=" + st.shape + " result=" + (c->IsAlive() ? "interrupted" : "dead"));
             return;
         }
+        if (st.move == Arpg::Core::MoveSkill::Hook)   // m56: no damage; who is still in the lane is yanked in, then comes the cross
+        {
+            RemoveMarkers(c, st.markers);
+            float const edge = Arpg::Core::ShapeHitMargin(st.placed.size, m.mechHitZonePct);
+            std::vector<Arpg::Core::GroundCircle> const lane = Arpg::Core::HitCircles(st.placed.circles, m.mechHitZonePct);
+            bool const caught = Arpg::Monsters::Yank(target, c, [&](Player* pl)
+            {
+                bool const in = InsideWorld(st.placed, lane, edge, pl->GetPositionX(), pl->GetPositionY(), pl->GetPositionZ());
+                if (!in && st.wasIn.count(pl->GetGUID()))
+                    Arpg::Loot::UniqueDodge(pl);
+                return in;
+            });
+            SendLine(target, std::string("ARPGM|end|") + (caught ? "hooked" : "dodged") + "|0");
+            Rec(target, "mechanic end shape=" + st.shape + " result=" + (caught ? "hooked" : "dodged") + " hits=0");
+            ShapeDef cross;
+            std::string why;
+            if (caught && ShapeByName("x", cross))
+                Start(target, c, cross, false, false, why);
+            return;
+        }
         // Explosions: a helper on every circle casts the cosmetic explosion (small circles the micro one).
         for (Arpg::Core::GroundCircle const& circle : st.placed.circles)
         {
@@ -479,11 +505,33 @@ namespace
     bool StartMoving(Player* p, Creature* c, Arpg::Core::MoveSkill move, std::string& out)
     {
         ShapeDef def;
-        char const* names[] = { "circle", "nova", "checkers", "meteors" };   // = Core::MoveShape
+        char const* names[] = { "circle", "nova", "checkers", "meteors", "lane", "wall", "cones", "halfmoon" };   // = Core::MoveShape
         if (move == Arpg::Core::MoveSkill::None || !ShapeByName(names[int(move)], def))
         {
             out = "movement skill's shape is disabled";
             return false;
+        }
+        if (move == Arpg::Core::MoveSkill::Trade && !Arpg::Monsters::MechanicRunning(c) && Arpg::Monsters::SwapPlaces(p, c))
+        {
+            // The half-moon follows when the client has moved the player.
+            {
+                std::lock_guard<std::mutex> l(g_lock);
+                g_state[Key(c)].nextAt = getMSTime() + 3000;
+            }
+            c->SetControlled(true, UNIT_STATE_ROOT);
+            ObjectGuid const cg = c->GetGUID(), pg = p->GetGUID();
+            c->Schedule(Milliseconds(500), [cg, pg, def](Unit* u)
+            {
+                Creature* cc = u ? u->ToCreature() : nullptr;
+                if (!cc || cc->GetGUID() != cg || Arpg::Monsters::MechanicRunning(cc))
+                    return;
+                Player* pp = ObjectAccessor::GetPlayer(*cc, pg);
+                std::string why;
+                if (!cc->IsAlive() || !pp || !pp->IsAlive() || !Start(pp, cc, def, false, false, why, -1, Arpg::Core::MoveSkill::Trade))
+                    cc->SetControlled(false, UNIT_STATE_ROOT);
+            });
+            out = "mechanic swapped shape=" + def.name + " move=trade";
+            return true;
         }
         return Start(p, c, def, Arpg::Core::MoveCanBeKicked(move), false, out, -1, move);
     }

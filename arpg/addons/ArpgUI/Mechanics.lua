@@ -2,7 +2,7 @@
 -- countdown ... similar to DBM ... and also remind them to interrupt when possible"). Our own code (not DBM's).
 -- Server lines (hidden from chat):
 --   ARPGM|start|interruptible(1/0)|castMs|shape|mobName
---   ARPGM|end|hit|damage   ARPGM|end|dodged|0   ARPGM|end|interrupted|0   ARPGM|end|dead|0
+--   ARPGM|end|hit|damage   ARPGM|end|dodged|0   ARPGM|end|interrupted|0   ARPGM|end|dead|0   ARPGM|end|hooked|0
 --   m19 Lob: ARPGM|lob|throw|colour|flightMs|poolMs|mobName   ARPGM|lob|enter|colour   ARPGM|lob|leave|colour
 -- /arpgmech sound on|off   /arpgmech test   /arpgmech lob [colour]
 
@@ -83,6 +83,10 @@ local STAY = {
     crosswind = "hold a clear square against the wind - it turns around",
     shockwave = "you get thrown back: land between the rings",
     displace = "you get moved to a random spot: find a gap",
+    hook = "step out of the lane or it pulls you in",
+    headwind = "run to it, against the wind, or past the wall",
+    carousel = "walk against the spin, between two cones",
+    trade = "you swapped places: run through it, get behind it",
 }
 
 local function Start(interruptible, ms, shape, name)
@@ -208,6 +212,8 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
         elseif what == "dodged" then
             ShowResult("Dodged!", 0.2, 1, 0.2)
             Play("go")
+        elseif what == "hooked" then
+            ShowResult("Hooked!", 1, 0.25, 0.25)
         elseif what == "interrupted" then
             ShowResult("Interrupted!", 0.2, 1, 0.2)
             Play("go")

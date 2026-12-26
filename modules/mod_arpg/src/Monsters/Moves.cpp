@@ -28,6 +28,9 @@ namespace
     float const Pi = 3.14159265f;
     float const WindSource = 300.0f;   // the wind blows from a point this far away: the same direction everywhere near
 
+    enum class DriftKind { Pull, Wind, Out, Spin };   // Undertow, Crosswind, Headwind, Carousel
+    char const* const DriftNames[] = { "pull", "wind", "out", "spin" };
+
     struct Drift
     {
         uint64 mob = 0;            // key of the monster
@@ -35,9 +38,11 @@ namespace
         uint32 mapId = 0, instanceId = 0;
         uint32 endAt = 0;          // getMSTime
         uint32 turnAt = 0;         // Crosswind: blows the other way from here on
-        bool wind = false;
-        float x = 0, y = 0, z = 0; // Undertow: the monster
-        float angle = 0;           // Crosswind: where it blows
+        DriftKind kind = DriftKind::Pull;
+        float x = 0, y = 0, z = 0; // the monster
+        float angle = 0;           // where it blows (Headwind: from the monster, only for the ledge check)
+        float side = 1;            // Carousel: 1 = counter-clockwise, -1 = clockwise
+        float sentAngle = 0;       // Carousel: angle the client has
         float applied = 0;         // yd/s the client has now, negative = the turned wind; 0 = none
         uint32 nextAt = 0;
     };
@@ -133,6 +138,17 @@ namespace
         Rec(p, "move displace yards=" + Num(way));
     }
 
+    // The wind would carry the player over an edge (more than 3 yd down within the next 3 yd).
+    bool LedgeAhead(Player* p, float angle)
+    {
+        Map const* map = p->GetMap();
+        float const here = map->GetHeight(p->GetPhaseMask(), p->GetPositionX(), p->GetPositionY(), p->GetPositionZ() + 2.0f);
+        if (here <= INVALID_HEIGHT)
+            return false;
+        float const g = map->GetHeight(p->GetPhaseMask(), p->GetPositionX() + 3.0f * std::cos(angle), p->GetPositionY() + 3.0f * std::sin(angle), here + 3.0f);
+        return g <= INVALID_HEIGHT || here - g > 3.0f;
+    }
+
     void SetForce(Player* p, Drift& d, float speed)
     {
         if (p->HasForcedMovement())
@@ -141,7 +157,13 @@ namespace
         if (speed == 0.0f)
             return;
         Position src(d.x, d.y, d.z);
-        if (d.wind)
+        if (d.kind == DriftKind::Out)
+        {
+            p->SendApplyMovementForce(true, src, -speed);   // negative = away from the point
+            return;
+        }
+        d.sentAngle = d.angle;
+        if (d.kind != DriftKind::Pull)
         {
             float const a = d.angle + (speed < 0.0f ? Pi : 0.0f);
             src.Relocate(p->GetPositionX() + WindSource * std::cos(a), p->GetPositionY() + WindSource * std::sin(a), p->GetPositionZ());
@@ -181,24 +203,43 @@ namespace
             }
             Arpg::M9Settings const m = sArpgConfig.Get().m9;
             float speed = p->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED) ? 0.0f :
-                Arpg::Core::DriftSpeed(d.wind ? m.moveWindSpeed : m.movePullSpeed, p->GetSpeed(MOVE_RUN), m.moveMaxSpeedPct);
-            if (d.wind && int32(now - d.turnAt) >= 0)
+                Arpg::Core::DriftSpeed(d.kind == DriftKind::Pull ? m.movePullSpeed : d.kind == DriftKind::Wind ? m.moveWindSpeed :
+                    d.kind == DriftKind::Out ? m.moveHeadwindSpeed : m.moveSpinSpeed, p->GetSpeed(MOVE_RUN), m.moveMaxSpeedPct);
+            if (d.kind == DriftKind::Wind && int32(now - d.turnAt) >= 0)
                 speed = -speed;
-            if (!d.wind)   // at the monster's feet the suction lets go, or it would shake the player to and fro
+            if (d.kind == DriftKind::Out || d.kind == DriftKind::Spin)
+            {
+                float const dist = std::hypot(p->GetPositionX() - d.x, p->GetPositionY() - d.y);
+                d.angle = dist > 0.1f ? std::atan2(p->GetPositionY() - d.y, p->GetPositionX() - d.x) : p->GetOrientation();
+                if (d.kind == DriftKind::Spin)   // along the circle, a little inwards so it does not widen
+                {
+                    d.angle += d.side * (Pi / 2.0f + 0.15f);
+                    if (dist < 2.0f)
+                        speed = 0.0f;
+                }
+                if (LedgeAhead(p, d.angle))
+                    speed = 0.0f;
+            }
+            if (d.kind == DriftKind::Pull)   // at the monster's feet the suction lets go, or it would shake the player to and fro
             {
                 float const dist = std::hypot(p->GetPositionX() - d.x, p->GetPositionY() - d.y);
                 if (dist < (d.applied > 0.0f ? 2.0f : 3.5f))
                     speed = 0.0f;
             }
+            // Carousel: the direction changes as the player goes round.
+            bool const turned = d.kind == DriftKind::Spin && speed != 0.0f && std::cos(d.angle - d.sentAngle) < 0.98f;   // 11 degrees
             // Again only when it changed: turned, slowed, rooted, sped up.
-            if (std::fabs(speed - d.applied) > 0.25f || (speed == 0.0f && (d.applied != 0.0f || p->HasForcedMovement())))
+            if (turned || std::fabs(speed - d.applied) > 0.25f || (speed == 0.0f && (d.applied != 0.0f || p->HasForcedMovement())))
             {
                 SetForce(p, d, speed);
-                Rec(p, std::string("move drift kind=") + (d.wind ? "wind" : "pull") + " speed=" + Num(speed));
+                Rec(p, std::string("move drift kind=") + DriftNames[int(d.kind)] + " speed=" + Num(speed));
                 std::lock_guard<std::mutex> l(g_lock);
                 auto it = g_drift.find(id);
                 if (it != g_drift.end() && it->second.token == d.token)
+                {
                     it->second.applied = d.applied;
+                    it->second.sentAngle = d.sentAngle;
+                }
             }
         }
 
@@ -240,9 +281,13 @@ namespace Arpg::Monsters
                 g_running.clear();
             token = g_running[key] = ++g_token;
         }
-        if (move == Core::MoveSkill::Undertow || move == Core::MoveSkill::Crosswind)
+        if (move == Core::MoveSkill::Hook || move == Core::MoveSkill::Trade)
+            return;   // Yank / SwapPlaces
+        if (Core::MoveCanBeKicked(move))
         {
-            bool const wind = move == Core::MoveSkill::Crosswind;
+            DriftKind const kind = move == Core::MoveSkill::Undertow ? DriftKind::Pull : move == Core::MoveSkill::Crosswind ? DriftKind::Wind :
+                move == Core::MoveSkill::Headwind ? DriftKind::Out : DriftKind::Spin;
+            float const turn = urand(0, 1) ? 1.0f : -1.0f;
             // From the left or the right of the line to the monster.
             float const side = c->GetAngle(target) + (urand(0, 1) ? Pi / 2.0f : -Pi / 2.0f);
             uint32 const now = getMSTime();
@@ -255,7 +300,8 @@ namespace Arpg::Monsters
                 d.instanceId = p->GetInstanceId();
                 d.endAt = now + castMs;
                 d.turnAt = now + castMs / 2;
-                d.wind = wind;
+                d.kind = kind;
+                d.side = turn;
                 d.x = c->GetPositionX();
                 d.y = c->GetPositionY();
                 d.z = c->GetPositionZ();
@@ -279,6 +325,52 @@ namespace Arpg::Monsters
                 else
                     Blink(p);
         });
+    }
+
+    bool Yank(Player* target, Creature* c, std::function<bool(Player*)> const& inside)
+    {
+        bool caught = false;
+        for (Player* p : Moved(target, c))
+        {
+            if (!inside(p))
+                continue;
+            caught = caught || p == target;
+            float const angle = p->GetAngle(c), want = p->GetExactDist2d(c) - 3.0f;
+            float const way = want >= 2.0f ? ClearWay(p, angle, want) : 0.0f;
+            if (way >= 2.0f)
+            {
+                float const up = 8.0f, airTime = 2.0f * up / 19.29f;   // as Shockwave, the other way
+                p->KnockbackFrom(p->GetPositionX() - 5.0f * std::cos(angle), p->GetPositionY() - 5.0f * std::sin(angle), way / airTime, up);
+            }
+            Rec(p, "move hook yards=" + Num(way));
+        }
+        return caught;
+    }
+
+    bool SwapPlaces(Player* p, Creature* c)
+    {
+        if (!p || !c || !Movable(p) || p->GetMap() != c->GetMap())
+            return false;
+        float const dist = p->GetExactDist2d(c), way = ClearWay(p, p->GetAngle(c), dist);
+        if (dist < 1.5f || dist > 35.0f || way < dist - 0.1f)
+        {
+            Rec(p, "move trade skipped way=" + Num(way) + " dist=" + Num(dist));
+            return false;
+        }
+        Map const* map = p->GetMap();
+        Position const a = p->GetPosition(), b = c->GetPosition();
+        float const facing = p->GetAngle(c);
+        auto ground = [&](Position const& at)
+        {
+            float const z = map->GetHeight(p->GetPhaseMask(), at.GetPositionX(), at.GetPositionY(), at.GetPositionZ() + 2.0f);
+            return z <= INVALID_HEIGHT ? at.GetPositionZ() : z;
+        };
+        float const az = ground(a), bz = ground(b);
+        c->StopMoving();
+        c->NearTeleportTo(a.GetPositionX(), a.GetPositionY(), az, facing);   // turned around: looks at the player again
+        p->NearTeleportTo(b.GetPositionX(), b.GetPositionY(), bz + 0.3f, p->GetOrientation());
+        Rec(p, "move trade yards=" + Num(dist));
+        return true;
     }
 
     void EndMove(Creature* c)

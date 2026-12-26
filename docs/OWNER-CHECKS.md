@@ -18,6 +18,12 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DT. New 2026-12-26 - four more movement skills (m56)
+As DR: `.arpg superunique mechanic <your char> hook 0` (also `headwind`, `carousel`, `trade`).
+- Hook: 2 seconds enough to sidestep? Yanked to the monster, not through it? Live: `Arpg.Move.HookMs`.
+- Headwind: does the ring of fire read as a wall? Carousel: smooth drag around it, or jerky? Live: `Arpg.Move.HeadwindSpeed`, `Arpg.Move.SpinSpeed`.
+- Trade Places: do you both swap cleanly, camera all right, enough time to run behind it?
+
 ## DS. New 2026-12-26 - four triangles (m55)
 `.arpg superunique mechanic <your char> triangle 0` (big) or `triangle s` (small, 2.5 s) next to a living Superunique.
 - Four triangles around it, one at you? Gaps wide enough close to the monster, and big enough now?

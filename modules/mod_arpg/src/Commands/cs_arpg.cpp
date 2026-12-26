@@ -5348,7 +5348,7 @@ public:
     static bool HandleTestShape(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
-        char const* usage = "usage: .arpg test shape <char> <circle|cone|cones|square|triangle|triangles|nova|checkers|x|doublex|spiral|lane|halfmoon|meteors|pool> [size] [seconds=10] [move|kick | pool colour 0-5]";
+        char const* usage = "usage: .arpg test shape <char> <circle|cone|cones|square|triangle|triangles|wall|nova|checkers|x|doublex|spiral|lane|halfmoon|meteors|pool> [size] [seconds=10] [move|kick | pool colour 0-5]";
         if (t.size() < 2 || !IsNameLike(t[0]))
             return Fail(handler, usage);
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));

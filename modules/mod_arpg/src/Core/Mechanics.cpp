@@ -19,11 +19,17 @@ namespace Arpg::Core
             case GroundShape::Nova:
             case GroundShape::Cross:
             case GroundShape::DoubleCross:
+            case GroundShape::Wall:
                 return ShapeAnchor::OnMob;
             // Spiral: on the player (owner 2026-12-06: "the crossed S shape appears on the Superunique, not the player").
             default:
                 return ShapeAnchor::OnPlayer;
         }
+    }
+
+    float SetBack(GroundShape s)
+    {
+        return s == GroundShape::Lane || s == GroundShape::HalfMoon || s == GroundShape::Cone ? 2.0f : 0.0f;
     }
 
     std::vector<GroundCircle> HitCircles(std::vector<GroundCircle> const& drawn, int pct)

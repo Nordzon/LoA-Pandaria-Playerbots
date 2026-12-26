@@ -238,6 +238,8 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 - **Movement skills (change `m54-superunique-movement`, owner 2026-12-26):** each Superunique has one of undertow (suction, circle around it),
   crosswind (side wind that turns, checkers), shockwave (thrown 12 yd back, nova) and displace (random blink, meteors); every third ground
   skill from level 15. No stun, no own damage, always weaker than your run speed, never over a ledge. `Arpg.Move.*`.
+  Change `m56-superunique-movement-2` adds hook (lane that yanks you in, then the double cross), headwind (blown towards a wall of fire),
+  carousel (dragged around it, six cones) and trade places (swap, then a half-moon).
 - **Ground mechanics (change `m13-superunique-mechanics`, owner 2026-11-30):** two per Superunique (one interruptible, one
   not; which goes off is random), shapes drawn only with circles of Earthquake art (circle, cone mob->player, square,
   triangle, nova with a centre circle, checkers, X, spiral, lane, half-moon, meteors); cast + countdown 5.0 s at level 10,

@@ -21,6 +21,7 @@ namespace Arpg::Core
         else if (n == "cones") out = GroundShape::Cones;
         else if (n == "doublex") out = GroundShape::DoubleCross;
         else if (n == "triangles") out = GroundShape::Triangles;
+        else if (n == "wall") out = GroundShape::Wall;
         else return false;
         return true;
     }
@@ -33,6 +34,8 @@ namespace Arpg::Core
         float const ConesDisc = 0.1f;   // radius of the disc in the middle of the cones / triangles
         int const TriangleCount = 4;       // triangles
         float const TriangleOut = 0.8f;    // their middles: as far out as a tip reaches, so the tips meet at (0,0)
+        int const WallCount = 12;          // wall: blocks, turned towards the middle, touching halfway out
+        float const WallOut = 0.5f, WallHalf = 0.134f;
         float const LegHalf = 0.025f;
         // m53 spiral (owner's drawing 2026-12-26): one leg from the middle out, with a loop; the other three are quarter turns.
         float const Leg[][2] = {
@@ -174,6 +177,13 @@ namespace Arpg::Core
                     float const a = 2.0f * pi * float(k) / float(ConeCount), c = std::cos(a), n = std::sin(a);
                     for (GroundCircle const& g : ShapeCircles(GroundShape::Cone, s))
                         out.push_back({ g.x * c, g.x * n, g.r });
+                }
+                break;
+            case GroundShape::Wall:
+                for (int k = 0; k < WallCount; ++k)
+                {
+                    float const a = 2.0f * pi * float(k) / float(WallCount);
+                    out.push_back({ std::cos(a) * WallOut * s, std::sin(a) * WallOut * s, WallHalf * s });
                 }
                 break;
             case GroundShape::Triangles:
@@ -332,6 +342,13 @@ namespace Arpg::Core
                     d = std::min(d, ShapeDistance(GroundShape::Cone, 1.0f, x * std::cos(a) + y * std::sin(a), -x * std::sin(a) + y * std::cos(a)));
                 }
                 break;
+            case GroundShape::Wall:
+                for (int k = 0; k < WallCount; ++k)
+                {
+                    float const a = 2.0f * Pi * float(k) / float(WallCount);
+                    d = std::min(d, Box(x, y, std::cos(a) * WallOut, std::sin(a) * WallOut, WallHalf, WallHalf, a));
+                }
+                break;
             case GroundShape::Triangles:
                 d = Disc(x, y, 0, 0, ConesDisc);
                 for (int k = 0; k < TriangleCount; ++k)
@@ -374,6 +391,8 @@ namespace Arpg::Core
             shape = GroundShape::Cross;
         else if (shape == GroundShape::Triangles)
             shape = GroundShape::Triangle;
+        else if (shape == GroundShape::Wall)
+            shape = GroundShape::Square;
         return int(shape) + (interruptible ? 11 : 0);
     }
 
@@ -387,6 +406,15 @@ namespace Arpg::Core
         if (shape == GroundShape::DoubleCross)
             return { { GroundShape::Cross, s, 0.0f }, { GroundShape::Cross, s, Pi / 4.0f } };
         std::vector<OutlinePiece> out;
+        if (shape == GroundShape::Wall)
+        {
+            for (int k = 0; k < WallCount; ++k)
+            {
+                float const a = 2.0f * Pi * float(k) / float(WallCount);
+                out.push_back({ GroundShape::Square, WallHalf / 0.58f * s, a, std::cos(a) * WallOut * s, std::sin(a) * WallOut * s });
+            }
+            return out;
+        }
         if (shape == GroundShape::Triangles)
         {
             for (int k = 0; k < TriangleCount; ++k)
@@ -441,6 +469,10 @@ namespace Arpg::Core
             case GroundShape::Cones:
                 for (OutlinePiece const& o : OutlinePieces(shape, s))
                     out.push_back({ o.shape == GroundShape::Circle ? FillKind::Circle : FillKind::Cone, 0, 0, o.size, o.angle });
+                break;
+            case GroundShape::Wall:
+                for (OutlinePiece const& o : OutlinePieces(shape, s))
+                    out.push_back({ FillKind::Square, o.x, o.y, o.size, o.angle });
                 break;
             case GroundShape::Triangles:
                 for (OutlinePiece const& o : OutlinePieces(shape, s))

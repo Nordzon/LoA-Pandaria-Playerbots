@@ -20,6 +20,10 @@ namespace Arpg::Core
             case MoveSkill::Shockwave: return "shockwave";
             case MoveSkill::Crosswind: return "crosswind";
             case MoveSkill::Displace:  return "displace";
+            case MoveSkill::Hook:      return "hook";
+            case MoveSkill::Headwind:  return "headwind";
+            case MoveSkill::Carousel:  return "carousel";
+            case MoveSkill::Trade:     return "trade";
             default: return "none";
         }
     }
@@ -40,13 +44,17 @@ namespace Arpg::Core
             case MoveSkill::Shockwave: return GroundShape::Nova;
             case MoveSkill::Crosswind: return GroundShape::Checkers;
             case MoveSkill::Displace:  return GroundShape::Meteors;
+            case MoveSkill::Hook:      return GroundShape::Lane;
+            case MoveSkill::Headwind:  return GroundShape::Wall;
+            case MoveSkill::Carousel:  return GroundShape::Cones;
+            case MoveSkill::Trade:     return GroundShape::HalfMoon;
             default: return GroundShape::Circle;
         }
     }
 
     bool MoveCanBeKicked(MoveSkill m)
     {
-        return m == MoveSkill::Undertow || m == MoveSkill::Crosswind;
+        return m == MoveSkill::Undertow || m == MoveSkill::Crosswind || m == MoveSkill::Headwind || m == MoveSkill::Carousel;
     }
 
     bool MoveDue(uint32_t count, uint32_t every)
@@ -58,6 +66,11 @@ namespace Arpg::Core
     {
         uint32_t const latest = castMs > reactMs ? castMs - reactMs : 0;
         return std::max<uint32_t>(300, std::min(castMs / 2, latest));
+    }
+
+    float TradeSize(float size, float distance)
+    {
+        return std::max(size, 2.0f * (distance + 5.0f));
     }
 
     float DriftSpeed(float speed, float runSpeed, int maxPct)

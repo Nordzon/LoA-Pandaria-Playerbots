@@ -475,6 +475,11 @@ Arpg.Mechanic.FourTriangles = 1
 #      crosswind wind from one side (WindSpeed yd/s), turns around halfway, on the checkers board; can be interrupted
 #      shockwave thrown PushYards yd back, nova rings
 #      displace  blink to a random spot BlinkMin-BlinkMax yd away, meteors
+#    m56 (owner 2026-12-26):
+#      hook      a lane fills in HookMs; who is still in it is yanked to the monster (no damage) and the double cross follows
+#      headwind  wind away from the monster (HeadwindSpeed yd/s) into a wall of fire around it; can be interrupted
+#      carousel  dragged around the monster (SpinSpeed yd/s) between six cones; can be interrupted
+#      trade     player and monster swap places, then a half-moon in front of it
 #    Suction and wind are never more than MaxSpeedPct % of the player's run speed at that moment (also while slowed). The hop and
 #    the blink come halfway through the cast, but leave at least ReactMs to find a safe spot. Try one: .arpg superunique mechanic <char> undertow 0
 Arpg.Move.Enabled = 1
@@ -488,6 +493,9 @@ Arpg.Move.PushYards = 12
 Arpg.Move.BlinkMin = 8
 Arpg.Move.BlinkMax = 15
 Arpg.Move.ReactMs = 2500
+Arpg.Move.HookMs = 2000
+Arpg.Move.HeadwindSpeed = 3.5
+Arpg.Move.SpinSpeed = 2.5
 Arpg.Mechanic.SmallHitPct = 50
 #    m19b (owner 2026-12-04): Reduction = 1: the ground skills' hit (big and small) is multiplied by the target's
 #    "damage taken" effects that cover physical damage - general and physical-only cooldowns or passives, one after the

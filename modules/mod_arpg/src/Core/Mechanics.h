@@ -12,6 +12,9 @@ namespace Arpg::Core
     // Where a shape goes: on the player, around the Superunique, or from the Superunique to the player (aimed).
     enum class ShapeAnchor { OnPlayer, OnMob, MobToPlayer };
     ShapeAnchor AnchorOf(GroundShape shape);
+    // m56: yards behind the monster where lane, half-moon and the single cone start - at its own middle they would leave whoever
+    // stands inside it safe (hit margin).
+    float SetBack(GroundShape s);
 
     // The damage zone: every drawn circle shrunk to `pct`% of its radius (owner: 5% smaller, nothing hidden).
     std::vector<GroundCircle> HitCircles(std::vector<GroundCircle> const& drawn, int pct);

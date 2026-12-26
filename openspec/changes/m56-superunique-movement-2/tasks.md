@@ -1,0 +1,5 @@
+- [x] 1 Rules in `Core/Moves`, wall in `Core/GroundShapes`, unit tests
+- [x] 2 Yank, swap, wind outwards, spin in `Monsters/Moves`; hooked into `Monsters/Mechanics`; settings
+- [x] 3 ArpgUI hints, guide line, test 99c
+- [x] 4 Restart, new tests, full suite, commit + push, published to the updater
+- [ ] 5 Owner check DT

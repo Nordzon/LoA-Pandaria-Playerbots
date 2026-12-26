@@ -185,7 +185,7 @@ ArpgGuidePages = {
         "# The fight",
         "- Shapes on the ground show exactly where a skill will hit. They fill up during the cast. Be outside when they are full.",
         "- Some are too big to run out of: find a clear square, or a gap between the circles, cones, triangles or arms, and stay there.",
-        "- From level 15 some also move you: suction, a side wind, a push back or a blink. You keep control, so correct your position.",
+        "- From level 15 some also move you: suction, winds, a spin around it, a hook, a push back, a blink or a swap of places. You keep control, so correct your position.",
         "- Red: move out. Orange: you can move out or interrupt it.",
         "- The big skills take 90% of your current health, the small ones half of your maximum health.",
         "- They also throw coloured pools at your feet. The pool hurts while you stand in it, and some colours also slow or silence you. Step out.",

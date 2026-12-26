@@ -332,6 +332,9 @@ namespace Arpg
         float movePushYards = 12.0f;        // Arpg.Move.PushYards
         float moveBlinkMin = 8.0f;          // Arpg.Move.BlinkMin
         float moveBlinkMax = 15.0f;         // Arpg.Move.BlinkMax
+        uint32_t moveHookMs = 2000;         // Arpg.Move.HookMs (m56)
+        float moveHeadwindSpeed = 3.5f;     // Arpg.Move.HeadwindSpeed (yd/s, m56)
+        float moveSpinSpeed = 2.5f;         // Arpg.Move.SpinSpeed (yd/s, m56)
         uint32_t moveReactMs = 2500;        // Arpg.Move.ReactMs
         int mechSmallHitPct = 50;           // Arpg.Mechanic.SmallHitPct (% of MAXIMUM health)
         bool mechReductionOn = true;        // Arpg.Mechanic.Reduction (m19b: "damage taken %" cooldowns / passives reduce the hits)
@@ -745,6 +748,9 @@ namespace Arpg
             movePushYards = std::clamp(f.GetFloat("Arpg.Move.PushYards", 12.0f), 4.0f, 30.0f);
             moveBlinkMin = std::clamp(f.GetFloat("Arpg.Move.BlinkMin", 8.0f), 4.0f, 30.0f);
             moveBlinkMax = std::clamp(f.GetFloat("Arpg.Move.BlinkMax", 15.0f), moveBlinkMin, 30.0f);
+            moveHookMs = uint32_t(std::clamp(f.GetInt("Arpg.Move.HookMs", 2000), 1000, 5000));
+            moveHeadwindSpeed = std::clamp(f.GetFloat("Arpg.Move.HeadwindSpeed", 3.5f), 0.0f, 6.0f);
+            moveSpinSpeed = std::clamp(f.GetFloat("Arpg.Move.SpinSpeed", 2.5f), 0.0f, 6.0f);
             moveReactMs = uint32_t(std::clamp(f.GetInt("Arpg.Move.ReactMs", 2500), 1000, 5000));
             mechSmallHitPct = std::clamp(f.GetInt("Arpg.Mechanic.SmallHitPct", 50), 0, 100);
             mechReductionOn = f.GetBool("Arpg.Mechanic.Reduction", true);
