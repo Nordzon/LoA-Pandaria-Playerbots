@@ -238,6 +238,7 @@ namespace Arpg
         // Superunique squares (change m10-superunique-squares): one Superunique per square of this size you are in
         float suSquareSize = 400.0f;        // Arpg.Superunique.SquareSize (yards; 0 = off, only the per-zone ones)
         uint32_t suSquareRespawnS = 600;    // Arpg.Superunique.SquareRespawn (seconds after its Superunique is gone)
+        float suWaterDistance = 10.0f;      // Arpg.Superunique.WaterDistance (m61: yards to the nearest water; 0 = anywhere)
         uint32_t suSquareLeaveS = 120;      // Arpg.Superunique.SquareLeave (despawn after this long with nobody near)
 
         // Unique alert (change m10-unique-alert): ArpgUI banner when a Superunique / goblin is near
@@ -671,6 +672,7 @@ namespace Arpg
             suSquareSize = f.GetFloat("Arpg.Superunique.SquareSize", 400.0f);
             suSquareSize = suSquareSize <= 0.0f ? 0.0f : std::clamp(suSquareSize, 100.0f, 3000.0f);
             suSquareRespawnS = uint32_t(std::max(0, f.GetInt("Arpg.Superunique.SquareRespawn", 600)));
+            suWaterDistance = std::clamp(f.GetFloat("Arpg.Superunique.WaterDistance", 10.0f), 0.0f, 40.0f);
             suSquareLeaveS = uint32_t(std::max(10, f.GetInt("Arpg.Superunique.SquareLeave", 120)));
             questBlankRewards = f.GetBool("Arpg.Quest.BlankRewards", true);
             questChainRewards = f.GetBool("Arpg.Quest.ChainRewards", true);

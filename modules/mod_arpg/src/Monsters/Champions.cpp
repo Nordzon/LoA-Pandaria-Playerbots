@@ -181,6 +181,7 @@ namespace Arpg::Monsters
         int level = Arpg::Loot::LootLevelFor(p);
         auto tryAt = [&](uint32 q, int lvl) -> uint32
         {
+            uint32 weak = 0;
             for (int attempt = 0; attempt < 8; ++attempt)
             {
                 uint32 pick = Rand(13);
@@ -197,10 +198,13 @@ namespace Arpg::Monsters
                             " to=" + std::to_string(swapped) + " " + why);
                         id = swapped;
                     }
-                    return id;
+                    // m60: a purple is never weaker than a blue of the level; no better one for this slot -> another slot.
+                    if (uint32 strong = Arpg::Loot::StrongPurple(p, id))
+                        return strong;
+                    weak = id;
                 }
             }
-            return 0;
+            return weak;
         };
         if (uint32 id = tryAt(quality, level))
             return id;

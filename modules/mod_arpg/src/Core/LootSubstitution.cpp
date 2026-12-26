@@ -52,6 +52,18 @@ namespace Arpg::Core
         return lootLevel - itemRequiredLevel > std::max(0, gap);
     }
 
+    int TypicalItemLevel(std::map<int, std::vector<int>> const& itemLevelsByRequired, int level, size_t minItems)
+    {
+        for (auto it = itemLevelsByRequired.rbegin(); it != itemLevelsByRequired.rend(); ++it)
+            if (it->first <= level && !it->second.empty() && it->second.size() >= minItems)
+            {
+                std::vector<int> v = it->second;
+                std::nth_element(v.begin(), v.begin() + v.size() / 2, v.end());
+                return v[v.size() / 2];
+            }
+        return 0;
+    }
+
     uint32_t PickSubstitute(std::vector<SubstituteCandidate> const& candidates, int lootLevel, SubstituteRandFn const& rand)
     {
         int best = -1;

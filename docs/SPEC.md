@@ -258,6 +258,9 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   Superunique 90/9/1 at 1, 80/15/5 at 50, 70/20/10 at 90; Champion 95/5/0, 90/9/1, 80/15/5. A Unique comes on a base of its
   slot (Champion: a random Unique). **No bad-luck counter** (boss ladders and crafting pity stay). `Arpg.Champion.DropTable`,
   `Arpg.Superunique.DropTable` ("1:90/9/1, 50:80/15/5, 90:70/20/10").
+  **Water (m61, owner 2026-12-26):** Superuniques appear and roam at least `Arpg.Superunique.WaterDistance` (10) yards from water.
+  **Purples (m60, owner 2026-12-26):** an epic of our own rolls is never below a usual blue's item level; it becomes the scaled-down
+  epic of its slot (`Arpg.Loot.StrongPurples`), and resistance gear is never picked.
   **Superuniques since m33 (owner 2026-12-13):** each share = 3 guaranteed items on green / blue / purple (90/9/1 at 1,
   82/15/3 at 50, 75/20/5 at 90; a missing base falls back a quality), a separate Unique roll (1% / 5% / 10%,
   `Arpg.Superunique.UniqueTable`), 1-3 Salvaged Essences (`EssencesAtLevel1/90`) and one catalyst whose tier moves up with

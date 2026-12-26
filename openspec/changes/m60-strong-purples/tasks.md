@@ -1,0 +1,3 @@
+- [x] 1 Rule (`TypicalItemLevel`, `StrongPurple`), `FloorItem`, setting, `.arpg test purples`, unit test
+- [x] 2 Restart, test 94b + loot tests (24, 36, 67, 94), commit + push
+- [ ] 3 Owner check DX

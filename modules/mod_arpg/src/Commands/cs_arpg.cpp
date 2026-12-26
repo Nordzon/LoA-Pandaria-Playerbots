@@ -295,6 +295,7 @@ public:
             { "catchup",  &HandleTestCatchUp,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "weapons",  &HandleTestWeapons,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "ward",     &HandleTestWard,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "purples",  &HandleTestPurples,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "bolt",     &HandleTestBolt,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "shield",   &HandleTestShield,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "unitstate", &HandleTestUnitState, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -387,6 +388,7 @@ public:
             { "cc", &HandleSuperuniqueCc, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "next",  &HandleSuperuniqueNext,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "info",  &HandleSuperuniqueInfo,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "dry",   &HandleSuperuniqueDry,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "kill",  &HandleSuperuniqueKill,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "loot",  &HandleSuperuniqueLoot,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "fight", &HandleSuperuniqueFight, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -3733,6 +3735,40 @@ public:
         return true;
     }
 
+    // .arpg test purples <char> [n]   m60: rolls n of our purples as a Superunique would (nothing is given) and counts them.
+    static bool HandleTestPurples(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = !t.empty() && t.size() <= 2 && IsNameLike(t[0]) ? ObjectAccessor::FindPlayerByName(NormalizeName(t[0])) : nullptr;
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "usage: .arpg test purples <online char> [n]");
+        int const n = t.size() == 2 ? std::clamp(std::atoi(t[1].c_str()), 1, 1000) : 200;
+        int const blue = Arpg::Loot::TypicalBlueItemLevel(Arpg::Loot::LootLevelFor(p));
+        int purple = 0, weak = 0, blanks = 0, resist = 0, tooHigh = 0, lowest = 0;
+        for (int i = 0; i < n; ++i)
+        {
+            uint32 const id = Arpg::Monsters::FloorItem(p, ITEM_QUALITY_EPIC);
+            ItemTemplate const* it = id ? sObjectMgr->GetItemTemplate(id) : nullptr;
+            if (!it || it->Quality != ITEM_QUALITY_EPIC)
+                continue;
+            ++purple;
+            weak += int(it->ItemLevel) < blue;
+            blanks += Arpg::Loot::IsBlank(id);
+            tooHigh += it->RequiredLevel > int32(p->GetLevel());
+            for (uint8 s = 0; s < MAX_ITEM_PROTO_STATS; ++s)
+                if (it->ItemStat[s].ItemStatType >= ITEM_MOD_FIRE_RESISTANCE && it->ItemStat[s].ItemStatType <= ITEM_MOD_ARCANE_RESISTANCE)
+                {
+                    ++resist;
+                    break;
+                }
+            if (!lowest || int(it->ItemLevel) < lowest)
+                lowest = int(it->ItemLevel);
+        }
+        handler->PSendSysMessage("ok purples n=%d purple=%d blue_ilvl=%d lowest=%d weak=%d scaled=%d resist=%d too_high=%d", n, purple, blue,
+            lowest, weak, blanks, resist, tooHigh);
+        return true;
+    }
+
     // .arpg test struck <char> [n]   the nearest hostile creature swings n times at the character (victim-side affixes).
     // Shield Guard state (m40). "cast" = also while casting (Hearthstone, interrupted at once); a number = that many swings of the
     // nearest hostile creature, rolled with the core's functions but not dealt. [spec] = as if the character had that
@@ -4446,6 +4482,17 @@ public:
         if (!p)
             return false;
         handler->PSendSysMessage("%s", Arpg::Monsters::DescribeSuperuniques(p).c_str());
+        return true;
+    }
+
+    // .arpg superunique dry <char>   m61: does every Superunique of the zone find a spot away from water?
+    static bool HandleSuperuniqueDry(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg superunique dry <char>");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok dry %s", Arpg::Monsters::DescribeDrySpots(p).c_str());
         return true;
     }
 

@@ -15,7 +15,7 @@ namespace
         "Arpg.Scale.DamageMod", "Arpg.Scale.SpellDamagePct", "Arpg.Scale.SpellFormulaPct", "Arpg.Scale.SpellExtraLevelPct", "Arpg.Scale.TickMs", "Arpg.Test.RecordEvents", "Arpg.Test.SwingLog", "Arpg.Combat.AbilityStartsAttack", "Arpg.Combat.SpellStartsAttack", "Arpg.Loot.EpicIlvlCurve",
         "Arpg.Loot.Enabled", "Arpg.Loot.AffixBotItems", "Arpg.Loot.SmartLootPct", "Arpg.Display.Enabled",
         "Arpg.Display.EnchantBase", "Arpg.Display.EnchantStride", "Arpg.Display.EffectBase", "Arpg.Display.SuffixBase", "Arpg.Display.UniqueBase", "Arpg.Test.ForceProcs", "Arpg.Test.ForceAffixCount", "Arpg.Scale.ZoneCapAbove", "Arpg.Scale.UncappedZones",
-        "Arpg.Loot.ZoneCeilingMargin", "Arpg.Loot.SubstituteGap", "Arpg.Loot.SellCopperPerAffixLevel", "Arpg.Loot.GodRollPityEvery",
+        "Arpg.Loot.ZoneCeilingMargin", "Arpg.Loot.SubstituteGap", "Arpg.Loot.StrongPurples", "Arpg.Loot.SellCopperPerAffixLevel", "Arpg.Loot.GodRollPityEvery",
         "Arpg.Craft.MaxSkill", "Arpg.Craft.UniqueChance", "Arpg.Craft.UniquePityStep", "Arpg.Potion.DropMult",
         "Arpg.Companion.Vendor", "Arpg.Companion.Repair", "Arpg.Companion.Bank", "Arpg.Companion.Mail",
         "Arpg.Companion.Reforge", "Arpg.Companion.Transmog", "Arpg.Companion.VoidStorage", "Arpg.Companion.InCombat",
@@ -32,7 +32,7 @@ namespace
         "Arpg.Paragon.MoveSpeedPerPoint", "Arpg.Paragon.MoveSpeedCap", "Arpg.Paragon.FindPerPoint", "Arpg.Paragon.MagicFindCap",
         "Arpg.Superunique.Enabled", "Arpg.Superunique.PerZone", "Arpg.Superunique.RespawnDelay", 
         "Arpg.Champion.DropTable", "Arpg.Superunique.Scale", "Arpg.Champion.EntryOffset", "Arpg.Superunique.EntryOffset",
-        "Arpg.Superunique.PatrolRadius", "Arpg.Superunique.Announce",
+        "Arpg.Superunique.PatrolRadius", "Arpg.Superunique.WaterDistance", "Arpg.Superunique.AlertRange", "Arpg.Companion.FreeRespec", "Arpg.Superunique.Announce",
         "Arpg.Champion.Enabled", "Arpg.Champion.Chance", "Arpg.Champion.Scale", "Arpg.Champion.XpMult", "Arpg.Superunique.XpMult", "Arpg.Champion.VisualAura", "Arpg.Superunique.VisualAura", "Arpg.Loot.BeamAura", "Arpg.Loot.BeamMinQuality", 
         "Arpg.Champion.ChillSpell", "Arpg.Champion.SparkChance", "Arpg.Champion.NukeSpell", "Arpg.Champion.NukeEveryMs",
         "Arpg.Champion.ExplosionRadius", "Arpg.Champion.ExplosionDelayMs",
@@ -86,6 +86,7 @@ namespace Arpg
         s.forceAffixCount = std::clamp(file.GetInt("Arpg.Test.ForceAffixCount", 0), 0, 5);
         s.scaleZoneCapAbove = std::max(0, file.GetInt("Arpg.Scale.ZoneCapAbove", 15));
         s.lootZoneCeilingMargin = std::max(0, file.GetInt("Arpg.Loot.ZoneCeilingMargin", 15));
+        s.lootStrongPurples = file.GetInt("Arpg.Loot.StrongPurples", 1) != 0;
         s.lootSubstituteGap = std::max(0, file.GetInt("Arpg.Loot.SubstituteGap", 5));
         s.sellCopperPerAffixLevel = uint32_t(std::max(0, file.GetInt("Arpg.Loot.SellCopperPerAffixLevel", 200)));
         s.godRollPityEvery = std::max(1, file.GetInt("Arpg.Loot.GodRollPityEvery", 3));

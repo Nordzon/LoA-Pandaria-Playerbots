@@ -105,6 +105,64 @@ namespace
 
     uint32 Rand(uint32 n) { return n ? urand(0, n - 1) : 0u; }
 
+    // m61: water (or lava) more than 0.3 yd deep at x, y, not further than 15 yd below z (a lake under a cliff does not count).
+    bool WetAt(Map* map, float x, float y, float z)
+    {
+        float const g = map->GetHeight(x, y, z + 8.0f, true, 60.0f);
+        LiquidData data;
+        if (!map->IsInWater(PHASEMASK_NORMAL, x, y, g > INVALID_HEIGHT ? g + 0.3f : z, &data))
+            return false;
+        return data.level > z - 15.0f;
+    }
+
+    // Yards to the nearest water around the spot, looked at up to `want` (rings of 2.5 yd, a sample every 4 yd = one water cell).
+    float DryRadius(Map* map, Position const& pos, float want)
+    {
+        if (WetAt(map, pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ()))
+            return 0.0f;
+        for (float r = std::min(2.5f, want), last = 0.0f; ; r = std::min(r + 2.5f, want))
+        {
+            int const n = std::max(8, int(std::ceil(2.0f * float(M_PI) * r / 4.0f)));
+            for (int i = 0; i < n; ++i)
+            {
+                float const a = 2.0f * float(M_PI) * float(i) / float(n);
+                if (WetAt(map, pos.GetPositionX() + r * std::cos(a), pos.GetPositionY() + r * std::sin(a), pos.GetPositionZ()))
+                    return last;
+            }
+            last = r;
+            if (r >= want)
+                return want;
+        }
+    }
+
+    // The nearest dry, level, open-air ground within 60 yd of a wet spot.
+    bool DryNear(Map* map, Position& pos, float want)
+    {
+        for (float r = 10.0f; r <= 60.0f; r += 10.0f)
+            for (int i = 0, n = int(r / 10.0f) * 8; i < n; ++i)
+            {
+                float const a = 2.0f * float(M_PI) * float(i) / float(n);
+                float const x = pos.GetPositionX() + r * std::cos(a), y = pos.GetPositionY() + r * std::sin(a);
+                float const g = map->GetHeight(x, y, pos.GetPositionZ() + 15.0f, true, 30.0f);
+                if (g <= INVALID_HEIGHT || std::fabs(g - pos.GetPositionZ()) > 15.0f || !map->IsOutdoors(x, y, g + 1.0f))
+                    continue;
+                bool level = true;
+                for (int k = 0; k < 4 && level; ++k)
+                {
+                    float const h = map->GetHeight(x + 3.0f * std::cos(k * float(M_PI) / 2.0f), y + 3.0f * std::sin(k * float(M_PI) / 2.0f), g + 3.0f);
+                    level = h > INVALID_HEIGHT && std::fabs(h - g) < 2.0f;
+                }
+                Position at;
+                at.Relocate(x, y, g + 0.1f, pos.GetOrientation());
+                if (level && DryRadius(map, at, want) >= want)
+                {
+                    pos = at;
+                    return true;
+                }
+            }
+        return false;
+    }
+
     void Rec(Player* p, std::string const& line)
     {
         if (p && Arpg::TestEvents::Enabled())
@@ -171,11 +229,15 @@ namespace
             c->AddAura(glow, c);
         // Patrol (m3 3.4): roams around its spawn point instead of standing still.
         Arpg::Settings const& ps = sArpgConfig.Get();
-        if (ps.superuniquePatrolRadius > 0.0f)
+        // m61: it roams only as far as the water distance is kept.
+        float const water = ps.m9.suWaterDistance;
+        float const patrol = water > 0.0f && ps.superuniquePatrolRadius > 0.0f
+            ? std::max(0.0f, DryRadius(map, pos, water + ps.superuniquePatrolRadius) - water) : ps.superuniquePatrolRadius;
+        if (patrol > 0.0f)
         {
-            c->SetWanderDistance(ps.superuniquePatrolRadius);
+            c->SetWanderDistance(patrol);
             c->SetDefaultMovementType(RANDOM_MOTION_TYPE);
-            c->GetMotionMaster()->MoveRandom(ps.superuniquePatrolRadius);
+            c->GetMotionMaster()->MoveRandom(patrol);
         }
         Arpg::Settings const& s = sArpgConfig.Get();
         int effective = Arpg::Core::LootLevel(groupLevel, Arpg::Loot::ZoneLevelsFor(zone, c->GetAreaId()), s.scaleZoneCapAbove, false);
@@ -256,18 +318,36 @@ namespace
         return id;
     }
 
-    bool RandomPoint(uint32 id, uint32 mapId, Position& pos)
+    // One of the points at random that is far enough from water; if all are wet, dry ground near one of them. (m61)
+    bool PickDry(Map* map, std::vector<Point> pts, Position& pos)
     {
-        std::lock_guard<std::mutex> l(g_lock);
+        float const want = sArpgConfig.Get().m9.suWaterDistance;
+        for (size_t i = 0; i < pts.size(); ++i)
+        {
+            std::swap(pts[i], pts[i + Rand(uint32(pts.size() - i))]);
+            pos.Relocate(pts[i].x, pts[i].y, pts[i].z, pts[i].o);
+            if (want <= 0.0f || DryRadius(map, pos, want) >= want)
+                return true;
+        }
+        for (Point const& pt : pts)
+        {
+            pos.Relocate(pt.x, pt.y, pt.z, pt.o);
+            if (DryNear(map, pos, want))
+                return true;
+        }
+        return false;
+    }
+
+    bool RandomPoint(uint32 id, Map* map, Position& pos)
+    {
         std::vector<Point> pts;
-        for (Point const& pt : g_points[id])
-            if (pt.map == mapId)
-                pts.push_back(pt);
-        if (pts.empty())
-            return false;
-        Point const& pt = pts[Rand(uint32(pts.size()))];
-        pos.Relocate(pt.x, pt.y, pt.z, pt.o);
-        return true;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            for (Point const& pt : g_points[id])
+                if (pt.map == map->GetId())
+                    pts.push_back(pt);
+        }
+        return PickDry(map, std::move(pts), pos);
     }
 
     // Caller holds g_lock. A square's Superunique is gone: killed (or vanished) -> its square waits SquareRespawn; left behind
@@ -297,12 +377,14 @@ namespace
                         if (pt.map == p->GetMapId() && Arpg::Core::CampKey(pt.map, pt.x, pt.y, size) == square)
                             own.push_back({ pid, pt });
         }
-        if (!own.empty())
+        float const dry = sArpgConfig.Get().m9.suWaterDistance;
+        while (!own.empty())
         {
-            auto const& pick = own[Rand(uint32(own.size()))];
-            id = pick.first;
-            pos.Relocate(pick.second.x, pick.second.y, pick.second.z, pick.second.o);
-            return true;
+            size_t const i = Rand(uint32(own.size()));
+            id = own[i].first;
+            if (PickDry(p->GetMap(), { own[i].second }, pos))
+                return true;
+            own.erase(own.begin() + i);
         }
         float const radius = std::min(size, 150.0f);
         std::list<Unit*> units;
@@ -334,12 +416,17 @@ namespace
                 continue;
             spots.push_back(c);
         }
-        if (spots.empty())
-            return false;
-        Creature* at = spots[Rand(uint32(spots.size()))];
         id = 0;   // the rotation picks
-        pos.Relocate(at->GetPositionX(), at->GetPositionY(), at->GetPositionZ(), at->GetOrientation());
-        return true;
+        for (int tries = 0; !spots.empty() && tries < 20; ++tries)
+        {
+            size_t const i = Rand(uint32(spots.size()));
+            Creature* at = spots[i];
+            pos.Relocate(at->GetPositionX(), at->GetPositionY(), at->GetPositionZ(), at->GetOrientation());
+            if (dry <= 0.0f || DryRadius(p->GetMap(), pos, dry) >= dry)
+                return true;
+            spots.erase(spots.begin() + i);
+        }
+        return false;
     }
 
     void Despawn(Player* p, uint64 guid)
@@ -455,10 +542,15 @@ namespace
             {
                 Position pos;
                 std::string out;
-                if (RandomPoint(id, p->GetMapId(), pos) && Spawn(p, zone, id, pos, out))
+                if (RandomPoint(id, p->GetMap(), pos) && Spawn(p, zone, id, pos, out))
                 {
                     std::lock_guard<std::mutex> l(g_lock);
                     g_zones[zone].respawnAt = 0;
+                }
+                else   // on another map, or only water around: another one in 30 s
+                {
+                    std::lock_guard<std::mutex> l(g_lock);
+                    g_zones[zone].respawnAt = std::max<uint32>(1, now + 30 * IN_MILLISECONDS);
                 }
             }
         // Squares (m10-superunique-squares): the square the player stands in holds one of the zone's Superuniques.
@@ -1049,6 +1141,44 @@ namespace Arpg::Monsters
             id = PickNext(zone);
         Position pos = player->GetNearPosition(5.0f, 0.0f);
         return Spawn(player, zone, id, pos, out);
+    }
+
+    std::string DescribeDrySpots(Player* player)
+    {
+        uint32 const zone = player->GetZoneId();
+        Map* map = player->GetMap();
+        std::vector<uint32> pool;
+        int points = 0, wet = 0, placed = 0, bad = 0;
+        std::vector<Point> all;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            pool = g_pools[zone];
+            for (uint32 id : pool)
+                for (Point const& pt : g_points[id])
+                    if (pt.map == map->GetId())
+                        all.push_back(pt);
+        }
+        float const want = std::max(1.0f, sArpgConfig.Get().m9.suWaterDistance);
+        for (Point const& pt : all)
+        {
+            Position pos;
+            pos.Relocate(pt.x, pt.y, pt.z, pt.o);
+            ++points;
+            wet += DryRadius(map, pos, 10.0f) < 10.0f;
+        }
+        uint32 const t0 = getMSTime();
+        for (uint32 id : pool)
+            for (int i = 0; i < 10; ++i)
+            {
+                Position pos;
+                if (!RandomPoint(id, map, pos))
+                    continue;
+                ++placed;
+                bad += DryRadius(map, pos, 10.0f) < 10.0f;
+            }
+        return "zone=" + std::to_string(zone) + " want=" + std::to_string(int(want)) + " points=" + std::to_string(points) + " wet=" + std::to_string(wet) +
+            " tried=" + std::to_string(pool.size() * 10) + " placed=" + std::to_string(placed) + " placed_wet=" + std::to_string(bad) + " ms=" +
+            std::to_string(getMSTimeDiff(t0, getMSTime()));
     }
 
     void SkipSuperuniqueDelay(Player* player)

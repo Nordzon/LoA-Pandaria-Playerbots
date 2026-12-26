@@ -32,3 +32,13 @@ TEST(loot_substitute_pick)
     CHECK_EQ(PickSubstitute(c, 4, first), 0u);        // nothing low enough
     CHECK_EQ(PickSubstitute({}, 20, first), 0u);
 }
+
+TEST(loot_typical_item_level)
+{
+    std::map<int, std::vector<int>> blues = { { 60, { 63, 70, 66 } }, { 61, { 88 } }, { 63, { 94, 94, 99 } } };
+    CHECK_EQ(TypicalItemLevel(blues, 60, 3), 66);
+    CHECK_EQ(TypicalItemLevel(blues, 62, 3), 66);     // one item at 61 is not enough
+    CHECK_EQ(TypicalItemLevel(blues, 62, 1), 88);
+    CHECK_EQ(TypicalItemLevel(blues, 90, 3), 94);
+    CHECK_EQ(TypicalItemLevel(blues, 10, 1), 0);
+}

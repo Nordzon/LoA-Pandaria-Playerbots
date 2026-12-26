@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <vector>
 
 namespace Arpg::Core
@@ -38,6 +39,10 @@ namespace Arpg::Core
     std::vector<uint32_t> ClassMainStats(int classId);
 
     using SubstituteRandFn = std::function<uint32_t(uint32_t n)>;   // uniform in [0, n)
+
+    // m60: the usual (median) item level of a quality at `level`: the closest required level at or below it that has at least
+    // `minItems` items. 0 = none.
+    int TypicalItemLevel(std::map<int, std::vector<int>> const& itemLevelsByRequired, int level, size_t minItems);
 
     // Pick from candidates (same slot/type/quality, chosen by the caller): those whose required level is closest to the
     // loot level without exceeding it; a random one among ties (variety). 0 if none are <= loot level.

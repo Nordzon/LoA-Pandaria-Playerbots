@@ -23,6 +23,8 @@ namespace Arpg::Monsters
     bool SpawnSuperuniqueNear(Player* player, uint32 id, std::string& out);
     // Tests: the next spawn in the player's zone happens on the next tick (skips the delay).
     void SkipSuperuniqueDelay(Player* player);
+    // m61: the spawn points of the player's zone and how many are nearer than 10 yd to water; 10 picks per Superunique, as a spawn does.
+    std::string DescribeDrySpots(Player* player);
     // The live Superunique of the player's zone (on the player's map), or null.
     Creature* ZoneSuperunique(Player* player);
     // The last Superunique killed by this player (its corpse), or null.

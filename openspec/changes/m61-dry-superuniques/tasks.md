@@ -1,0 +1,3 @@
+- [x] 1 Spot rule, roaming, setting, `.arpg superunique dry`
+- [x] 2 Restart, test 69b + Superunique tests (31, 69, 94, 99), commit + push
+- [ ] 3 Owner check DY

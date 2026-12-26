@@ -17,6 +17,7 @@
 #include "Player.h"
 #include "Random.h"
 
+#include <map>
 #include <mutex>
 #include <unordered_map>
 #include <unordered_set>
@@ -34,6 +35,18 @@ namespace
     std::unordered_map<uint64, std::vector<Arpg::Core::SubstituteCandidate>> g_index;
     // Spec pass: key (armour subclass or 0 for weapons, normalised inventory type, quality) -> candidates with their main stat.
     std::unordered_map<uint64, std::vector<Arpg::Core::SubstituteCandidate>> g_byStat;
+
+    std::map<int, std::vector<int>> g_blueItemLevels;   // m60: required level -> item levels of the blue candidates
+
+    // Resistances do next to nothing in 5.4: such gear is only worth its other stats, so it is never a pick of ours (m60).
+    bool HasResistance(ItemTemplate const* p)
+    {
+        for (uint8 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+            if (p->ItemStat[i].ItemStatType >= ITEM_MOD_FIRE_RESISTANCE && p->ItemStat[i].ItemStatType <= ITEM_MOD_ARCANE_RESISTANCE &&
+                p->ItemStat[i].ItemStatValue > 0)
+                return true;
+        return false;
+    }
 
     // Armour pieces that come in cloth/leather/mail/plate (cloaks, jewellery, shields, off-hands keep their own type).
     bool TypedArmour(ItemTemplate const* p)
@@ -236,11 +249,14 @@ namespace Arpg::Loot
                 while (r->NextRow());
 
         std::unordered_map<uint64, std::vector<Core::SubstituteCandidate>> index, byStat;
+        std::map<int, std::vector<int>> blues;
         size_t n = 0;
         for (auto const& kv : *sObjectMgr->GetItemTemplateStore())
         {
             ItemTemplate const& p = kv.second;
             if (!Eligible(&p) || !drops.count(p.ItemId) || p.RandomProperty || p.RandomSuffix || p.ScalingStatDistribution)
+                continue;
+            if (HasResistance(&p))
                 continue;
             if (p.AllowableClass != -1 && p.AllowableClass != 0)
                 continue;             // class-restricted (tier tokens, class items)
@@ -249,6 +265,8 @@ namespace Arpg::Loot
                 name.find("[PH]") != std::string::npos || name.rfind("OLD", 0) == 0 || name.find("Monster -") != std::string::npos)
                 continue;
             index[Key(p.Class, p.SubClass, p.InventoryType, p.Quality)].push_back({ p.ItemId, int(p.RequiredLevel) });
+            if (p.Quality == ITEM_QUALITY_RARE)
+                blues[int(p.RequiredLevel)].push_back(int(p.ItemLevel));
             if (uint32 st = ItemMainStat(&p))
                 byStat[StatKey(&p, p.Class == ITEM_CLASS_ARMOR ? p.SubClass : 0u)].push_back({ p.ItemId, int(p.RequiredLevel), st });
             ++n;
@@ -256,6 +274,7 @@ namespace Arpg::Loot
         std::lock_guard<std::mutex> l(g_lock);
         g_index = std::move(index);
         g_byStat = std::move(byStat);
+        g_blueItemLevels = std::move(blues);
         std::string msg = "substitution candidates=" + std::to_string(n) + " groups=" + std::to_string(g_index.size());
         TC_LOG_INFO("server.loading", "mod_arpg: %s", msg.c_str());
         return msg;
@@ -285,6 +304,30 @@ namespace Arpg::Loot
             }
         }
         return Core::PickSubstitute(c, level, [](uint32 n) { return n ? urand(0, n - 1) : 0u; });
+    }
+
+    int TypicalBlueItemLevel(int level)
+    {
+        std::lock_guard<std::mutex> l(g_lock);
+        return Core::TypicalItemLevel(g_blueItemLevels, level, 5);
+    }
+
+    uint32 StrongPurple(Player* player, uint32 itemId)
+    {
+        ItemTemplate const* p = sObjectMgr->GetItemTemplate(itemId);
+        if (!player || !p || p->Quality != ITEM_QUALITY_EPIC || !sArpgConfig.Get().lootStrongPurples)
+            return itemId;
+        int const level = LootLevelFor(player);
+        if (int(p->ItemLevel) >= TypicalBlueItemLevel(level))
+            return itemId;
+        uint32 const stat = ItemMainStat(p);
+        uint32 const blank = BlankFor(p->InventoryType, p->Class, p->SubClass, p->Quality, level, stat ? stat : SpecMainStat(player));
+        ItemTemplate const* bp = blank ? sObjectMgr->GetItemTemplate(blank) : nullptr;
+        if (!bp || int(bp->RequiredLevel) > level || bp->ItemLevel <= p->ItemLevel)
+            return 0;
+        Arpg::TestEvents::Record(player->GetGUID().GetCounter(), "strong purple from=" + std::to_string(itemId) + " ilvl=" +
+            std::to_string(p->ItemLevel) + " to=" + std::to_string(blank) + " ilvl=" + std::to_string(bp->ItemLevel));
+        return blank;
     }
 
     uint32 SubstituteFor(Player* player, uint32 itemId, std::string& why)

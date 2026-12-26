@@ -74,6 +74,9 @@ Arpg.Loot.ZoneCeilingMargin = 15
 #    Arpg.Loot.SubstituteGap      a drop whose required level is more than this below the loot level is swapped for a
 #                                 same-slot, same-type, same-quality item near the loot level
 Arpg.Loot.SubstituteGap = 5
+#    Arpg.Loot.StrongPurples      1 = a purple from Superuniques, Champions, Treasure Goblins and Rifts whose item level is below a usual
+#                                 blue of your level (vanilla raid gear at 61-69) becomes the scaled-down epic of the same slot.
+Arpg.Loot.StrongPurples = 1
 
 #    Arpg.Loot.SellCopperPerAffixLevel  vendor price = template price + affixes x required level x this (copper).
 #                                       200 = a level-90 item with 4 affixes sells for 7.2 gold more. Buyback uses the same price.
@@ -693,6 +696,9 @@ Arpg.Superunique.Announce = 1
 Arpg.Superunique.SquareSize = 400
 Arpg.Superunique.SquareRespawn = 600
 Arpg.Superunique.SquareLeave = 120
+#    WaterDistance (m61, owner 2026-12-26: the ground shapes of one in a lake were drawn under water): a Superunique appears, and roams,
+#    at least this many yards from water (0 = anywhere, max 40). A rare whose lair is in the water appears on the nearest dry ground.
+Arpg.Superunique.WaterDistance = 10
 #    AlertRange (m10-unique-alert): yards at which a Superunique (and a new Treasure Goblin) is announced to ArpgUI (banner,
 #    sound, chat line with coordinates, TomTom arrow, target button) - once per creature. 0 = off.
 Arpg.Superunique.AlertRange = 100

@@ -1,0 +1,16 @@
+# m61-dry-superuniques (owner 2026-12-26: a Superunique in a lake, its ground shapes were drawn under water): they appear at least
+# Arpg.Superunique.WaterDistance (10) yards from water. Zangarmarsh: rares with lairs in the water. Needs Arpgtest online.
+> .arpg config set Arpg.Superunique.TestNoSpawn 1
+? ok
+> .arpg test setup Arpgtest 63 zangar-marsh
+? ok .*\(online\)
+~ 5000
+> .arpg superunique dry Arpgtest
+? ok dry zone=3521 want=10 points=24 wet=[1-9]\d* tried=50 placed=50 placed_wet=0 ms=\d+
+# Switched off: the wet lairs are used again.
+> .arpg config set Arpg.Superunique.WaterDistance 0
+? ok
+> .arpg superunique dry Arpgtest
+? ok dry .* placed=50 placed_wet=[1-9]\d*
+> .arpg config reset
+? ok

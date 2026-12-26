@@ -20,6 +20,11 @@ namespace Arpg::Loot
     // ".arpg loot substitute <char> <itemId>": what the item would become for this character here (0 = kept), and why.
     uint32 SubstituteFor(Player* player, uint32 itemId, std::string& why);
 
+    // m60 (owner 2026-12-26, a level 60 resistance belt at 63): the item level a blue usually has at `level`, and what a purple of
+    // our own rolls becomes: itself, or the scaled-down epic (blank) when it is weaker than that. 0 = weaker and nothing better.
+    int TypicalBlueItemLevel(int level);
+    uint32 StrongPurple(Player* player, uint32 itemId);
+
     // A real, droppable base item for a Unique: given InventoryType (robes count as chest), armour subclass (0 = any) and
     // quality, the candidate whose required level is closest to (not above) `level`. 0 if none.
     uint32 FindBaseItem(uint32 inventoryType, uint32 armorSubclass, uint32 quality, int level, uint32 weaponMask = 0);   // weaponMask: only these weapon subclasses (m52)

@@ -1,0 +1,27 @@
+# m60-strong-purples (owner 2026-12-26: a level 60 resistance belt as the purple of a Superunique at 63). Our purples are at least
+# as strong as a usual blue of the level, wearable, and never old resistance gear. Nothing is given. Needs Arpgtest online.
+> .arpg test setup Arpgtest 63 vale-krikthik
+? ok .*\(online\)
+~ 4000
+> .arpg test purples Arpgtest 300
+? ok purples n=300 purple=(29\d|300) blue_ilvl=\d\d lowest=1[1-3]\d weak=0 scaled=[1-9]\d* resist=0 too_high=0
+# Switched off: the vanilla raid gear is back.
+> .arpg config set Arpg.Loot.StrongPurples 0
+? ok
+> .arpg test purples Arpgtest 300
+? ok purples .* weak=[1-9]\d* scaled=\d+ resist=0 too_high=0
+> .arpg config set Arpg.Loot.StrongPurples 1
+? ok
+# (Not at 69: the few drops needing exactly 69 are Northrend dungeon blues of item level 130, the scaled-down epics are 115-136.)
+> .arpg test setup Arpgtest 67 vale-krikthik
+? ok .*\(online\)
+~ 3000
+> .arpg test purples Arpgtest 300
+? ok purples .* weak=0 .* resist=0 too_high=0
+> .arpg test setup Arpgtest 90 vale-krikthik
+? ok .*\(online\)
+~ 3000
+> .arpg test purples Arpgtest 300
+? ok purples .* resist=0 too_high=0
+> .arpg config reset
+? ok

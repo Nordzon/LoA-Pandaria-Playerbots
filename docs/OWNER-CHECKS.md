@@ -18,6 +18,12 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DY. New 2026-12-26 - Superuniques out of the water (m61)
+- Zangarmarsh or another wet zone: do they all stand on dry land, at spots you can walk to?
+
+## DX. New 2026-12-26 - purples that deserve the colour (m60)
+- The next purple of a Superunique, Champion, Goblin or Rift at 61-69: item level 115+ and better than your blues?
+
 ## DW. New 2026-12-26 - monster spells toned down (m59)
 - As the warlock tank on +5: bolts about 380-710 instead of 760-1420? With the shaman: does pulling two casters feel fair, not boring?
   Live: `.arpg config set Arpg.Scale.SpellDamagePct 1:100,40:100,50:70,60:60,63:60,70:35,80:42,85:100` (your level: %) and
