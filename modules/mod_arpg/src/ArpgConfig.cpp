@@ -38,7 +38,7 @@ namespace
         "Arpg.Champion.ExplosionRadius", "Arpg.Champion.ExplosionDelayMs",
         "Arpg.Difficulty.Enabled", "Arpg.Difficulty.MaxLevel", "Arpg.Difficulty.MaxAbove", "Arpg.Difficulty.XpPremiumPct",
         "Arpg.Difficulty.TierMax", "Arpg.Difficulty.TierParagonStep", "Arpg.Difficulty.TierHealthPct", "Arpg.Difficulty.TierDamagePct",
-        "Arpg.Difficulty.TierXpPct", "Arpg.Difficulty.TierMagicFindPct", "Arpg.Difficulty.ChampionModes", "Arpg.Difficulty.RewardMagicFindPct", "Arpg.Difficulty.RewardGoldFindPct", "Arpg.Difficulty.RewardBonusItemPct", "Arpg.Difficulty.RewardQualityShift", "Arpg.Difficulty.RewardUniquePct", "Arpg.Difficulty.ChampionModeRewards", "Arpg.Difficulty.DungeonMaxLevel", "Arpg.Difficulty.DungeonBossItemPct", "Arpg.Difficulty.DungeonUniquePoints",
+        "Arpg.Difficulty.TierXpPct", "Arpg.Difficulty.TierMagicFindPct", "Arpg.Difficulty.ChampionModes", "Arpg.Difficulty.RewardMagicFindPct", "Arpg.Difficulty.RewardGoldFindPct", "Arpg.Difficulty.RewardBonusItemPct", "Arpg.Difficulty.RewardQualityShift", "Arpg.Difficulty.RewardUniquePct", "Arpg.Difficulty.ChampionModeRewards", "Arpg.Difficulty.DungeonMaxLevel", "Arpg.Difficulty.DungeonBossItemPct", "Arpg.Difficulty.DungeonUniquePoints", "Arpg.Difficulty.SuperuniqueHealthMaxPct", "Arpg.Difficulty.SuperuniqueHealthStepPct", "Arpg.Difficulty.SuperuniqueXpPct", "Arpg.Difficulty.SuperuniqueItemPct", "Arpg.Difficulty.SuperuniqueQualityShift", "Arpg.Difficulty.SuperuniqueUniquePct", "Arpg.Difficulty.SuperuniqueEssencePct",
     };
     char const* const DefaultEpicIlvlCurve = "1:6,59:64,60:66,70:115,80:213,85:359,90:463";
 }
@@ -228,6 +228,13 @@ namespace Arpg
         s.difficultyDungeonMax = std::clamp(file.GetInt("Arpg.Difficulty.DungeonMaxLevel", 5), 0, 20);
         s.difficultyDungeonBossItemPct = std::clamp(file.GetFloat("Arpg.Difficulty.DungeonBossItemPct", 10.0f), 0.0f, 100.0f);
         s.difficultyDungeonUniquePts = std::max(0.0f, file.GetFloat("Arpg.Difficulty.DungeonUniquePoints", 5.0f));
+        s.superuniqueHealth.maxPct = std::clamp(file.GetInt("Arpg.Difficulty.SuperuniqueHealthMaxPct", 200), 100, 1000);
+        s.superuniqueHealth.stepPct = std::clamp(file.GetInt("Arpg.Difficulty.SuperuniqueHealthStepPct", 25), 5, 900);
+        s.superuniqueHealth.xpPct = std::max(0.0f, file.GetFloat("Arpg.Difficulty.SuperuniqueXpPct", 25.0f));
+        s.superuniqueHealth.itemPct = std::clamp(file.GetFloat("Arpg.Difficulty.SuperuniqueItemPct", 25.0f), 0.0f, 100.0f);
+        s.superuniqueHealth.qualityShift = std::max(0.0f, file.GetFloat("Arpg.Difficulty.SuperuniqueQualityShift", 3.0f));
+        s.superuniqueHealth.uniquePct = std::max(0.0f, file.GetFloat("Arpg.Difficulty.SuperuniqueUniquePct", 25.0f));
+        s.superuniqueHealth.essencePct = std::max(0.0f, file.GetFloat("Arpg.Difficulty.SuperuniqueEssencePct", 25.0f));
         s.scale.maxAbove = s.difficultyEnabled ? s.difficultyMaxAbove : 0;
         s.championVisualAura = uint32_t(std::max(0, file.GetInt("Arpg.Champion.VisualAura", 117230)));
         s.superuniqueVisualAura = uint32_t(std::max(0, file.GetInt("Arpg.Superunique.VisualAura", 117230)));

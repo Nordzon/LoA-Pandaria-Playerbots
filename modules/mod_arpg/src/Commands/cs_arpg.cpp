@@ -3294,7 +3294,7 @@ public:
             return true;
         if (t.size() != from + 2)
         {
-            err = "usage: level <0-5> | champions normal|fewer|duel | tier <n> | dungeon <0-5> | dungeonlevel <level|0>";
+            err = "usage: level <0-5> | champions normal|fewer|duel | tier <n> | dungeon <0-5> | dungeonlevel <level|0> | superunique <steps>";
             return false;
         }
         std::string const& what = t[from];
@@ -3307,6 +3307,8 @@ public:
             return Arpg::Character::SetTier(p, atoi(value.c_str()), err);
         if (what == "dungeon" || what == "dungeons")
             return Arpg::Character::SetDungeonDifficulty(p, atoi(value.c_str()), err);
+        if (what == "superunique" || what == "superuniques")   // m57: health steps above 100 %
+            return Arpg::Character::SetSuperuniqueHealth(p, atoi(value.c_str()), err);
         if (what == "dungeonlevel")   // m39: every dungeon runs at this level (0 or >= own level = own level)
         {
             int const lv = atoi(value.c_str());
@@ -3318,7 +3320,7 @@ public:
             Arpg::Dungeons::SetChosenLevel(p, 0, lv >= int(p->GetLevel()) ? 0 : lv);
             return true;
         }
-        err = "usage: level <0-5> | champions normal|fewer|duel | tier <n> | dungeon <0-5> | dungeonlevel <level|0>";
+        err = "usage: level <0-5> | champions normal|fewer|duel | tier <n> | dungeon <0-5> | dungeonlevel <level|0> | superunique <steps>";
         return false;
     }
 
@@ -3342,19 +3344,22 @@ public:
     // "ARPGY|difficulty|champions|tier|tierCap|maxDifficulty|tierHealthPct|tierDamagePct|tierXpPct|tierMfPct|xpPremiumPct|atMaxLevel
     //  |dungeon|dungeonMax|mfPerLevel|goldPerLevel|bonusItemPerLevel|qualityPerLevel|uniquePerLevel|bossItemPerLevel|uniquePtsPerLevel"
     //  |dungeonLevel"  (m39: fields 13-22; dungeonLevel 0 = own level)
+    //  m57: |suStep|suMaxStep|suHealthPct|suXpPct|suItemPct|suQuality|suUniquePct|suEssencePct   (fields 23-30, all per step)
     static std::string DifficultyDataLine(Player* p)
     {
         Arpg::Settings const& s = sArpgConfig.Get();
         Arpg::Character::DifficultyPick const d = Arpg::Character::DifficultyOf(p);
         Arpg::Core::RewardRates const& r = s.difficultyRewards;
-        char buf[320];
-        snprintf(buf, sizeof(buf), "ARPGY|%d|%d|%d|%d|%d|%g|%g|%g|%g|%g|%d|%d|%d|%g|%g|%g|%g|%g|%g|%g|%d", d.difficulty, d.champions, d.tier,
+        Arpg::Core::SuHealthRates const h = s.superuniqueHealth;
+        char buf[420];
+        snprintf(buf, sizeof(buf), "ARPGY|%d|%d|%d|%d|%d|%g|%g|%g|%g|%g|%d|%d|%d|%g|%g|%g|%g|%g|%g|%g|%d|%d|%d|%d|%g|%g|%g|%g|%g", d.difficulty, d.champions, d.tier,
             Arpg::Character::TierCapOf(p), s.difficultyEnabled ? s.difficultyMaxLevel : 0, s.difficultyTierHealthPct,
             s.difficultyTierDamagePct, s.difficultyTierXpPct, s.difficultyTierMagicFindPct, s.difficultyXpPremiumPct,
             p->GetLevel() >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL) ? 1 : 0,
             d.dungeon, s.difficultyEnabled ? s.difficultyDungeonMax : 0, r.magicFindPct, r.goldFindPct, r.bonusItemPct,
             r.qualityShift, r.uniquePct, s.difficultyDungeonBossItemPct, s.difficultyDungeonUniquePts,
-            Arpg::Dungeons::ChosenLevel(p, 0));
+            Arpg::Dungeons::ChosenLevel(p, 0), d.superunique, s.difficultyEnabled ? Arpg::Core::SuHealthMaxStep(h) : 0, h.stepPct,
+            h.xpPct, h.itemPct, h.qualityShift, h.uniquePct, h.essencePct);
         return buf;
     }
 

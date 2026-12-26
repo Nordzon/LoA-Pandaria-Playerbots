@@ -3,6 +3,9 @@
 
 > .arpg test setup Arpgtest 90 elwynn-northshire
 ? ok .*\(online\)
+# A leftover drop or charm of Wisdom would add to the XP below (2026-12-26).
+> .arpg test clearbags Arpgtest
+? ok
 > .arpg paragon set Arpgtest 0 0
 ? ok paragon level=0 xp=0/600000 points core=0 offense=0 defense=0 utility=0
 

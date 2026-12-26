@@ -2,5 +2,5 @@
 - [x] 2 Variant in `Monsters/Mechanics`, art pieces with an offset, setting, SQL size
 - [x] 3 ArpgUI hint, guide line, tests 73 / 99
 - [x] 4 Restart (owner's OK), new tests, full suite, commit + push
-- [ ] 5 Addons published to the updater
+- [x] 5 Addons published to the updater
 - [ ] 6 Owner check DS

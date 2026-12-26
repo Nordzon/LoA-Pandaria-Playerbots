@@ -70,6 +70,7 @@ namespace Arpg
         int difficultyDungeonMax = 5;               // DungeonMaxLevel: highest dungeon difficulty (0 = no dungeon slider)
         float difficultyDungeonBossItemPct = 10.0f; // DungeonBossItemPct: % per level of one more (blue) item from a boss
         float difficultyDungeonUniquePts = 5.0f;    // DungeonUniquePoints: boss Unique ladder start + this per level
+        Arpg::Core::SuHealthRates superuniqueHealth; // Superunique* (m57): the Superunique health slider and what it pays
         uint32_t championVisualAura = 117230; // Arpg.Champion.VisualAura (glow aura spell; owner pick 2026-11-26 "Empowered"; 0 = none)
         uint32_t superuniqueVisualAura = 117230; // Arpg.Superunique.VisualAura (same glow on Superuniques; 0 = none)
         uint32_t lootBeamAura = 120720;    // Arpg.Loot.BeamAura (light beam on corpses worth looting; owner pick; 0 = none)

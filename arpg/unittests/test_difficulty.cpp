@@ -164,3 +164,21 @@ TEST(difficulty_dungeon_level)
     CHECK(std::fabs(UniqueLadderBase(20.0f, 5.0f, 5) - 45.0f) < 1e-4f);
     CHECK(std::fabs(UniqueLadderBase(90.0f, 5.0f, 5) - 100.0f) < 1e-4f);
 }
+
+// m57-superunique-health: 100 % to 200 % in steps of 25, the rewards at 200 %.
+TEST(superunique_health_slider)
+{
+    SuHealthRates r;
+    CHECK_EQ(SuHealthMaxStep(r), 4);
+    SuHealthBonus const none = SuHealthOf(r, 0), top = SuHealthOf(r, 4), over = SuHealthOf(r, 9);
+    CHECK(none.healthMult == 1.0f && none.xpMult == 1.0f && none.itemPct == 0.0f && none.uniqueMult == 1.0f && none.essenceMult == 1.0f);
+    CHECK(top.healthMult == 2.0f && top.xpMult == 2.0f && top.itemPct == 100.0f && top.qualityShift == 12.0f && top.uniqueMult == 2.0f);
+    CHECK(over.healthMult == 2.0f);
+    CHECK_EQ(ExtraItems(0.0f, 0.0f), 0);
+    CHECK_EQ(ExtraItems(25.0f, 24.0f), 1);
+    CHECK_EQ(ExtraItems(25.0f, 25.0f), 0);
+    CHECK_EQ(ExtraItems(100.0f, 0.0f), 1);     // always exactly one
+    CHECK_EQ(ExtraItems(100.0f, 99.9f), 1);
+    r.maxPct = 100;
+    CHECK_EQ(SuHealthMaxStep(r), 0);
+}

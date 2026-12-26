@@ -81,6 +81,23 @@ namespace Arpg::Core
     // Dungeon slider: a 5-man runs at (chosen level, or the players' level) + difficulty, never more than maxAbove over the
     // players' level (and never below the chosen level).
     int DungeonLevel(int chosenLevel, int playerLevel, int difficulty, int maxAbove);
+    // m57-superunique-health (owner 2026-12-26: "a difficulty slider for superunique HP with boni - up to 200%"): each step
+    // adds stepPct % health to a Superunique and pays for it.
+    struct SuHealthRates
+    {
+        int maxPct = 200;             // highest health, % of normal
+        int stepPct = 25;             // one step of the slider
+        float xpPct = 25.0f;          // kill XP + this % per step
+        float itemPct = 25.0f;        // one more item: chance per step (over 100 = more than one)
+        float qualityShift = 3.0f;    // points from green to blue per step
+        float uniquePct = 25.0f;      // Unique chance + this % (of itself) per step
+        float essencePct = 25.0f;     // Salvaged Essences + this % per step
+    };
+    struct SuHealthBonus { float healthMult = 1.0f, xpMult = 1.0f, itemPct = 0.0f, qualityShift = 0.0f, uniqueMult = 1.0f, essenceMult = 1.0f; };
+    int SuHealthMaxStep(SuHealthRates const& r);                       // 0 = no slider
+    SuHealthBonus SuHealthOf(SuHealthRates const& r, int step);        // step clamped to 0..max
+    // Items on top of the normal ones: every full 100 % is one, the rest a chance (roll 0..100).
+    int ExtraItems(float itemPct, float roll);
     // Boss Unique ladder start with the dungeon slider: base + pointsPerLevel x difficulty (percent), at most 100.
     float UniqueLadderBase(float basePct, float pointsPerLevel, int difficulty);
 }

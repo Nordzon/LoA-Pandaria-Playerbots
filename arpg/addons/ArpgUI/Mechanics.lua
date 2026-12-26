@@ -4,11 +4,47 @@
 --   ARPGM|start|interruptible(1/0)|castMs|shape|mobName
 --   ARPGM|end|hit|damage   ARPGM|end|dodged|0   ARPGM|end|interrupted|0   ARPGM|end|dead|0   ARPGM|end|hooked|0
 --   m19 Lob: ARPGM|lob|throw|colour|flightMs|poolMs|mobName   ARPGM|lob|enter|colour   ARPGM|lob|leave|colour
--- /arpgmech sound on|off   /arpgmech test   /arpgmech lob [colour]
+-- /arpgmech sound on|off   /arpgmech test   /arpgmech lob [colour]   /arpgmech move | reset (where the text is; not DBM's)
+
+-- Where both texts hang (owner 2026-12-26: "the text is too low on the screen"): near the top, dragged with /arpgmech move.
+local DEFAULT_Y = -50
+local anchor = CreateFrame("Frame", "ArpgMechanicsAnchor", UIParent)
+anchor:SetSize(600, 220)
+anchor:SetPoint("TOP", 0, DEFAULT_Y)
+anchor:SetFrameStrata("DIALOG")
+anchor:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+    tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
+anchor:SetBackdropColor(0, 0, 0, 0.6)
+anchor:SetMovable(true)
+anchor:SetClampedToScreen(true)
+anchor:EnableMouse(true)
+anchor:RegisterForDrag("LeftButton")
+anchor:Hide()
+local anchorText = anchor:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+anchorText:SetPoint("CENTER")
+anchorText:SetText("Superunique skill warnings\nDrag me. Type /arpgmech move again when done.")
+anchor:SetScript("OnDragStart", anchor.StartMoving)
+anchor:SetScript("OnDragStop", function(self)
+    self:StopMovingOrSizing()
+    local point, _, rel, x, y = self:GetPoint()
+    ArpgUIDB = ArpgUIDB or {}
+    ArpgUIDB.mechPos = { point, rel, x, y }
+end)
+local function PlaceAnchor()
+    local saved = ArpgUIDB and ArpgUIDB.mechPos
+    anchor:ClearAllPoints()
+    if saved then
+        anchor:SetPoint(saved[1], UIParent, saved[2], saved[3], saved[4])
+    else
+        anchor:SetPoint("TOP", UIParent, "TOP", 0, DEFAULT_Y)
+    end
+end
+anchor:RegisterEvent("PLAYER_LOGIN")
+anchor:SetScript("OnEvent", PlaceAnchor)
 
 local frame = CreateFrame("Frame", "ArpgMechanicsFrame", UIParent)
 frame:SetSize(600, 140)
-frame:SetPoint("CENTER", 0, 170)
+frame:SetPoint("TOP", anchor, "TOP", 0, 0)
 frame:SetFrameStrata("HIGH")
 frame:Hide()
 
@@ -120,7 +156,7 @@ local LOB = {
 }
 local lob = CreateFrame("Frame", "ArpgLobFrame", UIParent)
 lob:SetSize(500, 90)
-lob:SetPoint("CENTER", 0, 40)
+lob:SetPoint("TOP", anchor, "TOP", 0, -130)
 lob:SetFrameStrata("HIGH")
 lob:Hide()
 local lobBanner = lob:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
@@ -234,12 +270,17 @@ SlashCmdList["ARPGMECH"] = function(msg)
     elseif msg == "sound on" then
         ArpgUIDB.mechSoundOff = nil
         DEFAULT_CHAT_FRAME:AddMessage("ArpgUI: mechanic sounds on")
+    elseif msg == "move" then
+        if anchor:IsShown() then anchor:Hide() else anchor:Show() end
+    elseif msg == "reset" then
+        ArpgUIDB.mechPos = nil
+        PlaceAnchor()
     elseif msg == "test" then
         Start(true, 5000, "circle", "Test Superunique")
     elseif string.sub(msg, 1, 3) == "lob" then
         local colour = string.match(msg, "^lob%s+(%a+)") or "shadow"
         LobThrow(colour, 2000, "Test Superunique")
     else
-        DEFAULT_CHAT_FRAME:AddMessage("/arpgmech sound on|off, /arpgmech test, /arpgmech lob [venom|embers|frost|shadow|radiance|storm]")
+        DEFAULT_CHAT_FRAME:AddMessage("/arpgmech move (drag the text), /arpgmech reset, /arpgmech sound on|off, /arpgmech test, /arpgmech lob [venom|embers|frost|shadow|radiance|storm]")
     end
 end

@@ -18,6 +18,10 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DU. New 2026-12-26 - Superunique health slider + warnings higher up (m57)
+- `/difficulty` (or the D button): row "Superunique health", 100-200%. Is 200% worth the longer fight (XP and essences x2, 4 items, Unique x2)?
+- Skill warnings now hang near the top. Wrong place? `/arpgmech move`, drag the box, `/arpgmech move` again. `/arpgmech test` shows one.
+
 ## DT. New 2026-12-26 - four more movement skills (m56)
 As DR: `.arpg superunique mechanic <your char> hook 0` (also `headwind`, `carousel`, `trade`).
 - Hook: 2 seconds enough to sidestep? Yanked to the monster, not through it? Live: `Arpg.Move.HookMs`.

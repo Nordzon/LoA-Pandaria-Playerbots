@@ -19,6 +19,7 @@ namespace Arpg::Character
         int champions = 0;    // 0 normal, 1 fewer, 2 duel
         int tier = 0;         // in effect: 0 below the max level, at most TierCap
         int dungeon = 0;      // m39: the dungeon slider, 0..Arpg.Difficulty.DungeonMaxLevel
+        int superunique = 0;  // m57: Superunique health slider, steps above 100 %
     };
 
     // What the real players near `at` (within the scaling radius) play at; `anchor` (a real player) always counts.
@@ -28,6 +29,7 @@ namespace Arpg::Character
         int difficulty = 0;   // average difficulty
         int champions = 0;    // average Champion mode
         int tier = 0;         // average tier in effect
+        int superunique = 0;  // average Superunique health step
         int players = 0;
     };
 
@@ -44,6 +46,7 @@ namespace Arpg::Character
     bool SetChampionMode(Player* player, int mode, std::string& err);
     bool SetTier(Player* player, int tier, std::string& err);
     bool SetDungeonDifficulty(Player* player, int difficulty, std::string& err);
+    bool SetSuperuniqueHealth(Player* player, int step, std::string& err);
 
     // m39-difficulty-rewards. A 5-man dungeon (not a raid) whose dungeon difficulty is fixed at its first ask from the real
     // players inside (average; 0 in a rift); 0 elsewhere.

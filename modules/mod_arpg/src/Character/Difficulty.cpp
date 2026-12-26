@@ -29,7 +29,7 @@ namespace
 {
     struct Stored
     {
-        int difficulty = 0, champions = 0, tier = 0, dungeon = 0;
+        int difficulty = 0, champions = 0, tier = 0, dungeon = 0, superunique = 0;
     };
 
     std::mutex g_lock;
@@ -41,13 +41,14 @@ namespace
     Stored Load(uint32 guid)
     {
         Stored s;
-        if (QueryResult r = CharacterDatabase.PQuery("SELECT difficulty, champions, tier, dungeon FROM character_arpg_difficulty WHERE guid = %u", guid))
+        if (QueryResult r = CharacterDatabase.PQuery("SELECT difficulty, champions, tier, dungeon, superunique FROM character_arpg_difficulty WHERE guid = %u", guid))
         {
             Field* f = r->Fetch();
             s.difficulty = f[0].GetUInt8();
             s.champions = f[1].GetUInt8();
             s.tier = f[2].GetUInt8();
             s.dungeon = f[3].GetUInt8();
+            s.superunique = f[4].GetUInt8();
         }
         return s;
     }
@@ -74,8 +75,8 @@ namespace
             std::lock_guard<std::mutex> l(g_lock);
             g_cache[guid] = s;
         }
-        CharacterDatabase.PExecute("REPLACE INTO character_arpg_difficulty (guid, difficulty, champions, tier, dungeon) VALUES (%u, %u, %u, %u, %u)",
-            guid, uint32(s.difficulty), uint32(s.champions), uint32(s.tier), uint32(s.dungeon));
+        CharacterDatabase.PExecute("REPLACE INTO character_arpg_difficulty (guid, difficulty, champions, tier, dungeon, superunique) VALUES (%u, %u, %u, %u, %u, %u)",
+            guid, uint32(s.difficulty), uint32(s.champions), uint32(s.tier), uint32(s.dungeon), uint32(s.superunique));
     }
 
     bool AtMaxLevel(Player* p)
@@ -193,6 +194,7 @@ namespace Arpg::Character
         d.champions = std::clamp(st.champions, 0, std::max(0, int(s.championModes.size()) - 1));
         d.tier = std::min(st.tier, TierCapOf(player));
         d.dungeon = std::clamp(st.dungeon, 0, s.difficultyDungeonMax);
+        d.superunique = std::clamp(st.superunique, 0, Arpg::Core::SuHealthMaxStep(s.superuniqueHealth));
         return d;
     }
 
@@ -252,7 +254,7 @@ namespace Arpg::Character
         if (!at)
             return g;
         float const radius = sArpgConfig.Get().scaleRadius;
-        std::vector<int> levels, diffs, modes, tiers;
+        std::vector<int> levels, diffs, modes, tiers, healths;
         auto add = [&](Player* p)
         {
             DifficultyPick const d = DifficultyOf(p);
@@ -260,6 +262,7 @@ namespace Arpg::Character
             diffs.push_back(d.difficulty);
             modes.push_back(d.champions);
             tiers.push_back(d.tier);
+            healths.push_back(d.superunique);
         };
         if (anchor)
             add(anchor);
@@ -276,6 +279,7 @@ namespace Arpg::Character
         g.difficulty = Arpg::Core::AverageRounded(diffs);
         g.champions = Arpg::Core::AverageRounded(modes);
         g.tier = Arpg::Core::AverageRounded(tiers);
+        g.superunique = Arpg::Core::AverageRounded(healths);
         return g;
     }
 
@@ -321,6 +325,20 @@ namespace Arpg::Character
         return true;
     }
 
+    bool SetSuperuniqueHealth(Player* player, int step, std::string& err)
+    {
+        int const max = Arpg::Core::SuHealthMaxStep(sArpgConfig.Get().superuniqueHealth);
+        if (step < 0 || step > max)
+        {
+            err = "superunique health step must be 0-" + std::to_string(max);
+            return false;
+        }
+        Stored s = StoredOf(player);
+        s.superunique = step;
+        Save(player, s);
+        return true;
+    }
+
     bool SetTier(Player* player, int tier, std::string& err)
     {
         int const cap = TierCapOf(player);
@@ -342,6 +360,7 @@ namespace Arpg::Character
             " tier=" + std::to_string(d.tier) + " tier_cap=" + std::to_string(TierCapOf(player)) +
             " max=" + std::to_string(sArpgConfig.Get().difficultyMaxLevel) + " dungeon=" + std::to_string(d.dungeon) +
             " dungeon_max=" + std::to_string(sArpgConfig.Get().difficultyDungeonMax) +
-            " dungeon_level=" + std::to_string(Arpg::Dungeons::ChosenLevel(player, 0));
+            " dungeon_level=" + std::to_string(Arpg::Dungeons::ChosenLevel(player, 0)) +
+            " superunique_health=" + std::to_string(100 + d.superunique * sArpgConfig.Get().superuniqueHealth.stepPct);
     }
 }

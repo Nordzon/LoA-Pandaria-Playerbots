@@ -194,6 +194,8 @@
 > .arpg test setup Arpgtest 40 elwynn-northshire
 ? ok .*\(online\)
 ~ 6000
+> .arpg difficulty Arpgtest dungeonlevel 0
+? ok
 > .arpg dungeon level Arpgtest 36 0
 ? ok
 > .arpg dungeon reset Arpgtest
@@ -232,6 +234,59 @@
 ? ok Arpgtest .* dungeon=0
 > .arpg dungeon reset Arpgtest
 ? ok
+
+# --- m57 Superunique health slider: 100-200 % in steps of 25; +25 % XP / essences, x1.25 Unique per step, one more item at 200 % --
+> .arpg difficulty Arpgtest superunique 5
+? superunique health step must be 0-4
+> .arpg test setup Arpgtest 40 elwynn-wilds
+? ok .*\(online\)
+~ 5000
+> .arpg superunique spawn Arpgtest 1
+? ok Arpgtest superunique id=1 .* health_step=0
+> .arpg test events Arpgtest clear
+? ok
+# Changed while nobody fights it: the living one follows.
+> .arpg difficulty Arpgtest superunique 4
+? ok Arpgtest .* superunique_health=200
+~ 5000
+> .arpg test events Arpgtest
+? superunique health id=1 step=4 hp=[1-9]\d*
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique kill Arpgtest
+? ok .*killed superunique
+> .arpg test events Arpgtest
+? kill_xp kind=superunique mult=14\.00
+? superunique killed id=1 .* drops=4 .* health_step=4 unique_x100=200
+# In a fight it stays as it was, and so do the rewards. No ground skills or pools: if the character died, the monster would leave
+# the fight, heal up and rightly follow the slider (2026-12-26).
+> .arpg config set Arpg.Mechanic.Enabled 0
+? ok
+> .arpg config set Arpg.Lob.Enabled 0
+? ok
+> .arpg difficulty Arpgtest superunique 0
+? ok Arpgtest .* superunique_health=100
+> .arpg superunique spawn Arpgtest 1
+? ok Arpgtest superunique id=1 .* health_step=0
+> .arpg superunique fight Arpgtest 99
+? in_combat=1
+> .arpg test events Arpgtest clear
+? ok
+> .arpg difficulty Arpgtest superunique 4
+? ok
+~ 1500
+> .arpg test heal Arpgtest 9999999
+? ok
+~ 1500
+> .arpg superunique info Arpgtest
+? id=1 entry=99 [^\]]* combat=1 victim=me
+> .arpg superunique kill Arpgtest
+? ok .*killed superunique
+> .arpg test events Arpgtest
+? superunique killed id=1 .* drops=3 .* health_step=0
+! superunique health id=1 step=4
+> .arpg difficulty Arpgtest superunique 0
+? ok Arpgtest .* superunique_health=100
 
 # --- Clean up ---------------------------------------------------------------------------------------------------------
 > .arpg difficulty Arpgtest tier 0

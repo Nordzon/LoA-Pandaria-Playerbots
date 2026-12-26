@@ -1,0 +1,5 @@
+- [x] 1 Rules in `Core/Difficulty`, unit test
+- [x] 2 Stored per character, spawn + living ones follow, XP / items / Unique / essences, settings, command, data line
+- [x] 3 ArpgUI row, movable warnings, guide lines, `test-arpgui-panels.py`, test 95
+- [x] 4 Restart, new tests, full suite, commit + push, published to the updater
+- [ ] 5 Owner check DU

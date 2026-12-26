@@ -69,6 +69,9 @@ namespace
         std::vector<Ability> abilities;
         std::vector<uint32> lastUse;       // getMSTime per ability
         uint64 square = 0;                 // m10-superunique-squares: its square (0 = one of the zone's own)
+        int healthStep = 0;                // m57: the health slider's step it was made with; its rewards follow this
+        uint8 level = 0;                   // Pin's numbers without that step
+        float healthMult = 1.0f, damageMult = 1.0f;
         uint32 lastNearS = 0;              // game time a real player was last within two squares
     };
 
@@ -106,6 +109,30 @@ namespace
     {
         if (p && Arpg::TestEvents::Enabled())
             Arpg::TestEvents::Record(p->GetGUID().GetCounter(), line);
+    }
+
+    // m57: the health slider changed (or other players came near): a Superunique nobody fights yet gets the new health. Once in a
+    // fight or hurt it stays as it is, and so do its rewards.
+    void FollowHealthSlider(Player* p, Creature* c)
+    {
+        Arpg::Settings const s = sArpgConfig.Get();
+        if (c->IsInCombat() || c->GetHealth() < c->GetMaxHealth() || !Arpg::Scaling::IsRealPlayer(p) || !c->IsWithinDistInMap(p, s.scaleRadius))
+            return;
+        int const step = Arpg::Character::DifficultyNear(c, p).superunique;
+        Live lv;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = g_byGuid.find(c->GetGUID().GetRawValue());
+            if (it == g_byGuid.end())
+                return;
+            Live& live = g_zones[it->second.first].alive[it->second.second];
+            if (live.healthStep == step)
+                return;
+            live.healthStep = step;
+            lv = live;
+        }
+        Arpg::Scaling::Pin(c, lv.level, lv.healthMult * Arpg::Core::SuHealthOf(s.superuniqueHealth, step).healthMult, lv.damageMult);
+        Rec(p, "superunique health id=" + std::to_string(lv.id) + " step=" + std::to_string(step) + " hp=" + std::to_string(c->GetMaxHealth()));
     }
 
     // Builds the live state and spawns the creature at `pos` (grid loaded first; kept active so it isn't unloaded).
@@ -159,8 +186,9 @@ namespace
         // Superunique on the Wandering Isle).
         float const maxMod = s.m9.specialMaxHealthMod;
         float const modCap = (maxMod > 0.0f && c->GetCreatureTemplate()->ModHealth > maxMod) ? maxMod / c->GetCreatureTemplate()->ModHealth : 1.0f;
-        Arpg::Scaling::Pin(c, level, band.healthMult * modCap * Arpg::Core::TierMult(group.tier, s.difficultyTierHealthPct),
-            band.damageMult * Arpg::Core::TierMult(group.tier, s.difficultyTierDamagePct));
+        float const healthMult = band.healthMult * modCap * Arpg::Core::TierMult(group.tier, s.difficultyTierHealthPct);
+        float const damageMult = band.damageMult * Arpg::Core::TierMult(group.tier, s.difficultyTierDamagePct);
+        Arpg::Scaling::Pin(c, level, healthMult * Arpg::Core::SuHealthOf(s.superuniqueHealth, group.superunique).healthMult, damageMult);
         // Bigger than its kin outdoors only: indoors (a lair inside a building or cave) it keeps its normal size.
         bool const outdoors = map->IsOutdoors(pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ() + 1.0f);
         if (s.superuniqueScale > 0.0f && outdoors)
@@ -170,6 +198,10 @@ namespace
         live.guid = c->GetGUID().GetRawValue();
         live.mapId = map->GetId();
         live.band = band;
+        live.healthStep = group.superunique;
+        live.level = level;
+        live.healthMult = healthMult;
+        live.damageMult = damageMult;
         live.square = square;
         live.lastNearS = uint32(GameTime::GetGameTime());
         int count = band.affixMin + int(Rand(uint32(std::max(0, band.affixMax - band.affixMin) + 1)));
@@ -191,7 +223,7 @@ namespace
         out = std::string(square ? "square " : "") + "superunique id=" + std::to_string(id) + " entry=" + std::to_string(def.entry) + " level=" + std::to_string(level) +
             " band=" + std::to_string(band.minPlayerLevel) + " hp=" + std::to_string(c->GetMaxHealth()) + " abilities=" +
             std::to_string(live.abilities.size()) + " " + Arpg::Monsters::DescribeMechanics(id) + " outdoors=" + (outdoors ? "1" : "0") +
-            " scale=" + std::to_string(c->GetObjectScale()).substr(0, 4);
+            " scale=" + std::to_string(c->GetObjectScale()).substr(0, 4) + " health_step=" + std::to_string(group.superunique);
         Rec(p, "spawn " + out);
         // Zone announce (m3 3.4): everyone in the zone learns a Superunique is about.
         if (sArpgConfig.Get().superuniqueAnnounce)
@@ -388,6 +420,8 @@ namespace
             }
             if (c && c->GetMapId() != p->GetMapId())
                 continue;
+            if (!gone && !abandoned)
+                FollowHealthSlider(p, c);
             if (gone || abandoned)
             {
                 if (abandoned && !gone)
@@ -669,10 +703,14 @@ namespace
             // item (a missing base falls back a quality); then one separate roll for a Unique (own, else a random one) and
             // Salvaged Essences scaled by level.
             std::vector<Arpg::Core::DropPoint> const forcedUnique = { Arpg::Core::DropPoint{ 1, 0.0, 0.0, 100.0, 0.0 } };
+            Arpg::Core::SuHealthBonus const tough = Arpg::Core::SuHealthOf(s.superuniqueHealth, lv.healthStep);   // m57
             auto share = [&](Player* p, bool intoCorpse)
             {
                 std::string firstQuality, items, qualities, stats;
-                Arpg::Core::RewardBonus const boost = Arpg::Character::RewardOf(p);   // m39: quality / Unique chance
+                Arpg::Core::RewardBonus boost = Arpg::Character::RewardOf(p);   // m39: quality / Unique chance
+                boost.qualityShift += tough.qualityShift;
+                boost.uniqueMult *= tough.uniqueMult;
+                uint32 const rolls = s.superuniqueDropCount + uint32(Arpg::Core::ExtraItems(tough.itemPct, frand(0.0f, 100.0f)));
                 uint32 firstItem = 0, dropped = 0;
                 auto give = [&](uint32 item, uint32 count)
                 {
@@ -685,7 +723,7 @@ namespace
                         for (uint32 c = 0; c < count; ++c)
                             Arpg::Loot::AddPersonalItem(p, killed, item);
                 };
-                for (uint32 i = 0; i < s.superuniqueDropCount; ++i)
+                for (uint32 i = 0; i < rolls; ++i)
                 {
                     std::string quality;
                     uint32 item = Arpg::Monsters::DropTableItem(p, killed, s.superuniqueDrops, ownUnique, quality, &boost);
@@ -731,8 +769,8 @@ namespace
                 }
                 // Essences.
                 int const lvl = std::clamp(int(p->GetLevel()), 1, 90);
-                uint32 const essences = uint32(std::lround(double(s.superuniqueEssences1) +
-                    (double(s.superuniqueEssences90) - double(s.superuniqueEssences1)) * double(lvl - 1) / 89.0));
+                uint32 const essences = uint32(std::lround(double(tough.essenceMult) * (double(s.superuniqueEssences1) +
+                    (double(s.superuniqueEssences90) - double(s.superuniqueEssences1)) * double(lvl - 1) / 89.0)));
                 if (essences)
                     give(Arpg::Monsters::SalvagedEssenceItem, essences);
                 // One catalyst: Lesser / Greater / Grand by the level table (green / blue / unique columns).
@@ -750,7 +788,8 @@ namespace
                     std::to_string(baseEntry) + " tag=" + killed->GetName() + (intoCorpse ? " orb_health=" + std::to_string(heal) : "") +
                     " drop=" + firstQuality + " item=" + std::to_string(firstItem) + " drops=" + std::to_string(dropped) + " items=" + items +
                     " qualities=" + qualities + " stats=" + stats + " unique=" + (uniqueBase ? "1" : "0") + " unique_item=" + std::to_string(uniqueBase) +
-                    " essences=" + std::to_string(essences) + " catalyst=" + std::to_string(catalyst));
+                    " essences=" + std::to_string(essences) + " catalyst=" + std::to_string(catalyst) +
+                    " health_step=" + std::to_string(lv.healthStep) + " unique_x100=" + std::to_string(int(std::lround(boost.uniqueMult * 100.0f))));
             };
             share(killer, true);
             for (Player* m : Arpg::Loot::PersonalRecipients(killer, killed))
@@ -941,13 +980,15 @@ namespace Arpg::Monsters
             }
             char const* kind = nullptr;
             float mult = 1.0f;
-            bool su = false;
+            int suStep = -1;   // its health step; -1 = no Superunique
             {
                 std::lock_guard<std::mutex> l(g_lock);
-                su = g_byGuid.count(c->GetGUID().GetRawValue()) != 0;
+                auto it = g_byGuid.find(c->GetGUID().GetRawValue());
+                if (it != g_byGuid.end())
+                    suStep = g_zones[it->second.first].alive[it->second.second].healthStep;
             }
-            if (su)
-                kind = "superunique", mult = s.superuniqueXpMult;
+            if (suStep >= 0)
+                kind = "superunique", mult = s.superuniqueXpMult * Arpg::Core::SuHealthOf(s.superuniqueHealth, suStep).xpMult;
             else if (IsChampion(c))
                 kind = "champion", mult = s.championXpMult * ChampionModeXpMult(c);
             else

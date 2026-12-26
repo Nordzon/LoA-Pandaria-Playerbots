@@ -1193,3 +1193,18 @@ Arpg.Difficulty.ChampionModeRewards = "0/0/0/0, 25/25/5/25, 50/50/10/50"
 Arpg.Difficulty.DungeonMaxLevel = 5
 Arpg.Difficulty.DungeonBossItemPct = 10
 Arpg.Difficulty.DungeonUniquePoints = 5
+#    m57-superunique-health (owner 2026-12-26): Superunique health slider, 100 % to SuperuniqueHealthMaxPct in steps of
+#    SuperuniqueHealthStepPct. Several real players near: the average. Fixed once the fight starts; the rewards follow the health it
+#    had. Per step:
+#    SuperuniqueXpPct         + % kill XP
+#    SuperuniqueItemPct       % chance of one more item (4 steps x 25 = one more for sure)
+#    SuperuniqueQualityShift  points moved from green to blue
+#    SuperuniqueUniquePct     + % of the Unique chance (4 x 25 = x2)
+#    SuperuniqueEssencePct    + % Salvaged Essences
+Arpg.Difficulty.SuperuniqueHealthMaxPct = 200
+Arpg.Difficulty.SuperuniqueHealthStepPct = 25
+Arpg.Difficulty.SuperuniqueXpPct = 25
+Arpg.Difficulty.SuperuniqueItemPct = 25
+Arpg.Difficulty.SuperuniqueQualityShift = 3
+Arpg.Difficulty.SuperuniqueUniquePct = 25
+Arpg.Difficulty.SuperuniqueEssencePct = 25

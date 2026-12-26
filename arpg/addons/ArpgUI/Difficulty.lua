@@ -1,7 +1,7 @@
 -- ArpgUI: Difficulty panel (change m35-difficulty). The server answers ".difficulty data" with one hidden system line
 --   "ARPGY|difficulty|champions|tier|tierCap|maxDifficulty|tierHealthPct|tierDamagePct|tierXpPct|tierMfPct|xpPremiumPct|atMax
 --    |dungeon|dungeonMax|mfPerLevel|goldPerLevel|bonusItemPerLevel|qualityPerLevel|uniquePerLevel|bossItemPerLevel|uniquePts
---    |dungeonLevel"
+--    |dungeonLevel|suStep|suMaxStep|suHealthPct|suXpPct|suItemPct|suQuality|suUniquePct|suEssencePct"   (m57: the last 8, per step)
 --   (m39-difficulty-rewards: fields 13-22; ".difficulty dungeon N" sets the separate dungeon slider, ".difficulty dungeonlevel N"
 --   the level every dungeon runs at, 0 = your level)
 -- and every change (".difficulty level N", ".difficulty champions normal|fewer|duel", ".difficulty tier N") answers a fresh
@@ -23,7 +23,7 @@ end
 
 -- ---------------------------------------------------------------- window
 local frame = CreateFrame("Frame", "ArpgDifficultyFrame", UIParent)
-frame:SetSize(360, 506)
+frame:SetSize(360, 584)
 frame:SetPoint("CENTER")
 frame:SetFrameStrata("DIALOG")
 frame:SetBackdrop({
@@ -132,19 +132,31 @@ for i, m in ipairs(MODES) do
 end
 local modeNote = Note(-324)
 
+-- Superunique health (m57, owner 2026-12-26: "a difficulty slider for superunique HP with boni - up to 200%")
+Header("Superunique health", -374)
+local suValue = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+suValue:SetPoint("TOPRIGHT", -82, -374)
+local suDown = SmallButton("-", -54, -370, function()
+    if data and data.su > 0 then Send(".difficulty superunique " .. (data.su - 1)) end
+end)
+local suUp = SmallButton("+", -26, -370, function()
+    if data and data.su < data.suMax then Send(".difficulty superunique " .. (data.su + 1)) end
+end)
+local suNote = Note(-396)
+
 -- Tier (level 90)
-Header("Monster tier", -374)
+Header("Monster tier", -452)
 local tierValue = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-tierValue:SetPoint("TOPRIGHT", -82, -374)
-local tierDown = SmallButton("-", -54, -370, function()
+tierValue:SetPoint("TOPRIGHT", -82, -452)
+local tierDown = SmallButton("-", -54, -448, function()
     if data and data.tier > 0 then Send(".difficulty tier " .. (data.tier - 1)) end
 end)
-local tierUp = SmallButton("+", -26, -370, function()
+local tierUp = SmallButton("+", -26, -448, function()
     if data and data.tier < data.tierCap then Send(".difficulty tier " .. (data.tier + 1)) end
 end)
-local tierNote = Note(-396)
+local tierNote = Note(-474)
 
-local footer = Note(-460)
+local footer = Note(-538)
 footer:SetText("|cff999999Monsters near you change within a few seconds. With friends, monsters follow everyone's average.|r")
 
 local function SetEnabled(b, on)
@@ -164,6 +176,7 @@ local function Refresh()
         dungeonValue:SetText("...")
         dlevelValue:SetText("...")
         modeValue:SetText("...")
+        suValue:SetText("...")
         return
     end
     levelValue:SetText(data.difficulty == 0 and "your level" or ("+" .. data.difficulty))
@@ -203,6 +216,18 @@ local function Refresh()
     end
     modeValue:SetText(MODES[data.champions + 1] and ("|cff40ff40" .. MODES[data.champions + 1].label .. "|r") or "?")
     modeNote:SetText(MODES[data.champions + 1] and MODES[data.champions + 1].text or "")
+    suValue:SetText(data.suMax == 0 and "-" or (100 + data.su * data.suHp) .. "%")
+    SetEnabled(suDown, data.su > 0)
+    SetEnabled(suUp, data.su < data.suMax)
+    if data.suMax == 0 then
+        suNote:SetText("|cff999999Waiting for the server.|r")
+    elseif data.su == 0 then
+        suNote:SetText(string.format("Normal health and rewards. Up to %d%% for more XP, items and Uniques.", 100 + data.suMax * data.suHp))
+    else
+        local item = data.su * data.suItem
+        suNote:SetText(string.format("|cff40ff40+%g%% XP, +%g%% essences, %s, better quality, Unique x%g.|r Fixed once the fight starts.",
+            data.su * data.suXp, data.su * data.suEss, item >= 100 and "1 more item" or (item .. "% for 1 more item"), 1 + data.su * data.suUnique / 100))
+    end
     tierValue:SetText(data.tierCap > 0 and tostring(data.tier) or "-")
     SetEnabled(tierDown, data.tier > 0)
     SetEnabled(tierUp, data.tier < data.tierCap)
@@ -227,7 +252,8 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
     local tag = string.sub(msg, 1, 6)
     -- ARPGY| since 2026-12-16 23:10; ARPGD| (12 fields) from the first m35 build, which clashed with the proc tooltip's ARPGD|
     if tag ~= "ARPGY|" and not (tag == "ARPGD|" and select("#", strsplit("|", msg)) >= 12) then return false end
-    local _, d, c, t, cap, max, hp, dmg, xp, mf, premium, atMax, dun, dunMax, rMf, rGold, rItem, rShift, rUnique, bossItem, uPts, dLevel = strsplit("|", msg)
+    local _, d, c, t, cap, max, hp, dmg, xp, mf, premium, atMax, dun, dunMax, rMf, rGold, rItem, rShift, rUnique, bossItem, uPts, dLevel,
+        su, suMax, suHp, suXp, suItem, suQuality, suUnique, suEss = strsplit("|", msg)
     data = {
         difficulty = tonumber(d) or 0, champions = tonumber(c) or 0, tier = tonumber(t) or 0, tierCap = tonumber(cap) or 0,
         max = tonumber(max) or 0, hp = tonumber(hp) or 0, dmg = tonumber(dmg) or 0, xp = tonumber(xp) or 0,
@@ -235,6 +261,8 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
         dungeon = tonumber(dun) or 0, dungeonMax = tonumber(dunMax) or 0, rMf = tonumber(rMf) or 0, rGold = tonumber(rGold) or 0,
         rItem = tonumber(rItem) or 0, rShift = tonumber(rShift) or 0, rUnique = tonumber(rUnique) or 0,
         bossItem = tonumber(bossItem) or 0, uniquePts = tonumber(uPts) or 0, dungeonLevel = tonumber(dLevel) or 0,
+        su = tonumber(su) or 0, suMax = tonumber(suMax) or 0, suHp = tonumber(suHp) or 0, suXp = tonumber(suXp) or 0,
+        suItem = tonumber(suItem) or 0, suUnique = tonumber(suUnique) or 0, suEss = tonumber(suEss) or 0,
     }
     Refresh()
     return true   -- hidden from chat
@@ -268,7 +296,8 @@ launcher:SetScript("OnEnter", function(self)
         GameTooltip:AddLine("Monsters " .. (data.difficulty == 0 and "at your level" or ("+" .. data.difficulty)) ..
             ", Champions: " .. (MODES[data.champions + 1] and MODES[data.champions + 1].label or "?") ..
             (data.tierCap > 0 and (", tier " .. data.tier) or "") ..
-            (data.dungeon > 0 and (", dungeons +" .. data.dungeon) or ""), 1, 1, 1)
+            (data.dungeon > 0 and (", dungeons +" .. data.dungeon) or "") ..
+            (data.su > 0 and (", Superuniques " .. (100 + data.su * data.suHp) .. "% health") or ""), 1, 1, 1)
     end
     GameTooltip:Show()
 end)

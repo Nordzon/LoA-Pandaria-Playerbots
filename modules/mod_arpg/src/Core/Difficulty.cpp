@@ -182,6 +182,32 @@ namespace Arpg::Core
         return std::max(base, std::min(base + difficulty, playerLevel + std::max(0, maxAbove)));
     }
 
+    int SuHealthMaxStep(SuHealthRates const& r)
+    {
+        return r.stepPct > 0 && r.maxPct > 100 ? (r.maxPct - 100) / r.stepPct : 0;
+    }
+
+    SuHealthBonus SuHealthOf(SuHealthRates const& r, int step)
+    {
+        SuHealthBonus b;
+        float const n = float(std::clamp(step, 0, SuHealthMaxStep(r)));
+        b.healthMult = 1.0f + n * float(r.stepPct) / 100.0f;
+        b.xpMult = 1.0f + n * r.xpPct / 100.0f;
+        b.itemPct = n * r.itemPct;
+        b.qualityShift = n * r.qualityShift;
+        b.uniqueMult = 1.0f + n * r.uniquePct / 100.0f;
+        b.essenceMult = 1.0f + n * r.essencePct / 100.0f;
+        return b;
+    }
+
+    int ExtraItems(float itemPct, float roll)
+    {
+        if (itemPct <= 0.0f)
+            return 0;
+        int const full = int(itemPct / 100.0f);
+        return full + (roll < itemPct - 100.0f * float(full) ? 1 : 0);
+    }
+
     float UniqueLadderBase(float basePct, float pointsPerLevel, int difficulty)
     {
         return std::min(100.0f, basePct + pointsPerLevel * float(std::max(0, difficulty)));

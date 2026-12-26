@@ -235,6 +235,8 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   spiral (four looping legs of 30 yd) are about finding a spot inside, not walking out; the small cone is six cones (`Arpg.Mechanic.SixCones`),
   the cross around the monster is drawn twice, 45 degrees apart (`Arpg.Mechanic.DoubleCross`);
   the triangle is four triangles with their tips at the monster (`Arpg.Mechanic.FourTriangles`, change `m55-four-triangles`).
+- **Superunique health slider (change `m57-superunique-health`, owner 2026-12-26):** 100-200% health per character in the Difficulty panel;
+  per 25%: +25% XP and essences, 25% chance of one more item, better quality, Unique +25%. `Arpg.Difficulty.Superunique*`.
 - **Movement skills (change `m54-superunique-movement`, owner 2026-12-26):** each Superunique has one of undertow (suction, circle around it),
   crosswind (side wind that turns, checkers), shockwave (thrown 12 yd back, nova) and displace (random blink, meteors); every third ground
   skill from level 15. No stun, no own damage, always weaker than your run speed, never over a ledge. `Arpg.Move.*`.
