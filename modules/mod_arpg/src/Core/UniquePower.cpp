@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <initializer_list>
 
 namespace Arpg::Core
 {
@@ -44,6 +45,33 @@ namespace Arpg::Core
             return 0;
         uint64_t base = kind == PowerKind::HealAbsorb ? maxHealth : power;
         return uint32_t(base * uint64_t(magnitudePct) / 100u);
+    }
+
+    uint32_t ClassWeaponMask(int classId)
+    {
+        // ITEM_SUBCLASS_WEAPON_*: 0 axe, 1 two-hand axe, 2 bow, 3 gun, 4 mace, 5 two-hand mace, 6 polearm, 7 sword,
+        // 8 two-hand sword, 10 staff, 13 fist, 15 dagger, 18 crossbow, 19 wand.
+        auto mask = [](std::initializer_list<int> subs) { uint32_t m = 0; for (int s : subs) m |= 1u << s; return m; };
+        switch (classId)
+        {
+            case 1: return mask({ 0, 1, 4, 5, 6, 7, 8, 10, 13, 15 });   // Warrior
+            case 2: case 6: return mask({ 0, 1, 4, 5, 6, 7, 8 });       // Paladin, Death Knight
+            case 3: return mask({ 2, 3, 18 });                          // Hunter
+            case 4: return mask({ 0, 4, 7, 13, 15 });                   // Rogue
+            case 5: return mask({ 4, 10, 15, 19 });                     // Priest
+            case 7: return mask({ 0, 1, 4, 5, 10, 13, 15 });            // Shaman
+            case 8: case 9: return mask({ 7, 10, 15, 19 });             // Mage, Warlock
+            case 10: return mask({ 0, 4, 6, 7, 10, 13 });               // Monk
+            case 11: return mask({ 4, 5, 6, 10, 13, 15 });              // Druid
+            default: return 0;
+        }
+    }
+
+    bool UniqueFitsClass(int classId, uint32_t classMask, uint32_t weaponMask)
+    {
+        if (classId < 1 || classId > 11 || !(classMask & (1u << (classId - 1))))
+            return false;
+        return !weaponMask || (weaponMask & ClassWeaponMask(classId));
     }
 
     bool PowerReady(uint32_t now, uint32_t readyAt)

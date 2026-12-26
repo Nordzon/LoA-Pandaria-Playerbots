@@ -1,5 +1,6 @@
 #include "Loot/Potions.h"
 #include "Loot/PersonalLoot.h"
+#include "Loot/UniqueEffects.h"
 
 #include "ArpgConfig.h"
 #include "Core/Potions.h"
@@ -132,6 +133,7 @@ namespace
             power = RestoreResource(p, def.pct);
         Rec(p, "potion drink item=" + std::to_string(def.itemId) + " pct=" + std::to_string(def.pct) + " heal=" + std::to_string(healed) +
             " power=" + std::to_string(uint32(p->GetPowerType())) + " amount=" + std::to_string(power));
+        Arpg::Loot::UniquePotion(p);   // m52: Brewer's Girdle
         // Shared cooldown (server: the item's category cooldown from item_template; client: a cooldown packet per potion spell,
         // so every potion button shows the sweep).
         p->GetSpellHistory()->StartCooldown(si, proto->ItemId);

@@ -221,6 +221,11 @@ rows, the same size as today's stat rows. A perfect roll appends ` - Perfect`. N
 | Stormcaller's Band (ring) | anyone | Static Field: chance on hit, Chain Lightning on 3 targets (damage, 70% of the template per target) | 15-20%, 42-63% | 25-30%, 147-182% | 30-35%, 238-280% |
 | Boots of the Long Road (feet) | anyone | +10% movement speed above the affix cap (flat, no tiers) | +10% | +10% | +10% |
 
+### Second batch (m52, Uniques 7-26)
+Rows in `2026_12_26_00_arpg_unique_batch.sql`, T5 numbers in the change's proposal. Caps outside the tier table: Gravedigger's burst at
+most 600% Power, Long Hunt at most 5 stacks, Stolen Time every 20 s, Last Breath every 5 min. Balance watch: Windfang (strikes twice),
+Red Thorn, Pack Lord (+25% pet damage), Long Hunt.
+
 ### The chase, layer by layer
 1. **Find it:** boss pity ladder (guaranteed by run 5) or its Superunique (10% +5% per miss).
 2. **Better tier:** higher level, Champion kills, magic find, then raid tiers and Paragon for T6-T8.

@@ -51,6 +51,9 @@ namespace Arpg::Loot
         uint32 maxTargets = 1;
         uint32 schoolMask = 1;
         uint32 spellId = 0;
+        uint32 durationMs = 0;         // m52, arpg_unique_power_extra: buff / slow / bleed / meteor flight time
+        uint32 value1 = 0;             // m52: what it means depends on the power (buff or slow spell, damage cap, ...)
+        uint32 value2 = 0;             // m52: slow %, most stacks
     };
     // False if the item is not a Unique.
     bool PowerFor(uint32 itemGuid, ActivePower& out);
@@ -58,12 +61,19 @@ namespace Arpg::Loot
     // One-line description for .arpg loot last / .arpg test unique.
     std::string DescribeUnique(UniqueRoll const& u);
 
-    // A random Unique that can sit on this base (same InventoryType - robes count as chest - and armour subclass rule);
-    // 0 if none.
-    uint32 UniqueForBase(uint32 inventoryType, uint32 itemClass, uint32 itemSubClass);
+    // m52: a random Unique of the player's class that can sit on this base (slot, weapon type; body armour only of the type
+    // the class wears); 0 if none.
+    uint32 UniqueForBase(Player* player, uint32 inventoryType, uint32 itemClass, uint32 itemSubClass, uint32 itemLevelReq);
+    // The same check for one Unique.
+    bool UniqueFitsBase(Player* player, uint32 uniqueId, uint32 inventoryType, uint32 itemClass, uint32 itemSubClass, uint32 itemLevelReq);
 
-    // A random Unique id (0 if none loaded) - Superunique drops until each has its own (m3).
-    uint32 RandomUniqueId();
+    // m52: a Unique for this player and a droppable base for it at `level`: `wanted` when the class can use it, else random ones
+    // their class can use. Body armour is the class's type. False if no base exists at that level.
+    bool PickUniqueDrop(Player* player, uint32 wanted, int level, uint32& uniqueId, uint32& baseItem);
+    // Base item for one Unique at a level and quality (0 = none), class rules for the armour type only (test command).
+    uint32 UniqueBase(Player* player, uint32 uniqueId, uint32 quality, int level);
+    // Test: the power of `uniqueId` at `tier` with its best roll, without an item (itemGuid = 0xFFF00000 + id).
+    bool TestPower(uint32 uniqueId, int tier, ActivePower& out);
 
     // Slot of a Unique (core InventoryType, armour subclass 0 = any); false if unknown.
     bool UniqueSlot(uint32 uniqueId, uint32& inventoryType, uint32& armorSubclass);

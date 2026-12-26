@@ -37,6 +37,7 @@
 #include "Loot/LootFilter.h"
 #include "Loot/LootPet.h"
 #include "Loot/Uniques.h"
+#include "Loot/UniqueEffects.h"
 #include "Monsters/Champions.h"
 #include "Monsters/Superuniques.h"
 #include "Monsters/Mechanics.h"
@@ -341,6 +342,8 @@ public:
             { "suffixprobe", &HandleTestSuffixProbe, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "unique",   &HandleTestUnique,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "craft",    &HandleTestCraft,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "uniquepower", &HandleTestUniquePower, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "uniquedrop", &HandleTestUniqueDrop, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "potion",   &HandleTestPotion,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> scaleTable =
@@ -3611,7 +3614,7 @@ public:
     }
 
     // Nearest living hostile creature within 30 yards of the character (test commands below).
-    static Creature* NearestHostile(Player* p)
+    static Creature* NearestHostile(Player* p, bool critters = true)
     {
         std::list<Unit*> units;
         Trinity::AnyUnitInObjectRangeCheck check(p, 30.0f);
@@ -3620,7 +3623,8 @@ public:
         Creature* best = nullptr;
         for (Unit* u : units)
             if (Creature* c = u->ToCreature())
-                if (c->IsAlive() && p->IsValidAttackTarget(c) && (!best || p->GetExactDist(c) < p->GetExactDist(best)))
+                if (c->IsAlive() && p->IsValidAttackTarget(c) && (critters || c->GetCreatureTemplate()->type != CREATURE_TYPE_CRITTER) &&
+                    (!best || p->GetExactDist(c) < p->GetExactDist(best)))
                     best = c;
         return best;
     }
@@ -3959,9 +3963,9 @@ public:
         uint32 inv = 0, armor = 0;
         if (!Arpg::Loot::UniqueSlot(uniqueId, inv, armor))
             return Fail(handler, "unknown unique " + t[1]);
-        uint32 base = Arpg::Loot::FindBaseItem(inv, armor, ITEM_QUALITY_EPIC, Arpg::Loot::LootLevelFor(p));
+        uint32 base = Arpg::Loot::UniqueBase(p, uniqueId, ITEM_QUALITY_EPIC, Arpg::Loot::LootLevelFor(p));
         if (!base)
-            base = Arpg::Loot::FindBaseItem(inv, armor, ITEM_QUALITY_RARE, Arpg::Loot::LootLevelFor(p));
+            base = Arpg::Loot::UniqueBase(p, uniqueId, ITEM_QUALITY_RARE, Arpg::Loot::LootLevelFor(p));
         if (!base)
             return Fail(handler, "no base item for that slot near your level");
         ItemPosCountVec dest;
@@ -3990,6 +3994,72 @@ public:
         }
         handler->PSendSysMessage("ok %s base=%u guid=%u affixes=%d%s%s %s", p->GetName().c_str(), base, item->GetGUID().GetCounter(), n,
             item->IsEquipped() ? " equipped" : "", equipError.c_str(), msg.c_str());
+        return true;
+    }
+
+    // .arpg test uniquepower <char> <uniqueId> <tier>|off   switches a Unique's power on without the item (best roll), so one
+    // test character covers wands and bows too. "cast" / "dodge" as third word = that event happens now.
+    static bool HandleTestUniquePower(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 3 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test uniquepower <char> <uniqueId> <tier 1-8>|off  or  <char> 0 cast|dodge");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        if (t[2] == "dodge")
+        {
+            Arpg::Loot::UniqueDodge(p);
+            handler->PSendSysMessage("ok uniquepower dodge %s", Arpg::Loot::DescribeUniqueBuffs(p).c_str());
+            return true;
+        }
+        if (t[2] == "cast")
+        {
+            Creature* c = NearestHostile(p, false);
+            Arpg::Loot::UniqueCast(p, c, true);
+            handler->PSendSysMessage("ok uniquepower cast target=%u", c ? c->GetEntry() : 0);
+            return true;
+        }
+        Arpg::Loot::ActivePower power;
+        bool const off = t[2] == "off";
+        if (!Arpg::Loot::TestPower(uint32(std::strtoul(t[1].c_str(), nullptr, 10)), off ? 5 : atoi(t[2].c_str()), power))
+            return Fail(handler, "unknown unique or tier");
+        Arpg::Loot::SetTestPower(p, power, !off);
+        handler->PSendSysMessage("ok uniquepower %s \"%s\" trigger=%d magnitude=%d %s", off ? "off" : "on", power.name.c_str(), power.triggerValue,
+            power.magnitude, Arpg::Loot::DescribeUniqueBuffs(p).c_str());
+        return true;
+    }
+
+    // .arpg test uniquedrop <char> <n>   n picks of the monster drop: every Unique drawn must fit the character's class (the rule for
+    // the other classes is unit-tested).
+    static bool HandleTestUniqueDrop(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test uniquedrop <char> <n>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        int const n = std::clamp(atoi(t[1].c_str()), 1, 1000);
+        std::map<uint32, int> seen;
+        int bad = 0, none = 0;
+        for (int i = 0; i < n; ++i)
+        {
+            uint32 id = 0, base = 0;
+            if (!Arpg::Loot::PickUniqueDrop(p, 0, Arpg::Loot::LootLevelFor(p), id, base))
+            {
+                ++none;
+                continue;
+            }
+            ++seen[id];
+            ItemTemplate const* proto = sObjectMgr->GetItemTemplate(base);
+            if (!proto || !Arpg::Loot::UniqueFitsBase(p, id, proto->InventoryType, proto->Class, proto->SubClass, proto->RequiredLevel))
+                ++bad;
+        }
+        std::string ids;
+        for (auto const& kv : seen)
+            ids += (ids.empty() ? "" : ",") + std::to_string(kv.first);
+        handler->PSendSysMessage("ok uniquedrop class=%u n=%d bad=%d none=%d ids=%s;", uint32(p->GetClass()), n, bad, none, ids.c_str());
         return true;
     }
 

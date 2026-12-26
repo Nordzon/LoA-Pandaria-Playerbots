@@ -266,7 +266,7 @@ namespace Arpg::Loot
         ArpgHooks::LootFilled = &LootFilledHook;
     }
 
-    uint32 FindBaseItem(uint32 inventoryType, uint32 armorSubclass, uint32 quality, int level)
+    uint32 FindBaseItem(uint32 inventoryType, uint32 armorSubclass, uint32 quality, int level, uint32 weaponMask)
     {
         std::vector<Core::SubstituteCandidate> c;
         {
@@ -278,6 +278,8 @@ namespace Arpg::Loot
                 if (inv != NormalInvType(inventoryType) || q != quality)
                     continue;
                 if (armorSubclass && !(cls == ITEM_CLASS_ARMOR && sub == armorSubclass))
+                    continue;
+                if (weaponMask && !(cls == ITEM_CLASS_WEAPON && (weaponMask & (1u << sub))))
                     continue;
                 c.insert(c.end(), kv.second.begin(), kv.second.end());
             }

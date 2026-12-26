@@ -141,18 +141,9 @@ namespace Arpg::Monsters
         if (q == Arpg::Core::DropQuality::Unique)
         {
             // The Unique sits on a base of its slot added to the loot; picking it up turns it into the Unique.
-            uint32 uid = uniqueId ? uniqueId : Arpg::Loot::RandomUniqueId();
-            uint32 inv = 0, armor = 0, base = 0;
-            if (uid && Arpg::Loot::UniqueSlot(uid, inv, armor))
-            {
-                int lvl = Arpg::Loot::LootLevelFor(p);
-                base = Arpg::Loot::FindBaseItem(inv, armor, ITEM_QUALITY_RARE, lvl);
-                // Low levels have hardly any blues: a green base of the slot, else a blue a little higher up.
-                if (!base)
-                    base = Arpg::Loot::FindBaseItem(inv, armor, ITEM_QUALITY_UNCOMMON, lvl);
-                for (int up = 1; !base && up <= 10; ++up)
-                    base = Arpg::Loot::FindBaseItem(inv, armor, ITEM_QUALITY_RARE, lvl + up);
-            }
+            // m52: only Uniques the class can use, body armour of the class's type (owner 2026-12-26).
+            uint32 uid = 0, base = 0;
+            Arpg::Loot::PickUniqueDrop(p, uniqueId, Arpg::Loot::LootLevelFor(p), uid, base);
             if (base)
             {
                 Arpg::Loot::SetPendingUnique(p, killed->GetEntry(), uid);   // matched against the loot's source (tag entry)

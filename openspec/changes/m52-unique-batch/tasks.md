@@ -1,0 +1,9 @@
+- [x] 1 Data: powers, tiers, extra numbers, Uniques, class rules (`2026_12_26_00_arpg_unique_batch.sql`)
+- [x] 2 Class rule for monster drops, boss ladder and crafting (all 26) + unit test
+- [x] 3 Powers: `Loot/UniqueEffects` (cast, block, kill, potion, dodge, killing blow, bleed, strikes, heal jump, buffs, pets, meteor)
+- [x] 4 Test commands `.arpg test uniquepower` / `uniquedrop`, test 27b, 27 updated
+- [x] 5 Guide page, owner check DP
+- [x] 6 Client patch (tooltips, names, 3 buff icons), installed 2026-12-26 04:23
+- [ ] 6b Patch + guide published to the updater (owner's yes)
+- [x] 7 Restart, new tests alone, then the full suite; commit + push
+- [ ] 8 Owner check DP, then archive

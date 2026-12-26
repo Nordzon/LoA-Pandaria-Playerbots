@@ -26,6 +26,7 @@
 #include "Loot/Substitution.h"
 #include "Loot/BossPity.h"
 #include "Loot/Uniques.h"
+#include "Loot/UniqueEffects.h"
 #include "Monsters/Champions.h"
 #include "Monsters/Superuniques.h"
 #include "Monsters/Mechanics.h"
@@ -184,6 +185,7 @@ void AddSC_mod_arpg()
     Arpg::Items::InstallHotfixFresh();
     Arpg::Character::InstallVows();
     Arpg::Character::InstallEnhancement();   // m49 weapon scaling, m50 shield (after InstallVows: chains its HitDealt hook)
+    Arpg::Loot::InstallUniqueEffects();      // m52: cast / block / kill / dodge powers (after InstallEnhancement: chains HitDealt)
     Arpg::Character::InstallDifficulty();   // m35: personal difficulty, Champion mode, tier
     Arpg::Character::InstallBodyguard();
     Arpg::Monsters::InstallTreasureGoblins();

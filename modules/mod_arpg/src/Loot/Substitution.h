@@ -22,7 +22,7 @@ namespace Arpg::Loot
 
     // A real, droppable base item for a Unique: given InventoryType (robes count as chest), armour subclass (0 = any) and
     // quality, the candidate whose required level is closest to (not above) `level`. 0 if none.
-    uint32 FindBaseItem(uint32 inventoryType, uint32 armorSubclass, uint32 quality, int level);
+    uint32 FindBaseItem(uint32 inventoryType, uint32 armorSubclass, uint32 quality, int level, uint32 weaponMask = 0);   // weaponMask: only these weapon subclasses (m52)
 }
 
 #endif

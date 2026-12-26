@@ -292,6 +292,11 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   the contents; each character pays its own, no level gate. 36 = the client's bag cap. Numbers in `arpg_bag_tier`
   (generator `sql/tools/gen_bag_tiers.py`); companion menu "Bags"; `.arpg charm bags`.
 
+- **26 gear Uniques (m52, owner 2026-12-26):** 7-26 cover every armour slot, a shield and 10 weapon types (list: change `m52-unique-batch`).
+  Extra triggers: spell cast (one roll per finished harmful cast), block, kill, potion, a dodged marked ground skill, killing blow.
+  **Class rule:** monsters, bosses and crafting only give a class a Unique it can use (`arpg_unique_rule`: weapon and class masks); body
+  armour Uniques come in the class's armour type. Trinkets carry no affixes, so no trinket Uniques.
+
 ### 4.5 Paragon (m4)
 - From 90, XP goes to `character_paragon`. XP for next level = `Base × Growth^level` (config).
   **Target: ≥ 5 levels per 2-hour session at the start**, low Growth so it slows gradually.

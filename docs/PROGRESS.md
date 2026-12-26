@@ -4,6 +4,8 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-26 04:30) owner asleep until ~08:00, approved: restart, full tests, commit + push, then upstream sync.** m52-unique-batch + companion fix LIVE (restart 04:22), 27 + 27b green, client patch installed (old: `backups\wow-update-enUS-20000.before-m52.MPQ`), full suite running since 04:23. **Next:** green -> commit companion fix, m52 -> `git merge --no-ff upstream/playerbot` (350 commits, only `.gitignore` conflicts; `extended` column SQL before the server start: `apply-upstream-sql.ps1`; hook `KeepWeaponSkill` in Player::LoadFromDB; drop our duplicate spawns) -> full suite -> push. **Blockers:** none.
+- **NOW (2026-12-26 01:06) companion quest-item fix CODED + compiled (modules only), NOT live, NOT tested, NOT committed:** `LootPet.cpp` took other-faction / already-owned unique free-for-all items, the corpse closed with the quest key on it (Ranira, 19298 / 29795); companion + personal-loot mails now save their items (before: gone after a relog). New lines in `34-loot-pet.gmtest`. **Next:** owner logs out + OKs the restart -> full `rebuild-and-test` (also reruns 94, XP x7) -> commit + push. **m52-unique-batch** = draft of 20 Uniques, waiting for the owner's yes.
 - **NOW (2026-12-26) m51-game-guide coded + committed:** client addon `ArpgGuide` (`/guide`, "?" button): catalogue of our changes + starter tips. Offline test green, installed in the owner's client (needs a client restart), published to mates 2026-12-26. **Next:** owner check DO.
 - **NOW (2026-12-26 00:16) m50-shield-shaman LIVE (restart 23:39) + committed:** Enhancement with a shield: Lava Lash bonuses / spread from the main hand, Flametongue on the shield (+7% magic, block burns), Maelstrom x1.8, main weapon's Cruel twice; several Cruel lines multiply (Death Knight too). Keys `Arpg.Shaman.Shield*` (defaults built in, live arpg.conf has none yet). Full run ALL OK (75 files), unit tests green. **Next:** owner checks DN (shield), DM (m49), DL (m46 / m47); then archive those changes. Run GM tests only through `rebuild-and-test.ps1 -TestsOnly` (it keeps the test characters logged in).
 - **NOW (2026-12-25 23:10) m49-enhancement-weapon LIVE (restart 23:08) + committed:** Mental Quickness % follows the final weapon damage, never below stock (owner), Cruel always adds; 16 / 56 / 93 / 93b green, 229 unit tests, no full run (owner: "test our changes only"). m48 confirmed, archived, addon published 22:57. **Next:** owner's yes to **m50-shield-shaman** (numbers + plan in its proposal.md; its item 5 = several Cruel lines multiply); owner check DM. **Blockers:** none.
@@ -252,6 +254,9 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-26 04:58 m52 + companion fix live: full run 73/76, the 3 others (27b, 28, 34 = test lines) green alone; found + fixed: armour type by item level, kill powers on the kill event, meteor hits its target and leads a chasing monster. Committed + pushed; next upstream sync 3.
+- 2026-12-26 m52-unique-batch: 20 Uniques + class rule coded, docs and tests written; not live.
+- 2026-12-26 Companion quest-item + unsaved-mail bugs found and fixed in code (not live); m52 Unique list drafted.
 - 2026-12-26 Superunique kill XP 5 -> 7 (owner; live by reload, code default + test 94 changed, test 94 not rerun yet: owner online).
 - 2026-12-26 m51-game-guide: ArpgGuide addon written, tested outside the game.
 - 2026-12-26 m50-shield-shaman live, full run 75 / 75.

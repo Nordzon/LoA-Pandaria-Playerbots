@@ -1,4 +1,6 @@
 #include "Loot/Uniques.h"
+#include "Core/LootSubstitution.h"
+#include "Loot/Substitution.h"
 
 #include "ArpgConfig.h"
 #include "Test/TestEvents.h"
@@ -9,6 +11,7 @@
 #include "Player.h"
 #include "Random.h"
 
+#include <algorithm>
 #include <map>
 #include <mutex>
 #include <unordered_map>
@@ -25,6 +28,7 @@ namespace
         float radius = 0.0f;
         uint32 maxTargets = 1;
         uint32 spellId = 0;
+        uint32 durationMs = 0, value1 = 0, value2 = 0;   // arpg_unique_power_extra (m52)
         std::map<int, Arpg::Core::PowerTierRange> tiers;
     };
 
@@ -35,6 +39,8 @@ namespace
         uint32 powerId = 0;
         uint32 inventoryType = 0;
         uint32 armorSubclass = 0;
+        uint32 weaponMask = 0;          // m52, arpg_unique_rule: weapon subclasses it can sit on (0 = any / not a weapon)
+        uint32 classMask = 0x7FF;       // m52: classes that get it (bit = class id - 1)
     };
 
     std::mutex g_lock;
@@ -46,6 +52,70 @@ namespace
     {
         static char const* const r[] = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII" };
         return t >= 0 && t <= 8 ? r[t] : "?";
+    }
+
+    uint32 PlainInv(uint32 inv) { return inv == INVTYPE_ROBE ? uint32(INVTYPE_CHEST) : inv; }
+
+    // Slots whose armour comes in cloth / leather / mail / plate.
+    bool TypedSlot(uint32 inv)
+    {
+        switch (inv)
+        {
+            case INVTYPE_HEAD: case INVTYPE_SHOULDERS: case INVTYPE_CHEST: case INVTYPE_ROBE: case INVTYPE_WAIST:
+            case INVTYPE_LEGS: case INVTYPE_FEET: case INVTYPE_WRISTS: case INVTYPE_HANDS: return true;
+            default: return false;
+        }
+    }
+
+    bool ForClass(UniqueDef const& u, Player* p)
+    {
+        return !p || Arpg::Core::UniqueFitsClass(int(p->GetClass()), u.classMask, u.weaponMask);
+    }
+
+    // Does this Unique go on this base for this player (g_lock not needed: works on a copy or under the caller's lock)?
+    // itemLevelReq = the base's required level: a Warrior's plate starts at 40, so his level-30 base is mail.
+    bool FitsBase(UniqueDef const& u, Player* p, uint32 inv, uint32 itemClass, uint32 sub, uint32 itemLevelReq)
+    {
+        if (PlainInv(u.inventoryType) != PlainInv(inv) || !ForClass(u, p))
+            return false;
+        if (u.armorSubclass && !(itemClass == ITEM_CLASS_ARMOR && sub == u.armorSubclass))
+            return false;
+        if (itemClass == ITEM_CLASS_WEAPON)
+            return (!u.weaponMask || (u.weaponMask & (1u << sub))) &&
+                (!p || (Arpg::Core::ClassWeaponMask(int(p->GetClass())) & (1u << sub)));
+        return !p || !TypedSlot(inv) || sub == Arpg::Core::ClassArmorSubclass(int(p->GetClass()), int(itemLevelReq));
+    }
+
+    Arpg::Loot::ActivePower Fill(PowerDef const& d, uint32 itemGuid, Arpg::Core::RolledPower const& roll, uint32 cooldownMs)
+    {
+        Arpg::Loot::ActivePower out;
+        out.itemGuid = itemGuid;
+        out.powerId = d.id;
+        out.name = d.name;
+        out.trigger = d.trigger;
+        out.kind = d.kind;
+        out.triggerValue = roll.trigger;
+        out.magnitude = roll.magnitude;
+        out.cooldownMs = cooldownMs;
+        out.radius = d.radius;
+        out.maxTargets = d.maxTargets;
+        out.schoolMask = d.schoolMask;
+        out.spellId = d.spellId;
+        out.durationMs = d.durationMs;
+        out.value1 = d.value1;
+        out.value2 = d.value2;
+        return out;
+    }
+
+    uint32 BaseFor(UniqueDef const& u, Player* p, uint32 quality, int level, bool classWeapons)
+    {
+        uint32 armor = u.armorSubclass;
+        if (!armor && p && TypedSlot(u.inventoryType))
+            armor = Arpg::Core::ClassArmorSubclass(int(p->GetClass()), level);
+        uint32 weapons = u.weaponMask;
+        if (weapons && classWeapons && p)
+            weapons &= Arpg::Core::ClassWeaponMask(int(p->GetClass()));
+        return Arpg::Loot::FindBaseItem(u.inventoryType, armor, quality, level, weapons);
     }
 }
 
@@ -80,6 +150,18 @@ namespace Arpg::Loot
                     it->second.tiers[int(f[1].GetUInt8())] = Core::PowerTierRange{ int(f[2].GetInt16()), int(f[3].GetInt16()),
                         int(f[4].GetInt16()), int(f[5].GetInt16()), f[6].GetUInt32() };
             } while (r->NextRow());
+        if (QueryResult r = WorldDatabase.Query("SELECT power_id, duration_ms, value1, value2 FROM arpg_unique_power_extra"))
+            do
+            {
+                Field* f = r->Fetch();
+                auto it = powers.find(f[0].GetUInt32());
+                if (it != powers.end())
+                {
+                    it->second.durationMs = f[1].GetUInt32();
+                    it->second.value1 = f[2].GetUInt32();
+                    it->second.value2 = f[3].GetUInt32();
+                }
+            } while (r->NextRow());
         if (QueryResult r = WorldDatabase.Query("SELECT id, name, power_id, inventory_type, armor_subclass FROM arpg_unique"))
             do
             {
@@ -91,6 +173,17 @@ namespace Arpg::Loot
                 u.inventoryType = f[3].GetUInt8();
                 u.armorSubclass = f[4].GetUInt8();
                 uniques[u.id] = u;
+            } while (r->NextRow());
+        if (QueryResult r = WorldDatabase.Query("SELECT unique_id, weapon_mask, class_mask FROM arpg_unique_rule"))
+            do
+            {
+                Field* f = r->Fetch();
+                auto it = uniques.find(f[0].GetUInt32());
+                if (it != uniques.end())
+                {
+                    it->second.weaponMask = f[1].GetUInt32();
+                    it->second.classMask = f[2].GetUInt32();
+                }
             } while (r->NextRow());
         CharacterDatabase.DirectExecute("DELETE u FROM item_instance_arpg_unique u LEFT JOIN item_instance i ON i.guid = u.item_guid WHERE i.guid IS NULL");
         if (QueryResult r = CharacterDatabase.Query("SELECT item_guid, unique_id, tier, trigger_value, magnitude, perfect FROM item_instance_arpg_unique"))
@@ -117,33 +210,77 @@ namespace Arpg::Loot
         return msg;
     }
 
-    uint32 UniqueForBase(uint32 inventoryType, uint32 itemClass, uint32 itemSubClass)
+    uint32 UniqueForBase(Player* player, uint32 inventoryType, uint32 itemClass, uint32 itemSubClass, uint32 itemLevelReq)
     {
-        uint32 inv = inventoryType == INVTYPE_ROBE ? uint32(INVTYPE_CHEST) : inventoryType;
         std::vector<uint32> fits;
         {
             std::lock_guard<std::mutex> l(g_lock);
             for (auto const& kv : g_uniques)
-            {
-                uint32 uinv = kv.second.inventoryType == INVTYPE_ROBE ? uint32(INVTYPE_CHEST) : kv.second.inventoryType;
-                if (uinv != inv)
-                    continue;
-                if (kv.second.armorSubclass && !(itemClass == ITEM_CLASS_ARMOR && itemSubClass == kv.second.armorSubclass))
-                    continue;
-                fits.push_back(kv.first);
-            }
+                if (FitsBase(kv.second, player, inventoryType, itemClass, itemSubClass, itemLevelReq))
+                    fits.push_back(kv.first);
         }
         return fits.empty() ? 0 : fits[urand(0, uint32(fits.size()) - 1)];
     }
 
-    uint32 RandomUniqueId()
+    bool UniqueFitsBase(Player* player, uint32 uniqueId, uint32 inventoryType, uint32 itemClass, uint32 itemSubClass, uint32 itemLevelReq)
     {
         std::lock_guard<std::mutex> l(g_lock);
-        if (g_uniques.empty())
-            return 0;
-        auto it = g_uniques.begin();
-        std::advance(it, urand(0, uint32(g_uniques.size()) - 1));
-        return it->first;
+        auto it = g_uniques.find(uniqueId);
+        return it != g_uniques.end() && FitsBase(it->second, player, inventoryType, itemClass, itemSubClass, itemLevelReq);
+    }
+
+    bool PickUniqueDrop(Player* player, uint32 wanted, int level, uint32& uniqueId, uint32& baseItem)
+    {
+        std::vector<UniqueDef> pool;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            for (auto const& kv : g_uniques)
+                if (ForClass(kv.second, player))
+                    pool.push_back(kv.second);
+        }
+        for (size_t i = pool.size(); i > 1; --i)
+            std::swap(pool[i - 1], pool[urand(0, uint32(i - 1))]);
+        std::stable_partition(pool.begin(), pool.end(), [wanted](UniqueDef const& u) { return u.id == wanted; });
+        // Bases at the player's level first; only when no Unique has one, a blue a little higher up (very low levels).
+        for (int up = 0; up <= 10; ++up)
+            for (UniqueDef const& u : pool)
+            {
+                baseItem = BaseFor(u, player, ITEM_QUALITY_RARE, level + up, true);
+                if (!baseItem && !up)
+                    baseItem = BaseFor(u, player, ITEM_QUALITY_UNCOMMON, level, true);
+                if (baseItem)
+                {
+                    uniqueId = u.id;
+                    return true;
+                }
+            }
+        return false;
+    }
+
+    uint32 UniqueBase(Player* player, uint32 uniqueId, uint32 quality, int level)
+    {
+        UniqueDef u;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = g_uniques.find(uniqueId);
+            if (it == g_uniques.end())
+                return 0;
+            u = it->second;
+        }
+        return BaseFor(u, player, quality, level, false);
+    }
+
+    bool TestPower(uint32 uniqueId, int tier, ActivePower& out)
+    {
+        std::lock_guard<std::mutex> l(g_lock);
+        auto u = g_uniques.find(uniqueId);
+        auto p = u == g_uniques.end() ? g_powers.end() : g_powers.find(u->second.powerId);
+        if (p == g_powers.end() || !p->second.tiers.count(tier))
+            return false;
+        Core::PowerTierRange const& r = p->second.tiers.at(tier);
+        Core::RolledPower const best = Core::RollPower(r, p->second.trigger, []() { return 0.999999; });
+        out = Fill(p->second, 0xFFF00000u + uniqueId, best, r.cooldownMs);
+        return true;
     }
 
     bool UniqueSlot(uint32 uniqueId, uint32& inventoryType, uint32& armorSubclass)
@@ -217,18 +354,7 @@ namespace Arpg::Loot
         if (p == g_powers.end())
             return false;
         auto t = p->second.tiers.find(it->second.tier);
-        out.itemGuid = itemGuid;
-        out.powerId = p->second.id;
-        out.name = p->second.name;
-        out.trigger = p->second.trigger;
-        out.kind = p->second.kind;
-        out.triggerValue = it->second.power.trigger;
-        out.magnitude = it->second.power.magnitude;
-        out.cooldownMs = t == p->second.tiers.end() ? 0 : t->second.cooldownMs;
-        out.radius = p->second.radius;
-        out.maxTargets = p->second.maxTargets;
-        out.schoolMask = p->second.schoolMask;
-        out.spellId = p->second.spellId;
+        out = Fill(p->second, itemGuid, it->second.power, t == p->second.tiers.end() ? 0 : t->second.cooldownMs);
         return true;
     }
 

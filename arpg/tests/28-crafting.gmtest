@@ -86,7 +86,7 @@
 > .arpg test craft Arpgtest 3293 skill 60
 ? affixes=[1-4]\b
 > .arpg loot last Arpgtest
-? unique=1 "Keg-Breaker's Burden" tier=II\b
+? unique=(1 "Keg-Breaker's Burden"|11 "Gravedigger") tier=II\b
 > .arpg test events Arpgtest
 ? craft unique won skill_line=164 misses=0
 > .arpg pity set Arpgtest craft 164 0

@@ -52,3 +52,22 @@ TEST(unique_power_amounts_and_cooldown)
     CHECK(PowerReady(2000, 2000));
     CHECK(PowerReady(5u, 0xFFFFFFF0u));                          // clock wrap
 }
+
+// m52: Uniques only go to classes that can use them.
+TEST(unique_class_rules)
+{
+    uint32_t const all = 0x7FF, staff = 1u << 10, wand = 1u << 19, bow = 1u << 2, twoHandSword = 1u << 8, dagger = 1u << 15;
+    CHECK(UniqueFitsClass(9, all, staff));                       // Warlock: staff
+    CHECK(!UniqueFitsClass(9, all, twoHandSword));               // Warlock: no two-handed sword
+    CHECK(UniqueFitsClass(8, all, wand));
+    CHECK(!UniqueFitsClass(1, all, wand));                       // Warrior: no wand
+    CHECK(UniqueFitsClass(3, all, bow));                         // only hunters get bows
+    for (int c = 1; c <= 11; ++c)
+        CHECK_EQ(UniqueFitsClass(c, all, bow), c == 3);
+    CHECK(UniqueFitsClass(4, all, dagger));
+    CHECK(UniqueFitsClass(6, all, 0));                           // not a weapon: only the class mask counts
+    CHECK(!UniqueFitsClass(6, 1u << 3, 0));                      // rogue-only
+    CHECK(UniqueFitsClass(10, all, twoHandSword | staff));       // one usable type is enough
+    CHECK(!UniqueFitsClass(0, all, 0));
+    CHECK(!UniqueFitsClass(12, all, 0));
+}

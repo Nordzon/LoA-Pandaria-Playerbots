@@ -280,6 +280,23 @@ namespace
         }
         else if (DealProcDamage(p, target, dmg, a.spellId, a.schoolMask))
             n = 1;
+        // m52: Winter's Verdict slows what it hits.
+        if (a.value2 && a.value1 && a.durationMs && a.kind == PowerKind::Damage)
+        {
+            Guard g;
+            std::list<Unit*> slowed = a.radius > 0.0f ? EnemiesNear(p, target, a.radius) : std::list<Unit*>{ target };
+            for (Unit* u : slowed)
+                if (u->IsAlive())
+                    if (Aura* s = p->AddAura(a.value1, u))
+                    {
+                        s->SetMaxDuration(int32(a.durationMs));
+                        s->SetDuration(int32(a.durationMs));
+                        for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+                            if (AuraEffect* e = s->GetEffect(i))
+                                if (e->GetAuraType() == SPELL_AURA_MOD_DECREASE_SPEED)
+                                    e->ChangeAmount(-float(a.value2));
+                    }
+        }
         Record(p, "unique " + a.name + " dmg=" + std::to_string(dmg) + " targets=" + std::to_string(n));
     }
 
@@ -1088,6 +1105,43 @@ namespace Arpg::Loot
             return 1.0f;
         // Negative totals slow (m17-vows: Juggernaut -10%), never below half speed.
         return std::max(0.5f, 1.0f + float(it->second.moveApplied) / 10000.0f);
+    }
+
+    std::vector<ActivePower> ActivePowersOf(Player* player, Core::PowerTrigger trigger) { return PowersOf(player, trigger); }
+    bool UniqueTriggers(Player* player, ActivePower const& power) { return PowerTriggers(player, power); }
+    bool UniqueReady(Player* player, ActivePower const& power)
+    {
+        std::lock_guard<std::mutex> l(g_lock);
+        auto it = g_fx.find(player->GetGUID().GetCounter());
+        if (it == g_fx.end())
+            return false;
+        auto r = it->second.powerReadyAt.find(power.itemGuid);
+        return r == it->second.powerReadyAt.end() || Arpg::Core::PowerReady(getMSTime(), r->second);
+    }
+    void FireUniqueDamage(Player* player, Unit* target, ActivePower const& power) { FireDamagePower(player, target, power); }
+    uint32 UniquePowerStat(Player* player) { return PowerOf(player); }
+    void AddShieldPool(Player* player, uint32 amount)
+    {
+        std::lock_guard<std::mutex> l(g_lock);
+        g_fx[player->GetGUID().GetCounter()].absorbPool += amount;
+    }
+    void ApplyOurBleed(Player* player, Unit* target, uint32 total, uint32 durationMs)
+    {
+        EffectTuning t = Tuning(Effect::ProcBleed);
+        t.durationMs = durationMs;
+        ApplyDot(player, target, t, total);
+    }
+    void SetTestPower(Player* player, ActivePower const& power, bool on)
+    {
+        std::lock_guard<std::mutex> l(g_lock);
+        PlayerFx& fx = g_fx[player->GetGUID().GetCounter()];
+        fx.powers.erase(std::remove_if(fx.powers.begin(), fx.powers.end(), [&](ActivePower const& x) { return x.itemGuid == power.itemGuid; }),
+            fx.powers.end());
+        fx.powerReadyAt.erase(power.itemGuid);
+        fx.powerHits.erase(power.itemGuid);
+        if (on)
+            fx.powers.push_back(power);
+        fx.aurasDirty = true;
     }
 
     void InstallAffixEffects()

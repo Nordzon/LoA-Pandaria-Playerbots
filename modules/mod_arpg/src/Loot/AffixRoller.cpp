@@ -560,15 +560,12 @@ namespace Arpg::Loot
         bool const bossLoot = source == ItemPickupSourceType::CreatureLoot && IsBossEntry(sourceId);
         // A Unique owed by this creature (boss / Superunique ladder): the first of its items whose slot has a Unique becomes it.
         if (source == ItemPickupSourceType::CreatureLoot && sourceId && PendingUnique(player, false) == sourceId)
-            if ((plan.makeUnique = UniqueForBase(proto->InventoryType, proto->Class, proto->SubClass)))
+            if ((plan.makeUnique = UniqueForBase(player, proto->InventoryType, proto->Class, proto->SubClass, proto->RequiredLevel)))
             {
                 // A Superunique owes its own Unique: only an item of that Unique's slot takes it.
                 if (uint32 own = PendingUniqueId(player))
                 {
-                    uint32 inv = 0, armor = 0;
-                    bool fits = UniqueSlot(own, inv, armor) && (inv == proto->InventoryType ||
-                        (inv == INVTYPE_CHEST && proto->InventoryType == INVTYPE_ROBE) || (inv == INVTYPE_ROBE && proto->InventoryType == INVTYPE_CHEST)) &&
-                        (!armor || (proto->Class == ITEM_CLASS_ARMOR && proto->SubClass == armor));
+                    bool const fits = UniqueFitsBase(player, own, proto->InventoryType, proto->Class, proto->SubClass, proto->RequiredLevel);
                     plan.makeUnique = fits ? own : 0;
                 }
             }
@@ -590,7 +587,7 @@ namespace Arpg::Loot
             req.tierBonus += craft.mods.tierBonus;
             req.extraCount = craft.mods.extraAffixes;
             req.tierCap = craft.mods.tierCap;
-            if (uint32 u = UniqueForBase(proto->InventoryType, proto->Class, proto->SubClass))
+            if (uint32 u = UniqueForBase(player, proto->InventoryType, proto->Class, proto->SubClass, proto->RequiredLevel))
                 if (RollCraftUnique(player, craft))
                 {
                     plan.makeUnique = u;

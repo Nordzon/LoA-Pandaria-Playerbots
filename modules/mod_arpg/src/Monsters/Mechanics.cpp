@@ -1,6 +1,7 @@
 #include "Monsters/Mechanics.h"
 
 #include "ArpgConfig.h"
+#include "Loot/UniqueEffects.h"
 #include "ArpgHooks.h"
 #include "Core/GroundShapes.h"
 #include "Loot/DamageWards.h"
@@ -31,6 +32,7 @@
 #include <cmath>
 #include <list>
 #include <mutex>
+#include <set>
 #include <unordered_map>
 
 namespace
@@ -64,6 +66,7 @@ namespace
         Placed placed;
         std::vector<ObjectGuid> markers;
         ObjectGuid target;
+        std::set<ObjectGuid> wasIn;   // m52: players seen inside while it was cast (only those whose Unique rewards the dodge)
         int hitPct = -1;            // m42: a dungeon boss's own hit (-1 = Arpg.Mechanic.HitPct / SmallHitPct)
         bool keepRoot = false;      // m42: the boss stood rooted before the cast (its script): it stays so
     };
@@ -149,6 +152,26 @@ namespace
 
     void Finish(Creature* c, uint32 gen);
 
+    // m52 Cloak of the Near Miss: who stands in the marked area now.
+    void NoteInside(Creature* c, uint32 gen)
+    {
+        std::list<Player*> players;
+        c->GetPlayerListInGrid(players, 60.0f);
+        players.remove_if([](Player* p) { return !p->IsAlive() || !Arpg::Loot::HasUniqueTrigger(p, Arpg::Core::PowerTrigger::OnDodge); });
+        if (players.empty())
+            return;
+        int const zone = M().mechHitZonePct;
+        std::lock_guard<std::mutex> l(g_lock);
+        auto it = g_state.find(Key(c));
+        if (it == g_state.end() || !it->second.active || it->second.gen != gen)
+            return;
+        std::vector<Arpg::Core::GroundCircle> const hit = Arpg::Core::HitCircles(it->second.placed.circles, zone);
+        float const margin = Arpg::Core::ShapeHitMargin(it->second.placed.size, zone);
+        for (Player* p : players)
+            if (InsideWorld(it->second.placed, hit, margin, p->GetPositionX(), p->GetPositionY(), p->GetPositionZ()))
+                it->second.wasIn.insert(p->GetGUID());
+    }
+
     // m19b (owner 2026-12-04): the product of the target's "damage taken %" effects that cover physical damage (general
     // ones like Shield Wall / Barkskin / Pain Suppression and physical-only ones); 1 when Arpg.Mechanic.Reduction is off.
     float TakenMult(Unit* u, Arpg::M9Settings const& m)
@@ -216,6 +239,7 @@ namespace
             st.shape = def.name;
             st.placed = pl;
             st.markers.clear();
+            st.wasIn.clear();
             st.target = p->GetGUID();
             st.hitPct = hitPct;
             st.keepRoot = hitPct >= 0 && c->HasUnitState(UNIT_STATE_ROOT);
@@ -272,6 +296,14 @@ namespace
             std::lock_guard<std::mutex> l(g_lock);
             gen = g_state[Key(c)].gen;
         }
+        NoteInside(c, gen);
+        for (uint32 t = 200; t < castMs; t += 200)
+            c->Schedule(Milliseconds(t), [cg, gen](Unit* u)
+            {
+                Creature* cc = u ? u->ToCreature() : nullptr;
+                if (cc && cc->GetGUID() == cg)
+                    NoteInside(cc, gen);
+            });
         // Interruptible: checked every 250 ms - once the cast is gone (kick, stun, silence) the markers go at once (owner
         // 2026-11-30: "the earthquake animation continues after the cast is interrupted").
         if (interruptible)
@@ -370,8 +402,14 @@ namespace
         int hits = 0;
         for (Player* pl : players)
         {
-            if (!pl->IsAlive() || !InsideWorld(st.placed, hit, margin, pl->GetPositionX(), pl->GetPositionY(), pl->GetPositionZ()))
+            if (!pl->IsAlive())
                 continue;
+            if (!InsideWorld(st.placed, hit, margin, pl->GetPositionX(), pl->GetPositionY(), pl->GetPositionZ()))
+            {
+                if (st.wasIn.count(pl->GetGUID()))
+                    Arpg::Loot::UniqueDodge(pl);
+                continue;
+            }
             uint32 const base = st.isSmall ? Arpg::Core::MechanicHitMax(pl->GetMaxHealth(), smallPct, false, m.mechCompanionPct)
                                          : Arpg::Core::MechanicHit(pl->GetHealth(), bigPct, false, m.mechCompanionPct);
             float const mult = TakenMult(pl, m);

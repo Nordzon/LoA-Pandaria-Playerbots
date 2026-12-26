@@ -48,7 +48,7 @@ ArpgGuidePages = {
 
     { cat = "Your companion" },
     { id = "companion", title = "The loot companion", body = {
-        "Left-click the L button to call it. It walks to your kills, picks everything up and applies your loot filter. If it cannot reach a corpse within 3 seconds, it loots from where it stands.",
+        "Left-click the L button to call it. It walks to your kills, picks up gold and items and applies your loot filter. Quest items stay on the corpse for you. If it cannot reach a corpse within 3 seconds, it loots from where it stands.",
         "# Right-click it for",
         "- Sell and repair, Bank, Mailbox.",
         "- Salvage affixed items, buy catalysts and blank bases with Salvaged Essence.",
@@ -106,7 +106,14 @@ ArpgGuidePages = {
         "- of the Bulwark and of Spellbane: less physical or magic damage taken, on shields, rings and necklaces.",
       }, see = { "uniques", "charms", "imbue", "filter" } },
     { id = "uniques", title = "Uniques", body = {
-        "Uniques are orange items with a special power on top of their affixes. There are six so far, among them Keg-Breaker's Burden, Stormcaller's Band and Boots of the Long Road.",
+        "Uniques are orange items with a special power on top of their affixes. There are 26: most weapon types have one, and so does every armour slot. You only find ones your class can use, and body armour comes in the type your class wears.",
+        "# Some of the powers",
+        "- Emberfall Spire (staff): casting a harmful spell can call a meteor.",
+        "- Gravedigger (two-handed axe): monsters you kill explode.",
+        "- Cloak of the Near Miss: leave a red zone before it lands and you deal more damage for a while.",
+        "- Locket of the Last Breath: a killing blow leaves you alive, once every 5 minutes.",
+        "- Crown of the Second Mind: each kill shortens your cooldowns.",
+        "- Grips of the Pack Lord: your pets and demons deal more damage.",
         "# Where they come from",
         "- Superuniques: a separate roll, 1% at level 1, 5% at 50 and 10% at 90.",
         "- Dungeon and raid bosses: 20%, and 20% more after each miss, so the fifth run is certain.",

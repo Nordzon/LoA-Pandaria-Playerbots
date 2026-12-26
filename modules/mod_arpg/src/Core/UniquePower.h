@@ -9,8 +9,11 @@
 
 namespace Arpg::Core
 {
-    enum class PowerTrigger : uint8_t { ChanceOnHit = 0, ChanceOnHeal = 1, WhenStruck = 2, EveryNthHit = 3, Passive = 4 };
-    enum class PowerKind : uint8_t { Damage = 0, HealAbsorb = 1, Flat = 2 };
+    enum class PowerTrigger : uint8_t { ChanceOnHit = 0, ChanceOnHeal = 1, WhenStruck = 2, EveryNthHit = 3, Passive = 4,
+        OnCast = 5, OnBlock = 6, OnKill = 7, OnPotion = 8, OnDodge = 9, OnFatal = 10 };   // m52
+    enum class PowerKind : uint8_t { Damage = 0, HealAbsorb = 1, Flat = 2,
+        Bleed = 3, ExtraStrikes = 4, HealJump = 5, CorpseBurst = 6, CooldownCut = 7, CheatDeath = 8, DamageBuff = 9, HasteBuff = 10,
+        PetDamage = 11, Meteor = 12 };   // m52
 
     // One row of arpg_unique_power_tier (BALANCE §8b template, or a Unique's own shift of it).
     struct PowerTierRange
@@ -38,6 +41,11 @@ namespace Arpg::Core
 
     // Proc amount: magnitude % of Power (Damage) or of max health (HealAbsorb).
     uint32_t PowerAmount(PowerKind kind, int magnitudePct, uint32_t power, uint32_t maxHealth);
+
+    // m52: weapon types a class fights with (bit = ITEM_SUBCLASS_WEAPON_*; hunters: bow, gun, crossbow).
+    uint32_t ClassWeaponMask(int classId);
+    // m52: may this class get a Unique? classMask bit = class id - 1; weaponMask 0 = not a weapon.
+    bool UniqueFitsClass(int classId, uint32_t classMask, uint32_t weaponMask);
 
     // Internal cooldown: ready when `now` is at or past `readyAt` (wrap-safe ms clock).
     bool PowerReady(uint32_t now, uint32_t readyAt);

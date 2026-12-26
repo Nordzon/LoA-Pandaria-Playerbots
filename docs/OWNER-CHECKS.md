@@ -18,6 +18,14 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DP. New 2026-12-26 - 20 more Uniques (m52)
+Needs the new client patch. Make one with `.arpg test unique <your char> <7-26> 5` (list: openspec/changes/m52-unique-batch/proposal.md).
+1. Emberfall Spire (14) on a caster: does the meteor come often enough, and is the red circle clearly yours and not a monster's?
+2. Cloak of the Near Miss (19): step out of a Superunique's red zone late. Does the Near Miss buff show?
+3. Too strong or too weak: Windfang (8), Gravedigger (11), Grips of the Pack Lord (22), Legguards of the Long Hunt (24)?
+
+> Result:
+
 ## DO. New 2026-12-26 - in-game guide (m51)
 Restart the client (a new addon is not found by /reload). Click "?" by the minimap or type `/guide`.
 1. Does the window look right (text readable, nothing cut off, scrolling, search)?

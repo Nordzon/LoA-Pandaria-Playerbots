@@ -1,6 +1,6 @@
 # Unique drops (m2 task 4.4 Unique ladder + m3 Uniques, BALANCE §13). Needs Arpgtest online.
 # Lady Anacondra (3671) is a dungeon boss. Ladder: 20% + 20% per kill without the Unique -> 4 misses = guaranteed.
-# Ring of Precision (1491, blue, level 20) is a ring base: the only ring Unique is Stormcaller's Band (5).
+# Ring of Precision (1491, blue, level 20) is a ring base: the ring Uniques are Stormcaller's Band (5) and Band of Stolen Time (26, m52).
 
 > .arpg test setup Arpgtest 20 elwynn-northshire
 ? ok .*\(online\)
@@ -19,7 +19,7 @@
 > .arpg test give Arpgtest 1491 boss 3671
 ? quality=3 affixes=[1-4]\b
 > .arpg loot last Arpgtest
-? unique=5 "Stormcaller's Band" tier=II\b
+? unique=(5 "Stormcaller's Band"|26 "Band of Stolen Time") tier=II\b
 > .arpg pity info Arpgtest
 ? unique_owed_by=0
 > .arpg pity set Arpgtest unique 3671 0

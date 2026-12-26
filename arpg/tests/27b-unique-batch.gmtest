@@ -1,0 +1,239 @@
+# m52-unique-batch: the 20 Uniques of 2026-12-26 and the class rules. Needs Arpgtest (a Warrior) online. Powers are switched on
+# without the item (.arpg test uniquepower), so the Warrior can test the wand and the bow too. Rules, not rates: forced procs.
+> .arpg test setup Arpgtest 90 vale-krikthik
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg lootpet off Arpgtest
+? ok
+
+# Class rule: 400 monster drops for a Warrior are all usable: no staff (14: casters), wand (16), bow (15), dagger-less classes' or healers' items
+# (4 Censer, 10 Gavel), no pet gloves (22); body armour is plate (checked by "bad").
+> .arpg test uniquedrop Arpgtest 400
+? ok uniquedrop class=1 n=400 bad=0 none=0 ids=1,2,3,5,6,7,8,9,11,12,13,17,18,19,20,21,23,24,25,26;
+
+# Loot level of a starter zone (bases below 40: mail for a Warrior).
+> .arpg test setup Arpgtest 60 elwynn-northshire
+? ok .*\(online\)
+> .arpg test uniquedrop Arpgtest 400
+? bad=0 none=0 ids=
+> .arpg test setup Arpgtest 90 vale-krikthik
+? ok .*\(online\)
+
+# Every new Unique can be made as an item (slot and base exist).
+> .arpg test unique Arpgtest 8 4
+? unique=8 "Windfang" tier=IV
+> .arpg test unique Arpgtest 10 4
+? unique=10 "Dawnbringer's Gavel" tier=IV
+> .arpg test unique Arpgtest 14 4
+? unique=14 "Emberfall Spire" tier=IV
+> .arpg test unique Arpgtest 15 4
+? unique=15 "Galestring" tier=IV
+> .arpg test unique Arpgtest 16 4
+? unique=16 "Soulward Wand" tier=IV
+> .arpg test unique Arpgtest 18 4
+? unique=18 "Locket of the Last Breath" tier=IV
+> .arpg test unique Arpgtest 20 4 equip
+? ok .* equipped unique=20 "Emberscale Raiment" tier=IV
+> .arpg test unique Arpgtest 25 4
+? unique=25 "Wall of the Black Ox" tier=IV
+> .arpg test unique Arpgtest 26 4
+? unique=26 "Band of Stolen Time" tier=IV
+> .arpg test clearbags Arpgtest
+? ok
+
+> .arpg config set Arpg.Test.ForceProcs 1
+? ok
+
+> .arpg test setup Arpgtest 60 deadmines-inside
+? ok .*\(online\)
+~ 4000
+# On hit: 8 Twin Strike, 12 frost burst, 26 haste (7 only checks the numbers here).
+> .arpg test uniquepower Arpgtest 7 5
+? ok uniquepower on "Night Bolt" trigger=5 magnitude=260
+> .arpg test uniquepower Arpgtest 7 off
+? ok
+> .arpg test uniquepower Arpgtest 8 5
+? ok
+> .arpg test uniquepower Arpgtest 12 5
+? ok
+> .arpg test uniquepower Arpgtest 26 5
+? ok
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 8
+? spawned=8
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test strike Arpgtest 6
+? ok strike
+> .arpg test strike Arpgtest 6
+? ok strike
+> .arpg test strike Arpgtest 6
+? ok strike
+> .arpg test events Arpgtest
+? fx unique Twin Strike strikes=[12] dmg=[1-9]\d*
+? fx unique Winter's Verdict dmg=[1-9]\d* targets=[1-9]
+? fx unique Stolen Time haste_pct=18|fx unique Stolen Time haste_pct=20
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test uniquepower Arpgtest 8 off
+? ok uniquepower off
+> .arpg test uniquepower Arpgtest 12 off
+? ok uniquepower off
+> .arpg test uniquepower Arpgtest 26 off
+? ok uniquepower off
+
+# Every 5th hit: a Training Dummy (never dies, stands still; Hogger's script made this flaky).
+> .arpg test uniquepower Arpgtest 7 5
+? ok
+> .arpg test pack Arpgtest 46647 1
+? spawned=1
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test strike Arpgtest 6
+? ok strike entry=46647
+> .arpg test events Arpgtest
+? fx unique Night Bolt dmg=[1-9]\d* targets=1
+> .arpg test uniquepower Arpgtest 7 off
+? ok
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test uniquepower Arpgtest 13 5
+? ok
+> .arpg test pack Arpgtest 46647 1
+? spawned=1
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test strike Arpgtest 6
+? ok strike entry=46647
+> .arpg test events Arpgtest
+? fx unique Serpent Coil dmg=[1-9]\d* targets=[1-9]
+> .arpg test uniquepower Arpgtest 13 off
+? ok
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test uniquepower Arpgtest 15 5
+? ok
+> .arpg test pack Arpgtest 46647 1
+? spawned=1
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test strike Arpgtest 6
+? ok strike entry=46647
+> .arpg test events Arpgtest
+? fx unique Gale Shot dmg=[1-9]\d* targets=[1-5]
+> .arpg test uniquepower Arpgtest 15 off
+? ok
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test uniquepower Arpgtest 21 5
+? ok
+> .arpg test pack Arpgtest 46647 1
+? spawned=1
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test strike Arpgtest 6
+? ok strike entry=46647
+> .arpg test events Arpgtest
+? fx unique Red Thorn bleed=[1-9]\d*
+> .arpg test uniquepower Arpgtest 21 off
+? ok
+> .arpg test pack Arpgtest clear
+? ok
+
+# When struck (9, 20) and on block (25; forced: every hit counts as blocked).
+# Setup again = full health ("struck" stops below 30%).
+> .arpg test setup Arpgtest 60 deadmines-inside
+? ok .*\(online\)
+> .arpg test uniquepower Arpgtest 9 5
+? ok
+> .arpg test uniquepower Arpgtest 20 5
+? ok
+> .arpg test uniquepower Arpgtest 25 5
+? ok
+# (cleared first: the wolves bite at once, and each power then waits out its cooldown)
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 3 aggro
+? spawned=3
+> .arpg test struck Arpgtest 4
+? ok struck
+> .arpg test events Arpgtest
+? fx unique Oathkeeper's Answer dmg=[1-9]\d* targets=[1-9]
+? fx unique Ember Burst dmg=[1-9]\d* targets=[1-9]
+? fx unique Black Ox Wall dmg=[1-9]\d* targets=\d
+> .arpg test uniquepower Arpgtest 9 off
+? ok
+> .arpg test uniquepower Arpgtest 20 off
+? ok
+> .arpg test uniquepower Arpgtest 25 off
+? ok
+
+# On cast (owner 2026-12-26): the staff's meteor lands 1.5 s later, the wand shields.
+> .arpg test uniquepower Arpgtest 14 5
+? ok
+> .arpg test uniquepower Arpgtest 16 5
+? ok
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 46647 1
+? spawned=1
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test uniquepower Arpgtest 0 cast
+? ok uniquepower cast target=46647
+~ 2500
+> .arpg test events Arpgtest
+? fx unique Emberfall falling ms=1500
+? fx unique Emberfall dmg=[1-9]\d* targets=[1-9]
+? fx unique Soulward shield=[1-9]\d*
+> .arpg test uniquepower Arpgtest 14 off
+? ok
+> .arpg test uniquepower Arpgtest 16 off
+? ok
+> .arpg test pack Arpgtest clear
+? ok
+
+# On kill: 11 corpse burst, 17 cooldowns, 24 damage buff (stacks to 5: +15%).
+> .arpg test uniquepower Arpgtest 11 5
+? ok
+> .arpg test uniquepower Arpgtest 17 5
+? ok
+> .arpg test uniquepower Arpgtest 24 5
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 49871 7 kill
+? killed=7
+> .arpg test events Arpgtest
+? fx unique Grave Burst dmg=[1-9]\d*
+? fx unique Second Mind seconds=2
+? fx unique Long Hunt damage_pct=15 stacks=5
+> .arpg test uniquepower Arpgtest 11 off
+? ok
+> .arpg test uniquepower Arpgtest 17 off
+? ok
+> .arpg test uniquepower Arpgtest 24 off
+? damage_buff_pct=15
+
+# Dodged ground skill (19): +15%.
+> .arpg test uniquepower Arpgtest 19 5
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test uniquepower Arpgtest 0 dodge
+? ok uniquepower dodge
+> .arpg test events Arpgtest
+? fx unique Near Miss damage_pct=15 stacks=1
+> .arpg test uniquepower Arpgtest 19 off
+? ok
+
+> .arpg config set Arpg.Test.ForceProcs 0
+? ok
+> .arpg config set Arpg.Test.RecordEvents 0
+? ok
+> .arpg test clearbags Arpgtest
+? ok

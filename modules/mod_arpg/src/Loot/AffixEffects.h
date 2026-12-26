@@ -6,6 +6,7 @@
 
 #include "Core/AffixEffects.h"
 #include "Loot/AffixRoller.h"
+#include "Loot/Uniques.h"
 
 #include "Define.h"
 
@@ -40,6 +41,17 @@ namespace Arpg::Loot
     void SetParagonMoveSpeed(Player* player, int32 hundredths);
     // Called by AffixStats on equip/unequip of a Unique: its power becomes active / inactive (idempotent per item).
     void ApplyUniquePower(Player* player, uint32 itemGuid, bool apply);
+
+    // m52, for Loot/UniqueEffects: the character's active powers of a trigger; does one fire now (chance / every Nth, cooldown);
+    // Power = max(attack power, spell power); shield pool; a bleed over ms; switching a power on or off without an item (tests).
+    std::vector<ActivePower> ActivePowersOf(Player* player, Core::PowerTrigger trigger);
+    bool UniqueTriggers(Player* player, ActivePower const& power);
+    bool UniqueReady(Player* player, ActivePower const& power);   // cooldown only, nothing rolled or started
+    void FireUniqueDamage(Player* player, Unit* target, ActivePower const& power);
+    uint32 UniquePowerStat(Player* player);
+    void AddShieldPool(Player* player, uint32 amount);
+    void ApplyOurBleed(Player* player, Unit* target, uint32 total, uint32 durationMs);
+    void SetTestPower(Player* player, ActivePower const& power, bool on);
 
     // Logout: forget the character.
     void ForgetEffects(uint64 playerGuid);

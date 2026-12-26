@@ -43,6 +43,13 @@ EXTRA = [
      'effects': [(2379, 40)], 'duration': 27, 'permanent': False},   # 2379 Speed: run speed %
     {'id': 910121, 'name': 'Overflow Shield', 'tooltip': 'Absorbs damage (overhealing from an Overflow Vow).', 'icon': 566,
      'effects': [(3288, 1)], 'duration': 1, 'permanent': False},     # 3288 Moss Hide: absorb all schools; 1 = 10 s
+    # m52 Uniques: buff icons (dummy: the damage bonus is server code) and haste (26297 Berserking: attack + cast speed).
+    {'id': 910500, 'name': 'Near Miss', 'tooltip': 'You dodged a ground skill: damage dealt increased.', 'icon_of': 5277,
+     'effects': [(None, 0)], 'duration': 1, 'permanent': False},
+    {'id': 910501, 'name': 'The Long Hunt', 'tooltip': 'Damage dealt increased by your recent kills.', 'icon_of': 3045,
+     'effects': [(None, 0)], 'duration': 1, 'permanent': False},
+    {'id': 910502, 'name': 'Stolen Time', 'tooltip': 'Attack and casting speed increased.', 'icon_of': 80353,
+     'effects': [(26297, 20)], 'duration': 1, 'permanent': False},
 ]
 
 # m17b Spellstride: "cast while moving" (aura 330) only affects spells of the aura spell's own class family, so there is one
@@ -179,8 +186,9 @@ for v in q("SELECT id, name, boon, price, aura1_spell, aura1_amount, aura2_spell
          effects, DURATION_PERMANENT, True)
 
 for x in EXTRA:
-    effects = [aura_of(t, amount) + (amount,) for t, amount in x['effects']]
-    emit(x['id'], x['name'], x['tooltip'], x['tooltip'], x['icon'], effects, x['duration'], x['permanent'],
+    effects = [(aura_of(t, amount) if t else (DUMMY_AURA, 0, 0)) + (amount,) for t, amount in x['effects']]
+    icon = x['icon'] if 'icon' in x else misc_by_id[spell_by_id[x['icon_of']][24]][23]
+    emit(x['id'], x['name'], x['tooltip'], x['tooltip'], icon, effects, x['duration'], x['permanent'],
          x.get('class_options', 0), x.get('all_mask', False), x.get('comment'))
 
 open(OUT_SQL, 'w', encoding='utf-8', newline='\n').write('\n'.join(sql) + '\n')
