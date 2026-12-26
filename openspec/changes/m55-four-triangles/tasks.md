@@ -1,0 +1,6 @@
+- [x] 1 Geometry in `Core/GroundShapes`, unit test
+- [x] 2 Variant in `Monsters/Mechanics`, art pieces with an offset, setting, SQL size
+- [x] 3 ArpgUI hint, guide line, tests 73 / 99
+- [ ] 4 Restart (owner's OK), new tests, full suite, commit + push
+- [ ] 5 Addons published to the updater
+- [ ] 6 Owner check DS

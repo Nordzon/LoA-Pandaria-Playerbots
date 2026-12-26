@@ -233,7 +233,8 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   switched off (looked wrong on rough ground; archived change `m45-height-contour`).
 - **Bigger shapes (change `m53-bigger-ground-shapes`, owner 2026-12-26):** checkers 78 yd (13 x 13), meteors 37 circles over 72 yd and the
   spiral (four looping legs of 30 yd) are about finding a spot inside, not walking out; the small cone is six cones (`Arpg.Mechanic.SixCones`),
-  the cross around the monster is drawn twice, 45 degrees apart (`Arpg.Mechanic.DoubleCross`).
+  the cross around the monster is drawn twice, 45 degrees apart (`Arpg.Mechanic.DoubleCross`);
+  the triangle is four triangles with their tips at the monster (`Arpg.Mechanic.FourTriangles`, change `m55-four-triangles`).
 - **Movement skills (change `m54-superunique-movement`, owner 2026-12-26):** each Superunique has one of undertow (suction, circle around it),
   crosswind (side wind that turns, checkers), shockwave (thrown 12 yd back, nova) and displace (random blink, meteors); every third ground
   skill from level 15. No stun, no own damage, always weaker than your run speed, never over a ledge. `Arpg.Move.*`.

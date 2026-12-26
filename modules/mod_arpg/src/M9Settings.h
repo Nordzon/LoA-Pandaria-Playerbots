@@ -320,6 +320,7 @@ namespace Arpg
         uint32_t mechSmallSizePct = 60;     // Arpg.Mechanic.SmallSizePct (owner 2026-12-12: small skills' shapes at 60% of the big size)
         int mechSixCones = 1;               // Arpg.Mechanic.SixCones (m53: 0 one cone, 1 the small cone is six, 2 the big one too)
         bool mechDoubleCross = true;        // Arpg.Mechanic.DoubleCross (m53)
+        bool mechFourTriangles = true;      // Arpg.Mechanic.FourTriangles (m55)
         // m54-superunique-movement
         bool moveOn = true;                 // Arpg.Move.Enabled
         uint32_t moveEvery = 3;             // Arpg.Move.Every
@@ -733,6 +734,7 @@ namespace Arpg
             mechSmallSizePct = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.SmallSizePct", 60), 20, 100));
             mechSixCones = std::clamp(f.GetInt("Arpg.Mechanic.SixCones", 1), 0, 2);
             mechDoubleCross = f.GetBool("Arpg.Mechanic.DoubleCross", true);
+            mechFourTriangles = f.GetBool("Arpg.Mechanic.FourTriangles", true);
             moveOn = f.GetBool("Arpg.Move.Enabled", true);
             moveEvery = uint32_t(std::clamp(f.GetInt("Arpg.Move.Every", 3), 0, 100));
             moveMinLevel = std::clamp(f.GetInt("Arpg.Move.MinLevel", 15), 1, 90);

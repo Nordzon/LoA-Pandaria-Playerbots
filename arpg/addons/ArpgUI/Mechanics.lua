@@ -75,6 +75,7 @@ local STAY = {
     checkers = "stand on a clear square",
     meteors = "stand between the circles",
     cones = "stand between two cones",
+    triangles = "stand between two triangles",
     spiral = "stand clear of the lines",
     doublex = "get away from it, between two arms",
     -- m54: skills that move you

@@ -18,6 +18,11 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DS. New 2026-12-26 - four triangles (m55)
+`.arpg superunique mechanic <your char> triangle 0` (big) or `triangle s` (small, 2.5 s) next to a living Superunique.
+- Four triangles around it, one at you? Gaps wide enough close to the monster, and big enough now?
+  One triangle as before: `.arpg config set Arpg.Mechanic.FourTriangles 0`.
+
 ## DR. New 2026-12-26 - Superuniques that move you (m54)
 Stand 5-10 yd from a living Superunique, then `.arpg superunique mechanic <your char> undertow 0` (also `crosswind`, `shockwave`, `displace`).
 - Undertow / crosswind: do you drift, can you still walk against it, and does it stop when the cast ends or you kick it? Too strong or too weak?

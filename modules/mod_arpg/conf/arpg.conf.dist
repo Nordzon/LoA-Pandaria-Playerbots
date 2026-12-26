@@ -464,6 +464,9 @@ Arpg.Mechanic.SmallSizePct = 60
 Arpg.Mechanic.SixCones = 1
 #    1 = the cross around the monster is drawn twice, 45 degrees apart (eight arms: step away from the monster to find a gap).
 Arpg.Mechanic.DoubleCross = 1
+#    m55 (owner 2026-12-26): 1 = the triangle is four triangles around the monster, tips at the monster, one aimed at the player:
+#    stand between two of them. 0 = one triangle under the player. Size: arpg_mechanic_shape 'triangles' (reach 1.2 x size).
+Arpg.Mechanic.FourTriangles = 1
 
 # --- Superunique movement skills (change m54-superunique-movement, owner 2026-12-26) --------------
 #    One per Superunique (by id). Every Every-th ground skill (from player level MinLevel) also moves the player while its shape

@@ -12,6 +12,7 @@ namespace Arpg::Core
         {
             case GroundShape::Cone:
             case GroundShape::Cones:
+            case GroundShape::Triangles:
             case GroundShape::Lane:
             case GroundShape::HalfMoon:
                 return ShapeAnchor::MobToPlayer;

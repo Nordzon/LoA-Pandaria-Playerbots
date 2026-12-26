@@ -67,10 +67,10 @@
 > .arpg test heal Arpgtest 9999999
 ? ok
 > .arpg superunique mechanic Arpgtest triangle 1
-? ok mechanic shape=triangle interruptible=1
+? ok mechanic shape=triangles interruptible=1
 ~ 5800
 > .arpg test events Arpgtest
-? mechanic end shape=triangle result=hit hits=[1-9]\d* completed=1
+? mechanic end shape=triangles result=hit hits=[1-9]\d* completed=1
 
 # Dodged: the character leaves before the end (a 60 yd step: the board is 78 yd wide) -> no hit, "dodged".
 > .arpg test events Arpgtest clear

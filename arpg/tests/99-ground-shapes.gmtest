@@ -27,6 +27,8 @@
 ? ok shape=square art=2
 > .arpg test shape Arpgtest triangle 20 1 kick
 ? ok shape=triangle art=14
+> .arpg test shape Arpgtest triangles 26 1 kick
+? ok shape=triangles art=14 .* outline=1 fills=5
 > .arpg test shape Arpgtest nova 20 1 move
 ? ok shape=nova art=4 .* outline=1 fills=2
 > .arpg test shape Arpgtest checkers 20 1 kick
@@ -233,6 +235,24 @@
 ? ok mechanic shape=x .* fills=5
 ~ 3300
 > .arpg config set Arpg.Mechanic.DoubleCross 1
+? ok
+
+# m55: the triangle is four triangles around the monster, one at the character (big and small). Standing still is hit.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest triangle s
+? ok mechanic shape=triangles .* small=1 .* exact=1 shape_drawn=1 fills=5
+~ 3300
+> .arpg test events Arpgtest
+? mechanic end shape=triangles result=hit
+> .arpg config set Arpg.Mechanic.FourTriangles 0
+? ok
+> .arpg superunique mechanic Arpgtest triangle s
+? ok mechanic shape=triangle .* small=1 .* fills=1
+~ 3300
+> .arpg config set Arpg.Mechanic.FourTriangles 1
 ? ok
 
 # The board covers 78 yd; whoever stays in the middle square is hit.

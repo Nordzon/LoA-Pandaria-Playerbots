@@ -20,6 +20,7 @@ namespace Arpg::Core
         else if (n == "meteors") out = GroundShape::Meteors;
         else if (n == "cones") out = GroundShape::Cones;
         else if (n == "doublex") out = GroundShape::DoubleCross;
+        else if (n == "triangles") out = GroundShape::Triangles;
         else return false;
         return true;
     }
@@ -29,7 +30,9 @@ namespace Arpg::Core
         int const Board = 13;        // checkers: cells per side (odd, so the middle one is dark)
         int const Impacts = 37;      // meteors
         int const ConeCount = 6;     // cones
-        float const ConesDisc = 0.1f;   // radius of the disc in the middle of the cones
+        float const ConesDisc = 0.1f;   // radius of the disc in the middle of the cones / triangles
+        int const TriangleCount = 4;       // triangles
+        float const TriangleOut = 0.8f;    // their middles: as far out as a tip reaches, so the tips meet at (0,0)
         float const LegHalf = 0.025f;
         // m53 spiral (owner's drawing 2026-12-26): one leg from the middle out, with a loop; the other three are quarter turns.
         float const Leg[][2] = {
@@ -171,6 +174,18 @@ namespace Arpg::Core
                     float const a = 2.0f * pi * float(k) / float(ConeCount), c = std::cos(a), n = std::sin(a);
                     for (GroundCircle const& g : ShapeCircles(GroundShape::Cone, s))
                         out.push_back({ g.x * c, g.x * n, g.r });
+                }
+                break;
+            case GroundShape::Triangles:
+                out.push_back({ 0, 0, ConesDisc * s });
+                for (int k = 0; k < TriangleCount; ++k)
+                {
+                    float const a = 2.0f * pi * float(k) / float(TriangleCount), c = std::cos(a), n = std::sin(a);
+                    for (GroundCircle const& g : ShapeCircles(GroundShape::Triangle, s))
+                    {
+                        float const x = TriangleOut * s - g.x;   // tip towards the middle
+                        out.push_back({ x * c + g.y * n, x * n - g.y * c, g.r });
+                    }
                 }
                 break;
             case GroundShape::DoubleCross:
@@ -317,6 +332,14 @@ namespace Arpg::Core
                     d = std::min(d, ShapeDistance(GroundShape::Cone, 1.0f, x * std::cos(a) + y * std::sin(a), -x * std::sin(a) + y * std::cos(a)));
                 }
                 break;
+            case GroundShape::Triangles:
+                d = Disc(x, y, 0, 0, ConesDisc);
+                for (int k = 0; k < TriangleCount; ++k)
+                {
+                    float const a = 2.0f * Pi * float(k) / float(TriangleCount), c = std::cos(a), n = std::sin(a);
+                    d = std::min(d, ShapeDistance(GroundShape::Triangle, 1.0f, TriangleOut - x * c - y * n, x * n - y * c));
+                }
+                break;
             case GroundShape::DoubleCross:
             {
                 float const k = 0.70710678f;
@@ -349,6 +372,8 @@ namespace Arpg::Core
             shape = GroundShape::Cone;
         else if (shape == GroundShape::DoubleCross)
             shape = GroundShape::Cross;
+        else if (shape == GroundShape::Triangles)
+            shape = GroundShape::Triangle;
         return int(shape) + (interruptible ? 11 : 0);
     }
 
@@ -361,9 +386,19 @@ namespace Arpg::Core
     {
         if (shape == GroundShape::DoubleCross)
             return { { GroundShape::Cross, s, 0.0f }, { GroundShape::Cross, s, Pi / 4.0f } };
+        std::vector<OutlinePiece> out;
+        if (shape == GroundShape::Triangles)
+        {
+            for (int k = 0; k < TriangleCount; ++k)
+            {
+                float const a = 2.0f * Pi * float(k) / float(TriangleCount);
+                out.push_back({ GroundShape::Triangle, s, a + Pi, std::cos(a) * TriangleOut * s, std::sin(a) * TriangleOut * s });
+            }
+            out.push_back({ GroundShape::Circle, 2.0f * ConesDisc * s, 0.0f });
+            return out;
+        }
         if (shape != GroundShape::Cones)
             return { { shape, s, 0.0f } };
-        std::vector<OutlinePiece> out;
         for (int k = 0; k < ConeCount; ++k)
             out.push_back({ GroundShape::Cone, s, 2.0f * Pi * float(k) / float(ConeCount) });
         out.push_back({ GroundShape::Circle, 2.0f * ConesDisc * s, 0.0f });
@@ -406,6 +441,10 @@ namespace Arpg::Core
             case GroundShape::Cones:
                 for (OutlinePiece const& o : OutlinePieces(shape, s))
                     out.push_back({ o.shape == GroundShape::Circle ? FillKind::Circle : FillKind::Cone, 0, 0, o.size, o.angle });
+                break;
+            case GroundShape::Triangles:
+                for (OutlinePiece const& o : OutlinePieces(shape, s))
+                    out.push_back({ o.shape == GroundShape::Circle ? FillKind::Circle : FillKind::Triangle, o.x, o.y, o.size, o.angle });
                 break;
             case GroundShape::DoubleCross:
                 for (float a : { 0.0f, Pi / 4.0f })

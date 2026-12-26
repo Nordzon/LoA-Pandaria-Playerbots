@@ -172,7 +172,7 @@ TEST(groundshapes_every_targeted_shape_covers_its_target)
     // Shapes placed on the player hit a player who does not move; cone / lane / half-moon reach a target in front.
     for (GroundShape g : { GroundShape::Circle, GroundShape::Square, GroundShape::Triangle, GroundShape::Checkers, GroundShape::Cross, GroundShape::Meteors, GroundShape::Spiral, GroundShape::DoubleCross })
         CHECK(InsideShape(g, 24, 0, 0, 0.5f));
-    for (GroundShape g : { GroundShape::Cone, GroundShape::Lane, GroundShape::Cones })
+    for (GroundShape g : { GroundShape::Cone, GroundShape::Lane, GroundShape::Cones, GroundShape::Triangles })
         CHECK(InsideShape(g, 20, 14, 0, 0.5f));
 }
 
@@ -210,6 +210,47 @@ TEST(groundshapes_m53_too_big_to_leave_but_safe_spots_near)
     for (int i = 0; i < 64; ++i)
         CHECK(InsideShape(GroundShape::DoubleCross, 30, std::cos(0.0981748f * float(i)) * 3.5f, std::sin(0.0981748f * float(i)) * 3.5f, 0.0f));
     CHECK(ShapeDistance(GroundShape::DoubleCross, 30, std::cos(0.3926991f) * 10, std::sin(0.3926991f) * 10) > 1.0f);
+}
+
+// m55: four triangles, tips at the monster, one straight ahead; free between them; the drawn pieces are the hit area.
+TEST(groundshapes_m55_four_triangles)
+{
+    float const s = 26, h = 0.7853982f;
+    for (int k = 0; k < 4; ++k)
+        for (float r : { 5.0f, 12.0f, 28.0f })
+        {
+            float const a = 1.5707963f * float(k);
+            CHECK(InsideShape(GroundShape::Triangles, s, std::cos(a) * r, std::sin(a) * r, 0.5f));
+            CHECK(ShapeDistance(GroundShape::Triangles, s, std::cos(a + h) * r, std::sin(a + h) * r) > 1.0f);
+            CHECK(ShapeDistance(GroundShape::Triangles, s * 0.6f, std::cos(a + h) * r, std::sin(a + h) * r) > 1.0f);
+        }
+    CHECK(InsideShape(GroundShape::Triangles, s * 0.6f, 0.7f, 0.7f, 0.4f));   // inside the monster is not safe
+    CHECK(InsideShape(GroundShape::Triangles, s * 0.6f, 17.5f, 0, 0.5f));     // small: no running straight out in 2.5 s
+    std::vector<OutlinePiece> const o = OutlinePieces(GroundShape::Triangles, s);
+    std::vector<FillPiece> const f = FillPieces(GroundShape::Triangles, s);
+    CHECK_EQ(o.size(), size_t(5));
+    CHECK_EQ(f.size(), size_t(5));
+    int wrong = 0;
+    for (float x = -38; x <= 38; x += 0.7f)
+        for (float y = -38; y <= 38; y += 0.7f)
+        {
+            float od = 1e6f, fd = 1e6f;
+            for (OutlinePiece const& p : o)
+            {
+                float const c = std::cos(p.angle), n = std::sin(p.angle), dx = x - p.x, dy = y - p.y;
+                od = std::min(od, ShapeDistance(p.shape, p.size, dx * c + dy * n, dy * c - dx * n));
+            }
+            for (FillPiece const& p : f)
+            {
+                float const c = std::cos(p.angle), n = std::sin(p.angle), dx = x - p.x, dy = y - p.y;
+                fd = std::min(fd, FillDistance(p.kind, p.size, dx * c + dy * n, dy * c - dx * n));
+            }
+            float const d = ShapeDistance(GroundShape::Triangles, s, x, y);
+            if (std::fabs(d - od) > 0.01f || std::fabs(d - fd) > 0.01f)
+                ++wrong;
+        }
+    CHECK_EQ(wrong, 0);
+    CHECK_EQ(ShapeArtIndex(GroundShape::Triangles, true), ShapeArtIndex(GroundShape::Triangle, true));
 }
 
 TEST(groundshapes_hit_margin_and_art_index)

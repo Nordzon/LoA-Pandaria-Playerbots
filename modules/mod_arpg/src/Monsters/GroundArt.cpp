@@ -80,7 +80,8 @@ namespace Arpg::Monsters
         for (Core::OutlinePiece const& o : Core::OutlinePieces(shape, size))
         {
             int const oa = Core::ShapeArtIndex(o.shape, interruptible);
-            r.outline = Draw(caster, Core::OutlineVisual(oa, m.mechShapeOutlinePct), oa, o.size, x, y, z, angle + o.angle, durationMs, r.guids);
+            float const wx = x + o.x * std::cos(angle) - o.y * std::sin(angle), wy = y + o.x * std::sin(angle) + o.y * std::cos(angle);
+            r.outline = Draw(caster, Core::OutlineVisual(oa, m.mechShapeOutlinePct), oa, o.size, wx, wy, z, angle + o.angle, durationMs, r.guids);
         }
         uint32 const grow = !m.mechShapeFill || fillMs <= m.mechShapeFillLeadMs ? 0 : fillMs - m.mechShapeFillLeadMs;
         for (Core::FillPiece const& p : Core::FillPieces(shape, size))

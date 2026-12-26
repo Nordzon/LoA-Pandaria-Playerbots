@@ -10,7 +10,7 @@
 
 namespace Arpg::Core
 {
-    enum class GroundShape { Circle, Cone, Square, Triangle, Nova, Checkers, Cross, Spiral, Lane, HalfMoon, Meteors, Cones, DoubleCross };
+    enum class GroundShape { Circle, Cone, Square, Triangle, Nova, Checkers, Cross, Spiral, Lane, HalfMoon, Meteors, Cones, DoubleCross, Triangles };
     struct GroundCircle { float x, y, r; };
 
     bool GroundShapeFromName(std::string const& name, GroundShape& out);
@@ -21,6 +21,8 @@ namespace Arpg::Core
     // DoubleCross (m53): the cross twice, the second one turned 45 degrees: eight arms, no room close to the middle.
     // Cones (m53): six cones of length size around (0,0), the first along +x, and a disc in the middle (the tips alone
     // would leave the monster's own spot safe); stand between them.
+    // Triangles (m55): four triangles of size around (0,0), tips meeting there, the first one along +x, and the same disc in
+    // the middle; reach 1.2 x size (corners 1.39). Stand between two of them.
     // Lane: a band ~6 yd wide from (0,0) along +x for size. HalfMoon: the
     // half disc of radius size/2 in front (+x). Meteors: 37 circles of size/20 spread within size/2, one on (0,0).
     // Circle, square, triangle are centred on (0,0); cone starts at (0,0) and points along +x; nova rings around (0,0).
@@ -41,8 +43,9 @@ namespace Arpg::Core
     // Client art: index in the visual / spell id block (22 = 11 shapes x red "move", then x orange "kick", then the 6 Lob pools).
     int ShapeArtIndex(GroundShape shape, bool interruptible);
     int PoolArtIndex(int lobColour);
-    // The art of the outline: one piece, but cones = six cones + the disc in the middle, double cross = the cross twice.
-    struct OutlinePiece { GroundShape shape; float size, angle; };
+    // The art of the outline: one piece, but cones = six cones + the disc in the middle, double cross = the cross twice,
+    // triangles = four triangles + the disc. Middle of the piece at (x, y), turned by angle around it.
+    struct OutlinePiece { GroundShape shape; float size, angle, x = 0.0f, y = 0.0f; };
     std::vector<OutlinePiece> OutlinePieces(GroundShape shape, float size);
     // m44-shape-fill: the fill that grows inside the outline during the cast. Shapes of several parts are filled piece by piece,
     // so the safe gaps stay clear; a piece = one marker of its kind, size as ShapeDistance, middle at (x, y).

@@ -75,7 +75,7 @@ namespace
 
     std::mutex g_lock;
     std::vector<ShapeDef> g_shapes;                       // enabled shapes (arpg_mechanic_shape)
-    std::vector<ShapeDef> g_variants;                     // m53: enabled, but not in the pick (cones / doublex replace the cone / x, see Start)
+    std::vector<ShapeDef> g_variants;                     // m53: enabled, but not in the pick (cones / doublex / triangles replace the cone / x / triangle, see Start)
     std::vector<Arpg::Monsters::PoolSkill> g_skills;      // targeted pool (arpg_superunique_skill, stun = 0)
     std::vector<Arpg::Monsters::PoolSkill> g_stuns;       // stun pool (stun = 1)
     std::unordered_map<uint64, State> g_state;            // creature raw guid -> state
@@ -196,6 +196,9 @@ namespace
         // The cross is drawn twice, 45 degrees apart: no safe spot next to the monster.
         else if (def.shape == Arpg::Core::GroundShape::Cross && m.mechDoubleCross)
             ShapeByName("doublex", def);
+        // m55 (owner 2026-12-26): the triangle is four triangles around the monster, one aimed at the player.
+        else if (def.shape == Arpg::Core::GroundShape::Triangle && m.mechFourTriangles)
+            ShapeByName("triangles", def);
         SpellInfo const* art = sSpellMgr->GetSpellInfo(m.mechArtSpell);
         if (isSmall)
             interruptible = true;   // m18: small skills can always be interrupted
