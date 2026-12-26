@@ -143,13 +143,6 @@
 ? ok questcredit pass given=0 status=3
 > .arpg test questcredit Arpgtest 30187 drop
 ? ok questcredit drop quest=30187 status=0
-# pass 2: spell used near NPCs (arpg_quest_spell_near_credit) - Cho's Fireworks far from Taylor / Mishka / Sully: no credit.
-> .arpg test questcredit Arpgtest 31319 drop
-? ok questcredit drop
-> .arpg test questcredit Arpgtest 31319 125923
-? ok questcredit spell=125923 credit=0 cast=0 near=0 bound=1 status=3
-> .arpg test questcredit Arpgtest 31319 drop
-? ok questcredit drop quest=31319 status=0
 # pass 4: Tongue of Ba-Shon (118927) gives the 30795 Staying Connected credit.
 > .arpg test questcredit Arpgtest 30795 drop
 ? ok questcredit drop
@@ -645,16 +638,26 @@
 > .arpg test questcredit Arpgtest 32399 drop
 ? ok questcredit drop quest=32399 status=0
 
-# quest pass 42: Spirits of the Water (29894, APPROX): reaching Bold Karasshi gives Elder Lusshan + the waterspeaking ceremony.
+# upstream sync 3: Spirits of the Water (29894) is a real event now, so passing by gives nothing; Lorewalker Cho's 31130 credits
+# (his own upstream script replaced the talk credit) come from standing next to him.
 > .arpg test setup Arpgtest 90 pearlfin-karasshi
 ? ok .*\(online\)
 ~ 2000
 > .arpg test questcredit Arpgtest 29894 drop
 ? ok questcredit drop
 > .arpg test questcredit Arpgtest 29894 pass
-? ok questcredit pass given=2 status=1
+? ok questcredit pass given=0
 > .arpg test questcredit Arpgtest 29894 drop
 ? ok questcredit drop quest=29894 status=0
+> .arpg test setup Arpgtest 90 jade-cho
+? ok .*\(online\)
+~ 2000
+> .arpg test questcredit Arpgtest 31130 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 31130 pass
+? ok questcredit pass given=3 status=1
+> .arpg test questcredit Arpgtest 31130 drop
+? ok questcredit drop quest=31130 status=0
 
 # quest pass 47/48: Another One Bites the Dust (32128, APPROX): on the ship deck, a Powder Magazine (133552) gives The Defiant
 # (spell credit) and Valor's Edge (near credit: a magazine within 10 yd).

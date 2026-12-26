@@ -286,12 +286,15 @@ public:
             return false;
         }
 
-        for (auto phase : chr->GetPhases())
-            creature->SetPhased(phase, false, true);
-
         creature->SaveToDB(map->GetId(), (1 << map->GetSpawnMode()), chr->GetPhaseMgr().GetPhaseMaskForSpawn());
 
         uint32 db_guid = creature->GetDBTableGUIDLow();
+
+        // Load into a new object. Loading into this one changes its GUID, while the addon auras applied by Create() stay
+        // registered under the old one, and removing such an aura fails the assert in Aura::_UnapplyForTarget.
+        creature->CleanupsBeforeDelete();
+        delete creature;
+        creature = new Creature();
 
         // To call _LoadGoods(); _LoadQuests(); CreateTrainerSpells();
         if (!creature->LoadCreatureFromDB(db_guid, map))
@@ -299,6 +302,10 @@ public:
             delete creature;
             return false;
         }
+
+        // SaveToDB does not store the phases of the player, so give them to the new object.
+        for (auto phase : chr->GetPhases())
+            creature->SetPhased(phase, true, true);
 
         sObjectMgr->AddCreatureToGrid(db_guid, sObjectMgr->GetCreatureData(db_guid));
         return true;
@@ -1182,10 +1189,18 @@ public:
             return false;
         }
 
+        // unknown ids return nullptr
+        std::vector<uint32> const* phasesInGroup = sDBCManager.GetPhasesForGroup(phaseGroupId);
+        if (!phasesInGroup)
+        {
+            handler->PSendSysMessage("Unknown phase group %u.", phaseGroupId);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
         creature->ClearPhases();
 
         // don't send update here for multiple phases, only send it once after adding all phases
-        std::vector<uint32> const* phasesInGroup = sDBCManager.GetPhasesForGroup(phaseGroupId);
         for (uint32 phaseId : *phasesInGroup)
             creature->SetPhased(phaseId, false, true);
 

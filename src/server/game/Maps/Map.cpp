@@ -3352,7 +3352,7 @@ bool Map::isInLineOfSight(float x1, float y1, float z1, float x2, float y2, floa
         return true;
 
     return VMAP::VMapFactory::createOrGetVMapManager()->isInLineOfSight(GetId(), x1, y1, z1, x2, y2, z2, ignoreFlags)
-        && _dynamicTree.isInLineOfSight(x1, y1, z1, x2, y2, z2, phasemask);
+        && _dynamicTree.isInLineOfSight(x1, y1, z1, x2, y2, z2, phasemask, ignoreFlags);
 }
 
 bool Map::getObjectHitPos(uint32 phasemask, float x1, float y1, float z1, float x2, float y2, float z2, float& rx, float& ry, float& rz, float modifyDist)
@@ -4164,6 +4164,27 @@ bool InstanceMap::Reset(uint8 method)
     }
 
     return m_mapRefManager.isEmpty();
+}
+
+// Global reset of an instance that lives on through an extended lock: only the players who no longer
+// have access to it, neither by their own lock nor by their group's, have to leave
+void InstanceMap::HomebindPlayersWithoutLock()
+{
+    for (MapRefManager::iterator itr = m_mapRefManager.begin(); itr != m_mapRefManager.end(); ++itr)
+    {
+        Player* player = itr->GetSource();
+        InstanceSave* save = nullptr;
+        InstancePlayerBind* playerBind = player->GetBoundInstance(GetId(), Difficulty(GetSpawnMode()));
+        if (playerBind && playerBind->perm)
+            save = playerBind->save;
+        else if (Group* group = player->GetGroup())
+            if (InstanceGroupBind* groupBind = group->GetBoundInstance(this))
+                save = groupBind->save;
+
+        // the homebind timer is 1 minute
+        if (!save || save->GetInstanceId() != GetInstanceId())
+            player->m_InstanceValid = false;
+    }
 }
 
 std::string const& InstanceMap::GetScriptName() const

@@ -168,8 +168,14 @@ private:
 public:
     void UpdateAI(uint32 elapsed, bool minimal = false) override;
     void UpdateAIInternal(uint32 elapsed, bool minimal = false) override;
+    /// Set by another module that steers bots part of the time (town visits, professions, flights). Called for every
+    /// bot before the engine runs; true means that module handled the bot this tick and the engine waits.
+    static bool (*PreUpdateHook)(PlayerbotAI* botAI, uint32 elapsed, bool minimal);
     bool AllowActivity(ActivityType activityType = ALL_ACTIVITY, bool checkNow = false);
     bool AllowActive(ActivityType activityType);
+    /// Set by another module that steers bots: true for a bot it needs awake while no player is near
+    /// (no activity rotation).
+    static bool (*ForceActiveHook)(PlayerbotAI* botAI);
     void DoNextAction(bool min);
 
     // #173: whisper/party/raid/guild chat commands (AC Bot/PlayerbotAI.cpp:577-1136 shape). Called
@@ -267,7 +273,8 @@ public:
     Strategy* GetStrategy(std::string const name, BotState type);
     bool ContainsStrategy(StrategyType type);
 
-    void SetMaster(Player* newMaster) { master = newMaster; }
+    void SetMaster(Player* newMaster);
+    void DetachDisconnectedMaster();
 
     bool CanMove();
 
@@ -330,6 +337,7 @@ private:
 protected:
     Player* bot;
     Player* master;
+    ObjectGuid masterGuid;
     uint32 accountId;
     AiObjectContext* _aiObjectContext;
     Engine* _currentEngine;

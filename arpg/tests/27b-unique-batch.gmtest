@@ -1,5 +1,9 @@
 # m52-unique-batch: the 20 Uniques of 2026-12-26 and the class rules. Needs Arpgtest (a Warrior) online. Powers are switched on
 # without the item (.arpg test uniquepower), so the Warrior can test the wand and the bow too. Rules, not rates: forced procs.
+# The server knows every Unique's name row; without it a looted Unique is a plain blue (found 2026-12-26 by test 94: the patch
+# tool's --server step had been left out).
+> .arpg reload
+? no_name_row=0\b
 > .arpg test setup Arpgtest 90 vale-krikthik
 ? ok .*\(online\)
 > .arpg test clearbags Arpgtest

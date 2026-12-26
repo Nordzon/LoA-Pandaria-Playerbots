@@ -6,6 +6,7 @@
 #include "Test/TestEvents.h"
 
 #include "DatabaseEnv.h"
+#include "DBCStores.h"
 #include "Item.h"
 #include "Log.h"
 #include "Player.h"
@@ -206,6 +207,18 @@ namespace Arpg::Loot
         g_items = std::move(items);
         std::string msg = "uniques=" + std::to_string(g_uniques.size()) + " powers=" + std::to_string(g_powers.size()) +
             " unique_items=" + std::to_string(g_items.size());
+        // The core drops a suffix id the server's ItemRandomSuffix.dbc does not know, and the planned Unique with it: the
+        // looted item would be a plain blue. New Uniques need `build-client-patch.py --server` + a restart.
+        Arpg::Settings const& cfg = sArpgConfig.Get();
+        uint32 noNameRow = 0;
+        if (cfg.displayEnabled && cfg.displaySuffixBase)
+            for (auto const& kv : g_uniques)
+                if (!sItemRandomSuffixStore.LookupEntry(cfg.displaySuffixBase + 1000 + kv.first))
+                    ++noNameRow;
+        msg += " no_name_row=" + std::to_string(noNameRow);
+        if (noNameRow)
+            TC_LOG_ERROR("server.loading", "mod_arpg: %u Unique(s) have no row in the server's ItemRandomSuffix.dbc and will not "
+                "drop: run arpg/client-patch/build-client-patch.py --server and restart", noNameRow);
         TC_LOG_INFO("server.loading", "mod_arpg: %s", msg.c_str());
         return msg;
     }

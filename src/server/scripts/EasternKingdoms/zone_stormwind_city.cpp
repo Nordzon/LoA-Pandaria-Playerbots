@@ -483,6 +483,15 @@ namespace StormwindInvestigation
         TwilightInvestigation = 26977,
         TheUsualSuspects      = 26997,
         PeasantProblems       = 27044,
+        UnholyCow             = 27060,
+        HoldingOutOnUs        = 27064,
+        SamuelsonsFiles       = 205190,
+        PapersExamined        = 44921,
+        BloodCakedAltar       = 205164,
+        CrimeScene            = 44909,
+        AnduinProtected       = 44910,
+        TwilightStriker       = 44808,
+        PowerWordShield       = 83842,
         ThroneRoomPrince      = 1747,
         EscortPrince          = 44293,
         SupplySergeantGraves  = 44749,
@@ -496,7 +505,7 @@ namespace StormwindInvestigation
 
     static bool NeedsEscort(Player* player)
     {
-        for (uint32 quest : { MySonThePrince, RallyingTheFleet, TwilightInvestigation, TheUsualSuspects, PeasantProblems })
+        for (uint32 quest : { MySonThePrince, RallyingTheFleet, TwilightInvestigation, TheUsualSuspects, PeasantProblems, UnholyCow, HoldingOutOnUs })
             if (player->IsActiveQuest(quest))
                 return true;
         return false;
@@ -571,6 +580,10 @@ namespace StormwindInvestigation
                 return;
             }
 
+            if (_step && (player->GetQuestStatus(UnholyCow) != QUEST_STATUS_INCOMPLETE ||
+                !player->FindNearestGameObject(BloodCakedAltar, 45.0f)))
+                ResetAmbush();
+
             // Leave time to pick up the next assignment after a turn-in.
             if (!NeedsEscort(player))
             {
@@ -581,6 +594,9 @@ namespace StormwindInvestigation
             _idleSeconds = 0;
             if (player->GetQuestStatus(TheUsualSuspects) != QUEST_STATUS_INCOMPLETE)
                 _questioned.clear();
+
+            if (player->GetQuestStatus(UnholyCow) == QUEST_STATUS_INCOMPLETE)
+                UpdateAmbush(player);
 
             // The player can cross the city on a flying mount. Catch up on landing
             // if normal follow lost the player outside the prince's update range.
@@ -596,10 +612,96 @@ namespace StormwindInvestigation
                 return;
             }
 
+            if (player->GetQuestStatus(HoldingOutOnUs) == QUEST_STATUS_INCOMPLETE && me->IsWithinDistInMap(player, 10.0f))
+                if (GameObject* files = player->FindNearestGameObject(SamuelsonsFiles, 8.0f))
+                    if (me->IsWithinDistInMap(files, 10.0f))
+                    {
+                        me->SetFacingToObject(files);
+                        me->HandleEmoteCommand(EMOTE_ONESHOT_USE_STANDING);
+                        player->KilledMonsterCredit(PapersExamined);
+                    }
+
             if (player->GetQuestStatus(RallyingTheFleet) == QUEST_STATUS_INCOMPLETE)
                 CheckArrival(player, SupplySergeantGraves, RallyingTheFleet);
             if (player->GetQuestStatus(PeasantProblems) == QUEST_STATUS_INCOMPLETE)
                 CheckArrival(player, FarmerWollerton, PeasantProblems);
+        }
+
+        void ResetAmbush()
+        {
+            _step = 0;
+            me->RemoveAurasDueToSpell(PowerWordShield);
+            if (Creature* striker = ObjectAccessor::GetCreature(*me, _striker))
+                striker->DespawnOrUnsummon();
+            _striker.Clear();
+        }
+
+        void SummonedCreatureDies(Creature* summon, Unit* /*killer*/) override
+        {
+            if (summon->GetGUID() != _striker)
+                return;
+
+            _striker.Clear();
+            ++_step;
+            _delay = 1;
+        }
+
+        void UpdateAmbush(Player* player)
+        {
+            if (!_step)
+            {
+                GameObject* altar = me->FindNearestGameObject(BloodCakedAltar, 12.0f);
+                if (!altar || !player->IsWithinDistInMap(altar, 12.0f))
+                    return;
+
+                player->KilledMonsterCredit(CrimeScene);
+                me->Say(44987, player);
+                _step = 1;
+                _delay = 3;
+                return;
+            }
+
+            if (_striker)
+            {
+                // Only death advances the scene. An evade/despawn allows another attempt.
+                if (!ObjectAccessor::GetCreature(*me, _striker))
+                    ResetAmbush();
+                return;
+            }
+
+            if (_delay && --_delay)
+                return;
+
+            if (_step == 1)
+            {
+                me->Say(44988, player);
+                _step = 2;
+                _delay = 6;
+                return;
+            }
+
+            if (_step == 5)
+            {
+                me->Say(45006, player);
+                player->KilledMonsterCredit(AnduinProtected);
+                ResetAmbush();
+                return;
+            }
+
+            // Give each escort its own three attackers, one at a time.
+            static constexpr uint32 warnings[] = { 44989, 45004, 45005 };
+            me->Say(warnings[_step - 2], player);
+            if (_step == 2)
+                me->CastSpell(me, PowerWordShield, true);
+
+            Position pos = player->GetNearPosition(6.0f, float(M_PI));
+            if (TempSummon* striker = me->SummonCreature(TwilightStriker, pos, TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 15s, 0, player->GetGUID()))
+            {
+                _striker = striker->GetGUID();
+                striker->AI()->AttackStart(player);
+            }
+            else
+                ResetAmbush();
         }
 
         void CheckArrival(Player* player, uint32 entry, uint32 quest)
@@ -624,7 +726,21 @@ namespace StormwindInvestigation
     private:
         uint32 _checkTimer = 1000;
         uint32 _idleSeconds = 0;
+        uint8 _step = 0;
+        uint8 _delay = 0;
+        ObjectGuid _striker;
         std::set<ObjectGuid> _questioned;
+    };
+
+    struct npc_stormwind_farmer_wollerton : public ScriptedAI
+    {
+        explicit npc_stormwind_farmer_wollerton(Creature* creature) : ScriptedAI(creature) { }
+
+        void OnQuestAccept(Player* player, Quest const* quest) override
+        {
+            if (quest->GetQuestId() == UnholyCow && !GetEscort(player))
+                player->CastSpell(player, SummonAnduin, true);
+        }
     };
 
     struct npc_stormwind_dock_worker : public ScriptedAI
@@ -644,9 +760,53 @@ namespace StormwindInvestigation
     };
 }
 
+// A Villain Unmasked (27106). Keep the public quest giver available to other players.
+struct npc_major_samuelson : public ScriptedAI
+{
+    npc_major_samuelson(Creature* creature) : ScriptedAI(creature) { }
+
+    bool OnGossipHello(Player* player) override
+    {
+        if (player->GetQuestStatus(27106) != QUEST_STATUS_INCOMPLETE)
+            return false;
+
+        player->PrepareQuestMenu(me->GetGUID());
+        AddGossipItemFor(player, 11909, 0, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF);
+        SendGossipMenuFor(player, player->GetGossipTextId(me), me->GetGUID());
+        return true;
+    }
+
+    bool OnGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
+    {
+        if (player->GetQuestStatus(27106) != QUEST_STATUS_INCOMPLETE ||
+            player->PlayerTalkClass->GetGossipOptionAction(gossipListId) != GOSSIP_ACTION_INFO_DEF)
+            return false;
+
+        CloseGossipMenuFor(player);
+        if (!player->IsAlive() || !me->IsWithinDistInMap(player, INTERACTION_DISTANCE) || !me->IsWithinLOSInMap(player))
+            return true;
+
+        std::list<Creature*> enemies;
+        me->GetCreatureListWithEntryInGrid(enemies, 45014, 100.0f);
+        for (Creature* enemy : enemies)
+            if (enemy->IsAlive() && enemy->GetPrivateObjectOwner() == player->GetGUID())
+                return true;
+
+        if (Creature* enemy = me->SummonCreature(45014, me->GetPosition(), TEMPSUMMON_TIMED_OR_DEAD_DESPAWN, 2min, 0, player->GetGUID()))
+        {
+            player->KilledMonsterCredit(44979);
+            enemy->SetFaction(14);
+            enemy->AI()->AttackStart(player);
+        }
+        return true;
+    }
+};
+
 void AddSC_stormwind_city()
 {
+    new creature_script<npc_major_samuelson>("npc_major_samuelson");
     new creature_script<StormwindInvestigation::npc_stormwind_prince_anduin>("npc_stormwind_prince_anduin");
+    new creature_script<StormwindInvestigation::npc_stormwind_farmer_wollerton>("npc_stormwind_farmer_wollerton");
     new creature_script<StormwindInvestigation::npc_stormwind_dock_worker>("npc_stormwind_dock_worker");
     new npc_tyrion();
     new npc_tyrion_spybot();

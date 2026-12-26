@@ -4,6 +4,7 @@
 - [x] 4 Test commands `.arpg test uniquepower` / `uniquedrop`, test 27b, 27 updated
 - [x] 5 Guide page, owner check DP
 - [x] 6 Client patch (tooltips, names, 3 buff icons), installed 2026-12-26 04:23
+- [x] 6a Server name rows (`build-client-patch.py --server`; missed at first, looted Uniques 7-26 were plain blues) + `no_name_row` check in 27b
 - [ ] 6b Patch + guide published to the updater (owner's yes)
 - [x] 7 Restart, new tests alone, then the full suite; commit + push
 - [ ] 8 Owner check DP, then archive
