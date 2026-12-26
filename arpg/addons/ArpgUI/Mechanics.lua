@@ -70,7 +70,22 @@ frame:SetScript("OnUpdate", function()
     end
 end)
 
+-- m53: shapes too big to run out of
+local STAY = {
+    checkers = "stand on a clear square",
+    meteors = "stand between the circles",
+    cones = "stand between two cones",
+    spiral = "stand clear of the lines",
+    doublex = "get away from it, between two arms",
+    -- m54: skills that move you
+    undertow = "run away from it, against the pull",
+    crosswind = "hold a clear square against the wind - it turns around",
+    shockwave = "you get thrown back: land between the rings",
+    displace = "you get moved to a random spot: find a gap",
+}
+
 local function Start(interruptible, ms, shape, name)
+    local how = STAY[shape]
     state.interruptible = interruptible
     state.endsAt = GetTime() + ms / 1000
     state.lastShown = -1
@@ -78,11 +93,11 @@ local function Start(interruptible, ms, shape, name)
     if interruptible then
         banner:SetText("INTERRUPT " .. name .. "!")
         banner:SetTextColor(1, 0.82, 0)
-        sub:SetText("Kick, stun or silence it - or get out of the " .. shape)
+        sub:SetText("Kick, stun or silence it - or " .. (how or "get out of the " .. shape))
     else
         banner:SetText("MOVE!  " .. name)
         banner:SetTextColor(1, 0.25, 0.25)
-        sub:SetText("Can't be interrupted - leave the " .. shape)
+        sub:SetText("Can't be interrupted - " .. (how or "leave the " .. shape))
     end
     sub:SetTextColor(1, 1, 1)
     frame:Show()

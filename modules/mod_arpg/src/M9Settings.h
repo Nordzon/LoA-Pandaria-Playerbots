@@ -318,6 +318,20 @@ namespace Arpg
         bool mechSmallOn = true;            // Arpg.Mechanic.Small (m18: two small, fast, interruptible skills between the big ones)
         uint32_t mechSmallCastMs = 2500;    // Arpg.Mechanic.SmallCastMs
         uint32_t mechSmallSizePct = 60;     // Arpg.Mechanic.SmallSizePct (owner 2026-12-12: small skills' shapes at 60% of the big size)
+        int mechSixCones = 1;               // Arpg.Mechanic.SixCones (m53: 0 one cone, 1 the small cone is six, 2 the big one too)
+        bool mechDoubleCross = true;        // Arpg.Mechanic.DoubleCross (m53)
+        // m54-superunique-movement
+        bool moveOn = true;                 // Arpg.Move.Enabled
+        uint32_t moveEvery = 3;             // Arpg.Move.Every
+        int moveMinLevel = 15;              // Arpg.Move.MinLevel
+        float movePullSpeed = 3.5f;         // Arpg.Move.PullSpeed (yd/s)
+        float moveWindSpeed = 2.5f;         // Arpg.Move.WindSpeed (yd/s)
+        int moveMaxSpeedPct = 50;           // Arpg.Move.MaxSpeedPct (% of the player's current run speed)
+        float movePullSize = 20.0f;         // Arpg.Move.PullSize (yd, width of Undertow's circle)
+        float movePushYards = 12.0f;        // Arpg.Move.PushYards
+        float moveBlinkMin = 8.0f;          // Arpg.Move.BlinkMin
+        float moveBlinkMax = 15.0f;         // Arpg.Move.BlinkMax
+        uint32_t moveReactMs = 2500;        // Arpg.Move.ReactMs
         int mechSmallHitPct = 50;           // Arpg.Mechanic.SmallHitPct (% of MAXIMUM health)
         bool mechReductionOn = true;        // Arpg.Mechanic.Reduction (m19b: "damage taken %" cooldowns / passives reduce the hits)
         std::string suCcTiers = "70,90,99"; // Arpg.Superunique.CcReduction (m18: % shorter crowd control, 1st / 2nd / 3rd+ in a row)
@@ -717,6 +731,19 @@ namespace Arpg
             mechSmallOn = f.GetBool("Arpg.Mechanic.Small", true);
             mechSmallCastMs = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.SmallCastMs", 2500), 500, 10000));
             mechSmallSizePct = uint32_t(std::clamp(f.GetInt("Arpg.Mechanic.SmallSizePct", 60), 20, 100));
+            mechSixCones = std::clamp(f.GetInt("Arpg.Mechanic.SixCones", 1), 0, 2);
+            mechDoubleCross = f.GetBool("Arpg.Mechanic.DoubleCross", true);
+            moveOn = f.GetBool("Arpg.Move.Enabled", true);
+            moveEvery = uint32_t(std::clamp(f.GetInt("Arpg.Move.Every", 3), 0, 100));
+            moveMinLevel = std::clamp(f.GetInt("Arpg.Move.MinLevel", 15), 1, 90);
+            movePullSpeed = std::clamp(f.GetFloat("Arpg.Move.PullSpeed", 3.5f), 0.0f, 6.0f);
+            moveWindSpeed = std::clamp(f.GetFloat("Arpg.Move.WindSpeed", 2.5f), 0.0f, 6.0f);
+            moveMaxSpeedPct = std::clamp(f.GetInt("Arpg.Move.MaxSpeedPct", 50), 0, 90);
+            movePullSize = std::clamp(f.GetFloat("Arpg.Move.PullSize", 20.0f), 6.0f, 60.0f);
+            movePushYards = std::clamp(f.GetFloat("Arpg.Move.PushYards", 12.0f), 4.0f, 30.0f);
+            moveBlinkMin = std::clamp(f.GetFloat("Arpg.Move.BlinkMin", 8.0f), 4.0f, 30.0f);
+            moveBlinkMax = std::clamp(f.GetFloat("Arpg.Move.BlinkMax", 15.0f), moveBlinkMin, 30.0f);
+            moveReactMs = uint32_t(std::clamp(f.GetInt("Arpg.Move.ReactMs", 2500), 1000, 5000));
             mechSmallHitPct = std::clamp(f.GetInt("Arpg.Mechanic.SmallHitPct", 50), 0, 100);
             mechReductionOn = f.GetBool("Arpg.Mechanic.Reduction", true);
             suCcTiers = f.GetString("Arpg.Superunique.CcReduction", "70,90,99");
@@ -825,7 +852,7 @@ namespace Arpg
                                   "Arpg.Companion.Trainer", "Arpg.Companion.DualSpecCost", "Arpg.Professions.AllowClientAbandon",
                                   "Arpg.Companion.ProfessionCost", "Arpg.Companion.ProfessionLevel", "Arpg.Champion.Camp",
                                   "Arpg.Companion.ProfessionTrainer", "Arpg.Companion.RecipeShop",
-                                  "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Items.NoBinding", "Arpg.Professions.AccountWide", "Arpg.Workbench.", "Arpg.Imbue.", "Arpg.Mechanic.", "Arpg.Superunique.AlertRange", "Arpg.Superunique.AlertLeaveRange",
+                                  "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Items.NoBinding", "Arpg.Professions.AccountWide", "Arpg.Workbench.", "Arpg.Imbue.", "Arpg.Mechanic.", "Arpg.Move.", "Arpg.Superunique.AlertRange", "Arpg.Superunique.AlertLeaveRange",
                                   "Arpg.Companion.FreeRespec", "Arpg.Stations.", "Arpg.Hotfix.", "Arpg.Vow.",
                                   "Arpg.Proc.", "Arpg.Disenchant.", "Arpg.ItemLock.",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",

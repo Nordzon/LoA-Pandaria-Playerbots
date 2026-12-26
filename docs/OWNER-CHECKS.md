@@ -18,6 +18,18 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DR. New 2026-12-26 - Superuniques that move you (m54)
+Stand 5-10 yd from a living Superunique, then `.arpg superunique mechanic <your char> undertow 0` (also `crosswind`, `shockwave`, `displace`).
+- Undertow / crosswind: do you drift, can you still walk against it, and does it stop when the cast ends or you kick it? Too strong or too weak?
+  Live: `.arpg config set Arpg.Move.PullSpeed 3.5`, `Arpg.Move.WindSpeed 2.5`.
+- Shockwave: thrown back about 12 yd, not over a ledge? Displace: does the blink feel fair, enough time to find a gap?
+
+## DQ. New 2026-12-26 - bigger ground shapes (m53)
+Restart the client first (new patch). Draw them without a fight (art only, 15 seconds): `.arpg test shape <your char> checkers 78 15`,
+then `cones 30 15`, `spiral 60 15`, `meteors 72 15`, `doublex 30 15`.
+- Do the board, the loops, the circles and both crosses look right, and are the lines thin enough?
+- In a fight: can you find a safe spot in time, also in the fast (2.5 s) versions? Too hard close to the monster with the double cross?
+
 ## DP. New 2026-12-26 - 20 more Uniques (m52)
 Needs the new client patch. Make one with `.arpg test unique <your char> <7-26> 5` (list: openspec/changes/m52-unique-batch/proposal.md).
 1. Emberfall Spire (14) on a caster: does the meteor come often enough, and is the red circle clearly yours and not a monster's?

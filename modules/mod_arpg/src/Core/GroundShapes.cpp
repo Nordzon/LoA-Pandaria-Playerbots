@@ -18,8 +18,36 @@ namespace Arpg::Core
         else if (n == "lane") out = GroundShape::Lane;
         else if (n == "halfmoon") out = GroundShape::HalfMoon;
         else if (n == "meteors") out = GroundShape::Meteors;
+        else if (n == "cones") out = GroundShape::Cones;
+        else if (n == "doublex") out = GroundShape::DoubleCross;
         else return false;
         return true;
+    }
+
+    namespace
+    {
+        int const Board = 13;        // checkers: cells per side (odd, so the middle one is dark)
+        int const Impacts = 37;      // meteors
+        int const ConeCount = 6;     // cones
+        float const ConesDisc = 0.1f;   // radius of the disc in the middle of the cones
+        float const LegHalf = 0.025f;
+        // m53 spiral (owner's drawing 2026-12-26): one leg from the middle out, with a loop; the other three are quarter turns.
+        float const Leg[][2] = {
+            { 0.0000f, 0.0000f }, { 0.0163f, 0.0069f }, { 0.0400f, 0.0150f }, { 0.0672f, 0.0187f }, { 0.1000f, 0.0250f }, { 0.1430f, 0.0395f }, { 0.1850f, 0.0600f },
+            { 0.2162f, 0.0881f }, { 0.2375f, 0.1175f }, { 0.2453f, 0.1413f }, { 0.2425f, 0.1625f }, { 0.2300f, 0.1841f }, { 0.2100f, 0.2000f }, { 0.1820f, 0.2055f },
+            { 0.1550f, 0.2000f }, { 0.1362f, 0.1806f }, { 0.1310f, 0.1500f }, { 0.1515f, 0.1036f }, { 0.1850f, 0.0600f }, { 0.2231f, 0.0405f }, { 0.2650f, 0.0325f },
+            { 0.3075f, 0.0303f }, { 0.3500f, 0.0350f }, { 0.3909f, 0.0459f }, { 0.4300f, 0.0625f }, { 0.4700f, 0.0880f }, { 0.5000f, 0.1100f } };
+        int const LegPoints = int(sizeof(Leg) / sizeof(Leg[0]));
+
+        // Middle of impact i, for size 1: the first one on (0,0), the others spread like sunflower seeds, never touching.
+        void Impact(int i, float& x, float& y)
+        {
+            float const r = i ? 0.0775f * std::sqrt(float(i) + 2.0f) : 0.0f, a = float(i) * 2.39996f;
+            x = std::cos(a) * r;
+            y = std::sin(a) * r;
+        }
+        bool Dark(int i, int j) { return (i + j) % 2 == 0; }
+        float Cell(int i) { return float(i - Board / 2) / float(Board); }
     }
 
     std::vector<GroundCircle> ShapeCircles(GroundShape shape, float s)
@@ -67,15 +95,12 @@ namespace Arpg::Core
                 }
                 break;
             }
-            case GroundShape::Checkers:   // 5x5 board centred on (0,0): a circle on each dark cell, light cells stay safe
-            {
-                float const cell = s / 5.0f;
-                for (int i = 0; i < 5; ++i)
-                    for (int j = 0; j < 5; ++j)
-                        if ((i + j) % 2 == 0)
-                            out.push_back({ (float(i) - 2.0f) * cell, (float(j) - 2.0f) * cell, 0.6f * cell });
+            case GroundShape::Checkers:   // 13x13 board centred on (0,0): a circle on each dark cell, light cells stay safe
+                for (int i = 0; i < Board; ++i)
+                    for (int j = 0; j < Board; ++j)
+                        if (Dark(i, j))
+                            out.push_back({ Cell(i) * s, Cell(j) * s, 0.6f * s / float(Board) });
                 break;
-            }
             case GroundShape::Cross:   // five X's in an X (owner 2026-12-06: "X X / X / X X", twice as long): one through (0,0),
             {                          // one on each corner (+-s/2, +-s/2); each X = two diagonals of small overlapping circles
                 float const rs = s * 0.06f, half = s * 0.35f, step = 1.5f * rs;
@@ -91,15 +116,25 @@ namespace Arpg::Core
                     }
                 break;
             }
-            case GroundShape::Spiral:   // 3 arms; each turns ~120 degrees from the centre to the edge
+            case GroundShape::Spiral:   // 4 looping legs: circles along each
             {
-                float const rs = s * 0.05f, maxR = s * 0.5f;
-                for (int arm = 0; arm < 3; ++arm)
-                    for (float r = 2.0f * rs; r <= maxR; r += 1.5f * rs)
+                float const rs = s * LegHalf, step = 1.6f * rs;
+                out.push_back({ 0, 0, rs });
+                float left = step;
+                for (int i = 1; i < LegPoints; ++i)
+                {
+                    float const ax = Leg[i - 1][0] * s, ay = Leg[i - 1][1] * s, dx = Leg[i][0] * s - ax, dy = Leg[i][1] * s - ay;
+                    float const len = std::hypot(dx, dy);
+                    for (; left <= len; left += step)
                     {
-                        float const a = 2.0f * pi * float(arm) / 3.0f + (r / maxR) * (2.0f * pi / 3.0f);
-                        out.push_back({ std::cos(a) * r, std::sin(a) * r, rs });
+                        float const x = ax + dx * left / len, y = ay + dy * left / len;
+                        out.push_back({ x, y, rs });
+                        out.push_back({ -y, x, rs });
+                        out.push_back({ -x, -y, rs });
+                        out.push_back({ y, -x, rs });
                     }
+                    left -= len;
+                }
                 break;
             }
             case GroundShape::Lane:   // overlapping circles of radius 3 every 4 yd along +x
@@ -121,13 +156,32 @@ namespace Arpg::Core
                 }
                 break;
             }
-            case GroundShape::Meteors:   // 7 impacts, sunflower spread: one on the centre, the others around it
-            {
-                float const r = s / 8.0f, spread = s * 0.5f - r;
-                for (int i = 0; i < 7; ++i)
+            case GroundShape::Meteors:   // 37 small impacts over the whole area, one on the centre; safe spots between them
+                for (int i = 0; i < Impacts; ++i)
                 {
-                    float const d = spread * std::sqrt(float(i) / 6.0f), a = float(i) * 2.39996f;   // golden angle
-                    out.push_back({ std::cos(a) * d, std::sin(a) * d, r });
+                    float x, y;
+                    Impact(i, x, y);
+                    out.push_back({ x * s, y * s, 0.05f * s });
+                }
+                break;
+            case GroundShape::Cones:   // six cones, the first along +x
+                out.push_back({ 0, 0, ConesDisc * s });
+                for (int k = 0; k < ConeCount; ++k)
+                {
+                    float const a = 2.0f * pi * float(k) / float(ConeCount), c = std::cos(a), n = std::sin(a);
+                    for (GroundCircle const& g : ShapeCircles(GroundShape::Cone, s))
+                        out.push_back({ g.x * c, g.x * n, g.r });
+                }
+                break;
+            case GroundShape::DoubleCross:
+            {
+                float const k = 0.70710678f;
+                out = ShapeCircles(GroundShape::Cross, s);
+                for (size_t i = 0, n = out.size(); i < n; ++i)
+                {
+                    GroundCircle const g = out[i];
+                    if (std::hypot(g.x, g.y) > 0.001f)
+                        out.push_back({ (g.x - g.y) * k, (g.x + g.y) * k, g.r });
                 }
                 break;
             }
@@ -219,10 +273,10 @@ namespace Arpg::Core
                 break;
             }
             case GroundShape::Checkers:
-                for (int i = 0; i < 5; ++i)
-                    for (int j = 0; j < 5; ++j)
-                        if ((i + j) % 2 == 0)
-                            d = std::min(d, Box(x, y, float(i - 2) * 0.2f, float(j - 2) * 0.2f, 0.095f, 0.095f));
+                for (int i = 0; i < Board; ++i)
+                    for (int j = 0; j < Board; ++j)
+                        if (Dark(i, j))
+                            d = std::min(d, Box(x, y, Cell(i), Cell(j), 0.0365f, 0.0365f));
                 break;
             case GroundShape::Cross:
             {
@@ -233,20 +287,13 @@ namespace Arpg::Core
                 break;
             }
             case GroundShape::Spiral:
-                for (int arm = 0; arm < 3; ++arm)
+                for (int i = 1; i < LegPoints; ++i)
                 {
-                    float px = 0.0f, py = 0.0f;
-                    for (int i = 0; i <= 12; ++i)
-                    {
-                        float const r = 0.1f + 0.4f * float(i) / 12.0f;
-                        float const a = 2.0f * Pi * float(arm) / 3.0f + r * 2.0f * (2.0f * Pi / 3.0f);
-                        float const qx = std::cos(a) * r, qy = std::sin(a) * r;
-                        if (i)
-                            d = std::min(d, Segment(x, y, px, py, qx, qy) - 0.05f);
-                        px = qx;
-                        py = qy;
-                    }
+                    float const ax = Leg[i - 1][0], ay = Leg[i - 1][1], bx = Leg[i][0], by = Leg[i][1];
+                    d = std::min({ d, Segment(x, y, ax, ay, bx, by), Segment(x, y, -ay, ax, -by, bx),
+                        Segment(x, y, -ax, -ay, -bx, -by), Segment(x, y, ay, -ax, by, -bx) });
                 }
+                d -= LegHalf;
                 break;
             case GroundShape::Lane:
                 d = Box(x, y, 0.515f, 0, 0.515f, 0.1f);
@@ -255,12 +302,27 @@ namespace Arpg::Core
                 d = std::max(std::hypot(x, y) - 0.56f, -x);
                 break;
             case GroundShape::Meteors:
-                for (int i = 0; i < 7; ++i)
+                for (int i = 0; i < Impacts; ++i)
                 {
-                    float const r = 0.375f * std::sqrt(float(i) / 6.0f), a = float(i) * 2.39996f;
-                    d = std::min(d, Disc(x, y, std::cos(a) * r, std::sin(a) * r, 0.125f));
+                    float cx, cy;
+                    Impact(i, cx, cy);
+                    d = std::min(d, Disc(x, y, cx, cy, 0.05f));
                 }
                 break;
+            case GroundShape::Cones:
+                d = Disc(x, y, 0, 0, ConesDisc);
+                for (int k = 0; k < ConeCount; ++k)
+                {
+                    float const a = 2.0f * Pi * float(k) / float(ConeCount);
+                    d = std::min(d, ShapeDistance(GroundShape::Cone, 1.0f, x * std::cos(a) + y * std::sin(a), -x * std::sin(a) + y * std::cos(a)));
+                }
+                break;
+            case GroundShape::DoubleCross:
+            {
+                float const k = 0.70710678f;
+                d = std::min(ShapeDistance(GroundShape::Cross, 1.0f, x, y), ShapeDistance(GroundShape::Cross, 1.0f, (x + y) * k, (y - x) * k));
+                break;
+            }
         }
         return d * s;
     }
@@ -282,12 +344,30 @@ namespace Arpg::Core
 
     int ShapeArtIndex(GroundShape shape, bool interruptible)
     {
+        // The variants use the art of the shape they repeat.
+        if (shape == GroundShape::Cones)
+            shape = GroundShape::Cone;
+        else if (shape == GroundShape::DoubleCross)
+            shape = GroundShape::Cross;
         return int(shape) + (interruptible ? 11 : 0);
     }
 
     int PoolArtIndex(int colour)
     {
         return 22 + std::clamp(colour, 0, 5);
+    }
+
+    std::vector<OutlinePiece> OutlinePieces(GroundShape shape, float s)
+    {
+        if (shape == GroundShape::DoubleCross)
+            return { { GroundShape::Cross, s, 0.0f }, { GroundShape::Cross, s, Pi / 4.0f } };
+        if (shape != GroundShape::Cones)
+            return { { shape, s, 0.0f } };
+        std::vector<OutlinePiece> out;
+        for (int k = 0; k < ConeCount; ++k)
+            out.push_back({ GroundShape::Cone, s, 2.0f * Pi * float(k) / float(ConeCount) });
+        out.push_back({ GroundShape::Circle, 2.0f * ConesDisc * s, 0.0f });
+        return out;
     }
 
     std::vector<FillPiece> FillPieces(GroundShape shape, float s)
@@ -304,10 +384,10 @@ namespace Arpg::Core
             case GroundShape::HalfMoon: return { { FillKind::HalfMoon, 0, 0, s } };
             case GroundShape::Nova:     return { { FillKind::Circle, 0, 0, s * 0.44f }, { FillKind::Rings, 0, 0, s } };
             case GroundShape::Checkers:
-                for (int i = 0; i < 5; ++i)
-                    for (int j = 0; j < 5; ++j)
-                        if ((i + j) % 2 == 0)
-                            out.push_back({ FillKind::Square, float(i - 2) * 0.2f * s, float(j - 2) * 0.2f * s, s * 0.095f / 0.58f });
+                for (int i = 0; i < Board; ++i)
+                    for (int j = 0; j < Board; ++j)
+                        if (Dark(i, j))
+                            out.push_back({ FillKind::Square, Cell(i) * s, Cell(j) * s, s * 0.0365f / 0.58f });
                 break;
             case GroundShape::Cross:
                 out.push_back({ FillKind::CrossPiece, 0, 0, s });
@@ -316,11 +396,21 @@ namespace Arpg::Core
                         out.push_back({ FillKind::CrossPiece, x * s, y * s, s });
                 break;
             case GroundShape::Meteors:
-                for (int i = 0; i < 7; ++i)
+                for (int i = 0; i < Impacts; ++i)
                 {
-                    float const r = 0.375f * std::sqrt(float(i) / 6.0f) * s, a = float(i) * 2.39996f;
-                    out.push_back({ FillKind::Circle, std::cos(a) * r, std::sin(a) * r, s * 0.25f });
+                    float x, y;
+                    Impact(i, x, y);
+                    out.push_back({ FillKind::Circle, x * s, y * s, s * 0.1f });
                 }
+                break;
+            case GroundShape::Cones:
+                for (OutlinePiece const& o : OutlinePieces(shape, s))
+                    out.push_back({ o.shape == GroundShape::Circle ? FillKind::Circle : FillKind::Cone, 0, 0, o.size, o.angle });
+                break;
+            case GroundShape::DoubleCross:
+                for (float a : { 0.0f, Pi / 4.0f })
+                    for (FillPiece const& p : FillPieces(GroundShape::Cross, s))
+                        out.push_back({ p.kind, p.x * std::cos(a) - p.y * std::sin(a), p.x * std::sin(a) + p.y * std::cos(a), p.size, a });
                 break;
         }
         return out;

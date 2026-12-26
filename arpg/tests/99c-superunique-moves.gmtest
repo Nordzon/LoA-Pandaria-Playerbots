@@ -1,0 +1,133 @@
+# Superunique skills that move the player (change m54-superunique-movement, owner 2026-12-26). Needs Arpgtest online. The test
+# client does not drift or fly, so suction, wind and the hop are checked by what the server sends; the blink by the position.
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg config set Arpg.Lob.Enabled 0
+? ok
+> .arpg config set Arpg.Mechanic.Enabled 0
+? ok
+> .arpg config set Arpg.Superunique.SquareSize 0
+? ok
+> .arpg config set Arpg.Champion.Camps 0
+? ok
+> .arpg test setup Arpgtest 30 mulgore-quiet
+? ok .*\(online\)
+~ 2500
+> .arpg superunique next Arpgtest
+? ok
+~ 2500
+> .arpg superunique spawn Arpgtest 1184
+? ok Arpgtest superunique id=1184 .* move=(undertow|shockwave|crosswind|displace)\b
+~ 1500
+
+# Undertow: a circle around the monster (not the character), suction until the end, then nothing left.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test step Arpgtest -8
+? ok step
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest undertow 0
+? ok mechanic shape=circle interruptible=1 .* casting=1 .* size=20 exact=1 shape_drawn=1 .* move=undertow
+~ 5800
+> .arpg test events Arpgtest
+? move drift kind=pull speed=3\.5
+? move drift end
+? mechanic end shape=circle result=
+
+# Interrupted: the suction stops with it.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test step Arpgtest -8
+? ok step
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest undertow 0
+? ok mechanic shape=circle interruptible=1
+~ 800
+> .arpg superunique interrupt Arpgtest
+? ok interrupted=1
+~ 800
+> .arpg test events Arpgtest
+? move drift kind=pull
+? mechanic end shape=circle result=interrupted
+? move drift end
+! mechanic hit
+
+# Crosswind: on the board, the wind turns around halfway.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest crosswind 0
+? ok mechanic shape=checkers interruptible=1 .* move=crosswind
+~ 5800
+> .arpg test events Arpgtest
+? move drift kind=wind speed=2\.5
+? move drift kind=wind speed=-2\.5
+? move drift end
+
+# Shockwave: thrown back, cannot be interrupted.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest shockwave 0
+? ok mechanic shape=nova interruptible=0 .* move=shockwave
+~ 5800
+> .arpg test events Arpgtest
+? move shockwave yards=([4-9]|1[0-2])\.\d
+! move drift
+
+# Displace: somewhere else, 4-15 yd from where the circles were aimed.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest displace 0
+? ok mechanic shape=meteors interruptible=0 .* move=displace
+~ 5800
+> .arpg test events Arpgtest
+? move displace yards=([4-9]|1[0-5])\.\d
+? mechanic end shape=meteors .* target_d=([3-9]|1[0-6])\.\d
+
+# In a fight: with Every 1 each ground skill is the Superunique's own movement skill; below MinLevel none is.
+> .arpg config set Arpg.Move.Every 1
+? ok
+> .arpg config set Arpg.Mechanic.FirstMinMs 500
+? ok
+> .arpg config set Arpg.Mechanic.FirstMaxMs 1000
+? ok
+> .arpg config set Arpg.Mechanic.EveryMinMs 500
+? ok
+> .arpg config set Arpg.Mechanic.EveryMaxMs 1000
+? ok
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg config set Arpg.Mechanic.Enabled 1
+? ok
+> .arpg superunique fight Arpgtest
+? in_combat=1
+~ 9000
+> .arpg test events Arpgtest
+? mechanic start .* move=(undertow|shockwave|crosswind|displace)\b
+! mechanic start .* move=none
+> .arpg config set Arpg.Move.MinLevel 31
+? ok
+~ 6500
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique fight Arpgtest
+? in_combat=1
+~ 7000
+> .arpg test events Arpgtest
+? mechanic start .* move=none
+! mechanic start .* move=(undertow|shockwave|crosswind|displace)
+
+# Back to the defaults.
+> .arpg config reset
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok

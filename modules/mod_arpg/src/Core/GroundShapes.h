@@ -10,15 +10,19 @@
 
 namespace Arpg::Core
 {
-    enum class GroundShape { Circle, Cone, Square, Triangle, Nova, Checkers, Cross, Spiral, Lane, HalfMoon, Meteors };
+    enum class GroundShape { Circle, Cone, Square, Triangle, Nova, Checkers, Cross, Spiral, Lane, HalfMoon, Meteors, Cones, DoubleCross };
     struct GroundCircle { float x, y, r; };
 
     bool GroundShapeFromName(std::string const& name, GroundShape& out);
     // size: circle / square / triangle / checkers = width, cone = length, nova = outer ring radius, cross = arm length
-    // (tip to tip of the middle X). Checkers: 5x5 board, the 13 dark cells hit, the light cells are safe. Cross: five X's of small
+    // (tip to tip of the middle X). Checkers: 13x13 board, the 85 dark cells hit, the light cells are safe. Cross: five X's of small
     // circles in an X (middle + corners at +-size/2), reaching ~size. Nova: centre circle + rings at 0.45/0.9/1.35/1.8 x size.
-    // Spiral: 3 curved arms from (0,0) out to size/2. Lane: a band ~6 yd wide from (0,0) along +x for size. HalfMoon: the
-    // half disc of radius size/2 in front (+x). Meteors: 7 circles of ~size/8 scattered within size/2, one on (0,0).
+    // Spiral: 4 legs from (0,0) out to size/2, each with a loop (safe inside).
+    // DoubleCross (m53): the cross twice, the second one turned 45 degrees: eight arms, no room close to the middle.
+    // Cones (m53): six cones of length size around (0,0), the first along +x, and a disc in the middle (the tips alone
+    // would leave the monster's own spot safe); stand between them.
+    // Lane: a band ~6 yd wide from (0,0) along +x for size. HalfMoon: the
+    // half disc of radius size/2 in front (+x). Meteors: 37 circles of size/20 spread within size/2, one on (0,0).
     // Circle, square, triangle are centred on (0,0); cone starts at (0,0) and points along +x; nova rings around (0,0).
     std::vector<GroundCircle> ShapeCircles(GroundShape shape, float size);
     // Spots for fixed-size bursts (each covering burstRadius) that together cover a circle of radius r centred on (0,0):
@@ -37,10 +41,13 @@ namespace Arpg::Core
     // Client art: index in the visual / spell id block (22 = 11 shapes x red "move", then x orange "kick", then the 6 Lob pools).
     int ShapeArtIndex(GroundShape shape, bool interruptible);
     int PoolArtIndex(int lobColour);
+    // The art of the outline: one piece, but cones = six cones + the disc in the middle, double cross = the cross twice.
+    struct OutlinePiece { GroundShape shape; float size, angle; };
+    std::vector<OutlinePiece> OutlinePieces(GroundShape shape, float size);
     // m44-shape-fill: the fill that grows inside the outline during the cast. Shapes of several parts are filled piece by piece,
     // so the safe gaps stay clear; a piece = one marker of its kind, size as ShapeDistance, middle at (x, y).
     enum class FillKind { Circle, Cone, Square, Triangle, Spiral, Lane, HalfMoon, CrossPiece, Rings };
-    struct FillPiece { FillKind kind; float x, y, size; };
+    struct FillPiece { FillKind kind; float x, y, size, angle = 0.0f; };   // turned by angle around its own middle
     std::vector<FillPiece> FillPieces(GroundShape shape, float size);
     float FillDistance(FillKind kind, float size, float x, float y);
     int FillArtIndex(FillKind kind, bool interruptible);

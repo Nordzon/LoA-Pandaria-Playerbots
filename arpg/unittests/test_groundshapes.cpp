@@ -62,11 +62,12 @@ TEST(groundshapes_nova_safe_centre_and_gap_rings_closed)
 
 TEST(groundshapes_checkers_dark_cells_hit_light_cells_safe)
 {
-    auto c = ShapeCircles(GroundShape::Checkers, 25);   // 5 yd cells
-    CHECK_EQ(c.size(), size_t(13));
+    auto c = ShapeCircles(GroundShape::Checkers, 78);   // 13 x 13 cells of 6 yd
+    CHECK_EQ(c.size(), size_t(85));
     CHECK(InsideCircles(c, 0, 0));      // centre cell dark
-    CHECK(!InsideCircles(c, 5, 0));     // next cell light
-    CHECK(InsideCircles(c, 5, 5));      // diagonal dark
+    CHECK(!InsideCircles(c, 6, 0));     // next cell light
+    CHECK(InsideCircles(c, 6, 6));      // diagonal dark
+    CHECK(InsideCircles(c, 36, 36));    // corner
 }
 
 TEST(groundshapes_cross_hits_diagonals_not_the_sides)
@@ -104,8 +105,8 @@ TEST(groundshapes_fill_covers_the_circle_with_fixed_bursts)
 TEST(groundshapes_new_four_spiral_lane_halfmoon_meteors)
 {
     auto sp = ShapeCircles(GroundShape::Spiral, 30);
-    CHECK(sp.size() > 12u);
-    CHECK(!InsideCircles(sp, 0, 0));            // the mob's spot is clear of arms
+    CHECK(sp.size() > 60u && sp.size() < 185u);
+    CHECK(InsideCircles(sp, 0, 0));             // the legs meet on the player
     auto ln = ShapeCircles(GroundShape::Lane, 30);
     CHECK(InsideCircles(ln, 15, 0));
     CHECK(InsideCircles(ln, 28, 1));
@@ -116,8 +117,8 @@ TEST(groundshapes_new_four_spiral_lane_halfmoon_meteors)
     CHECK(InsideCircles(hm, 6, 8));
     CHECK(!InsideCircles(hm, -8, 0));           // behind the mob is safe
     CHECK(!InsideCircles(hm, 20, 0));           // beyond its reach
-    auto mt = ShapeCircles(GroundShape::Meteors, 32);
-    CHECK_EQ(mt.size(), size_t(7));
+    auto mt = ShapeCircles(GroundShape::Meteors, 72);
+    CHECK_EQ(mt.size(), size_t(37));
     CHECK(InsideCircles(mt, 0, 0));             // one lands on the player
 }
 
@@ -158,9 +159,10 @@ TEST(groundshapes_exact_safe_zones)
     CHECK(!InsideShape(G::HalfMoon, 24, -1, 0, 0));
     CHECK(InsideShape(G::Nova, 18, 0, 0, 0));
     CHECK(!InsideShape(G::Nova, 18, 5.5f, 0, 0));    // safe band
-    CHECK(!InsideShape(G::Spiral, 30, 0, 0, 0));
-    CHECK(InsideShape(G::Checkers, 25, 0, 0, 0));
-    CHECK(!InsideShape(G::Checkers, 25, 5, 0, 0));
+    CHECK(InsideShape(G::Spiral, 60, 0, 0, 0.5f));
+    CHECK(!InsideShape(G::Spiral, 60, 11.4f, 9.6f, 0));   // inside a loop
+    CHECK(InsideShape(G::Checkers, 78, 0, 0, 0));
+    CHECK(!InsideShape(G::Checkers, 78, 6, 0, 0));
     CHECK(!InsideShape(G::Cross, 30, 10, 0, 0));
     CHECK(InsideShape(G::Meteors, 32, 0, 0, 0));
 }
@@ -168,10 +170,46 @@ TEST(groundshapes_exact_safe_zones)
 TEST(groundshapes_every_targeted_shape_covers_its_target)
 {
     // Shapes placed on the player hit a player who does not move; cone / lane / half-moon reach a target in front.
-    for (GroundShape g : { GroundShape::Circle, GroundShape::Square, GroundShape::Triangle, GroundShape::Checkers, GroundShape::Cross, GroundShape::Meteors })
-        CHECK(InsideShape(g, 12, 0, 0, 0.5f));
-    for (GroundShape g : { GroundShape::Cone, GroundShape::Lane })
+    for (GroundShape g : { GroundShape::Circle, GroundShape::Square, GroundShape::Triangle, GroundShape::Checkers, GroundShape::Cross, GroundShape::Meteors, GroundShape::Spiral, GroundShape::DoubleCross })
+        CHECK(InsideShape(g, 24, 0, 0, 0.5f));
+    for (GroundShape g : { GroundShape::Cone, GroundShape::Lane, GroundShape::Cones })
         CHECK(InsideShape(g, 20, 14, 0, 0.5f));
+}
+
+// m53-bigger-ground-shapes: nobody can run off these during the cast (7 yd/s: 35 yd in 5 s; small skill 60 % size, 17.5 yd in
+// 2.5 s), and a safe spot is always a few yards from the middle.
+TEST(groundshapes_m53_too_big_to_leave_but_safe_spots_near)
+{
+    struct { GroundShape shape; float size, run, nearest; } const cases[] = {
+        { GroundShape::Checkers, 78, 35, 4 }, { GroundShape::Checkers, 78 * 0.6f, 17.5f, 3 },
+        { GroundShape::Meteors, 72, 33, 5 }, { GroundShape::Meteors, 72 * 0.6f, 17.5f, 3.5f } };
+    for (auto const& c : cases)
+    {
+        bool safeNear = false;
+        for (int i = 0; i < 64; ++i)
+        {
+            float const a = 0.0981748f * float(i);
+            safeNear = safeNear || ShapeDistance(c.shape, c.size, std::cos(a) * c.nearest, std::sin(a) * c.nearest) > 0.4f;
+        }
+        CHECK(safeNear);
+        // Something is still hit further out than the run.
+        bool hitFar = false;
+        for (int i = 0; i < 720 && !hitFar; ++i)
+            hitFar = InsideShape(c.shape, c.size, std::cos(0.00872665f * float(i)) * c.run, std::sin(0.00872665f * float(i)) * c.run, 0.3f);
+        CHECK(hitFar);
+    }
+    // Six cones: aimed straight ahead and every 60 degrees, free between them.
+    for (int k = 0; k < 6; ++k)
+    {
+        float const a = 1.0471976f * float(k), b = a + 0.5235988f;
+        CHECK(InsideShape(GroundShape::Cones, 20, std::cos(a) * 10, std::sin(a) * 10, 0.5f));
+        CHECK(ShapeDistance(GroundShape::Cones, 20, std::cos(b) * 10, std::sin(b) * 10) > 1.5f);
+    }
+    CHECK(InsideShape(GroundShape::Cones, 18, 0.7f, 0.3f, 0.5f));   // inside the monster is not safe
+    // Double cross: hit all around next to the monster, a gap between two arms further out.
+    for (int i = 0; i < 64; ++i)
+        CHECK(InsideShape(GroundShape::DoubleCross, 30, std::cos(0.0981748f * float(i)) * 3.5f, std::sin(0.0981748f * float(i)) * 3.5f, 0.0f));
+    CHECK(ShapeDistance(GroundShape::DoubleCross, 30, std::cos(0.3926991f) * 10, std::sin(0.3926991f) * 10) > 1.0f);
 }
 
 TEST(groundshapes_hit_margin_and_art_index)
@@ -181,6 +219,11 @@ TEST(groundshapes_hit_margin_and_art_index)
     CHECK(std::fabs(ShapeHitMargin(40, 100)) < 0.001f);
     CHECK_EQ(ShapeArtIndex(GroundShape::Circle, false), 0);
     CHECK_EQ(ShapeArtIndex(GroundShape::Meteors, true), 21);
+    CHECK_EQ(ShapeArtIndex(GroundShape::Cones, false), ShapeArtIndex(GroundShape::Cone, false));
+    CHECK_EQ(ShapeArtIndex(GroundShape::DoubleCross, true), ShapeArtIndex(GroundShape::Cross, true));
+    CHECK_EQ(OutlinePieces(GroundShape::Cones, 20).size(), size_t(7));
+    CHECK_EQ(OutlinePieces(GroundShape::DoubleCross, 20).size(), size_t(2));
+    CHECK_EQ(OutlinePieces(GroundShape::Nova, 20).size(), size_t(1));
     CHECK_EQ(PoolArtIndex(0), 22);
     CHECK_EQ(PoolArtIndex(5), 27);
 }
@@ -209,7 +252,7 @@ TEST(groundshapes_fill_kinds_match_client_art)
 TEST(groundshapes_fill_covers_exactly_the_shape)
 {
     // The full-grown pieces together = the outline: no red on a safe spot, no gap where it hits.
-    for (int g = 0; g < 11; ++g)
+    for (int g = 0; g < 13; ++g)
     {
         std::vector<FillPiece> const pieces = FillPieces(GroundShape(g), 20.0f);
         int wrong = 0;
@@ -219,7 +262,10 @@ TEST(groundshapes_fill_covers_exactly_the_shape)
                 float const d = ShapeDistance(GroundShape(g), 20.0f, x, y);
                 float f = 1e6f;
                 for (FillPiece const& p : pieces)
-                    f = std::min(f, FillDistance(p.kind, p.size, x - p.x, y - p.y));
+                {
+                    float const dx = x - p.x, dy = y - p.y, ca = std::cos(p.angle), sa = std::sin(p.angle);
+                    f = std::min(f, FillDistance(p.kind, p.size, dx * ca + dy * sa, -dx * sa + dy * ca));
+                }
                 if (std::fabs(d) > 0.02f && (d < 0.0f) != (f < 0.0f))
                     ++wrong;
             }

@@ -231,6 +231,12 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   The client paints only a slice of ground a few yards high; shapes and Lob pools hit only within `Arpg.Mechanic.HitHeight` (2.5 yd) above or
   below, so climbing out of the drawing is a way to dodge (owner 2026-12-24). A contour line there was tried and
   switched off (looked wrong on rough ground; archived change `m45-height-contour`).
+- **Bigger shapes (change `m53-bigger-ground-shapes`, owner 2026-12-26):** checkers 78 yd (13 x 13), meteors 37 circles over 72 yd and the
+  spiral (four looping legs of 30 yd) are about finding a spot inside, not walking out; the small cone is six cones (`Arpg.Mechanic.SixCones`),
+  the cross around the monster is drawn twice, 45 degrees apart (`Arpg.Mechanic.DoubleCross`).
+- **Movement skills (change `m54-superunique-movement`, owner 2026-12-26):** each Superunique has one of undertow (suction, circle around it),
+  crosswind (side wind that turns, checkers), shockwave (thrown 12 yd back, nova) and displace (random blink, meteors); every third ground
+  skill from level 15. No stun, no own damage, always weaker than your run speed, never over a ledge. `Arpg.Move.*`.
 - **Ground mechanics (change `m13-superunique-mechanics`, owner 2026-11-30):** two per Superunique (one interruptible, one
   not; which goes off is random), shapes drawn only with circles of Earthquake art (circle, cone mob->player, square,
   triangle, nova with a centre circle, checkers, X, spiral, lane, half-moon, meteors); cast + countdown 5.0 s at level 10,

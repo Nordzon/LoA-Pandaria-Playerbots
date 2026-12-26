@@ -459,6 +459,32 @@ Arpg.Mechanic.SmallCastMs = 2500
 #    Owner 2026-12-12: small skills' shapes at SmallSizePct % of the big size (circle 8 -> 4.8 yd radius, triangle way out
 #    7 -> 4.2 yd), so they can be left in 2.5 s even when slowed. Lane / half-moon still reach past the player.
 Arpg.Mechanic.SmallSizePct = 60
+#    m53 (owner 2026-12-26): the small cone goes out on six sides, one cone aimed at the player: stand between two of them.
+#    0 = one cone as before, 1 = small skill only, 2 = the big cone too. Its length: arpg_mechanic_shape 'cones'.
+Arpg.Mechanic.SixCones = 1
+#    1 = the cross around the monster is drawn twice, 45 degrees apart (eight arms: step away from the monster to find a gap).
+Arpg.Mechanic.DoubleCross = 1
+
+# --- Superunique movement skills (change m54-superunique-movement, owner 2026-12-26) --------------
+#    One per Superunique (by id). Every Every-th ground skill (from player level MinLevel) also moves the player while its shape
+#    fills; no stun, no damage of its own, never over a ledge, into water or through a wall:
+#      undertow  suction to the monster (PullSpeed yd/s), circle around it (PullSize yd wide); can be interrupted
+#      crosswind wind from one side (WindSpeed yd/s), turns around halfway, on the checkers board; can be interrupted
+#      shockwave thrown PushYards yd back, nova rings
+#      displace  blink to a random spot BlinkMin-BlinkMax yd away, meteors
+#    Suction and wind are never more than MaxSpeedPct % of the player's run speed at that moment (also while slowed). The hop and
+#    the blink come halfway through the cast, but leave at least ReactMs to find a safe spot. Try one: .arpg superunique mechanic <char> undertow 0
+Arpg.Move.Enabled = 1
+Arpg.Move.Every = 3
+Arpg.Move.MinLevel = 15
+Arpg.Move.PullSpeed = 3.5
+Arpg.Move.WindSpeed = 2.5
+Arpg.Move.MaxSpeedPct = 50
+Arpg.Move.PullSize = 20
+Arpg.Move.PushYards = 12
+Arpg.Move.BlinkMin = 8
+Arpg.Move.BlinkMax = 15
+Arpg.Move.ReactMs = 2500
 Arpg.Mechanic.SmallHitPct = 50
 #    m19b (owner 2026-12-04): Reduction = 1: the ground skills' hit (big and small) is multiplied by the target's
 #    "damage taken" effects that cover physical damage - general and physical-only cooldowns or passives, one after the

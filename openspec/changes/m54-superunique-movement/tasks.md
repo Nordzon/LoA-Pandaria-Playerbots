@@ -1,0 +1,7 @@
+- [x] 1 Rules in `Core/Moves` + unit tests
+- [x] 2 `Monsters/Moves`: suction / wind (movement force, taken away on end, interrupt, death, map change), hop, blink; clear-way check
+- [x] 3 Hooked into the ground skills (every third one), settings `Arpg.Move.*`, `.arpg superunique mechanic <char> undertow|crosswind|shockwave|displace 0`
+- [x] 4 ArpgUI hints, guide line, test 99c
+- [x] 5 New tests green, full suite green, commit + push, published to the updater
+- [ ] 6 Owner check DR (feel: only a real client drifts and flies)
+- [ ] 7 Second batch: Hook, Headwind, Carousel, Trade Places (owner's yes)

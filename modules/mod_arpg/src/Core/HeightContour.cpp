@@ -37,6 +37,8 @@ namespace Arpg::Core
                 case GroundShape::Cross:    x0 = -0.83f; x1 = 0.83f; y = 0.83f; break;
                 case GroundShape::Spiral:   x0 = -0.55f; x1 = 0.55f; y = 0.55f; break;
                 case GroundShape::Lane:     x0 = 0.0f; x1 = 1.03f; y = 0.1f; break;
+                case GroundShape::DoubleCross: x0 = -0.83f; x1 = 0.83f; y = 0.83f; break;
+                case GroundShape::Cones:    x0 = -1.15f; x1 = 1.15f; y = 1.15f; break;
                 case GroundShape::HalfMoon: x0 = 0.0f; x1 = 0.56f; y = 0.56f; break;
                 default: break;
             }

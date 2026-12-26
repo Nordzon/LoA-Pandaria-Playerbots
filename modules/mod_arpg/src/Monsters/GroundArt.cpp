@@ -77,13 +77,17 @@ namespace Arpg::Monsters
             return r;
         Arpg::M9Settings const m = sArpgConfig.Get().m9;
         int const art = Core::ShapeArtIndex(shape, interruptible);
-        r.outline = Draw(caster, Core::OutlineVisual(art, m.mechShapeOutlinePct), art, size, x, y, z, angle, durationMs, r.guids);
+        for (Core::OutlinePiece const& o : Core::OutlinePieces(shape, size))
+        {
+            int const oa = Core::ShapeArtIndex(o.shape, interruptible);
+            r.outline = Draw(caster, Core::OutlineVisual(oa, m.mechShapeOutlinePct), oa, o.size, x, y, z, angle + o.angle, durationMs, r.guids);
+        }
         uint32 const grow = !m.mechShapeFill || fillMs <= m.mechShapeFillLeadMs ? 0 : fillMs - m.mechShapeFillLeadMs;
         for (Core::FillPiece const& p : Core::FillPieces(shape, size))
         {
             float const wx = x + p.x * std::cos(angle) - p.y * std::sin(angle), wy = y + p.x * std::sin(angle) + p.y * std::cos(angle);
             if (Draw(caster, Core::FillVisual(Core::FillArtIndex(p.kind, interruptible), m.mechShapeFillPct, grow), art, p.size, wx, wy, z,
-                angle, durationMs, r.guids))
+                angle + p.angle, durationMs, r.guids))
                 ++r.fills;
         }
         r.contour = DrawContour(caster, shape, interruptible ? 1 : 0, art, size, x, y, z, angle, durationMs, r.guids);

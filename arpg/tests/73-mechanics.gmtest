@@ -72,13 +72,13 @@
 > .arpg test events Arpgtest
 ? mechanic end shape=triangle result=hit hits=[1-9]\d* completed=1
 
-# Dodged: the character leaves before the end (a 40 yd step) -> no hit, "dodged".
+# Dodged: the character leaves before the end (a 60 yd step: the board is 78 yd wide) -> no hit, "dodged".
 > .arpg test events Arpgtest clear
 ? ok
 > .arpg superunique mechanic Arpgtest checkers 0
 ? ok mechanic shape=checkers
-# (2026-12-06: the tests moved to one quiet spot - a teleport there no longer leaves the board; a 40 yd step does.)
-> .arpg test step Arpgtest 40
+# (2026-12-06: the tests moved to one quiet spot - a teleport there no longer leaves the board; a 60 yd step does.)
+> .arpg test step Arpgtest 60
 ? ok step
 ~ 5800
 > .arpg test events Arpgtest

@@ -27,8 +27,8 @@ RED, ORANGE = (1.0, 0.06, 0.03), (1.0, 0.60, 0.0)
 POOLS = [(0.25, 0.9, 0.1), (1.0, 0.3, 0.0), (0.25, 0.65, 1.0), (0.6, 0.15, 0.95), (1.0, 0.9, 0.35), (0.35, 0.45, 1.0)]  # Lob colour order
 # drawn area in sizes: x0, x1 (forward), y half width, texture pixels
 EXTENT = {'circle': (-.52, .52, .52, 512), 'cone': (-.03, 1.18, .40, 512), 'square': (-.6, .6, .6, 512), 'triangle': (-.43, .83, .73, 512),
-          'nova': (-1.93, 1.93, 1.93, 1024), 'checkers': (-.52, .52, .52, 512), 'x': (-.85, .85, .85, 512), 'spiral': (-.57, .57, .57, 512),
-          'lane': (-.03, 1.06, .13, 512), 'halfmoon': (-.03, .59, .59, 512), 'meteors': (-.52, .52, .52, 512),
+          'nova': (-1.93, 1.93, 1.93, 1024), 'checkers': (-.52, .52, .52, 1024), 'x': (-.85, .85, .85, 512), 'spiral': (-.57, .57, .57, 1024),
+          'lane': (-.03, 1.06, .13, 512), 'halfmoon': (-.03, .59, .59, 512), 'meteors': (-.52, .52, .52, 1024),
           'xpiece': (-.36, .36, .36, 256), 'rings': (-1.93, 1.93, 1.93, 1024)}
 # m44: fills. Split shapes are filled piece by piece (Core::FillPieces): checkers = squares, meteors = circles, x = five
 # xpieces, nova = a circle + the rings, which fade in (growing rings would sweep over the safe bands).
@@ -36,6 +36,8 @@ FILLS = ['circle', 'cone', 'square', 'triangle', 'spiral', 'lane', 'halfmoon', '
 FILL_PCT = [10, 15, 20, 25, 30, 40, 50, 60]                                                          # = Core FillPcts
 FILL_MS = [0, 1000, 1500, 2000, 2250, 2500, 2750, 3000, 3200, 3400, 3600, 3800, 4000, 4200, 4400, 4600, 4800, 5000, 6000, 8000, 11000]
 OUTLINE_LEVELS = 20
+# m53: shapes played much bigger than MODEL_SIZE: their edge and glow are painted for this size (yd), or the lines get thick.
+ART_SIZE = {'checkers': 78.0, 'spiral': 60.0, 'meteors': 72.0}
 # m45: contour bars (where a shape stops because of the height): round ends, length in thicknesses. Drawn at BAR_YD yd thickness
 # for scale 1, so their scale stays near 1.
 BARS, BAR_LEVELS, BAR_YD = [2, 4, 8, 14, 25, 45, 70, 100], 10, 0.1                                       # = Core::BarAspects
@@ -60,20 +62,15 @@ def _seg(x, y, ax, ay, bx, by):
     return math.hypot(x - ax - t * vx, y - ay - t * vy)
 
 
-def _spiral_segments():
-    out = []
-    for arm in range(3):
-        pts = []
-        for i in range(13):
-            r = 0.1 + 0.4 * i / 12
-            a = 2 * PI * arm / 3 + r * 2 * (2 * PI / 3)
-            pts.append((math.cos(a) * r, math.sin(a) * r))
-        out += [p + q for p, q in zip(pts, pts[1:])]
-    return out
-
-
-_SPIRAL = _spiral_segments()
-_METEORS = [(math.cos(i * 2.39996) * .375 * math.sqrt(i / 6), math.sin(i * 2.39996) * .375 * math.sqrt(i / 6)) for i in range(7)]
+# m53 (owner's drawing 2026-12-26): one leg from the middle out, with a loop; the other three are quarter turns of it.
+_LEG = [(0.0000, 0.0000), (0.0163, 0.0069), (0.0400, 0.0150), (0.0672, 0.0187), (0.1000, 0.0250), (0.1430, 0.0395), (0.1850, 0.0600),
+        (0.2162, 0.0881), (0.2375, 0.1175), (0.2453, 0.1413), (0.2425, 0.1625), (0.2300, 0.1841), (0.2100, 0.2000), (0.1820, 0.2055),
+        (0.1550, 0.2000), (0.1362, 0.1806), (0.1310, 0.1500), (0.1515, 0.1036), (0.1850, 0.0600), (0.2231, 0.0405), (0.2650, 0.0325),
+        (0.3075, 0.0303), (0.3500, 0.0350), (0.3909, 0.0459), (0.4300, 0.0625), (0.4700, 0.0880), (0.5000, 0.1100)]
+_SPIRAL = [s for p, q in zip(_LEG, _LEG[1:]) for (ax, ay), (bx, by) in [(p, q)]
+           for s in ((ax, ay, bx, by), (-ay, ax, -by, bx), (-ax, -ay, -bx, -by), (ay, -ax, by, -bx))]
+_METEORS = [(0.0, 0.0)] + [(math.cos(i * 2.39996) * .0775 * math.sqrt(i + 2), math.sin(i * 2.39996) * .0775 * math.sqrt(i + 2)) for i in range(1, 37)]
+BOARD = 13
 
 
 def distance(shape, x, y):
@@ -90,11 +87,14 @@ def distance(shape, x, y):
         r = math.hypot(x, y)
         return min(r - .22, abs(r - .45) - .07, abs(r - .9) - .07, abs(r - 1.35) - .1, abs(r - 1.8) - .1)
     if shape == 'checkers':
-        return min(_box(x, y, (i - 2) * .2, (j - 2) * .2, .095, .095) for i in range(5) for j in range(5) if (i + j) % 2 == 0)
+        # only the cells near the point (the whole board is slow to paint)
+        near = lambda v: range(max(0, int(v * BOARD + BOARD / 2) - 1), min(BOARD, int(v * BOARD + BOARD / 2) + 2))
+        cells = [(i, j) for i in near(x) for j in near(y) if (i + j) % 2 == 0]
+        return min((_box(x, y, (i - BOARD // 2) / BOARD, (j - BOARD // 2) / BOARD, .0365, .0365) for i, j in cells), default=.05)
     if shape == 'x':
         return min(_box(x, y, cx, cy, .4, .055, a) for cx, cy in ((0, 0), (.5, .5), (.5, -.5), (-.5, .5), (-.5, -.5)) for a in (PI / 4, -PI / 4))
     if shape == 'spiral':
-        return min(_seg(x, y, *s) for s in _SPIRAL) - .05
+        return min(_seg(x, y, *s) for s in _SPIRAL) - .025
     if shape == 'lane':
         return _box(x, y, .515, 0, .515, .1)
     if shape == 'halfmoon':
@@ -108,7 +108,7 @@ def distance(shape, x, y):
         r = math.hypot(x, y)
         return min(abs(r - .45) - .07, abs(r - .9) - .07, abs(r - 1.35) - .1, abs(r - 1.8) - .1)
     if shape == 'meteors':
-        return min(math.hypot(x - a, y - b) for a, b in _METEORS) - .125
+        return min(math.hypot(x - a, y - b) for a, b in _METEORS) - .05
     raise ValueError(shape)
 
 
@@ -139,7 +139,7 @@ def make_blp(shape, fill=False):
     mips, offs, w = [], [], n
     while True:
         px, py = (x1 - x0) / w, 2 * yh / w      # sizes per pixel (row = x, column = y, as the template's texture corners)
-        size = unit(shape)
+        size = ART_SIZE.get(shape, unit(shape))
         soft = max(px, py) * size
         reach = math.hypot(px, py) * 2.9        # half a 4x4 block plus the soft pixel, in sizes
         out, cache = [], {}

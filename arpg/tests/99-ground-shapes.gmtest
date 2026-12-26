@@ -30,7 +30,7 @@
 > .arpg test shape Arpgtest nova 20 1 move
 ? ok shape=nova art=4 .* outline=1 fills=2
 > .arpg test shape Arpgtest checkers 20 1 kick
-? ok shape=checkers art=16 .* fills=13
+? ok shape=checkers art=16 .* fills=85
 > .arpg test shape Arpgtest x 20 1 move
 ? ok shape=x art=6 .* fills=5
 > .arpg test shape Arpgtest spiral 20 1 kick
@@ -40,7 +40,11 @@
 > .arpg test shape Arpgtest halfmoon 20 1 kick
 ? ok shape=halfmoon art=20
 > .arpg test shape Arpgtest meteors 20 1 move
-? ok shape=meteors art=10 .* fills=7
+? ok shape=meteors art=10 .* fills=37
+> .arpg test shape Arpgtest cones 30 1 kick
+? ok shape=cones art=12 .* outline=1 fills=7
+> .arpg test shape Arpgtest doublex 30 1 move
+? ok shape=doublex art=6 .* outline=1 fills=10
 > .arpg test shape Arpgtest pool 12 1 5
 ? ok shape=pool art=27 .* outline=1 fills=1
 
@@ -194,6 +198,53 @@
 ~ 5800
 > .arpg test events Arpgtest
 ? mechanic end shape=lane result=hit
+
+# m53: the small cone is six cones, the first one at the character; the big one stays one cone. Standing still is hit.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest cone s
+? ok mechanic shape=cones .* small=1 .* exact=1 shape_drawn=1 fills=7
+~ 3300
+> .arpg test events Arpgtest
+? mechanic end shape=cones result=hit
+> .arpg config set Arpg.Mechanic.SixCones 0
+? ok
+> .arpg superunique mechanic Arpgtest cone s
+? ok mechanic shape=cone .* small=1 .* fills=1
+~ 3300
+> .arpg config set Arpg.Mechanic.SixCones 1
+? ok
+
+# The cross is drawn twice, 45 degrees apart: whoever stays next to the monster is hit.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest x 0
+? ok mechanic shape=doublex .* exact=1 shape_drawn=1 fills=10
+~ 5800
+> .arpg test events Arpgtest
+? mechanic end shape=doublex result=
+> .arpg config set Arpg.Mechanic.DoubleCross 0
+? ok
+> .arpg superunique mechanic Arpgtest x s
+? ok mechanic shape=x .* fills=5
+~ 3300
+> .arpg config set Arpg.Mechanic.DoubleCross 1
+? ok
+
+# The board covers 78 yd; whoever stays in the middle square is hit.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest checkers 0
+? ok mechanic shape=checkers .* size=78 exact=1 shape_drawn=1 fills=85
+~ 5800
+> .arpg test events Arpgtest
+? mechanic end shape=checkers result=hit
 
 # Interrupted: the shape goes with the circles, no hit. Without circles on top the shape is drawn alone.
 > .arpg config set Arpg.Mechanic.ShapeCirclePct 0

@@ -5348,7 +5348,7 @@ public:
     static bool HandleTestShape(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
-        char const* usage = "usage: .arpg test shape <char> <circle|cone|square|triangle|nova|checkers|x|spiral|lane|halfmoon|meteors|pool> [size] [seconds=10] [move|kick | pool colour 0-5]";
+        char const* usage = "usage: .arpg test shape <char> <circle|cone|cones|square|triangle|nova|checkers|x|doublex|spiral|lane|halfmoon|meteors|pool> [size] [seconds=10] [move|kick | pool colour 0-5]";
         if (t.size() < 2 || !IsNameLike(t[0]))
             return Fail(handler, usage);
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
@@ -5361,8 +5361,8 @@ public:
         float const size = t.size() > 2 ? float(std::atof(t[2].c_str())) : pool ? 12.0f : 20.0f;
         uint32 const secs = t.size() > 3 ? uint32(std::strtoul(t[3].c_str(), nullptr, 10)) : 10u;
         std::string const kind = t.size() > 4 ? t[4] : "move";
-        if (size <= 0.0f || size > 60.0f || !secs || secs > 120)
-            return Fail(handler, "bad size (0-60) / seconds (1-120)");
+        if (size <= 0.0f || size > 100.0f || !secs || secs > 120)
+            return Fail(handler, "bad size (0-100) / seconds (1-120)");
         int const art = pool ? Arpg::Core::PoolArtIndex(std::atoi(kind.c_str())) : Arpg::Core::ShapeArtIndex(shape, kind == "kick");
         // The fill (m44) takes the whole time, as in a cast; a pool shows its flight.
         Arpg::Monsters::ShapeArt const sa = pool

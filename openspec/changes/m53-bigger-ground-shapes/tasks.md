@@ -1,0 +1,7 @@
+- [x] 1 Geometry in `Core/GroundShapes` and `ground_shapes.py`, samples, unit tests
+- [x] 2 Six cones and double cross as variants (art drawn several times), settings, sizes in SQL
+- [x] 3 ArpgUI hints, guide line, test 99 / 73
+- [x] 4 Client patch built and installed for the owner (old: `backups\wow-update-enUS-20000.before-m53.MPQ`)
+- [x] 5 New tests green, full suite green, commit + push
+- [ ] 6 Owner check DQ
+- [x] 7 Patch + addons published to the updater 2026-12-26 14:20

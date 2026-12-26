@@ -11,11 +11,13 @@ namespace Arpg::Core
         switch (s)
         {
             case GroundShape::Cone:
+            case GroundShape::Cones:
             case GroundShape::Lane:
             case GroundShape::HalfMoon:
                 return ShapeAnchor::MobToPlayer;
             case GroundShape::Nova:
             case GroundShape::Cross:
+            case GroundShape::DoubleCross:
                 return ShapeAnchor::OnMob;
             // Spiral: on the player (owner 2026-12-06: "the crossed S shape appears on the Superunique, not the player").
             default:

@@ -7,6 +7,7 @@
 #include "Loot/DamageWards.h"
 #include "Core/Mechanics.h"
 #include "Monsters/GroundArt.h"
+#include "Monsters/Moves.h"
 #include "Monsters/Superuniques.h"
 #include "Scaling/WorldScaling.h"
 #include "Test/TestEvents.h"
@@ -61,6 +62,7 @@ namespace
         uint32 gen = 0;           // which mechanic the scheduled checks belong to
         uint32 castMs = 0;        // this mechanic's cast (shape's cast_ms or Arpg.Mechanic.CastMs)
         bool isSmall = false;       // m18: a small skill (fast, always interruptible, % of MAX health)
+        uint32 count = 0;         // m54: ground skills so far in this fight (every Arpg.Move.Every-th moves the player)
         uint32 step = 0;          // m18: where in the cycle small A, big A, small B, big B the next one is
         std::string shape;
         Placed placed;
@@ -73,6 +75,7 @@ namespace
 
     std::mutex g_lock;
     std::vector<ShapeDef> g_shapes;                       // enabled shapes (arpg_mechanic_shape)
+    std::vector<ShapeDef> g_variants;                     // m53: enabled, but not in the pick (cones / doublex replace the cone / x, see Start)
     std::vector<Arpg::Monsters::PoolSkill> g_skills;      // targeted pool (arpg_superunique_skill, stun = 0)
     std::vector<Arpg::Monsters::PoolSkill> g_stuns;       // stun pool (stun = 1)
     std::unordered_map<uint64, State> g_state;            // creature raw guid -> state
@@ -95,12 +98,13 @@ namespace
     bool ShapeByName(std::string const& n, ShapeDef& out)
     {
         std::lock_guard<std::mutex> l(g_lock);
-        for (ShapeDef const& d : g_shapes)
-            if (d.name == n)
-            {
-                out = d;
-                return true;
-            }
+        for (std::vector<ShapeDef> const* list : { &g_shapes, &g_variants })
+            for (ShapeDef const& d : *list)
+                if (d.name == n)
+                {
+                    out = d;
+                    return true;
+                }
         return false;
     }
 
@@ -182,9 +186,16 @@ namespace
             Arpg::Loot::WardMult(u, true);   // m41: of the Bulwark
     }
 
-    bool Start(Player* p, Creature* c, ShapeDef const& def, bool interruptible, bool isSmall, std::string& out, int hitPct = -1)
+    bool Start(Player* p, Creature* c, ShapeDef def, bool interruptible, bool isSmall, std::string& out, int hitPct = -1,
+        Arpg::Core::MoveSkill move = Arpg::Core::MoveSkill::None)
     {
         Arpg::M9Settings const m = M();
+        // m53 (owner 2026-12-26): the small cone is six cones, one aimed at the player - stand between them.
+        if (def.shape == Arpg::Core::GroundShape::Cone && (m.mechSixCones >= 2 || (m.mechSixCones == 1 && isSmall)))
+            ShapeByName("cones", def);
+        // The cross is drawn twice, 45 degrees apart: no safe spot next to the monster.
+        else if (def.shape == Arpg::Core::GroundShape::Cross && m.mechDoubleCross)
+            ShapeByName("doublex", def);
         SpellInfo const* art = sSpellMgr->GetSpellInfo(m.mechArtSpell);
         if (isSmall)
             interruptible = true;   // m18: small skills can always be interrupted
@@ -202,7 +213,13 @@ namespace
         float size = def.size;
         if (isSmall)   // owner 2026-12-12: small skills at SmallSizePct % (60) of the big size - escapable in 2.5 s even slowed
             size *= float(m.mechSmallSizePct) / 100.0f;
-        Arpg::Core::ShapeAnchor const anchor = Arpg::Core::AnchorOf(def.shape);
+        Arpg::Core::ShapeAnchor anchor = Arpg::Core::AnchorOf(def.shape);
+        if (move == Arpg::Core::MoveSkill::Undertow)   // m54: the circle lies around the monster that pulls
+        {
+            anchor = Arpg::Core::ShapeAnchor::OnMob;
+            size = m.movePullSize;
+        }
+        std::string const moveName = Arpg::Core::MoveName(move);
         if (def.shape == Arpg::Core::GroundShape::Cone)
             size = Arpg::Core::ConeLengthFor(c->GetExactDist2d(p), 8.0f, 40.0f);
         else if (anchor == Arpg::Core::ShapeAnchor::MobToPlayer)
@@ -340,11 +357,13 @@ namespace
                     Finish(cc, gen);
         });
         std::string const name = c->GetName();
-        SendLine(p, "ARPGM|start|" + std::string(interruptible ? "1" : "0") + "|" + std::to_string(castMs) + "|" + def.name + "|" + name);
+        SendLine(p, "ARPGM|start|" + std::string(interruptible ? "1" : "0") + "|" + std::to_string(castMs) + "|" +
+            (move == Arpg::Core::MoveSkill::None ? def.name : moveName) + "|" + name);
+        Arpg::Monsters::StartMove(p, c, move, castMs);
         out = "mechanic shape=" + def.name + " interruptible=" + (interruptible ? "1" : "0") + " circles=" +
             std::to_string(circlesDrawn) + " casting=" + (casting ? "1" : "0") + " carrier=" + std::to_string(carrier) +
             " cast_ms=" + std::to_string(castTime) + " small=" + (isSmall ? "1" : "0") + " size=" + std::to_string(int(size + 0.5f)) +
-            " exact=" + (pl.exact ? "1" : "0") + " shape_drawn=" + (shapeDrawn ? "1" : "0") + " fills=" + std::to_string(fills) + " contour=" + std::to_string(contour);
+            " exact=" + (pl.exact ? "1" : "0") + " shape_drawn=" + (shapeDrawn ? "1" : "0") + " fills=" + std::to_string(fills) + " contour=" + std::to_string(contour) + " move=" + moveName;
         Rec(p, "mechanic start " + out);
         return true;
     }
@@ -361,6 +380,7 @@ namespace
             it->second.active = false;
             it->second.nextAt = getMSTime() + urand(M().mechEveryMinMs, M().mechEveryMaxMs);   // 10-15 s
         }
+        Arpg::Monsters::EndMove(c);
         Arpg::M9Settings const m = M();
         int const smallPct = st.hitPct >= 0 ? st.hitPct : m.mechSmallHitPct, bigPct = st.hitPct >= 0 ? st.hitPct : m.mechHitPct;
         Player* target = ObjectAccessor::FindPlayer(st.target);   // may have left the map (dodged by teleport)
@@ -450,6 +470,19 @@ namespace
         Rec(target, "mechanic end shape=" + st.shape + " result=" + (targetDmg ? "hit" : "dodged") + " hits=" + std::to_string(hits) +
             " completed=" + (st.completed ? "1" : "0") + " target_d=" + std::to_string(int(td * 10.0f) / 10.0f).substr(0, 5) +
             " players_near=" + std::to_string(players.size()));
+    }
+
+    // m54: a movement skill with the shape that goes with it.
+    bool StartMoving(Player* p, Creature* c, Arpg::Core::MoveSkill move, std::string& out)
+    {
+        ShapeDef def;
+        char const* names[] = { "circle", "nova", "checkers", "meteors" };   // = Core::MoveShape
+        if (move == Arpg::Core::MoveSkill::None || !ShapeByName(names[int(move)], def))
+        {
+            out = "movement skill's shape is disabled";
+            return false;
+        }
+        return Start(p, c, def, Arpg::Core::MoveCanBeKicked(move), false, out, -1, move);
     }
 
     // m18 (owner 2026-12-04): crowd control on a Superunique is shortened - 70% / 90% / 99% for the 1st / 2nd / 3rd+ one
@@ -632,7 +665,7 @@ namespace Arpg::Monsters
 {
     std::string LoadMechanicData()
     {
-        std::vector<ShapeDef> shapes;
+        std::vector<ShapeDef> shapes, variants;
         if (QueryResult r = WorldDatabase.Query("SELECT name, size, cast_ms FROM arpg_mechanic_shape WHERE enabled = 1 ORDER BY name"))
             do
             {
@@ -641,8 +674,9 @@ namespace Arpg::Monsters
                 d.name = f[0].GetString();
                 d.size = f[1].GetFloat();
                 d.castMs = std::min<uint32>(f[2].GetUInt32(), 15000);
+                // The variants stay out of the pick: one more shape would give every Superunique other skills.
                 if (Arpg::Core::GroundShapeFromName(d.name, d.shape) && d.size > 0.0f)
-                    shapes.push_back(d);
+                    (d.shape >= Arpg::Core::GroundShape::Cones ? variants : shapes).push_back(d);
             } while (r->NextRow());
         std::vector<PoolSkill> skills, stuns;
         if (QueryResult r = WorldDatabase.Query("SELECT spell_id, kind, every_ms, damage_pct, min_player_level, stun FROM arpg_superunique_skill ORDER BY spell_id"))
@@ -662,6 +696,7 @@ namespace Arpg::Monsters
             } while (r->NextRow());
         std::lock_guard<std::mutex> l(g_lock);
         g_shapes = shapes;
+        g_variants = variants;
         g_skills = skills;
         g_stuns = stuns;
         return std::to_string(shapes.size()) + " mechanic shapes, " + std::to_string(skills.size()) + " skills, " +
@@ -674,6 +709,7 @@ namespace Arpg::Monsters
         ArpgHooks::InterruptLockout = &InterruptLockoutHook;
         RegisterSpellScript(spell_arpg_mechanic_carrier);
         new ArpgSuperuniqueCcScript();
+        InstallMoves();
     }
 
     void MechanicTick(Player* p, Creature* c, uint32 id)
@@ -708,10 +744,22 @@ namespace Arpg::Monsters
             return;
         // m18 (owner 2026-12-04): the cycle small A, big A, small B, big B (3-5 s apart); without small skills the old rule:
         // which of its two big ones goes off is random each time (owner 2026-11-30).
-        uint32 step = 0;
+        uint32 step = 0, count = 0;
         {
             std::lock_guard<std::mutex> l(g_lock);
             step = g_state[key].step;
+            count = g_state[key].count;
+        }
+        // m54 (owner 2026-12-26): every third ground skill also moves the player; it comes on top of the cycle.
+        if (m.moveOn && int(p->GetLevel()) >= m.moveMinLevel && Arpg::Core::MoveDue(count, m.moveEvery))
+        {
+            std::string why;
+            bool const moved = StartMoving(p, c, Arpg::Core::MoveFor(id), why);
+            std::lock_guard<std::mutex> l(g_lock);
+            ++g_state[key].count;   // also when it could not start: the normal ones go on
+            if (!moved)
+                g_state[key].nextAt = now + 1000;
+            return;
         }
         bool isSmall = false;
         int which = 0;
@@ -729,7 +777,10 @@ namespace Arpg::Monsters
         bool const ok = Start(p, c, def, useInterruptible, isSmall, out);
         std::lock_guard<std::mutex> l(g_lock);
         if (ok)
+        {
             ++g_state[key].step;
+            ++g_state[key].count;
+        }
         else
             g_state[key].nextAt = now + 3000;   // try again shortly
     }
@@ -737,7 +788,8 @@ namespace Arpg::Monsters
     bool ForceMechanic(Player* p, Creature* c, std::string const& shape, bool interruptible, bool isSmall, std::string& out)
     {
         ShapeDef def;
-        if (!ShapeByName(shape, def))
+        Arpg::Core::MoveSkill const move = Arpg::Core::MoveFromName(shape);
+        if (move == Arpg::Core::MoveSkill::None && !ShapeByName(shape, def))
         {
             out = "unknown or disabled shape " + shape;
             return false;
@@ -746,6 +798,8 @@ namespace Arpg::Monsters
         // would be refused (casting=0, 2026-12-01: test 73 forced one mid-Smite). The natural path waits instead.
         if (c && c->HasUnitState(UNIT_STATE_CASTING))
             c->InterruptNonMeleeSpells(true);
+        if (move != Arpg::Core::MoveSkill::None)
+            return StartMoving(p, c, move, out);
         return Start(p, c, def, interruptible, isSmall, out);
     }
 
@@ -769,6 +823,7 @@ namespace Arpg::Monsters
 
     void AbandonMechanic(Creature* c)
     {
+        EndMove(c);
         std::lock_guard<std::mutex> l(g_lock);
         g_state.erase(Key(c));
     }
@@ -800,7 +855,7 @@ namespace Arpg::Monsters
         ShapeDef s[4];
         if (!ShapesOf4(id, s))
             return "mechanics=none";
-        return "interruptible=" + s[0].name + " solid=" + s[1].name + " small=" + s[2].name + "," + s[3].name;
+        return "interruptible=" + s[0].name + " solid=" + s[1].name + " small=" + s[2].name + "," + s[3].name + " move=" + Arpg::Core::MoveName(Arpg::Core::MoveFor(id));
     }
 
     std::vector<PoolSkill> SkillsFor(uint32 id, int playerLevel)
