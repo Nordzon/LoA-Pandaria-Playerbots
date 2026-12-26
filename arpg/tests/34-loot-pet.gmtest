@@ -67,6 +67,50 @@
 > .arpg test clearbags Arpgtest
 ? ok
 
+# Quest items stay reachable (owner 2026-12-26, Ranira: no Burning Legion Gate Key from Warbringer Arix'Amal). A monster that
+# carries the OTHER faction's quest starter (Washte Pawne, 5103 = Horde only; Arpgtest is Alliance): the companion leaves it.
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 3472 1 kill loot
+? killed=1
+~ 8000
+> .arpg test events Arpgtest
+? lootpet (skip empty|looted corpse=3472)
+! lootpet mailed
+> .arpg test count Arpgtest 5103
+? count=0\b
+# At a clean spot: "test corpse" reads the nearest corpse.
+> .arpg test setup Arpgtest 30 mulgore-quiet
+? ok .*\(online\)
+~ 4000
+# A unique free-for-all item next to a quest item (Arix'Amal: Missive 29588 + key 29795, quest 10397): the Missive is taken
+# once, not mailed a second time, and the corpse stays open with the key on it.
+> .arpg test questcredit Arpgtest 10397 drop
+? ok questcredit drop quest=10397
+> .arpg test questcredit Arpgtest 10397 talk1
+? ok questcredit talk on=1 status=3
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 19298 1 kill loot
+? killed=1
+~ 8000
+> .arpg test events Arpgtest
+? lootpet looted corpse=19298
+! lootpet mailed
+> .arpg test count Arpgtest 29588
+? count=1\b
+> .arpg test corpse Arpgtest
+? ok corpse entry=19298 .*lootable_flag=1 .*is_looted=0 .*quest_items: 29795x1 \|
+> .arpg test questcredit Arpgtest 10397 drop
+? ok questcredit drop quest=10397
+> .arpg test clearbags Arpgtest
+? ok
+
+> .arpg test setup Arpgtest 20 elwynn-northshire
+? ok .*\(online\)
+~ 4000
 # In combat they're cleared (Arpg.Companion.InCombat 0), and back afterwards.
 > .arpg test pack Arpgtest 49871 1 aggro
 ? spawned=1

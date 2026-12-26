@@ -154,6 +154,26 @@ namespace
         return c;
     }
 
+    // Free-for-all items (one copy per player) are tracked per player, not on the item. `own` = this player's entry, null when
+    // the item is not listed for them. False = nothing to take: already taken, or not theirs (the other faction's quest starter,
+    // a world drop they did not roll). 2026-12-26: Horde players were given Warbringer Arix'Amal's Alliance-only Missive; it was
+    // never counted for them, so the count of what is left reached 0 and the corpse closed with the quest key still on it.
+    bool MayTake(Player* p, Creature* corpse, uint8 slot, QuestItem*& own)
+    {
+        own = nullptr;
+        LootItem& li = corpse->loot.items[slot];
+        if (li.is_looted || li.currency || li.is_blocked)
+            return false;
+        if (!li.freeforall)
+            return true;
+        QuestItem* ffa = nullptr;
+        QuestItem* personal = nullptr;
+        if (!corpse->loot.LootItemInSlot(slot, p, nullptr, &ffa, nullptr, nullptr, &personal))
+            return false;
+        own = personal ? personal : ffa;
+        return own || (!li.is_world_drop && li.AllowedForPlayer(p, corpse));
+    }
+
     // Moves the corpse's gold and items to the player (core store path: affixes, planned names, loot filter, quest items).
     void Transfer(Player* p, Creature* corpse)
     {
@@ -170,22 +190,30 @@ namespace
         ObjectGuid const oldLoot = p->GetLootGUID();
         p->SetLootGUID(corpse->GetGUID());
         for (uint8 i = 0; i < uint8(loot.items.size()); ++i)
-            if (!loot.items[i].is_looted && !loot.items[i].currency && !loot.items[i].is_blocked)
-            {
-                p->StoreLootItem(i, &loot, corpse);
-                if (loot.items[i].is_looted)
-                    ++items;
-            }
+        {
+            QuestItem* own = nullptr;
+            if (!MayTake(p, corpse, i, own))
+                continue;
+            auto const before = loot.unlootedCount;
+            p->StoreLootItem(i, &loot, corpse);
+            if (loot.unlootedCount == before)
+                continue;   // refused
+            ++items;
+            if (!own)
+                loot.items[i].is_looted = true;   // the core leaves free-for-all items unmarked: it would be taken twice
+        }
         p->SetLootGUID(oldLoot);
         // Full bags: what is left is rolled now (its planned affixes / name) and mailed by the companion.
         std::vector<Item*> overflow;
-        for (LootItem& li : loot.items)
+        for (uint8 i = 0; i < uint8(loot.items.size()); ++i)
         {
-            if (li.is_looted || li.currency || li.is_blocked || li.needs_quest)
+            LootItem& li = loot.items[i];
+            QuestItem* own = nullptr;
+            if (li.needs_quest || !MayTake(p, corpse, i, own))
                 continue;
             ItemPosCountVec dest;
-            if (p->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, li.itemid, std::max<uint32>(1, li.count)) == EQUIP_ERR_OK)
-                continue;   // it fits: it stayed for another reason (unique-equipped, rights) - leave it
+            if (p->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, li.itemid, std::max<uint32>(1, li.count)) != EQUIP_ERR_INV_FULL)
+                continue;   // only full bags are mailed: a unique item the player already has stays on the corpse
             Item* it = Item::CreateItem(li.itemid, std::max<uint32>(1, li.count), p);
             if (!it)
                 continue;
@@ -198,16 +226,22 @@ namespace
             else
                 Arpg::Loot::RollForItem(p, it, ItemPickupSourceType::CreatureLoot, why, corpse->GetEntry());
             overflow.push_back(it);
-            li.is_looted = true;
+            if (own)
+                own->is_looted = true;
+            else
+                li.is_looted = true;
             if (loot.unlootedCount)
                 --loot.unlootedCount;
         }
         for (size_t i = 0; i < overflow.size(); i += MAX_MAIL_ITEMS)
         {
             MailDraft draft("Loot Companion", "Your bags were full, so I sent you these.");
-            for (size_t j = i; j < overflow.size() && j < i + MAX_MAIL_ITEMS; ++j)
-                draft.AddItem(overflow[j]);
             CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
+            for (size_t j = i; j < overflow.size() && j < i + MAX_MAIL_ITEMS; ++j)
+            {
+                overflow[j]->SaveToDB(trans);   // the mail stores only the item's number: unsaved, it is gone after a relog
+                draft.AddItem(overflow[j]);
+            }
             draft.SendMailTo(trans, MailReceiver(p), MailSender(MAIL_CREATURE, PetEntry), MAIL_CHECK_MASK_COPIED);
             CharacterDatabase.CommitTransaction(trans);
         }

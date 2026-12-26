@@ -76,9 +76,12 @@ namespace
         for (size_t i = 0; i < mail.size(); i += MAX_MAIL_ITEMS)
         {
             MailDraft draft("Personal loot", "Your bags were full, so your share of the loot was sent here.");
-            for (size_t j = i; j < mail.size() && j < i + MAX_MAIL_ITEMS; ++j)
-                draft.AddItem(mail[j]);
             CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
+            for (size_t j = i; j < mail.size() && j < i + MAX_MAIL_ITEMS; ++j)
+            {
+                mail[j]->SaveToDB(trans);   // the mail stores only the item's number: unsaved, it is gone after a relog
+                draft.AddItem(mail[j]);
+            }
             draft.SendMailTo(trans, MailReceiver(m), MailSender(MAIL_NORMAL, 0), MAIL_CHECK_MASK_COPIED);
             CharacterDatabase.CommitTransaction(trans);
         }
