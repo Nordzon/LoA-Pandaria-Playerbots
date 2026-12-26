@@ -293,7 +293,11 @@ namespace Arpg
         uint32_t mechShapeSpellBase = 910300;   // Arpg.Mechanic.ShapeSpellBase
         float mechShapeArtScale = 1.0f;     // Arpg.Mechanic.ShapeArtScale (drawn size correction)
         int mechShapeCirclePct = 75;        // Arpg.Mechanic.ShapeCirclePct (Earthquake circles on top of a shape; 0 = none)
-        float mechHitHeight = 2.5f;         // Arpg.Mechanic.HitHeight (yd above / below a shape or pool that still hit; 0 = any)
+        float mechHitHeight = 2.5f;         // Arpg.Mechanic.HitHeight (yd above the painted ground that still hit; 0 = any)
+        bool mechLayers = true;             // Arpg.Mechanic.Layers (m58: a shape is drawn in several slices to follow the ground)
+        float mechLayerSpacing = 3.3f;      // Arpg.Mechanic.LayerSpacing (yd between two slices = how high the client paints one)
+        int mechLayersUp = 2;               // Arpg.Mechanic.LayersUp / LayersDown (most slices above / below the shape's middle)
+        int mechLayersDown = 2;
         bool mechContour = false;           // Arpg.Mechanic.Contour (m45: line where a shape ends because of the height)
         int mechContourPct = 100;           // Arpg.Mechanic.ContourPct (strength, steps of 10; 0 = none)
         float mechContourThickness = 0.2f;  // Arpg.Mechanic.ContourThickness (yd)
@@ -711,6 +715,10 @@ namespace Arpg
             mechShapeArtScale = std::clamp(f.GetFloat("Arpg.Mechanic.ShapeArtScale", 1.0f), 0.1f, 10.0f);
             mechShapeCirclePct = std::clamp(f.GetInt("Arpg.Mechanic.ShapeCirclePct", 75), 0, 100);
             mechHitHeight = std::clamp(f.GetFloat("Arpg.Mechanic.HitHeight", 2.5f), 0.0f, 100.0f);
+            mechLayers = f.GetInt("Arpg.Mechanic.Layers", 1) != 0;
+            mechLayerSpacing = std::clamp(f.GetFloat("Arpg.Mechanic.LayerSpacing", 3.3f), 1.0f, 10.0f);
+            mechLayersUp = std::clamp(f.GetInt("Arpg.Mechanic.LayersUp", 2), 0, 6);
+            mechLayersDown = std::clamp(f.GetInt("Arpg.Mechanic.LayersDown", 2), 0, 6);
             mechContour = f.GetInt("Arpg.Mechanic.Contour", 0) != 0;
             mechContourPct = std::clamp(f.GetInt("Arpg.Mechanic.ContourPct", 100), 0, 100);
             mechContourThickness = std::clamp(f.GetFloat("Arpg.Mechanic.ContourThickness", 0.2f), 0.05f, 2.0f);

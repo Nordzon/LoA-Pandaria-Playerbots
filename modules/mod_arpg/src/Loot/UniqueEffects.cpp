@@ -223,7 +223,8 @@ namespace
         if (z < target->GetPositionZ() - 20.0f)
             z = target->GetPositionZ();
         uint32 const flight = std::max<uint32>(200, a.durationMs);
-        Arpg::Monsters::DrawShape(p, Arpg::Core::GroundShape::Circle, false, radius * 2.0f, x, y, z, 0.0f, int32(flight + 150), flight);
+        Arpg::Monsters::GroundFit const fit = Arpg::Monsters::FitShape(p, Arpg::Core::GroundShape::Circle, radius * 2.0f, x, y, z, 0.0f);
+        Arpg::Monsters::DrawShape(p, Arpg::Core::GroundShape::Circle, false, radius * 2.0f, x, y, z, 0.0f, int32(flight + 150), flight, &fit);
         uint32 const map = p->GetMapId(), instance = p->GetInstanceId();
         uint32 const dmg = Arpg::Core::PowerAmount(PowerKind::Damage, a.magnitude, Arpg::Loot::UniquePowerStat(p), 0);
         Rec(p, a.name + " falling ms=" + std::to_string(flight));
@@ -245,8 +246,9 @@ namespace
             if (Unit* t = ObjectAccessor::GetUnit(*pl, aimed))   // the target itself also when it is neutral and not fighting yet
                 if (std::find(around.begin(), around.end(), t) == around.end())
                     around.push_front(t);
-            for (Unit* e : around)
-                if (n < a.maxTargets && e->GetExactDist(x, y, z) <= radius + e->GetObjectSize() &&
+            for (Unit* e : around)   // m58: also up or down the slope, wherever the circle is painted
+                if (n < a.maxTargets && (e->GetExactDist(x, y, z) <= radius + e->GetObjectSize() ||
+                    (fit.on && e->GetExactDist2d(x, y) <= radius + e->GetObjectSize() && Arpg::Monsters::OnPaintedHeight(fit, e))) &&
                     Arpg::Loot::DealOurDamage(pl, e, dmg, a.spellId, a.schoolMask))
                     ++n;
             Rec(pl, a.name + " dmg=" + std::to_string(dmg) + " targets=" + std::to_string(n));

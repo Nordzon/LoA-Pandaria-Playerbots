@@ -228,8 +228,9 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   red = move out, orange = can be interrupted, Lob pools in their colour; the hit is exactly the drawn outline (up to 0.5 yd
   inside). `Arpg.Mechanic.Shapes`, on by default (owner 2026-12-24). (The 5.4.8 client CAN show shaped markings.) During the cast a fill grows inside the outline
   (change `m44-shape-fill`; split shapes piece by piece, nova rings + spiral fade in); strengths live in `Arpg.Mechanic.Shape*Pct` / `Arpg.Lob.*Pct`.
-  The client paints only a slice of ground a few yards high; shapes and Lob pools hit only within `Arpg.Mechanic.HitHeight` (2.5 yd) above or
-  below, so climbing out of the drawing is a way to dodge (owner 2026-12-24). A contour line there was tried and
+  The client paints a marker only on a slice of ground about 3.3 yd high, so shapes and Lob pools are drawn in several slices that follow the
+  ground (at most two above and two below the middle one, `Arpg.Mechanic.Layers*`) and hit exactly as high and low as those reach; more than
+  `Arpg.Mechanic.HitHeight` (2.5 yd) above the ground is safe (change `m58-terrain-layers`, owner 2026-12-26: a bump made fights trivial). A contour line there was tried and
   switched off (looked wrong on rough ground; archived change `m45-height-contour`).
 - **Bigger shapes (change `m53-bigger-ground-shapes`, owner 2026-12-26):** checkers 78 yd (13 x 13), meteors 37 circles over 72 yd and the
   spiral (four looping legs of 30 yd) are about finding a spot inside, not walking out; the small cone is six cones (`Arpg.Mechanic.SixCones`),

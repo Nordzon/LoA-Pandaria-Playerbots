@@ -109,6 +109,7 @@
 #include "Opcodes.h"
 
 #include <cctype>
+#include <chrono>
 #include <cstdlib>
 #include <array>
 #include <cmath>
@@ -5369,6 +5370,7 @@ public:
         if (size <= 0.0f || size > 100.0f || !secs || secs > 120)
             return Fail(handler, "bad size (0-100) / seconds (1-120)");
         int const art = pool ? Arpg::Core::PoolArtIndex(std::atoi(kind.c_str())) : Arpg::Core::ShapeArtIndex(shape, kind == "kick");
+        auto const t0 = std::chrono::steady_clock::now();
         // The fill (m44) takes the whole time, as in a cast; a pool shows its flight.
         Arpg::Monsters::ShapeArt const sa = pool
             ? Arpg::Monsters::DrawPool(p, std::atoi(kind.c_str()), size / 2.0f, p->GetPositionX(), p->GetPositionY(), p->GetPositionZ(),
@@ -5377,8 +5379,9 @@ public:
                 p->GetOrientation(), int32(secs * 1000), secs * 1000);
         if (sa.guids.empty())
             return Fail(handler, "could not draw");
-        handler->PSendSysMessage("ok shape=%s art=%d size=%.1f seconds=%u outline=%d fills=%d contour=%d", t[1].c_str(), art, size, secs,
-            int(sa.outline), sa.fills, sa.contour);
+        handler->PSendSysMessage("ok shape=%s art=%d size=%.1f seconds=%u outline=%d fills=%d contour=%d layers=%d objects=%u us=%u", t[1].c_str(), art, size, secs,
+            int(sa.outline), sa.fills, sa.contour, sa.layers, uint32(sa.guids.size()),
+            uint32(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count()));
         return true;
     }
 

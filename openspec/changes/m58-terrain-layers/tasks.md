@@ -1,0 +1,6 @@
+- [x] 1 `Core/HeightLayers` + unit tests
+- [x] 2 Shapes, fills, circles, explosions, hits, Lob pools, meteor; settings; `.arpg test shape` prints layers / objects / time
+- [x] 3 Client art: empty edge at every picture size
+- [x] 4 Restart, test 99d, related tests, full suite, commit + push
+- [x] 5 Client patch installed on the owner's PC (WoW closed)
+- [ ] 6 Owner check DV, then publish to the updater

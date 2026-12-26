@@ -141,6 +141,9 @@ def make_blp(shape, fill=False):
         px, py = (x1 - x0) / w, 2 * yh / w      # sizes per pixel (row = x, column = y, as the template's texture corners)
         size = ART_SIZE.get(shape, unit(shape))
         soft = max(px, py) * size
+        # m58: the outermost pixels stay empty in EVERY size of the picture: the client repeats them over the whole piece of terrain
+        # around a small marker, and a fill that has just started to grow is drawn with the smallest pictures.
+        inner = lambda row, col: 0 < row < w - 1 and 0 < col < w - 1
         reach = math.hypot(px, py) * 2.9        # half a 4x4 block plus the soft pixel, in sizes
         out, cache = [], {}
         for br in range(0, w, 4):
@@ -148,11 +151,11 @@ def make_blp(shape, fill=False):
                 d = distance(shape, x0 + (br + 2) * px, -yh + (bc + 2) * py)
                 if d > reach:
                     vals = (0,) * 16
-                elif d < -reach - (EDGE_YD + 3.0) / size:
+                elif d < -reach - (EDGE_YD + 3.0) / size and br and bc and br + 4 < w and bc + 4 < w:
                     vals = (int((FILL_IN if fill else FAINT) * 255 + .5),) * 16
                 else:
                     vals = tuple(int(255 * opacity(size * distance(shape, x0 + (br + r + .5) * px, -yh + (bc + c + .5) * py), soft, fill) + .5)
-                                 if br + r < w and bc + c < w else 0 for r in range(4) for c in range(4))
+                                 if inner(br + r, bc + c) else 0 for r in range(4) for c in range(4))
                 if vals not in cache:
                     cache[vals] = _dxt5_alpha(vals)
                 out.append(cache[vals])

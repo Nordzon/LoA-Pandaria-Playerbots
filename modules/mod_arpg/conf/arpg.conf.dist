@@ -421,8 +421,16 @@ Arpg.Mechanic.ShapeArtScale = 1.0
 #    cast in between is full slightly early, below 1 s at once.
 #    Lobs: ShapeOutlinePct (flight + pool), ShapeFillPct (grows while the Lob flies), PoolFillPct (the pool itself).
 Arpg.Mechanic.ShapeOutlinePct = 75
-#    HitHeight = yards above / below a shape or Lob pool that are still hit. The client paints only a slice of ground a few yards
-#    high, so who climbs out of it is safe (owner 2026-12-24); a jump alone (~1.6 yd) must not be enough. 0 = any height.
+#    m58: the client paints a shape only on a slice of ground about 3.3 yd high. To follow bumps and slopes a shape (also a Lob pool) is
+#    drawn in several slices, one above the other, and hits exactly as high and as low as they reach. Layers 0 = one slice at the
+#    height of the shape's middle, as before. LayerSpacing = yards between two slices (gaps in the picture: smaller; brighter strips:
+#    larger). LayersUp / LayersDown = most slices above / below the middle one (0-6); flat ground always gets one.
+Arpg.Mechanic.Layers = 1
+Arpg.Mechanic.LayerSpacing = 3.3
+Arpg.Mechanic.LayersUp = 2
+Arpg.Mechanic.LayersDown = 2
+#    HitHeight = yards above the painted ground that are still hit; a jump alone (~1.6 yd) must not be enough. 0 = any height.
+#    With Layers 0: yards above / below the shape's middle.
 Arpg.Mechanic.HitHeight = 2.5
 #    m45 (OFF, looks wrong on rough ground, see the archived change m45-height-contour): a line in the shape's colour where it ends because the ground rises or drops past HitHeight (= where the hit ends).
 #    Contour 0 = off (Lob pools: Arpg.Lob.Contour), ContourPct = strength (steps of 10), ContourThickness = yards (0.05-2; owner 2026-12-24:

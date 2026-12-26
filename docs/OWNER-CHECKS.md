@@ -18,6 +18,12 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## DV. New 2026-12-26 - shapes follow the terrain (m58)
+Needs the new client patch (restart the client). On a slope or next to a bump: `.arpg test shape <your char> checkers 78 15`, then `x 30 15`, `circle 16 15`.
+- Any gaps or brighter strips on the slope, also with the small and the very big shape? Live: `.arpg config set Arpg.Mechanic.LayerSpacing 3.0` (gaps) or `3.6` (strips).
+- Is the red spill outside the squares gone while they fill?
+- In a fight on a slope: hit where it is painted, safe where it is not? Old way to compare: `.arpg config set Arpg.Mechanic.Layers 0`.
+
 ## DU. New 2026-12-26 - Superunique health slider + warnings higher up (m57)
 - `/difficulty` (or the D button): row "Superunique health", 100-200%. Is 200% worth the longer fight (XP and essences x2, 4 items, Unique x2)?
 - Skill warnings now hang near the top. Wrong place? `/arpgmech move`, drag the box, `/arpgmech move` again. `/arpgmech test` shows one.

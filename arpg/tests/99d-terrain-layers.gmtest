@@ -1,0 +1,113 @@
+# Shapes follow slopes (change m58-terrain-layers, owner 2026-12-26). Needs Arpgtest online. On a 36 degree slope a shape is drawn in
+# several slices and hits as high as they reach; on flat ground it stays one slice.
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg config set Arpg.Lob.Enabled 0
+? ok
+> .arpg config set Arpg.Mechanic.Enabled 0
+? ok
+> .arpg config set Arpg.Superunique.SquareSize 0
+? ok
+> .arpg config set Arpg.Champion.Camps 0
+? ok
+> .arpg config set Arpg.Superunique.RespawnDelay 5
+? ok
+> .arpg test setup Arpgtest 30 mulgore-quiet
+? ok .*\(online\)
+~ 2500
+> .arpg test shape Arpgtest circle 16 1 move
+? ok shape=circle .* outline=1 fills=1 .* layers=1 objects=2\b
+
+> .arpg test setup Arpgtest 30 barrens-slope
+? ok .*\(online\)
+~ 3000
+> .arpg test shape Arpgtest circle 16 1 move
+? ok shape=circle .* outline=1 fills=1 .* layers=[2-5]\b
+> .arpg test shape Arpgtest circle 30 1 move
+? ok shape=circle .* layers=5\b
+> .arpg test shape Arpgtest pool 12 1 2
+? ok shape=pool .* outline=1 fills=1 .* layers=[2-5]\b
+# The limits are live settings; 0 / 0 = the middle slice only.
+> .arpg config set Arpg.Mechanic.LayersUp 0
+? ok
+> .arpg config set Arpg.Mechanic.LayersDown 0
+? ok
+> .arpg test shape Arpgtest circle 30 1 move
+? ok shape=circle .* layers=1\b
+> .arpg config set Arpg.Mechanic.LayersUp 2
+? ok
+> .arpg config set Arpg.Mechanic.LayersDown 2
+? ok
+# Off: one slice, as before.
+> .arpg config set Arpg.Mechanic.Layers 0
+? ok
+> .arpg test shape Arpgtest circle 30 1 move
+? ok shape=circle .* layers=1 objects=2\b
+> .arpg config set Arpg.Mechanic.Layers 1
+? ok
+
+> .arpg superunique next Arpgtest
+? ok
+~ 2500
+> .arpg superunique spawn Arpgtest 1334
+? ok Arpgtest superunique id=1334
+~ 1500
+
+# 6 yd uphill = about 4 yd higher, still inside the circle (radius 8): painted there now, so it hits.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest circle 0
+? ok mechanic shape=circle .* exact=1 shape_drawn=1 .* layers=[2-5]\b
+> .arpg test step Arpgtest 6
+? ok step
+~ 5800
+> .arpg test events Arpgtest
+? mechanic end shape=circle result=hit
+
+# 8 yd above the slope: safe.
+> .arpg test step Arpgtest -6
+? ok step
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest circle 0
+? ok mechanic shape=circle .* shape_drawn=1
+> .arpg test step Arpgtest 0 8
+? ok step
+~ 5800
+> .arpg test events Arpgtest
+? mechanic end shape=circle result=dodged
+! mechanic hit
+> .arpg test step Arpgtest 0
+? ok step
+
+# Layers off: the same 6 yd uphill are out of the only slice, as before this change.
+> .arpg config set Arpg.Mechanic.Layers 0
+? ok
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest circle 0
+? ok mechanic shape=circle .* shape_drawn=1 .* layers=1\b
+> .arpg test step Arpgtest 6
+? ok step
+~ 5800
+> .arpg test events Arpgtest
+? mechanic end shape=circle result=dodged
+! mechanic hit
+
+# Back to the defaults.
+> .arpg config set Arpg.Mechanic.Layers 1
+? ok
+> .arpg config set Arpg.Superunique.RespawnDelay 300
+? ok
+> .arpg config set Arpg.Mechanic.Enabled 1
+? ok
+> .arpg config set Arpg.Lob.Enabled 1
+? ok
+> .arpg config set Arpg.Test.RecordEvents 0
+? ok

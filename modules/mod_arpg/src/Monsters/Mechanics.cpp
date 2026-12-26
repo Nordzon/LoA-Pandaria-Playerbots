@@ -50,6 +50,7 @@ namespace
         Arpg::Core::GroundShape shape = Arpg::Core::GroundShape::Circle;
         float size = 0.0f;
         bool exact = false;
+        Arpg::Monsters::GroundFit fit;   // m58: the heights that are painted (exact only)
     };
 
     struct State
@@ -129,17 +130,26 @@ namespace
         y = pl.oy + c.x * std::sin(pl.angle) + c.y * std::cos(pl.angle);
     }
 
-    bool InsideWorld(Placed const& pl, std::vector<Arpg::Core::GroundCircle> const& hit, float margin, float wx, float wy, float wz)
+    bool InsideWorld(Placed const& pl, std::vector<Arpg::Core::GroundCircle> const& hit, float margin, Unit const* u)
     {
-        // The client paints only a slice of ground around the shape's height; who stands above or below it is safe (m44).
-        if (pl.exact && !Arpg::Core::WithinHeight(pl.gz, wz, M().mechHitHeight))
-            return false;
-        float const dx = wx - pl.ox, dy = wy - pl.oy;
+        float const dx = u->GetPositionX() - pl.ox, dy = u->GetPositionY() - pl.oy;
         float const lx = dx * std::cos(pl.angle) + dy * std::sin(pl.angle);
         float const ly = -dx * std::sin(pl.angle) + dy * std::cos(pl.angle);
-        if (pl.exact)
-            return Arpg::Core::InsideShape(pl.shape, pl.size, lx, ly, margin);
+        if (pl.exact)   // only on ground at a height that is painted (m44, m58)
+            return Arpg::Core::InsideShape(pl.shape, pl.size, lx, ly, margin) && Arpg::Monsters::OnPaintedHeight(pl.fit, u);
         return Arpg::Core::InsideCircles(hit, lx, ly);
+    }
+
+    // World position of a circle's middle on the ground; false = the shape is not painted there, so no art either.
+    bool CircleSpot(Creature const* c, Placed const& pl, Arpg::Core::GroundCircle const& circle, float& wx, float& wy, float& wz)
+    {
+        ToWorld(pl, circle, wx, wy);
+        if (pl.exact && pl.fit.on)
+            return pl.fit.field && pl.fit.field->At(circle.x, circle.y, wz) && wz >= pl.fit.lo && wz <= pl.fit.hi;
+        wz = c->GetMap()->GetHeight(c->GetPhaseMask(), wx, wy, pl.oz + 5.0f);
+        if (wz < pl.oz - 20.0f)
+            wz = pl.oz;
+        return !pl.exact || Arpg::Core::WithinHeight(pl.gz, wz, M().mechHitHeight);
     }
 
     void SendLine(Player* p, std::string const& line)
@@ -173,7 +183,7 @@ namespace
         std::vector<Arpg::Core::GroundCircle> const hit = Arpg::Core::HitCircles(it->second.placed.circles, zone);
         float const margin = Arpg::Core::ShapeHitMargin(it->second.placed.size, zone);
         for (Player* p : players)
-            if (InsideWorld(it->second.placed, hit, margin, p->GetPositionX(), p->GetPositionY(), p->GetPositionZ()))
+            if (InsideWorld(it->second.placed, hit, margin, p))
                 it->second.wasIn.insert(p->GetGUID());
     }
 
@@ -244,6 +254,8 @@ namespace
         pl.shape = def.shape;
         pl.size = size;
         pl.exact = m.mechShapes;
+        if (pl.exact)
+            pl.fit = Arpg::Monsters::FitShape(c, def.shape, size, pl.ox, pl.oy, pl.gz, pl.angle);
 
         // State first: the cast-time hook looks it up while the carrier is prepared.
         {
@@ -276,12 +288,8 @@ namespace
         {
             if (circleScale <= 0.0f)
                 break;
-            float wx, wy;
-            ToWorld(pl, circle, wx, wy);
-            float wz = c->GetMap()->GetHeight(c->GetPhaseMask(), wx, wy, pl.oz + 5.0f);
-            if (wz < pl.oz - 20.0f)
-                wz = pl.oz;
-            if (pl.exact && !Arpg::Core::WithinHeight(pl.gz, wz, m.mechHitHeight))
+            float wx, wy, wz;
+            if (!CircleSpot(c, pl, circle, wx, wy, wz))
                 continue;   // no art where nobody is hit
             AreaTrigger* at = new AreaTrigger;
             at->SetArpgOverrides(circle.r / 8.0f * circleScale, int32(castMs + 400));   // Earthquake art is ~8 yd at scale 1
@@ -294,14 +302,15 @@ namespace
         }
         size_t const circlesDrawn = markers.size();
         bool shapeDrawn = false;
-        int fills = 0, contour = 0;
+        int fills = 0, contour = 0, layers = 0;
         if (pl.exact)
         {
             Arpg::Monsters::ShapeArt const sa = Arpg::Monsters::DrawShape(c, def.shape, interruptible, size, pl.ox, pl.oy, pl.gz, pl.angle,
-                int32(castMs + 150), castMs);
+                int32(castMs + 150), castMs, &pl.fit);
             shapeDrawn = !sa.guids.empty();
             fills = sa.fills;
             contour = sa.contour;
+            layers = sa.layers;
             markers.insert(markers.end(), sa.guids.begin(), sa.guids.end());
         }
         {
@@ -372,7 +381,7 @@ namespace
         out = "mechanic shape=" + def.name + " interruptible=" + (interruptible ? "1" : "0") + " circles=" +
             std::to_string(circlesDrawn) + " casting=" + (casting ? "1" : "0") + " carrier=" + std::to_string(carrier) +
             " cast_ms=" + std::to_string(castTime) + " small=" + (isSmall ? "1" : "0") + " size=" + std::to_string(int(size + 0.5f)) +
-            " exact=" + (pl.exact ? "1" : "0") + " shape_drawn=" + (shapeDrawn ? "1" : "0") + " fills=" + std::to_string(fills) + " contour=" + std::to_string(contour) + " move=" + moveName;
+            " exact=" + (pl.exact ? "1" : "0") + " shape_drawn=" + (shapeDrawn ? "1" : "0") + " fills=" + std::to_string(fills) + " contour=" + std::to_string(contour) + " layers=" + std::to_string(layers) + " move=" + moveName;
         Rec(p, "mechanic start " + out);
         return true;
     }
@@ -410,7 +419,7 @@ namespace
             std::vector<Arpg::Core::GroundCircle> const lane = Arpg::Core::HitCircles(st.placed.circles, m.mechHitZonePct);
             bool const caught = Arpg::Monsters::Yank(target, c, [&](Player* pl)
             {
-                bool const in = InsideWorld(st.placed, lane, edge, pl->GetPositionX(), pl->GetPositionY(), pl->GetPositionZ());
+                bool const in = InsideWorld(st.placed, lane, edge, pl);
                 if (!in && st.wasIn.count(pl->GetGUID()))
                     Arpg::Loot::UniqueDodge(pl);
                 return in;
@@ -426,12 +435,8 @@ namespace
         // Explosions: a helper on every circle casts the cosmetic explosion (small circles the micro one).
         for (Arpg::Core::GroundCircle const& circle : st.placed.circles)
         {
-            float wx, wy;
-            ToWorld(st.placed, circle, wx, wy);
-            float wz = c->GetMap()->GetHeight(c->GetPhaseMask(), wx, wy, st.placed.oz + 5.0f);
-            if (wz < st.placed.oz - 20.0f)
-                wz = st.placed.oz;
-            if (st.placed.exact && !Arpg::Core::WithinHeight(st.placed.gz, wz, m.mechHitHeight))
+            float wx, wy, wz;
+            if (!CircleSpot(c, st.placed, circle, wx, wy, wz))
                 continue;
             if (Creature* h = c->SummonCreature(WORLD_TRIGGER, wx, wy, wz, 0.0f, TEMPSUMMON_TIMED_DESPAWN, Milliseconds(3000)))
             {
@@ -453,7 +458,7 @@ namespace
         {
             if (!pl->IsAlive())
                 continue;
-            if (!InsideWorld(st.placed, hit, margin, pl->GetPositionX(), pl->GetPositionY(), pl->GetPositionZ()))
+            if (!InsideWorld(st.placed, hit, margin, pl))
             {
                 if (st.wasIn.count(pl->GetGUID()))
                     Arpg::Loot::UniqueDodge(pl);
@@ -478,7 +483,7 @@ namespace
         c->GetCreatureListWithEntryInGrid(pets, CompanionEntry, 100.0f);
         for (Creature* pet : pets)
         {
-            if (!pet->IsAlive() || !InsideWorld(st.placed, hit, margin, pet->GetPositionX(), pet->GetPositionY(), pet->GetPositionZ()))
+            if (!pet->IsAlive() || !InsideWorld(st.placed, hit, margin, pet))
                 continue;
             uint32 const base = st.isSmall ? Arpg::Core::MechanicHitMax(pet->GetMaxHealth(), smallPct, true, m.mechCompanionPct)
                                          : Arpg::Core::MechanicHit(pet->GetHealth(), bigPct, true, m.mechCompanionPct);

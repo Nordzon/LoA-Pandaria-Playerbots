@@ -35,7 +35,7 @@ namespace
 
     uint32 const CompanionEntry = 1000001;   // Loot/LootPet: the loot companion takes no part
 
-    struct Pool { float x = 0, y = 0, z = 0, r = 0; uint32 endsAt = 0; ObjectGuid art; std::vector<ObjectGuid> shape; };
+    struct Pool { float x = 0, y = 0, z = 0, r = 0; uint32 endsAt = 0; ObjectGuid art; std::vector<ObjectGuid> shape; Arpg::Monsters::GroundFit fit; };
 
     struct LobState
     {
@@ -121,7 +121,7 @@ namespace
     {
         for (Pool const& p : pools)
             if (int32(p.endsAt - now) > 0 && Arpg::Core::InsidePool(p.x, p.y, p.r, u->GetPositionX(), u->GetPositionY()) &&
-                (p.shape.empty() || Arpg::Core::WithinHeight(p.z, u->GetPositionZ(), M().mechHitHeight)))   // m44: as high as it is drawn
+                (p.shape.empty() || Arpg::Monsters::OnPaintedHeight(p.fit, u)))   // m44, m58: as high as it is drawn
                 return true;
         return false;
     }
@@ -322,7 +322,10 @@ namespace
             pool.endsAt = getMSTime() + m.lobPoolMs;
             pool.art = DrawArt(cc, art, artRadius, m.lobPoolRadius, x, y, z, int32(m.lobPoolMs));
             if (shapeColour >= 0)
-                pool.shape = Arpg::Monsters::DrawPool(cc, shapeColour, m.lobPoolRadius, x, y, z, int32(m.lobPoolMs), 0).guids;
+            {
+                pool.fit = Arpg::Monsters::FitShape(cc, Arpg::Core::GroundShape::Circle, m.lobPoolRadius * 2.0f, x, y, z, 0.0f);
+                pool.shape = Arpg::Monsters::DrawPool(cc, shapeColour, m.lobPoolRadius, x, y, z, int32(m.lobPoolMs), 0, &pool.fit).guids;
+            }
             {
                 std::lock_guard<std::mutex> l(g_lock);
                 g_state[Key(cc)].pools.push_back(pool);
