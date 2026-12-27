@@ -18,6 +18,12 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## EE. New 2026-12-28 - cooldown reduction (m66), pets and friendly NPCs (restart the game client first)
+1. Ranira: the Hand of Gul'dan tooltip says "13.1 sec recharge" in green; other spells show shorter cooldowns too, and they change when
+   you swap gear. > Result:
+2. Use both charges: does the button's recharge timer match (about 13 s each)? > Result:
+3. Kayra Longmane's escort: pets and imps leave her alone at the ambush. > Result:
+
 ## ED. New 2026-12-27 - XP in upscaled zones (m65)
 - Mordo in Eastern Plaguelands: a Superunique about 8,900 (x2 rested), an ordinary monster of your level 555 (x2 rested)? Is x7 enough now?
 

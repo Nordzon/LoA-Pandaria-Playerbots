@@ -1093,6 +1093,17 @@ namespace Arpg::Loot
         return g_ranks;
     }
 
+    // ArpgHooks::ChargeRegen (m66): cooldown affixes shorten the recharge of spells with charges, as they do cooldowns.
+    void ChargeRegenHook(Player* player, uint32& regenMs)
+    {
+        EffectTotals t;
+        if (!TotalsOf(player, t))
+            return;
+        int32 const cd = t.Get(Effect::CooldownRatePct);
+        if (cd > 0)
+            regenMs -= uint32(uint64(regenMs) * uint32(std::min(cd, 9000)) / 10000);
+    }
+
     // ArpgHooks::SpeedMultiplier: 1 + the player's movement speed affixes (hundredths of a percent).
     float SpeedMultiplierHook(Unit* unit)
     {
@@ -1148,6 +1159,7 @@ namespace Arpg::Loot
     {
         ArpgHooks::SpeedMultiplier = &SpeedMultiplierHook;
         ArpgHooks::LootMoney = &LootMoneyHook;
+        ArpgHooks::ChargeRegen = &ChargeRegenHook;
         new ArpgEffectsUnitScript();
         new ArpgEffectsPlayerScript();
     }

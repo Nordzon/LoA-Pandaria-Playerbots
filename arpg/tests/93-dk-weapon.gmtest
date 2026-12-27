@@ -28,11 +28,11 @@
 > .arpg dk weapon Arpgtest
 ? ok dkweapon on=1 level=30 dps=30\.2 twohand=1 .* ref=30\.2 base=1\.000 
 ? pets=3
-# Cruel 25% on top: weapon damage % 1.25 (+ up to 15% if the axe rolled Cruel), as on Obliterate.
+# Cruel 25% on top: weapon damage % 1.25 (x up to 1.15 if the axe rolled Cruel: lines multiply since m50), as on Obliterate.
 > .arpg test effect Arpgtest weapon_dmg_pct 2500
 ? ok
 > .arpg dk weapon Arpgtest
-? base=1\.000 weaponpct=1\.(2[5-9]|3\d|40) factor=1\.(2[5-9]|3\d|40)0
+? base=1\.000 weaponpct=1\.(2[5-9]|3\d|4[0-4]) factor=1\.(2[5-9]|3\d|4[0-4])\d
 > .arpg test effect Arpgtest weapon_dmg_pct -2500
 ? ok
 # A green item level 25 axe: lower, like a Warrior's strike with it (owner: no gameplay floor).

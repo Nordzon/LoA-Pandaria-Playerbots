@@ -254,6 +254,9 @@ namespace ArpgHooks
     // damage bonuses), bit 2 = the shield counts as carrying Flametongue.
     using LavaLashNoOffhandFn = uint32 (*)(Player const* player);
     TC_GAME_API extern LavaLashNoOffhandFn LavaLashNoOffhand;
+    // SpellHistory: the time a spent spell charge takes to come back, in ms (mod_arpg m66: cooldown affixes shorten it).
+    using ChargeRegenFn = void (*)(Player* player, uint32& regenMs);
+    TC_GAME_API extern ChargeRegenFn ChargeRegen;
 }
 
 #endif

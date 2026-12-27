@@ -28,6 +28,7 @@ Mechanics.lua
 DeathKnight.lua
 Vows.lua
 Siphon.lua
+Cooldowns.lua
 ProcTooltip.lua
 LfgSolo.lua
 BagTiers.lua

@@ -134,6 +134,7 @@ private:
     std::map<uint32, CooldownEntry> _cooldowns;
     std::map<uint32, CooldownEntry> _categoryCooldowns;
     std::map<uint32, ChargeData> _spellCharges;
+    bool _arpgSendCharges = false;   // ARPG: m66, a recharge shorter than the client's own is running: tell it the real time
     std::map<uint32, TimeValue> _procCooldowns;
     std::multimap<uint32, RppmProcEntry> _procHistory;
 };

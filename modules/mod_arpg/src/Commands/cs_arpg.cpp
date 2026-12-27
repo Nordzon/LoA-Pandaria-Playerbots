@@ -59,6 +59,7 @@
 
 #include "ObjectMgr.h"
 #include "QuestDef.h"
+#include "SpellHistory.h"
 #include "TemporarySummon.h"
 #include "Character/AnyWeapon.h"
 #include "Character/SwingLog.h"
@@ -348,6 +349,8 @@ public:
             { "corpse",   &HandleTestCorpse,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "opencorpse", &HandleTestOpenCorpse, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questlog", &HandleTestQuestLog, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "charge",   &HandleTestCharge,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "petattack", &HandleTestPetAttack, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "killxp",   &HandleTestKillXp,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "respawn",  &HandleTestRespawn,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "effect",   &HandleTestEffect,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -573,6 +576,11 @@ public:
         {
             { "data", &HandleMyLootInfoData, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
         };
+        // .cooldown data - the character's cooldown reduction for ArpgUI's spell tooltips (m66)
+        static std::vector<ChatCommand> playerCooldownTable =
+        {
+            { "data", &HandleMyCooldownData, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+        };
         // .siphon data - Demonic Siphon numbers for ArpgUI's tooltip (m20b, owner 2026-12-08)
         static std::vector<ChatCommand> playerSiphonTable =
         {
@@ -623,6 +631,7 @@ public:
             { "professions", playerProfessionsTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lootinfo", playerLootInfoTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "siphon", playerSiphonTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "cooldown", playerCooldownTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lfgsolo", &HandleMyLfgSolo, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "difficulty", &HandleMyDifficulty, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lfgtank", &HandleMyLfgTank, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
@@ -3473,6 +3482,16 @@ public:
         return true;
     }
 
+    // .cooldown data   "ARPGR|<hundredths of a percent>": cooldown reduction from affixes, capped (m66)
+    static bool HandleMyCooldownData(ChatHandler* handler, char const* /*args*/)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ARPGR|%d", std::max(0, int(Arpg::Loot::EffectTotal(p, Arpg::Core::Effect::CooldownRatePct))));
+        return true;
+    }
+
     static bool HandleMySiphonData(ChatHandler* handler, char const* /*args*/)
     {
         if (!Me(handler))
@@ -3737,6 +3756,49 @@ public:
             v[i] = uint32(std::strtoul(t[i].c_str(), nullptr, 10));
         handler->PSendSysMessage("ok killxp player=%u mob=%u map=%u base=%u", v[0], v[1], v[2],
             Trinity::XP::BaseGain(uint8(v[0]), uint8(v[1]), sDBCManager.GetContentLevelsForMapAndZone(v[2], 0)));
+        return true;
+    }
+
+    // .arpg test charge <char> <spellId>   m66: spends one charge of the spell as a cast does (StartCooldown) and shows the time
+    // until the next charge.
+    static bool HandleTestCharge(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg test charge <char> <spellId>");
+        if (!p || t.size() < 2)
+            return p ? Fail(handler, "usage: .arpg test charge <char> <spellId>") : false;
+        SpellInfo const* spell = sSpellMgr->GetSpellInfo(uint32(atoi(t[1].c_str())));
+        if (!spell)
+            return Fail(handler, "no such spell");
+        p->GetSpellHistory()->StartCooldown(spell, 0, nullptr);
+        handler->PSendSysMessage("ok charge spell=%u next_ms=%u", spell->Id, uint32(p->GetSpellHistory()->GetChargeCooldown(spell->Id).ToMilliseconds()));
+        return true;
+    }
+
+    // .arpg test petattack <char> <petEntry> <targetEntry>   tells the character's pets / guardians of that entry to attack the
+    // nearest living creature of the target entry within 40 yd, as their AI does, and shows how many took it as victim.
+    static bool HandleTestPetAttack(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg test petattack <char> <petEntry> <targetEntry>");
+        if (!p || t.size() < 3)
+            return p ? Fail(handler, "usage: .arpg test petattack <char> <petEntry> <targetEntry>") : false;
+        Creature* target = p->FindNearestCreature(uint32(atoi(t[2].c_str())), 40.0f, true);
+        if (!target)
+            return Fail(handler, "no such target within 40 yd");
+        std::vector<Creature*> pets;
+        for (Unit* u : p->m_Controlled)
+            if (u && u->GetTypeId() == TYPEID_UNIT && u->IsAlive() && u->GetEntry() == uint32(atoi(t[1].c_str())) && u->ToCreature()->IsAIEnabled)
+                pets.push_back(u->ToCreature());
+        uint32 on = 0;
+        for (Creature* c : pets)
+        {
+            c->AttackStop();
+            c->AI()->AttackStart(target);
+            on += c->GetVictim() == target ? 1 : 0;
+        }
+        handler->PSendSysMessage("ok petattack pets=%u attacking=%u target=%s friendly=%u", uint32(pets.size()), on, target->GetName().c_str(),
+            target->IsFriendlyTo(p) ? 1u : 0u);
         return true;
     }
 

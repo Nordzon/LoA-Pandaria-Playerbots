@@ -1,0 +1,5 @@
+- [x] 1 Charge recharge hook, client update, `.arpg test charge`
+- [x] 2 ArpgUI spell tooltips, `.cooldown data`
+- [x] 3 Friendly check for pets, `.arpg test petattack`
+- [x] 4 Restart, tests 88b, 88c, full suite, commit + push
+- [ ] 5 Owner check EE; publish the addon to mates

@@ -1,0 +1,14 @@
+# Pets, guardians and companions never turn on a creature their owner is on good terms with (owner 2026-12-27: his pets attacked
+# the escorted Kayra Longmane 17969), and still take real enemies (Umbrafen Oracle 18077). Needs Arpgtest online.
+> .arpg test setup Arpgtest 90 zangar-kayra
+? ok .*\(online\)
+~ 4000
+> .arpg warlock imp Arpgtest
+? ok imp target=\d+
+~ 1000
+> .arpg test petattack Arpgtest 55659 17969
+? ok petattack pets=[1-9]\d* attacking=0 target=Kayra Longmane
+> .arpg test petattack Arpgtest 55659 18077
+? ok petattack pets=([1-9]\d*) attacking=\1 target=Umbrafen Oracle friendly=0
+> .arpg test setup Arpgtest 30 elwynn-wilds
+? ok .*\(online\)

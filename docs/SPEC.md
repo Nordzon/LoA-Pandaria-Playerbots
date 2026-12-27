@@ -130,7 +130,7 @@ mapped to what MoP can do. "Spell" effects reuse existing client spells (level-s
 | Socketed | Prefix | +1 prismatic gem socket (Socketed; uses the core's prismatic socket slot) | Weapon, chest, helm, legs, belt | — (1 socket) | 15 | Native |
 | Venomous | Prefix | Chance on hit: poison DoT (Poison Damage) | Weapon | 3% → 8% | 20 | Addon |
 | Siphoning | Prefix | Mana/resource on hit, % of max (Mana Leech) | Weapon, ring | 0.2% → 1% | 25 | Addon |
-| Fanatic's | Prefix | Faster cooldown recovery (Increased Attack Speed / skill feel) | Gloves, amulet | 2% → 8% | 15 | Addon |
+| Fanatic's | Prefix | Faster cooldown recovery, also the recharge of spells with charges (m66); ArpgUI spell tooltips show the real time | Gloves, amulet | 2% → 8% | 15 | Addon |
 | Arcing | Prefix | Chance when struck: Chain Lightning on attacker (Charged Bolt "when struck") | Chest, shield | 3% → 8% | 15 | Addon |
 | Lucky | Prefix | Magic find (D2 prefix form of "of Fortune"; never both on one item) | Jewellery, boots | 3% → 20% | 20 | Addon |
 | Champion's | Prefix | Damage taken from Champions/Superuniques reduced (Damage Reduced) | Armour, shield | 2% → 10% | 30 | Addon |

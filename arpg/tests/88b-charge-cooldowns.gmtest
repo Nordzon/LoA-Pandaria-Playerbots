@@ -1,0 +1,29 @@
+# m66 (owner 2026-12-28: "-X% ability cooldowns" did nothing for Hand of Gul'dan): cooldown affixes shorten the recharge of
+# spells with charges. Hand of Gul'dan 105174: 2 charges, 15 s each. Needs Arpgtest online.
+> .arpg test setup Arpgtest 60 mulgore-quiet
+? ok .*\(online\)
+> .arpg loot effects Arpgtest
+! cooldown_rate_pct
+# Stock time without the affix.
+> .arpg test charge Arpgtest 105174
+? ok charge spell=105174 next_ms=(15000|149\d\d)
+~ 16000
+# 13% as on the owner's gear: 13.05 s.
+> .arpg test effect Arpgtest cooldown_rate_pct 1300
+? ok
+> .arpg test charge Arpgtest 105174
+? ok charge spell=105174 next_ms=(13050|130[0-4]\d)
+# The second charge starts its own countdown when the first is back (13.05 s after it, not 15).
+> .arpg test charge Arpgtest 105174
+? ok charge spell=105174 next_ms=1[23]\d\d\d
+~ 13200
+> .arpg test charge Arpgtest 105174
+? ok charge spell=105174 next_ms=1[23]\d\d\d
+# The cap: 30%.
+~ 27000
+> .arpg test effect Arpgtest cooldown_rate_pct 5000
+? ok
+> .arpg test charge Arpgtest 105174
+? ok charge spell=105174 next_ms=(10500|104\d\d)
+> .arpg test effect Arpgtest cooldown_rate_pct -6300
+? ok

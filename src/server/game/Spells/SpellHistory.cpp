@@ -19,6 +19,9 @@
 #include "DBCStores.h"
 #include "Player.h"
 #include "Pet.h"
+#include "ArpgHooks.h"   // ARPG
+
+ArpgHooks::ChargeRegenFn ArpgHooks::ChargeRegen = nullptr; // ARPG: set by mod_arpg (m66)
 
 static TimeValue const infinityCooldownDelay{ Seconds(MONTH) };  // used for set "infinity cooldowns" for spells and check
 static TimeValue const infinityCooldownDelayCheck{ Seconds(MONTH / 2) };
@@ -291,11 +294,15 @@ void SpellHistory::StartCooldown(SpellInfo const* spellInfo, uint32 itemId, Spel
                 auto res = _spellCharges.insert({ category->Id, ChargeData() });
                 auto& chargeData = res.first->second;
                 ++chargeData.ConsumedCharges;
+                // ARPG: m66 cooldown affixes shorten the recharge; asked at every cast, so a gear change counts from the next one
+                uint32 regenTime = category->ChargeRegenTime;
+                if (ArpgHooks::ChargeRegen && _owner->GetTypeId() == TYPEID_PLAYER)
+                    ArpgHooks::ChargeRegen(_owner->ToPlayer(), regenTime);
+                chargeData.BaseRegenTime = Milliseconds(regenTime);
+                if (regenTime != category->ChargeRegenTime)
+                    _arpgSendCharges = true;
                 if (res.second)
-                {
-                    chargeData.BaseRegenTime = Milliseconds(category->ChargeRegenTime);
                     chargeData.CurrentResetTime = curTime + chargeData.BaseRegenTime;
-                }
             }
         }
     }
@@ -783,6 +790,10 @@ void SpellHistory::UpdateCharges()
             }
             // Otherwise, we have to start countdown again
             chargeData.CurrentResetTime += chargeData.BaseRegenTime;
+            // ARPG: m66 the client counts the next charge with the stock time
+            if (SpellCategoryEntry const* category = sSpellCategoryStore.LookupEntry(it->first))
+                if (chargeData.BaseRegenTime != Milliseconds(category->ChargeRegenTime))
+                    _arpgSendCharges = true;
         }
         if (erase)
         {
@@ -791,6 +802,12 @@ void SpellHistory::UpdateCharges()
         }
         else
             ++it;
+    }
+    if (_arpgSendCharges)   // ARPG: m66, after the cast's own packets
+    {
+        _arpgSendCharges = false;
+        if (_owner->GetTypeId() == TYPEID_PLAYER && _owner->IsInWorld())
+            SendSpellCharges();
     }
 }
 

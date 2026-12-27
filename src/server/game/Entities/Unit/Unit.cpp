@@ -8972,6 +8972,22 @@ bool Unit::Attack(Unit* victim, bool meleeAttack)
     if (HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PACIFIED))
         return false;
 
+    // ARPG: a player's pet, guardian or companion never turns on a creature its owner is on good terms with (owner 2026-12-27:
+    // pets attacked the escorted Kayra Longmane). PetAI stops such an attack one update later, guardian scripts never did.
+    if (GetTypeId() == TYPEID_UNIT && !IsCharmed() && victim->GetTypeId() == TYPEID_UNIT && !victim->GetCharmerOrOwnerPlayerOrPlayerItself())
+        if (Unit* arpgOwner = GetOwner())
+            if (Player* arpgPlayer = arpgOwner->ToPlayer())
+            {
+                if (IsFriendlyTo(victim) || victim->IsFriendlyTo(this) || victim->IsFriendlyTo(arpgPlayer))
+                    return false;
+                // a reputation faction the player is not at war with (yellow NPCs the player cannot attack either)
+                if (FactionTemplateEntry const* arpgTemplate = victim->GetFactionTemplateEntry())
+                    if (FactionEntry const* arpgFaction = sFactionStore.LookupEntry(arpgTemplate->faction))
+                        if (arpgFaction->CanHaveReputation() && !victim->IsHostileTo(arpgPlayer) &&
+                            !arpgPlayer->GetReputationMgr().IsAtWar(arpgFaction))
+                            return false;
+            }
+
     if (GetTypeId() == TYPEID_UNIT && !IsPet() && ToCreature()->IsInEvadeMode())
         return false;
 
