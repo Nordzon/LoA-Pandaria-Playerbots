@@ -164,12 +164,17 @@ namespace
         LootItem& li = corpse->loot.items[slot];
         if (li.is_looted || li.currency || li.is_blocked)
             return false;
-        // An item with a condition the player does not meet (Minion's Scourgestone without the Argent Dawn Commission) is hidden
-        // and not counted by the core: taking it wrapped unlootedCount to 255 and the empty corpse stayed lootable (2026-12-27).
-        if (!li.conditions.empty() && (!li.is_counted && !li.freeforall || !li.AllowedForPlayer(p, corpse)))
-            return false;
+        // Only what the loot window would show (m64). An item with a condition is shown when the core noted it for the player at
+        // the kill; one it did not note (Minion's Scourgestone without the Argent Dawn Commission) is not counted either: taking
+        // it wrapped unlootedCount to 255 and the empty corpse stayed lootable. Without a condition the item's own rules decide
+        // (other faction, a recipe of another profession, a used quest starter).
+        if (!li.freeforall && li.conditions.empty())
+            return li.AllowedForPlayer(p, corpse);
         if (!li.freeforall)
-            return true;
+        {
+            QuestItem* cond = nullptr;
+            return corpse->loot.LootItemInSlot(slot, p, nullptr, nullptr, &cond) && cond;
+        }
         QuestItem* ffa = nullptr;
         QuestItem* personal = nullptr;
         if (!corpse->loot.LootItemInSlot(slot, p, nullptr, &ffa, nullptr, nullptr, &personal))
@@ -251,8 +256,10 @@ namespace
         }
         if (!overflow.empty())
             Arpg::TestEvents::Record(p->GetGUID().GetCounter(), "lootpet mailed items=" + std::to_string(overflow.size()));
-        if (loot.isLooted())
+        if (ArpgHooks::NothingLeftToLoot(corpse))
         {
+            if (!loot.isLooted())
+                loot.clear();   // hidden drops are left: gone, or the corpse would be queued again
             corpse->RemoveFlag(OBJECT_FIELD_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
             corpse->AllLootRemovedFromCorpse();
         }

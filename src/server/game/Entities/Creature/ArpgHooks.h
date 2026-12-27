@@ -45,6 +45,10 @@ namespace ArpgHooks
     // looted gold (gold find affixes). `gold` is the loot's whole money (shared later if the group splits it).
     using LootMoneyFn = void (*)(Player* player, uint32& gold);
     TC_GAME_API extern LootMoneyFn LootMoney;
+    // True when nobody who may loot this corpse would see anything in its loot window (m64). The core counts drops it hides
+    // (a recipe of another profession, the other faction's item, a used quest starter), so such a corpse stayed lootable but
+    // empty. Also true for a fully looted corpse. Unsure (a group member offline, a roll running) = false. LootHandler.cpp.
+    TC_GAME_API bool NothingLeftToLoot(Creature* corpse);
 
     // Loot::FillLoot, after the loot template (and world drops) filled `loot->items`, before group rights are set:
     // mod_arpg may swap item ids (level-appropriate loot with a zone ceiling).

@@ -1,0 +1,3 @@
+- [x] 1 `NothingLeftToLoot`, `DoLootRelease`, `Player::SendLoot`, companion, `.arpg test opencorpse`
+- [x] 2 Restart, tests 34b, 34, 55, unit tests, full suite, commit + push
+- [ ] 3 Owner check EC

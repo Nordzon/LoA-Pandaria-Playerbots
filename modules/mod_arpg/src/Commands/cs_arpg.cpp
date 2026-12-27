@@ -345,6 +345,7 @@ public:
             { "strike",   &HandleTestStrike,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "struck",   &HandleTestStruck,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "corpse",   &HandleTestCorpse,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "opencorpse", &HandleTestOpenCorpse, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "respawn",  &HandleTestRespawn,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "effect",   &HandleTestEffect,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "procline", &HandleTestProcLine, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -3716,6 +3717,57 @@ public:
         for (int i = 0; i < n && c->IsAlive(); ++i)
             p->AttackerStateUpdate(c, true);
         handler->PSendSysMessage("ok strike entry=%u hp %u -> %u alive=%s", c->GetEntry(), before, c->GetHealth(), c->IsAlive() ? "yes" : "no");
+        return true;
+    }
+
+    // .arpg test opencorpse <char> [leave]   opens a dead creature within 10 yd (a lootable one first) as a click does, takes everything the
+    // loot window shows (or leaves it) and closes the window: m64, corpses with only hidden drops must close.
+    static bool HandleTestOpenCorpse(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg test opencorpse <char> [leave]");
+        if (!p)
+            return false;
+        Creature* c = nullptr;
+        std::list<Unit*> units;
+        Trinity::AnyDeadUnitCheck check;
+        Trinity::UnitListSearcher<Trinity::AnyDeadUnitCheck> searcher(p, units, check);
+        Cell::VisitAllObjects(p, searcher, 10.0f);
+        auto lootable = [](Creature* x) { return x->HasFlag(OBJECT_FIELD_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE); };
+        for (Unit* u : units)   // a lootable one first, then the nearest
+            if (Creature* cc = u->ToCreature())
+                if (!c || (lootable(cc) != lootable(c) ? lootable(cc) : p->GetExactDist2d(cc) < p->GetExactDist2d(c)))
+                    c = cc;
+        if (!c)
+            return Fail(handler, "no dead creature within 10 yd");
+        ObjectGuid const guid = c->GetGUID();
+        uint32 const before = c->loot.unlootedCount;
+        p->SendLoot(guid, LOOT_CORPSE);
+        bool const opened = p->GetLootGUID() == guid;
+        uint32 shown = 0, taken = 0;
+        if (opened)
+        {
+            for (uint8 i = 0; i < uint8(c->loot.items.size()); ++i)
+            {
+                LootItem const& li = c->loot.items[i];
+                QuestItem* ffa = nullptr;
+                QuestItem* cond = nullptr;
+                QuestItem* personal = nullptr;
+                if (li.currency || !c->loot.LootItemInSlot(i, p, nullptr, &ffa, &cond, nullptr, &personal))
+                    continue;
+                if (!ffa && !cond && !personal && (li.freeforall || !li.conditions.empty() || !li.AllowedForPlayer(p, c)))
+                    continue;
+                ++shown;
+                if (t.size() > 1)
+                    continue;
+                uint32 const n = c->loot.unlootedCount;
+                p->StoreLootItem(i, &c->loot, c);
+                taken += c->loot.unlootedCount != n ? 1 : 0;
+            }
+            p->GetSession()->DoLootRelease(guid);
+        }
+        handler->PSendSysMessage("ok opencorpse entry=%u counted=%u opened=%u shown=%u taken=%u lootable_flag=%u may_loot=%u", c->GetEntry(), before,
+            opened ? 1u : 0u, shown, taken, c->HasFlag(OBJECT_FIELD_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE) ? 1u : 0u, p->IsAllowedToLoot(c) ? 1u : 0u);
         return true;
     }
 

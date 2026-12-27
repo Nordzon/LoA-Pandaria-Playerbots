@@ -1,0 +1,73 @@
+# m64-hidden-loot: drops the core hides from the player do not keep a corpse lootable, and the companion leaves them.
+# Expedition Member (46920) always drops A.I.D.A. Communicator (62483, starts quest 27760): hidden once the quest is taken.
+> .arpg test setup Arpgtest 85 mulgore-quiet
+? ok .*\(online\)
+~ 5000
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
+> .arpg lootpet off Arpgtest
+? ok lootpet off
+> .arpg filter reset Arpgtest
+? ok|filter
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test questcredit Arpgtest 27760 drop
+? ok questcredit drop quest=27760 status=0
+
+# Not taken yet: the starter is shown; left on the corpse it stays lootable, taken it closes.
+> .arpg test pack Arpgtest 46920 1 kill loot
+? killed=1
+~ 1000
+> .arpg test opencorpse Arpgtest leave
+? ok opencorpse entry=46920 .* opened=1 shown=[1-9] taken=0 lootable_flag=1 may_loot=1
+> .arpg test opencorpse Arpgtest
+? ok opencorpse entry=46920 .* opened=1 shown=[1-9] taken=[1-9] lootable_flag=0 may_loot=0
+> .arpg test count Arpgtest 62483
+? count=1\b
+
+# Quest taken: hidden, but still counted by the core. Whatever is shown is taken, then the corpse closes.
+# (taking the quest puts the starter itself into the bags: cleared after it)
+> .arpg test questcredit Arpgtest 27760 pass
+? ok questcredit pass
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test count Arpgtest 62483
+? count=0\b
+> .arpg test pack Arpgtest 46920 1 kill loot
+? killed=1
+~ 1000
+> .arpg test corpse Arpgtest
+? 62483x1
+> .arpg test opencorpse Arpgtest
+? ok opencorpse entry=46920 counted=[1-9]\d* .* lootable_flag=0 may_loot=0
+> .arpg test count Arpgtest 62483
+? count=0\b
+
+# The companion: leaves it and closes the corpses.
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg lootpet on Arpgtest
+? ok lootpet on
+~ 2000
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 46920 3 kill loot
+? killed=3
+~ 12000
+> .arpg test events Arpgtest
+? lootpet looted corpse=46920
+> .arpg test opencorpse Arpgtest
+? ok opencorpse entry=46920 counted=0 .* lootable_flag=0 may_loot=0
+> .arpg test count Arpgtest 62483
+? count=0\b
+
+> .arpg lootpet off Arpgtest
+? ok lootpet off
+> .arpg test questcredit Arpgtest 27760 drop
+? ok questcredit drop
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 0
+? ok

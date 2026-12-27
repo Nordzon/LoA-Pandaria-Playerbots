@@ -9885,6 +9885,16 @@ void Player::SendLoot(ObjectGuid guid, LootType lootType, bool isAoE)
                 }
             }
 
+            // ARPG: m64, nothing anyone can see is on it: the corpse closes instead of opening an empty window for ever
+            if (lootType == LOOT_CORPSE && ArpgHooks::NothingLeftToLoot(creature))
+            {
+                creature->AllLootRemovedFromCorpse();
+                creature->RemoveFlag(OBJECT_FIELD_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
+                loot->clear();
+                SendLootRelease(guid);
+                return;
+            }
+
             // possible only if creature->lootForBody && loot->empty() at spell cast check
             if (lootType == LOOT_SKINNING)
             {

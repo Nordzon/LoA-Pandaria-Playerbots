@@ -41,6 +41,48 @@
 
 ArpgHooks::LootMoneyFn ArpgHooks::LootMoney = nullptr; // ARPG: set by mod_arpg
 
+// ARPG: m64, see ArpgHooks.h. Same rules as LootView::WriteData.
+bool ArpgHooks::NothingLeftToLoot(Creature* corpse)
+{
+    Loot& loot = corpse->loot;
+    if (loot.isLooted())
+        return true;
+    if (loot.gold > 0 || !corpse->HasNormalLootMode() || !corpse->GetLootRecipients().empty())
+        return false;
+    for (LootItem const& item : loot.items)
+        if (item.is_blocked && !item.is_looted)
+            return false;   // a roll is running
+    auto sees = [&loot](Player* p)
+    {
+        if (loot.hasItemFor(p))
+            return true;
+        auto const& personal = loot.GetPersonalItems();
+        auto const own = personal.find(p->GetGUID().GetCounter());
+        if (own != personal.end())
+            for (QuestItem const& qi : own->second)
+                if (!qi.is_looted)
+                    return true;
+        for (LootItem const& item : loot.items)
+            if (!item.is_looted && !item.currency && !item.freeforall && item.conditions.empty() && item.AllowedForPlayer(p, loot.GetSource()))
+                return true;
+        return false;
+    };
+    if (Group* group = corpse->GetLootRecipientGroup())
+    {
+        for (Group::MemberSlot const& member : group->GetMemberSlots())
+        {
+            if (!corpse->IsLootRecipientGroupMember(member.guid))
+                continue;
+            Player* p = ObjectAccessor::FindPlayer(member.guid);
+            if (!p || sees(p))
+                return false;
+        }
+        return true;
+    }
+    Player* recipient = corpse->GetLootRecipient();
+    return recipient && !sees(recipient);
+}
+
 void WorldSession::HandleAutostoreLootItemOpcode(WorldPacket& recvData)
 {
     TC_LOG_DEBUG("network", "WORLD: CMSG_AUTOSTORE_LOOT_ITEM");
@@ -550,7 +592,8 @@ void WorldSession::DoLootRelease(ObjectGuid guid)
             return;
 
         loot = &creature->loot;
-        if (loot->isLooted())
+        // ARPG: m64, also when only drops are left that nobody can see (was: isLooted()); pickpocketing keeps the core rule
+        if (loot->isLooted() || (!creature->IsAlive() && ArpgHooks::NothingLeftToLoot(creature)))
         {
             // skip pickpocketing loot for speed, skinning timer reduction is no-op in fact
             if (!creature->IsAlive())

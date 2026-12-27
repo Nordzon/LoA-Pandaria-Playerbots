@@ -18,6 +18,9 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## EC. New 2026-12-27 - corpses that stay lootable but empty (m64)
+- Anywhere, with the companion on or off: does every corpse stop sparkling once its window is empty? If one does not, stay there and tell Claude.
+
 ## EB. New 2026-12-27 - herbs, ore, leather and cloth of your level (m63)
 - Mordo in Eastern Plaguelands: Fel Iron, Felweed and Dreaming Glory instead of Mithril and Sungrass, with skill-ups? Do nodes ever change in front of you?
 - Skins give Knothide Leather and humanoids Netherweave? Too few or too many old nodes left? `.arpg config set Arpg.Nodes.KeepPct 20`

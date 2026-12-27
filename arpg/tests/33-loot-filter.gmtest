@@ -135,3 +135,6 @@
 ! Arpgtesttwo
 > .arpg filter reset Arpgtesttwo
 ? filter 1 rules
+# Back to Stormwind: next to Arpgtest its level 20 counts in the monsters' level (54-bots failed three full runs, 2026-12-27).
+> .arpg test setup Arpgtesttwo 20 park-stormwind
+? ok .*\(online\)
