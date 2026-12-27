@@ -40,6 +40,7 @@ namespace Arpg
         bool lootEnabled = true;         // Arpg.Loot.Enabled
         bool affixBotItems = false;      // Arpg.Loot.AffixBotItems
         int smartLootPct = 70;           // Arpg.Loot.SmartLootPct
+        bool scaleXpByLevel = true;      // Arpg.Scale.XpByLevel (m65: scaled monsters pay the XP of their level's content)
         int scaleZoneCapAbove = 15;      // Arpg.Scale.ZoneCapAbove (monsters scale to at most zone max + this)
         std::set<uint32_t> uncappedZones{ 5840 }; // Arpg.Scale.UncappedZones (comma list; Vale of Eternal Blossoms)
         int lootZoneCeilingMargin = 15;  // Arpg.Loot.ZoneCeilingMargin (loot level <= zone max + this)

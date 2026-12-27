@@ -100,6 +100,7 @@
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "ObjectAccessor.h"
+#include "Formulas.h"
 #include "Player.h"
 #include "GossipDef.h"
 #include "ScriptMgr.h"
@@ -346,6 +347,7 @@ public:
             { "struck",   &HandleTestStruck,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "corpse",   &HandleTestCorpse,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "opencorpse", &HandleTestOpenCorpse, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "killxp",   &HandleTestKillXp,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "respawn",  &HandleTestRespawn,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "effect",   &HandleTestEffect,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "procline", &HandleTestProcLine, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -3717,6 +3719,20 @@ public:
         for (int i = 0; i < n && c->IsAlive(); ++i)
             p->AttackerStateUpdate(c, true);
         handler->PSendSysMessage("ok strike entry=%u hp %u -> %u alive=%s", c->GetEntry(), before, c->GetHealth(), c->IsAlive() ? "yes" : "no");
+        return true;
+    }
+
+    // .arpg test killxp <playerLevel> <mobLevel> <mapId>   the base XP of an ordinary kill, from the core's formula with our hooks
+    static bool HandleTestKillXp(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 3)
+            return Fail(handler, "usage: .arpg test killxp <playerLevel> <mobLevel> <mapId>");
+        uint32 v[3];
+        for (int i = 0; i < 3; ++i)
+            v[i] = uint32(std::strtoul(t[i].c_str(), nullptr, 10));
+        handler->PSendSysMessage("ok killxp player=%u mob=%u map=%u base=%u", v[0], v[1], v[2],
+            Trinity::XP::BaseGain(uint8(v[0]), uint8(v[1]), sDBCManager.GetContentLevelsForMapAndZone(v[2], 0)));
         return true;
     }
 

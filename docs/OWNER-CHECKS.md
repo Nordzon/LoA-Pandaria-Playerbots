@@ -18,6 +18,9 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## ED. New 2026-12-27 - XP in upscaled zones (m65)
+- Mordo in Eastern Plaguelands: a Superunique about 8,900 (x2 rested), an ordinary monster of your level 555 (x2 rested)? Is x7 enough now?
+
 ## EC. New 2026-12-27 - corpses that stay lootable but empty (m64)
 - Anywhere, with the companion on or off: does every corpse stop sparkling once its window is empty? If one does not, stay there and tell Claude.
 

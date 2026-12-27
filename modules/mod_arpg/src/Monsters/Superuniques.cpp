@@ -1042,6 +1042,13 @@ namespace Arpg::Monsters
     public:
         ArpgKillXpFormulaScript() : FormulaScript("arpg_kill_xp") { }
 
+        // m65 (owner 2026-12-27: a Superunique in Eastern Plaguelands at 64 gave little XP): see Core/MonsterBands.h.
+        void OnBaseGainCalculation(uint32& gain, uint8 playerLevel, uint8 mobLevel, ContentLevels content) override
+        {
+            if (sArpgConfig.Get().scaleXpByLevel)
+                gain = Arpg::Core::KillXpForLevel(gain, playerLevel, mobLevel, int(content));
+        }
+
         void OnGainCalculation(uint32& gain, Player* player, Unit* unit) override
         {
             Creature* c = unit ? unit->ToCreature() : nullptr;

@@ -63,6 +63,11 @@ namespace Arpg::Core
     // m34 kill XP (owner 2026-12-16): the core's kill XP times the monster kind's multiplier (Champion / Superunique),
     // rounded; a multiplier <= 0 or 1 leaves it as it is; capped at uint32 max.
     uint32_t KillXpWithMult(uint32_t gain, float mult);
+    // m65: the core's base XP is (player level x 5 + a flat amount of the CONTINENT: 45 / 235 / 580 / 1878 / 7194), so a monster
+    // scaled to 64 in the old world paid the 1-60 amount. Content 0-4 = 1-60 / 61-70 / 71-80 / 81-85 / 86-90.
+    int XpContentForLevel(int level);
+    // `gain` with the flat amount of the lower of both levels, when that is above the continent's; else unchanged.
+    uint32_t KillXpForLevel(uint32_t gain, int playerLevel, int mobLevel, int content);
 }
 
 #endif

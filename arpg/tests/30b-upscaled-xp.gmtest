@@ -1,0 +1,60 @@
+# m65-upscaled-xp: base kill XP follows the level, not the continent (map 0 / 1 = old world; the command asks
+# without a zone, which the client data reads as Pandaria for Outland / Northrend: those are checked with real kills below).
+> .arpg test killxp 64 64 0
+? base=555\b
+> .arpg test killxp 71 71 0
+? base=935\b
+> .arpg test killxp 60 60 0
+? base=345\b
+> .arpg test killxp 20 20 1
+? base=145\b
+> .arpg test killxp 90 60 0
+? base=0\b
+> .arpg config set Arpg.Scale.XpByLevel 0
+? ok
+> .arpg test killxp 64 64 0
+? base=365\b
+> .arpg config set Arpg.Scale.XpByLevel 1
+? ok
+
+# The same Champion (level 65 or 66) killed at 64 in Eastern Plaguelands and in Outland (Zangarmarsh): 583 / 611, not 383 / 402.
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg config set Arpg.Superunique.TestNoSpawn 1
+? ok
+> .arpg config set Arpg.Scale.LevelBelowMin 0
+? ok
+> .arpg config set Arpg.Scale.LevelBelowMax 0
+? ok
+> .arpg lootpet off Arpgtest
+? ok
+> .arpg test setup Arpgtest 64 plaguelands-nodes
+? ok .*\(online\)
+~ 7000
+> .arpg test events Arpgtest clear
+? ok
+> .arpg champion make Arpgtest 49871
+? ok Arpgtest champion entry=49871 .* level=6[56]\b
+> .arpg champion kill Arpgtest all
+? ok .* killed champion
+~ 1000
+> .arpg test events Arpgtest
+? kill_xp kind=champion mult=2\.00 base=(58[23]|611)\b
+> .arpg test setup Arpgtest 64 zangar-marsh
+? ok .*\(online\)
+~ 7000
+> .arpg test events Arpgtest clear
+? ok
+> .arpg champion make Arpgtest 49871
+? ok Arpgtest champion entry=49871 .* level=6[56]\b
+> .arpg champion kill Arpgtest all
+? ok .* killed champion
+~ 1000
+> .arpg test events Arpgtest
+? kill_xp kind=champion mult=2\.00 base=(58[23]|611)\b
+> .arpg config set Arpg.Superunique.TestNoSpawn 0
+? ok
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config reset
+? ok

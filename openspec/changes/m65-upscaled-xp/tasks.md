@@ -1,0 +1,3 @@
+- [x] 1 Core `KillXpForLevel` + unit tests, formula hook, setting, `.arpg test killxp`
+- [x] 2 Restart, tests 30b, 30, 94, 95, 40, commit + push
+- [ ] 3 Owner check ED

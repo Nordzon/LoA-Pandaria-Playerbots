@@ -50,6 +50,11 @@ Arpg.Scale.TickMs = 500
 #                              (owner 2026-11-22: 15). Zones without a range (cities, unknown) are not capped.
 Arpg.Scale.ZoneCapAbove = 15
 
+#    Arpg.Scale.XpByLevel   1 = monsters scaled past their continent's levels pay the XP of their own level (m65): the core adds a
+#    flat amount per continent (old world 45, Outland 235, Northrend 580...), so level 64 in Eastern Plaguelands paid a third less.
+#    The lower of the monster's and the player's level counts. 0 = the core's XP.
+Arpg.Scale.XpByLevel = 1
+
 #    Arpg.Scale.UncappedZones  comma list of zone ids that scale to any level (5840 = Vale of Eternal Blossoms, endgame hub)
 Arpg.Scale.UncappedZones = "5840"
 

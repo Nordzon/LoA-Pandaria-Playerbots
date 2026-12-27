@@ -87,4 +87,19 @@ namespace Arpg::Core
         double v = double(gain) * double(mult) + 0.5;
         return v >= 4294967295.0 ? 4294967295u : uint32_t(v);
     }
+
+    int XpContentForLevel(int level)
+    {
+        return level <= 60 ? 0 : level <= 70 ? 1 : level <= 80 ? 2 : level <= 85 ? 3 : 4;
+    }
+
+    uint32_t KillXpForLevel(uint32_t gain, int playerLevel, int mobLevel, int content)
+    {
+        static int const flat[] = { 45, 235, 580, 1878, 7194 };   // Trinity::XP::BaseGain
+        int const own = XpContentForLevel(playerLevel < mobLevel ? playerLevel : mobLevel);
+        if (!gain || content < 0 || content >= own)
+            return gain;
+        double const v = double(gain) * double(playerLevel * 5 + flat[own]) / double(playerLevel * 5 + flat[content]) + 0.5;
+        return uint32_t(v);
+    }
 }

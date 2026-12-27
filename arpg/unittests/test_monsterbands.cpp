@@ -134,6 +134,16 @@ TEST(kill_xp_multiplier)   // m34: Superunique x5, Champion x2 (owner 2026-12-16
     CHECK_EQ(KillXpWithMult(713, 1.5f), 1070u);            // rounded (1069.5)
     CHECK_EQ(KillXpWithMult(713, 1.0f), 713u);             // 1 = the core's XP
     CHECK_EQ(KillXpWithMult(713, 0.0f), 713u);             // 0 / negative = unchanged, never zero
+    // m65: scaled monsters pay by level, not by continent
+    CHECK_EQ(KillXpForLevel(365, 64, 64, 0), 555u);        // Eastern Plaguelands at 64 = Outland at 64
+    CHECK_EQ(KillXpForLevel(400, 71, 71, 0), 935u);        // = Northrend
+    CHECK_EQ(KillXpForLevel(590, 71, 71, 1), 935u);        // Outland scaled past 70
+    CHECK_EQ(KillXpForLevel(555, 64, 64, 1), 555u);        // Outland itself unchanged
+    CHECK_EQ(KillXpForLevel(345, 60, 63, 0), 345u);        // level 60 player: the lower level counts
+    CHECK_EQ(KillXpForLevel(300, 64, 60, 0), 300u);        // monster at 60: unchanged
+    CHECK_EQ(KillXpForLevel(585, 70, 73, 1), 585u);        // Outland raid boss
+    CHECK_EQ(KillXpForLevel(920, 68, 68, 2), 920u);        // Northrend below 71: never lowered
+    CHECK_EQ(KillXpForLevel(0, 90, 60, 0), 0u);            // grey stays 0
     CHECK_EQ(KillXpWithMult(0, 5.0f), 0u);                 // grey mob stays 0
     CHECK_EQ(KillXpWithMult(4000000000u, 5.0f), 4294967295u);   // capped
 }
