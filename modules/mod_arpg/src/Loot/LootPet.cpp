@@ -164,6 +164,10 @@ namespace
         LootItem& li = corpse->loot.items[slot];
         if (li.is_looted || li.currency || li.is_blocked)
             return false;
+        // An item with a condition the player does not meet (Minion's Scourgestone without the Argent Dawn Commission) is hidden
+        // and not counted by the core: taking it wrapped unlootedCount to 255 and the empty corpse stayed lootable (2026-12-27).
+        if (!li.conditions.empty() && (!li.is_counted && !li.freeforall || !li.AllowedForPlayer(p, corpse)))
+            return false;
         if (!li.freeforall)
             return true;
         QuestItem* ffa = nullptr;

@@ -85,6 +85,27 @@
 > .arpg test setup Arpgtest 30 mulgore-quiet
 ? ok .*\(online\)
 ~ 4000
+# An item whose condition the player does not meet (Cursed Mage 8524: Minion's Scourgestone 12840, 50%, only with the Argent
+# Dawn Commission equipped) stays off: it was taken anyway, the corpse's counter wrapped to 255 and it stayed lootable for ever.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 8524 6 kill loot
+? killed=6
+~ 15000
+> .arpg test events Arpgtest
+? lootpet looted corpse=8524
+> .arpg test count Arpgtest 12840
+? count=0\b
+> .arpg test corpse Arpgtest
+! unlooted=2[0-9][0-9]\b
+> .arpg test setup Arpgtest 30 elwynn-northshire
+? ok .*\(online\)
+~ 6000
+> .arpg test setup Arpgtest 30 mulgore-quiet
+? ok .*\(online\)
+~ 6000
+> .arpg test clearbags Arpgtest
+? ok
 # A unique free-for-all item next to a quest item (Arix'Amal: Missive 29588 + key 29795, quest 10397): the Missive is taken
 # once, not mailed a second time, and the corpse stays open with the key on it.
 > .arpg test questcredit Arpgtest 10397 drop
