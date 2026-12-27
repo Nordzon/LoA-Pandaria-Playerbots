@@ -13,6 +13,7 @@
 #include "LootMgr.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "WorldSession.h"
 
 #include <algorithm>
 #include <mutex>
@@ -270,6 +271,56 @@ namespace Arpg::Loot
         rules[position - 1] = Core::RuleToText(r);
         Save(player->GetGUID().GetCounter(), rules);
         return true;
+    }
+
+    std::vector<FilterSource> FilterSources(Player* player)
+    {
+        std::vector<FilterSource> out;
+        QueryResult q = CharacterDatabase.PQuery("SELECT c.guid, c.name, c.class FROM characters c WHERE c.account = %u AND c.guid <> %u "
+            "AND EXISTS (SELECT 1 FROM character_arpg_lootfilter f WHERE f.guid = c.guid) ORDER BY c.level DESC, c.name LIMIT 24",
+            player->GetSession()->GetAccountId(), uint32(player->GetGUID().GetCounter()));
+        if (!q)
+            return out;
+        do
+        {
+            Field* f = q->Fetch();
+            FilterSource s;
+            s.name = f[1].GetString();
+            s.classId = int(f[2].GetUInt8());
+            for (std::string const& text : Load(f[0].GetUInt32()))
+            {
+                Core::FilterRule r;
+                ++s.rules;
+                if (Core::RuleFromText(text, r) && r.enabled)
+                    ++s.enabled;
+            }
+            out.push_back(s);
+        } while (q->NextRow());
+        return out;
+    }
+
+    int CopyFilter(Player* player, std::string const& fromName, std::string& error)
+    {
+        std::string esc = fromName;
+        CharacterDatabase.EscapeString(esc);
+        // Only characters with saved rules: bots and characters that never touched their filter have nothing to copy.
+        QueryResult q = CharacterDatabase.PQuery("SELECT c.guid FROM characters c WHERE c.name = '%s' "
+            "AND EXISTS (SELECT 1 FROM character_arpg_lootfilter f WHERE f.guid = c.guid)", esc.c_str());
+        if (!q)
+        {
+            error = "No character called " + fromName + " with its own loot filter.";
+            return -1;
+        }
+        uint32 const from = q->Fetch()[0].GetUInt32();
+        uint32 const to = uint32(player->GetGUID().GetCounter());
+        if (from == to)
+        {
+            error = "That is this character's own loot filter.";
+            return -1;
+        }
+        std::vector<std::string> const rules = Load(from);
+        Save(to, rules);
+        return int(rules.size());
     }
 
     bool ApplyFilter(Player* player, ::Loot& loot, LootItem& li, int affixCount, int bestTier, bool unique)

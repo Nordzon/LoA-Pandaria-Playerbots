@@ -100,3 +100,38 @@
 
 > .arpg config set Arpg.Test.RecordEvents 0
 ? ok
+
+# Copy from another character (m62): replaces the rules, order and on/off included, any account; the source stays as it is.
+> .arpg test setup Arpgtesttwo 20 elwynn-northshire
+? ok .*\(online\)
+> .arpg filter reset Arpgtesttwo
+? filter 1 rules
+> .arpg filter add Arpgtesttwo tier>=5 -> highlight
+? filter 2 rules
+> .arpg filter move Arpgtesttwo 2 1
+? 1: tier>=5 -> highlight
+> .arpg filter toggle Arpgtesttwo 1
+? ok ARPGF\|2\|off tier>=5 -> highlight\|quality<=0 -> sell
+> .arpg filter add Arpgtest quality=2 -> sell
+? filter 2 rules
+> .arpg filter copy Arpgtest arpgtesttwo
+? ok copied=2 ARPGF\|2\|off tier>=5 -> highlight\|quality<=0 -> sell
+> .arpg filter data Arpgtest
+? ARPGF\|2\|off tier>=5 -> highlight\|quality<=0 -> sell
+> .arpg filter reset Arpgtest
+? filter 1 rules
+> .arpg filter data Arpgtesttwo
+? ARPGF\|2\|off tier>=5
+# Unknown name, or itself: an error and nothing changes.
+> .arpg filter copy Arpgtest Nosuchname
+? No character called Nosuchname
+> .arpg filter copy Arpgtest Arpgtest
+? own loot filter
+> .arpg filter data Arpgtest
+? ARPGF\|1\|quality<=0 -> sell
+# The addon's list: this account only (Arpgtesttwo is on another one).
+> .arpg filter sources Arpgtest
+? ok ARPGC\|\d+
+! Arpgtesttwo
+> .arpg filter reset Arpgtesttwo
+? filter 1 rules

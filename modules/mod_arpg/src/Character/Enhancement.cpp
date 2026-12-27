@@ -9,13 +9,16 @@
 #include "Test/TestEvents.h"
 
 #include "ArpgHooks.h"
+#include "Chat.h"
 #include "Item.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptMgr.h"
+#include "Spell.h"
 #include "SpellAuraEffects.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "WorldSession.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -244,6 +247,18 @@ namespace
                 eff->ChangeAmount(float(pct));
         }
 
+        // Flametongue cast while the shield already carries it (owner 2026-12-27: "just inform and that's all"): the cast goes
+        // through, the player is told that the main hand is free for something else.
+        void OnSpellCast(Player* p, Spell* spell, bool /*skipCheck*/) override
+        {
+            if (!p || !spell || spell->GetSpellInfo()->Id != FlametongueWeapon || !ShieldFlametongue(p))
+                return;
+            p->GetSession()->SendNotification("Your shield carries Flametongue automatically");
+            ChatHandler(p->GetSession()).SendSysMessage("|cffff8800Your shield carries Flametongue automatically.|r "
+                "Your main hand is free for any weapon imbue, such as Windfury.");
+            Arpg::TestEvents::Record(p->GetGUID().GetCounter(), "shield flametongue notice");
+        }
+
         void OnLogout(Player* p) override
         {
             std::lock_guard<std::mutex> l(g_lock);
@@ -296,6 +311,26 @@ namespace Arpg::Character
             p->GetPPMProcChance(2600, 10.0f, sSpellMgr->GetSpellInfo(MaelstromPassive)), copy,
             Arpg::Loot::WeaponDamageMultiplier(p));
         return buf;
+    }
+
+    std::string FlametongueCastTest(Player* p)
+    {
+        Item* weapon = p->GetWeaponForAttack(BASE_ATTACK, true);
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(FlametongueWeapon);
+        if (!weapon || !info)
+            return "no main hand weapon";
+        auto const wipe = [p, weapon]()
+        {
+            p->ApplyEnchantment(weapon, TEMP_ENCHANTMENT_SLOT, false);
+            weapon->ClearEnchantment(TEMP_ENCHANTMENT_SLOT);
+        };
+        wipe();
+        SpellCastTargets targets;
+        targets.SetItemTarget(weapon);
+        p->CastSpell(targets, info, nullptr, TRIGGERED_FULL_MASK);
+        uint32 const enchant = weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT);
+        wipe();   // the other checks of the test want a bare weapon
+        return "flametongue cast mainhand_enchant=" + std::to_string(enchant);
     }
 
     std::string LavaLashTest(Player* p, bool cast)

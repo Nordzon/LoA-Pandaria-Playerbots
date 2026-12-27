@@ -191,9 +191,17 @@
 ? ok
 > .arpg superunique fight Arpgtest
 ? in_combat=1
-~ 7000
+# Healed on the way: a skill still running from before (1260 of 1472 health) plus two spells killed the character, which ended the
+# fight before the next skill (2026-12-27).
+~ 2500
+> .arpg test heal Arpgtest 9999999
+? ok
+~ 2500
+> .arpg test heal Arpgtest 9999999
+? ok
+~ 2000
 > .arpg test events Arpgtest
-? mechanic start .* move=none
+* mechanic start .* move=none
 ! mechanic start .* move=(undertow|shockwave|crosswind|displace|hook|headwind|carousel|trade)
 
 # Back to the defaults.

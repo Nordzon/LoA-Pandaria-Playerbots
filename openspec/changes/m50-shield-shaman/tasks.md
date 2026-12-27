@@ -6,4 +6,5 @@
 - [x] 1.5 Isolated run (93c, 96, 93, 93b, 77)
 - [x] 1.6 Full suite
 - [x] 1.7 Commit + push
+- [x] 1.8 Casting Flametongue with a shield: the cast works, a notice says the shield has it already (owner 2026-12-27)
 - [ ] 2.1 Owner: Enhancement with a shield feels close to dual wield (OWNER-CHECKS DN)

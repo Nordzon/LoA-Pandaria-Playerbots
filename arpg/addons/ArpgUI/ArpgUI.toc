@@ -8,6 +8,7 @@
 Paragon.lua
 Loot.lua
 LootFilterBuilder.lua
+LootFilterCopy.lua
 Professions.lua
 PotionData.lua
 Potions.lua

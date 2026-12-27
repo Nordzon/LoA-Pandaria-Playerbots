@@ -1,0 +1,3 @@
+- [x] 1 Server commands, addon window, guide line
+- [x] 2 Restart, test 33, commit + push
+- [ ] 3 Owner check DZ

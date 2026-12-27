@@ -30,6 +30,18 @@ namespace Arpg::Loot
     int AddFilterPresets(Player* player);          // presets not in the list yet, switched off; returns how many
     bool ToggleFilterRule(Player* player, int position, std::string& error);   // on <-> off
 
+    // Copying (m62): characters with saved rules. The list holds the player's own account; the copy takes any character's name.
+    struct FilterSource
+    {
+        std::string name;
+        int classId = 0;
+        int rules = 0;
+        int enabled = 0;
+    };
+    std::vector<FilterSource> FilterSources(Player* player);
+    // Replaces the player's rules with that character's (order and on/off included). Returns the number of rules, -1 = error.
+    int CopyFilter(Player* player, std::string const& fromName, std::string& error);
+
     // Runs the filter over one loot item (affix count / best tier from its plan). Returns false if the item was taken out
     // of the loot (sold, dismantled or left).
     bool ApplyFilter(Player* player, ::Loot& loot, LootItem& li, int affixCount, int bestTier, bool unique);

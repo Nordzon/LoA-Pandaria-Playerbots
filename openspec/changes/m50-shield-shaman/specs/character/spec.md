@@ -6,6 +6,10 @@ A character with Mental Quickness and a shield SHALL get, each part with its own
 - **WHEN** the shaman equips a shield
 - **THEN** magic damage is 7% higher, Maelstrom Weapon procs at the configured rate and the main weapon's Cruel counts twice (GM 93c)
 
+#### Scenario: Flametongue cast with a shield
+- **WHEN** the shaman casts Flametongue Weapon while the shield counts as carrying it
+- **THEN** the main hand gets the imbue as usual and the player is told that the shield carries it automatically (GM 93c)
+
 #### Scenario: A blocked hit
 - **WHEN** the shield blocks a hit
 - **THEN** the attacker takes the Flametongue hit at the configured percentage (GM 93c)

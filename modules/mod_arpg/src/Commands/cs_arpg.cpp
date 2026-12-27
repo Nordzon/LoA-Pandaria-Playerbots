@@ -442,6 +442,8 @@ public:
             { "upgradecheck", &HandleFilterUpgradeCheck, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "toggle", &HandleFilterToggle, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "presets", &HandleFilterPresets, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "sources", &HandleFilterSources, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "copy",   &HandleFilterCopy,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> lootpetTable =
         {
@@ -466,6 +468,8 @@ public:
             { "reset",  &HandleMyFilterReset,  rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "toggle", &HandleMyFilterToggle, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "presets", &HandleMyFilterPresets, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "sources", &HandleMyFilterSources, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "copy",   &HandleMyFilterCopy,   rbac::RBAC_PERM_COMMAND_HELP, Console::No },
         };
         static std::vector<ChatCommand> blankTable =
         {
@@ -483,6 +487,7 @@ public:
             { "weapon", &HandleShamanWeapon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "shield", &HandleShamanShield, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "lavalash", &HandleShamanLavaLash, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "flametongue", &HandleShamanFlametongue, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> questChainTable =
         {
@@ -1903,6 +1908,17 @@ public:
         if (!p)
             return false;
         handler->PSendSysMessage("ok %s", Arpg::Character::DescribeShieldShaman(p).c_str());
+        return true;
+    }
+
+    // .arpg shaman flametongue <char>   m50 test: Flametongue Weapon on the main hand
+    static bool HandleShamanFlametongue(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg shaman flametongue <char>");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok %s", Arpg::Character::FlametongueCastTest(p).c_str());
         return true;
     }
 
@@ -4644,6 +4660,43 @@ public:
         return out;
     }
 
+    // "ARPGC|count|name:class:rules:enabled|..." - characters of this account whose filter can be copied (m62)
+    static std::string FilterSourcesLine(Player* p)
+    {
+        std::vector<Arpg::Loot::FilterSource> const list = Arpg::Loot::FilterSources(p);
+        std::string out = "ARPGC|" + std::to_string(list.size());
+        for (Arpg::Loot::FilterSource const& s : list)
+            out += "|" + s.name + ":" + std::to_string(s.classId) + ":" + std::to_string(s.rules) + ":" + std::to_string(s.enabled);
+        return out;
+    }
+
+    // .arpg filter sources <char> / .arpg filter copy <char> <from>   (tests) as the player commands
+    static bool HandleFilterSources(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg filter sources <char>");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok %s", FilterSourcesLine(p).c_str());
+        return true;
+    }
+
+    static bool HandleFilterCopy(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2)
+            return Fail(handler, "usage: .arpg filter copy <char> <from>");
+        Player* p = OnlineChar(handler, t, "usage: .arpg filter copy <char> <from>");
+        if (!p)
+            return false;
+        std::string error;
+        int const n = Arpg::Loot::CopyFilter(p, NormalizeName(t[1]), error);
+        if (n < 0)
+            return Fail(handler, error);
+        handler->PSendSysMessage("ok copied=%d %s", n, FilterDataLine(p).c_str());
+        return true;
+    }
+
     static std::string LootPetDataLine(Player* p)
     {
         return std::string("ARPGL|") + (Arpg::Loot::LootPetOn(p) ? "1" : "0");
@@ -4803,6 +4856,38 @@ public:
         if (!p)
             return false;
         Arpg::Loot::AddFilterPresets(p);
+        handler->SendSysMessage(FilterDataLine(p).c_str());
+        return true;
+    }
+
+    static bool HandleMyFilterSources(ChatHandler* handler, char const* /*args*/)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        handler->SendSysMessage(FilterSourcesLine(p).c_str());
+        return true;
+    }
+
+    // .lootfilter copy <name>   replaces my rules with that character's (any account)
+    static bool HandleMyFilterCopy(ChatHandler* handler, char const* args)
+    {
+        Player* p = Me(handler);
+        if (!p)
+            return false;
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 1)
+        {
+            handler->SendSysMessage("usage: .lootfilter copy <character>");
+            return true;
+        }
+        std::string const from = NormalizeName(t[0]);
+        std::string error;
+        int const n = Arpg::Loot::CopyFilter(p, from, error);
+        if (n < 0)
+            handler->PSendSysMessage("%s", error.c_str());
+        else
+            handler->PSendSysMessage("Loot filter copied from %s (%d rules).", from.c_str(), n);
         handler->SendSysMessage(FilterDataLine(p).c_str());
         return true;
     }

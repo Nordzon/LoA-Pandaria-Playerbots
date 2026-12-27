@@ -22,6 +22,8 @@ namespace Arpg::Character
     std::string DescribeShieldShaman(Player* player);
     // .arpg shaman lavalash <char> [count]: Flame Shock + Lava Lash on the nearest enemy (count: only counts who burns).
     std::string LavaLashTest(Player* player, bool cast);
+    // .arpg shaman flametongue <char>: casts Flametongue Weapon on the main hand (with a shield: the notice).
+    std::string FlametongueCastTest(Player* player);
 }
 
 #endif

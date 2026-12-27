@@ -18,6 +18,12 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## EA. New 2026-12-27 - Flametongue with a shield (m50)
+- Korin, shield on, cast Flametongue: a notice mid-screen and a chat line say the shield has it already; the cast still works?
+
+## DZ. New 2026-12-27 - copy the loot filter (m62)
+- Right-click L, "Copy from...": pick a character of the same account, or type any other name (e.g. Mordina), then Copy. Same rules, order and ticks?
+
 ## DY. New 2026-12-26 - Superuniques out of the water (m61)
 - Zangarmarsh or another wet zone: do they all stand on dry land, at spots you can walk to?
 

@@ -363,7 +363,8 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   quality, "not usable by my class", item class/subclass, affix count, best tier, ilvl vs equipped, item ID lists.
   Actions: Pick up / Leave / Auto-sell (vendor price as gold) / Dismantle (Salvaged Essence by the companion's Salvage rules; items that can't be
   dismantled go on to the next rule, m48) / Highlight (beam on corpse). Quest items, Uniques, gold always kept.
-  ArpgUI panel + `.arpg filter` commands.
+  ArpgUI panel + `.arpg filter` commands. "Copy from..." (m62) replaces the rules with another character's: the account's characters in a list,
+  any other by name (`.lootfilter sources` / `copy <name>`).
 - **Away while flying (m47-flying-pets, owner 2026-12-25):** on a flying mount, in flight form or on a taxi the companion and a warlock's Wild Imps are put away and come back on landing; a ground mount leaves them out.
 - **Companion roles** (owner request 2026-11-22): the loot pet is a multi-role companion. One creature template carries native
   NPC flags, so right-click opens the game's own windows - no new UI: **vendor** (sell; buys reagents from `arpg_companion_vendor`),
@@ -393,7 +394,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 
 - **Enhancement weapon scaling (m49, owner 2026-12-25):** Mental Quickness (spell power = 65% of attack power) follows the final weapon damage of both hands
   (Cruel included) against the normal weapon of the level; strength / floor / cap in `Arpg.Shaman.Weapon*`. A normal weapon = stock, a weaker one too (never below stock; Cruel always adds).
-- **Enhancement with a shield (m50, owner 2026-12-25):** close to dual wield: Lava Lash bonuses / spread from the main hand, Flametongue on the shield (+7% magic, a block burns the attacker),
+- **Enhancement with a shield (m50, owner 2026-12-25):** close to dual wield: Lava Lash bonuses / spread from the main hand, Flametongue on the shield (+7% magic, a block burns the attacker; casting it anyway works and shows a notice, 2026-12-27),
   Maelstrom procs x1.8, the main weapon's Cruel counts twice. All in `Arpg.Shaman.Shield*`. Several Cruel lines multiply.
 
 ### 4.8 All professions (m1b)

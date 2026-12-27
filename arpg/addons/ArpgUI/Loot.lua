@@ -46,9 +46,10 @@ local function Pretty(rule)
     return what .. ": " .. (verbs[action] or action)
 end
 
--- Shared with LootFilterBuilder.lua (the "New rule..." window).
+-- Shared with LootFilterBuilder.lua (the "New rule..." window) and LootFilterCopy.lua ("Copy from...").
 ArpgLootFilterSend = function(cmd) Send(cmd) end
 ArpgLootFilterPretty = function(rule) return Pretty(rule) end
+ArpgLootFilterCount = function() return #rules end
 
 -- ---------------------------------------------------------------- filter window
 local frame = CreateFrame("Frame", "ArpgLootFilterFrame", UIParent)
@@ -140,14 +141,14 @@ for i, q in ipairs(quick) do
 end
 
 local reset = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-reset:SetSize(130, 22)
-reset:SetPoint("BOTTOM", -70, 18)
+reset:SetSize(116, 22)
+reset:SetPoint("BOTTOMLEFT", 24, 18)
 reset:SetText("Reset to default")
 reset:SetScript("OnClick", function() Send(".lootfilter reset") end)
 -- The preset rules that are missing, added switched off at the end.
 local presets = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-presets:SetSize(130, 22)
-presets:SetPoint("BOTTOM", 70, 18)
+presets:SetSize(100, 22)
+presets:SetPoint("BOTTOMLEFT", 143, 18)
 presets:SetText("Add presets")
 presets:SetScript("OnClick", function() Send(".lootfilter presets") end)
 
