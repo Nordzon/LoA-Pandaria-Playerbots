@@ -20476,6 +20476,10 @@ void Player::_LoadQuestObjectiveStatus(PreparedQueryResult result)
                     if (objective.ID == objectiveId)
                     {
                         SetQuestSlotCounter(i, objective.StorageIndex, amount);
+                        // ARPG: an event objective shows as done through its own state bit (SendQuestUpdateAddCreditSimple),
+                        // which is not saved: without this the quest log shows it open again after every login.
+                        if (objective.Type == QUEST_OBJECTIVE_AREATRIGGER && amount)
+                            SetQuestSlotState(i, 256 << objective.StorageIndex);
                         break;
                     }
                 }

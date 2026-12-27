@@ -347,6 +347,7 @@ public:
             { "struck",   &HandleTestStruck,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "corpse",   &HandleTestCorpse,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "opencorpse", &HandleTestOpenCorpse, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "questlog", &HandleTestQuestLog, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "killxp",   &HandleTestKillXp,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "respawn",  &HandleTestRespawn,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "effect",   &HandleTestEffect,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -1988,6 +1989,9 @@ public:
             uint32 id = uint32(atoi(t[i].c_str()));
             if (!sObjectMgr->GetQuestTemplate(id))
                 return Fail(handler, "no such quest");
+            for (uint8 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)   // RemoveActiveQuest leaves the log slot
+                if (p->GetQuestSlotQuestId(slot) == id)
+                    p->SetQuestSlot(slot, 0);
             if (p->GetQuestStatus(id) != QUEST_STATUS_NONE)
                 p->RemoveActiveQuest(id, true, true);
             p->RemoveRewardedQuest(id);
@@ -3733,6 +3737,39 @@ public:
             v[i] = uint32(std::strtoul(t[i].c_str(), nullptr, 10));
         handler->PSendSysMessage("ok killxp player=%u mob=%u map=%u base=%u", v[0], v[1], v[2],
             Trinity::XP::BaseGain(uint8(v[0]), uint8(v[1]), sDBCManager.GetContentLevelsForMapAndZone(v[2], 0)));
+        return true;
+    }
+
+    // .arpg test questlog <char> <questId> [event]   the quest's log entry as the client gets it: state bits (1 complete, 2 failed,
+    // 256 << n = event objective n done) and counters. "event" takes the quest if needed and reports its exploration / event.
+    static bool HandleTestQuestLog(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg test questlog <char> <questId> [event]");
+        if (!p || t.size() < 2)
+            return p ? Fail(handler, "usage: .arpg test questlog <char> <questId> [event]") : false;
+        uint32 const id = uint32(atoi(t[1].c_str()));
+        Quest const* quest = sObjectMgr->GetQuestTemplate(id);
+        if (!quest)
+            return Fail(handler, "no such quest");
+        if (t.size() > 2 && t[2] == "event")
+        {
+            if (p->GetQuestStatus(id) == QUEST_STATUS_NONE)
+                p->AddQuest(quest, nullptr);
+            p->AreaExploredOrEventHappens(id);
+        }
+        uint16 const slot = p->FindQuestSlot(id);
+        if (slot >= MAX_QUEST_LOG_SIZE)
+        {
+            handler->PSendSysMessage("ok questlog quest=%u not in the log", id);
+            return true;
+        }
+        std::string objectives;
+        for (QuestObjective const& o : quest->Objectives)
+            objectives += " objective" + std::to_string(uint32(o.StorageIndex)) + "=type" + std::to_string(uint32(o.Type)) + ",count"
+                + std::to_string(uint32(p->GetQuestSlotCounter(slot, o.StorageIndex))) + ",done"
+                + ((p->GetQuestSlotState(slot) & (256u << o.StorageIndex)) ? "1" : "0");
+        handler->PSendSysMessage("ok questlog quest=%u status=%u state=%u%s", id, uint32(p->GetQuestStatus(id)), p->GetQuestSlotState(slot), objectives.c_str());
         return true;
     }
 

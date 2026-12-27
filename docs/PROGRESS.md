@@ -4,6 +4,7 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-27 22:45) quest pass 54 LIVE (restart 22:39), committed, pushed:** "reach this spot" objectives show as done in the quest log after a login (owner: 9716). 84b (over fresh logins), 84, 74, 57, 85 + unit tests green; full suite still due with the next feature. **Next:** as in the entry below, plus optional quest check DF. **Blockers:** none.
 - **NOW (2026-12-27 19:56) m65-upscaled-xp LIVE (restart 19:48), committed, pushed:** monsters scaled past their continent's levels pay the XP of their level (`Arpg.Scale.XpByLevel`; Eastern Plaguelands at 64: 555 instead of 365 = Outland). 30b, 30, 94, 95, 40 + unit tests green, no full suite (XP formula only): run it with the next feature. **Next:** owner checks ED, EC, EB, EA, DZ, DY, DX, DW, DV (DV: then `publish-client.ps1`), then archive m52-m65; is Superunique x7 enough now? **Blockers:** none.
 - **NOW (2026-12-27 19:02) m64-hidden-loot LIVE (restart 18:27), committed, pushed:** a corpse with only drops nobody can see (recipes of other professions, other faction's items, used quest starters) closes; the companion takes only what the loot window shows (`ArpgHooks::NothingLeftToLoot`). Full suite green but 54-bots, whose cause is now known and fixed: test 33 (m62) left Arpgtesttwo (level 20) next to Arpgtest, so monsters got the average level; NOT a random bot, as the entries below say. **Next:** owner checks EC, EB, EA, DZ, DY, DX, DW, DV (DV: then `publish-client.ps1`), then archive m52-m64. **Blockers:** none.
 - **NOW (2026-12-27 16:55) loot companion fix LIVE (restart 16:49), committed, pushed:** corpses stayed lootable but empty (owner, Mordo, Cursed Mage 8524): `LootPet.cpp` MayTake took items whose condition the player does not meet (Scourgestone without the Argent Dawn Commission), `unlootedCount` wrapped to 255. Test 34 + unit tests green, no full run (companion-only change). **Next:** owner checks as in the entry below. **Blockers:** none.
@@ -264,6 +265,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-27 — Quest pass 54: event objectives keep their done mark in the quest log after a login (84b).
 - 2026-12-27 19:56 m65 live, committed: kill XP follows the level, not the continent (owner: Superunique in Eastern Plaguelands gave 5,880 at 64, now about 8,900).
 - 2026-12-27 19:02 m64 live, committed: corpses with only hidden drops close; 54-bots full-run failure traced to test 33 leaving the second character behind, fixed.
 - 2026-12-27 16:55 loot companion leaves items the player does not qualify for (empty corpses stayed lootable); test 34 extended.

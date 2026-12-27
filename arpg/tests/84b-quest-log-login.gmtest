@@ -1,0 +1,14 @@
+# "Reach this spot" objectives stay done in the quest log after a login (owner 2026-12-27: Disturbance at Umbrafen Lake 9716
+# was complete, its line showed open). Needs Arpgtest online.
+# A test cannot log out and in, so the quest is LEFT complete at the end: the first check reads what the login of this run
+# loaded. On a fresh character it is "not in the log"; from the second run on it must be done=1 (state 257 = 1 + 256).
+> .arpg test questlog Arpgtest 9716
+? ok questlog quest=9716 (not in the log|status=1 state=257 objective0=type10,count1,done1)
+
+# The same line within a session: open when taken, done when the spot is reached.
+> .arpg questchain forget Arpgtest 9716
+? ok
+> .arpg test questlog Arpgtest 9716
+? ok questlog quest=9716 not in the log
+> .arpg test questlog Arpgtest 9716 event
+? ok questlog quest=9716 status=1 state=257 objective0=type10,count\d+,done1
