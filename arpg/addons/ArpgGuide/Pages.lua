@@ -81,6 +81,13 @@ ArpgGuidePages = {
         "# Tip",
         "- Sell grey and white gear, and dismantle low-tier greens. The essence pays for bags and crafting.",
       }, open = { { "Loot filter", "ARPGLOOTFILTER" }, { "New rule", "ARPGLOOTRULE" } }, see = { "companion", "essence", "affixes" } },
+    { id = "gathering", title = "Gathering while you level", body = {
+        "Where the monsters are raised to your level, herbs and ore are too. In Eastern Plaguelands a level 64 finds Fel Iron and Felweed.",
+        "- Nodes follow your level up to the limit of the zone: 15 levels above its normal maximum.",
+        "- Leather and cloth follow the level of the monster.",
+        "- About 1 in 5 spots keeps the old herb or ore, for recipes that need it.",
+        "- With friends near, the highest level counts. Everybody can gather: below the needed skill you get materials of your own skill.",
+      }, see = { "professions", "filter" } },
     { id = "bags", title = "Bags and the Charm Pouch", body = {
         "Bags cost Salvaged Essence. Right-click the companion and choose Bags.",
         "# Essence Bags",

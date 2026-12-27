@@ -239,6 +239,9 @@ namespace Arpg
         float suSquareSize = 400.0f;        // Arpg.Superunique.SquareSize (yards; 0 = off, only the per-zone ones)
         uint32_t suSquareRespawnS = 600;    // Arpg.Superunique.SquareRespawn (seconds after its Superunique is gone)
         float suWaterDistance = 10.0f;      // Arpg.Superunique.WaterDistance (m61: yards to the nearest water; 0 = anywhere)
+        bool nodesLevelUp = true;           // Arpg.Nodes.LevelUp (m63: herb / ore nodes of the players' level in upscaled zones)
+        int nodesKeepPct = 20;              // Arpg.Nodes.KeepPct (share of spots that stay as they are)
+        bool materialsLevelUp = true;       // Arpg.Nodes.Materials (m63: leather and cloth by the monster's scaled level)
         uint32_t suSquareLeaveS = 120;      // Arpg.Superunique.SquareLeave (despawn after this long with nobody near)
 
         // Unique alert (change m10-unique-alert): ArpgUI banner when a Superunique / goblin is near
@@ -673,6 +676,9 @@ namespace Arpg
             suSquareSize = suSquareSize <= 0.0f ? 0.0f : std::clamp(suSquareSize, 100.0f, 3000.0f);
             suSquareRespawnS = uint32_t(std::max(0, f.GetInt("Arpg.Superunique.SquareRespawn", 600)));
             suWaterDistance = std::clamp(f.GetFloat("Arpg.Superunique.WaterDistance", 10.0f), 0.0f, 40.0f);
+            nodesLevelUp = f.GetBool("Arpg.Nodes.LevelUp", true);
+            nodesKeepPct = std::clamp(f.GetInt("Arpg.Nodes.KeepPct", 20), 0, 100);
+            materialsLevelUp = f.GetBool("Arpg.Nodes.Materials", true);
             suSquareLeaveS = uint32_t(std::max(10, f.GetInt("Arpg.Superunique.SquareLeave", 120)));
             questBlankRewards = f.GetBool("Arpg.Quest.BlankRewards", true);
             questChainRewards = f.GetBool("Arpg.Quest.ChainRewards", true);
@@ -874,7 +880,7 @@ namespace Arpg
                                   "Arpg.Companion.FreeRespec", "Arpg.Stations.", "Arpg.Hotfix.", "Arpg.Vow.",
                                   "Arpg.Proc.", "Arpg.Disenchant.", "Arpg.ItemLock.",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
-                                  "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.DeathKnight.", "Arpg.Shaman.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
+                                  "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.Nodes.", "Arpg.DeathKnight.", "Arpg.Shaman.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",
                                   "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi.", "Arpg.AltCatchUp.", "Arpg.Farm.", "Arpg.Craft.", "Arpg.Script.", "Arpg.BossSkill.", "Arpg.Dungeon.BossMinDamage", "Arpg.Dungeon.SpellLevelOnce" })
                 if (key.rfind(p, 0) == 0)

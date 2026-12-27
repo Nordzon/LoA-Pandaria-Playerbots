@@ -28,6 +28,13 @@ namespace Arpg::Core
     // 6 Borean, 7 Savage, 8 Exotic).
     int LeatherBracket(int32_t skill);
 
+    // m63-level-nodes: the highest tier level <= `level` (0 = none). `tiers` need not be sorted.
+    int TierFor(std::vector<int> const& tiers, int level);
+    // m63: a well-mixed number per spawn, so a spot keeps its choice (`salt`: independent choices for one spawn).
+    uint32_t SpawnRoll(uint32_t spawnId, uint32_t salt);
+    // m63: index of the weighted pick (-1 = no weight at all).
+    int WeightedPick(std::vector<int> const& weights, uint32_t roll);
+
     // Next-tier bonus (m10b-gather-next-tier, owner 2026-12-01): how many of the next tier's material a gather / skin loot
     // gets - 0 below the tier's level, else countMin + roll % (countMax - countMin + 1).
     int NextTierCount(int playerLevel, int minLevel, int countMin, int countMax, uint32_t roll);

@@ -48,6 +48,7 @@ int32 TransportStopFrameClientEncoding();
 std::atomic<int64_t> g_heapprofLiveGameObjects{0}; // #924 profiling branch: live count for HeapProfiler dumps
 #endif
 
+ArpgHooks::SpawnEntryFn ArpgHooks::GoSpawnEntry = nullptr; // ARPG: set by mod_arpg (herb / ore nodes of the players' level)
 ArpgHooks::GoQuestSparkleFn ArpgHooks::GoQuestSparkle = nullptr; // ARPG: set by mod_arpg (quest summon objects sparkle)
 
 GameObject::GameObject() : WorldObject(false), MapObject(),
@@ -929,6 +930,9 @@ bool GameObject::LoadGameObjectFromDB(uint32 guid, Map* map, bool addToMap)
     m_DBTableGuid = guid;
     if (map->GetInstanceId() != 0)
         guid = map->GenerateLowGuid<HighGuid::GameObject>();
+
+    if (ArpgHooks::GoSpawnEntry)   // ARPG: herb / ore nodes of the players' level
+        entry = ArpgHooks::GoSpawnEntry(map, m_DBTableGuid, entry, phaseMask, x, y, z);
 
     if (!Create(guid, entry, map, phaseMask, x, y, z, ang, data->rotation, animprogress, go_state, artKit))
         return false;
@@ -2524,6 +2528,30 @@ void GameObject::SetGoState(GOState state)
 
         UpdateCollision();
     }
+}
+
+// ARPG: the spawn becomes another object of the same type (a Mithril Deposit -> a Fel Iron Deposit); clients that see it get it
+// anew, they don't take a changed entry.
+void GameObject::ArpgSetTemplate(GameObjectTemplate const* info)
+{
+    if (!info || !m_goInfo || info->type != m_goInfo->type || info == m_goInfo)
+        return;
+    DestroyForNearbyPlayers();
+    m_goInfo = info;
+    m_goTemplateAddon = sObjectMgr->GetGameObjectTemplateAddon(info->entry);
+    SetEntry(info->entry);
+    SetName(info->name);
+    SetObjectScale(info->size);
+    if (m_goTemplateAddon)
+    {
+        SetFaction(m_goTemplateAddon->faction);
+        SetUInt32Value(GAMEOBJECT_FIELD_FLAGS, m_goTemplateAddon->flags);
+    }
+    LastUsedScriptID = info->ScriptId;
+    m_SkillupList.clear();
+    SetDisplayId(info->displayId);
+    UpdateCollision();
+    UpdateObjectVisibility();
 }
 
 void GameObject::SetDisplayId(uint32 displayid)

@@ -1,0 +1,3 @@
+- [x] 1 Core hook + `ArpgSetTemplate`, `Character/LevelNodes`, tables, settings, `.arpg nodes list|loot|material`
+- [x] 2 Restart, tests 68b, 68, unit tests, full suite, commit + push
+- [ ] 3 Owner check EB

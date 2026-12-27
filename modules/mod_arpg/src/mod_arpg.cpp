@@ -15,6 +15,7 @@
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
 #include "Character/Gathering.h"
+#include "Character/LevelNodes.h"
 #include "ArpgConfig.h"
 #include "Scaling/WorldScaling.h"
 #include "Loot/PersonalLoot.h"
@@ -127,6 +128,7 @@ namespace
             Arpg::Character::LoadVows();
             Arpg::Character::LoadProfessionShop();
             Arpg::Character::LoadGatherNodes();
+            Arpg::Character::LoadLevelNodes();
             Arpg::Loot::LoadItemLocks();   // m26
         }
     };
@@ -178,6 +180,7 @@ void AddSC_mod_arpg()
     Arpg::Character::InstallProfessionShop();     // m10: companion profession trainers + recipe shop
     Arpg::Items::InstallNoBinding();               // no soulbound (2026-11-29)
     Arpg::Character::InstallAccountProfessions();  // professions shared across an account (2026-11-30)
+    Arpg::Character::InstallLevelNodes();         // herb / ore nodes, leather and cloth of the level in upscaled zones
     Arpg::Character::InstallGathering();          // gather at any skill (failed = skill-up only), 2-4x materials
     Arpg::Charms::InstallCharms();        // m9: charm drops are kill extras (before the planner)
     Arpg::World::InstallShrines();

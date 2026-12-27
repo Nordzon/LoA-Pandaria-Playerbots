@@ -2,7 +2,14 @@
 # a ground mount leaves them out. Needs Arpgtest online. 55659 = Wild Imp, 1000001 = loot companion.
 > .arpg test setup Arpgtest 60 mulgore-quiet
 ? ok .*\(online\)
-~ 2000
+~ 5000
+# A Mulgore Superunique can roam onto the spot and kill the character mid-test (2026-12-27): cleared first.
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
+> .arpg superunique kill Arpgtest
+? (ok .*killed superunique|no live superunique)
 > .arpg config set Arpg.Test.RecordEvents 1
 ? ok
 > .arpg test spell Arpgtest 34090 learn

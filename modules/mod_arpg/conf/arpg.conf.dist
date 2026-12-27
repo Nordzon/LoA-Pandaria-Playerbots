@@ -986,6 +986,14 @@ Arpg.Gather.NextTierMax = 4
 Arpg.Gather.AnySkill = 1
 #    Arpg.Gather.NoFail (m10d, owner 2026-12-03) - 1 = skinning never fails with "try again" (the core rolls a failure on orange corpses)
 Arpg.Gather.NoFail = 1
+#    m63-level-nodes (owner 2026-12-27): where a zone's monsters are scaled up, herb and ore spots become nodes of the highest player
+#    near, up to the zone's cap (tables arpg_level_node, arpg_level_material).
+#    Arpg.Nodes.LevelUp   - 1 = on
+#    Arpg.Nodes.KeepPct   - this share of spots (and of monsters, for leather / cloth) keeps the zone's own materials
+#    Arpg.Nodes.Materials - 1 = leather and cloth follow the scaled monster's level
+Arpg.Nodes.LevelUp = 1
+Arpg.Nodes.KeepPct = 20
+Arpg.Nodes.Materials = 1
 #    Arpg.Disenchant.AnySkill (m25, owner 2026-12-10) - 1 = disenchant any item at any Enchanting skill; below the item's
 #                                  requirement you get the materials of the best item tier your skill allows.
 #    Arpg.Disenchant.AlwaysSkillUp - 1 = every disenchant gives the crafting skill-up (SkillGain.Crafting points) up to your cap.

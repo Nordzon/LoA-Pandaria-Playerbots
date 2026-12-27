@@ -150,6 +150,7 @@ class TC_GAME_API GameObject : public WorldObject, public GridObject<GameObject>
         GameObjectTemplate const* GetGOInfo() const { return m_goInfo; }
         GameObjectTemplateAddon const* GetTemplateAddon() const { return m_goTemplateAddon; }
         GameObjectData const* GetGOData() const { return m_goData; }
+        void ArpgSetTemplate(GameObjectTemplate const* info);   // ARPG: becomes another object of the same type (m63-level-nodes)
         GameObjectValue const* GetGOValue() const { return &m_goValue; }
 
         bool IsTransport() const;

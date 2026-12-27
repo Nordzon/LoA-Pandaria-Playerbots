@@ -23,6 +23,9 @@ namespace Arpg::Character
     std::string LoadGatherNodes();
     // Loot of the node a character of `skillValue` gets instead of `nodeEntry` (0 = none / no need).
     uint32 CatchUpLootId(uint32 nodeEntry, int32 skillValue);
+    // m63: called first from the loot-filled hook: leather and cloth of a scaled monster by its level (LevelNodes); skinning above
+    // the skill is then brought down by DowngradeGatherLoot.
+    void LevelUpMaterials(::Loot* loot, Player* owner);
     // Called from the loot-filled hook: a node or skinning above the gatherer's skill gives materials of their level.
     void DowngradeGatherLoot(::Loot* loot, Player* owner);
     // m25: disenchant loot id for `item` - below its skill requirement the best row the player's Enchanting allows

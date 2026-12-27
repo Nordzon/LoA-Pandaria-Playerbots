@@ -70,4 +70,39 @@ namespace Arpg::Core
                 b = i;
         return b;
     }
+
+    int TierFor(std::vector<int> const& tiers, int level)
+    {
+        int best = 0;
+        for (int t : tiers)
+            if (t <= level && t > best)
+                best = t;
+        return best;
+    }
+
+    uint32_t SpawnRoll(uint32_t spawnId, uint32_t salt)
+    {
+        uint32_t h = spawnId * 2654435761u ^ (salt * 0x9E3779B9u);
+        h ^= h >> 16; h *= 0x85EBCA6Bu;
+        h ^= h >> 13; h *= 0xC2B2AE35u;
+        return h ^ (h >> 16);
+    }
+
+    int WeightedPick(std::vector<int> const& weights, uint32_t roll)
+    {
+        uint32_t sum = 0;
+        for (int w : weights)
+            sum += w > 0 ? uint32_t(w) : 0u;
+        if (!sum)
+            return -1;
+        uint32_t left = roll % sum;
+        for (size_t i = 0; i < weights.size(); ++i)
+        {
+            uint32_t const w = weights[i] > 0 ? uint32_t(weights[i]) : 0u;
+            if (left < w)
+                return int(i);
+            left -= w;
+        }
+        return -1;
+    }
 }

@@ -114,3 +114,20 @@ TEST(skinnable_level)
     CHECK_EQ(SkinnableLevel(110), 22);    // the owner's plainstrider (level 22 needs 110: from 20 on, level x 5)
     CHECK_EQ(SkinnableLevel(300), 60);
 }
+
+TEST(level_nodes)
+{
+    std::vector<int> const tiers = { 60, 1, 68, 20, 65 };
+    CHECK_EQ(TierFor(tiers, 64), 60);
+    CHECK_EQ(TierFor(tiers, 65), 65);
+    CHECK_EQ(TierFor(tiers, 90), 68);
+    CHECK_EQ(TierFor(tiers, 0), 0);
+    CHECK_EQ(WeightedPick({ 0, 3, 1 }, 2), 1);
+    CHECK_EQ(WeightedPick({ 0, 3, 1 }, 3), 2);
+    CHECK_EQ(WeightedPick({ 0, 0 }, 7), -1);
+    CHECK_EQ(SpawnRoll(5, 1), SpawnRoll(5, 1));   // a spot keeps its choice
+    int kept = 0;
+    for (uint32_t id = 200000; id < 210000; ++id)
+        kept += SpawnRoll(id, 1) % 100 < 20 ? 1 : 0;
+    CHECK(kept > 1850 && kept < 2150);            // neighbouring ids spread evenly
+}

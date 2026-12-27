@@ -172,6 +172,10 @@ namespace ArpgHooks
     // monster an open quest still needs - Bad Corn, Rotten Apple; owner 2026-12-08 "extremely hard to see").
     using GoQuestSparkleFn = bool (*)(GameObject const* go, Player* player);
     TC_GAME_API extern GoQuestSparkleFn GoQuestSparkle;
+    // GameObject::LoadGameObjectFromDB: the entry this spawn is created with (m63-level-nodes: herb and ore nodes of the players'
+    // level in upscaled zones). Return `entry` to keep it.
+    using SpawnEntryFn = uint32 (*)(Map* map, uint32 spawnId, uint32 entry, uint32 phaseMask, float x, float y, float z);
+    TC_GAME_API extern SpawnEntryFn GoSpawnEntry;
     // WorldSession::SendLearnNewTaxiNode, after a flight master taught a new path (m22-flight-catchup: mod_arpg adds the paths of
     // the lower-level zones on that continent).
     using TaxiNodeLearnedFn = void (*)(Player* player, uint32 node);

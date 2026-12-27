@@ -37,6 +37,13 @@
 ? ok catchup node=324 skill=1 loot=1731\b
 > .arpg test catchup 324 300
 ? ok catchup node=324 skill=300 loot=0 \(own\)
+# Herbs (2046 Goldthorn) at skill 1 and 14: Silverleaf, not a quest object with the same lock.
+> .arpg test catchup 2046 1
+? ok catchup node=2046 skill=1 loot=1617\b
+> .arpg test catchup 2046 14
+? ok catchup node=2046 skill=14 loot=1617\b
+> .arpg test catchup 2046 60
+? ok catchup node=2046 skill=60 loot=1620\b
 
 # Next tier (m10b, owner 2026-12-01 "drop 1-4 pieces of higher tier materials (1 tier higher)"): from the next tier's
 # level a gather / skin loot also holds 1-4 of it - copper -> tin from 20, light -> medium leather from 20; only one tier up.

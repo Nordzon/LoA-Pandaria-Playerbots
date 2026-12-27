@@ -1,4 +1,5 @@
 #include "Character/Gathering.h"
+#include "Character/LevelNodes.h"
 
 #include "ArpgConfig.h"
 #include "Core/Gathering.h"
@@ -177,8 +178,10 @@ namespace Arpg::Character
                 auto sp = spawns.find(go.entry);
                 n.spawns = sp == spawns.end() ? 0 : sp->second;
                 nodes[go.entry] = n;
-                if (n.spawns > 0)
-                    bySkill[n.skill].push_back(n);   // only real, spawned node types are catch-up sources
+                // Only real, spawned node types are catch-up sources. Quest objects share the herb lock but give no experience
+                // (2026-12-27: Tear of Tilloa, a quest item, was the pick below Herbalism 15 = an empty loot window).
+                if (n.spawns > 0 && go.chest.xpLevel > 0)
+                    bySkill[n.skill].push_back(n);
                 break;
             }
         }
@@ -304,6 +307,23 @@ namespace Arpg::Character
             pure.push_back({ n.required, n.spawns, n.entry });
         int pick = Arpg::Core::PickFallbackNode(pure, skillValue);
         return pick < 0 ? 0 : list[size_t(pick)].lootId;
+    }
+
+    void LevelUpMaterials(::Loot* loot, Player* owner)
+    {
+        if (!loot || !owner || loot->sourceTypeId != TYPEID_UNIT)
+            return;
+        Creature* c = loot->GetSource() ? loot->GetSource()->ToCreature() : nullptr;
+        if (!c)
+            return;
+        int level = int(c->GetLevel());
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto it = g_skinOriginal.find(c->GetGUID().GetRawValue());
+            if (it != g_skinOriginal.end())
+                level = std::max(level, int(it->second));   // lowered for the client: the monster's real level
+        }
+        LevelMaterials(loot, owner, c, level);
     }
 
     void DowngradeGatherLoot(::Loot* loot, Player* owner)

@@ -1,0 +1,74 @@
+# m63-level-nodes (owner 2026-12-27): herb / ore nodes, leather and cloth of the players' level in upscaled zones. Eastern Plaguelands
+# (41-60, cap 75). Needs Arpgtest online. KeepPct 0 first, so every spot has to change.
+> .arpg config set Arpg.Nodes.KeepPct 0
+? ok
+> .arpg config set Arpg.Mechanic.Enabled 0
+? ok
+> .arpg test setup Arpgtest 64 plaguelands-nodes
+? ok .*\(online\)
+~ 5000
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg nodes list Arpgtest
+* ok nodes=[1-9]\d* changed=[1-9]\d* pending=0 zone=139.*(Fel Iron Deposit|Felweed|Dreaming Glory)
+! (Mithril|Thorium|Iron Deposit.*Iron Deposit|Sungrass|Adamantite|Terocone|Cobalt|Goldclover|Lichbloom)
+# The changed node gives its own loot with the skill for it (275-315), and beginner's materials without.
+> .arpg test setskill Arpgtest 182 375
+? ok skill=182 value=375
+> .arpg test setskill Arpgtest 186 375
+? ok skill=186 value=375
+> .arpg nodes loot Arpgtest
+? ok (Fel Iron Deposit|Felweed|Dreaming Glory) entry=\d+ was=\d+ skill=(275|300|315) items=.*(23424|22785|22786)x
+> .arpg test setskill Arpgtest 182 1
+? ok skill=182 value=1\b
+> .arpg test setskill Arpgtest 186 1
+? ok skill=186 value=1\b
+> .arpg nodes loot Arpgtest
+? ok (Fel Iron Deposit|Felweed|Dreaming Glory) entry=\d+ .* items=(765|2447|2770|785)x
+# Leather and cloth of a level 60+ monster there: Knothide and Netherweave; other items untouched.
+> .arpg nodes material Arpgtest 4304
+* ok material monster_level=6\d 4304->21887
+> .arpg nodes material Arpgtest 14047
+? ok material monster_level=6\d 14047->21877
+> .arpg nodes material Arpgtest 2489
+? 2489->2489
+> .arpg config set Arpg.Nodes.Materials 0
+? ok
+> .arpg nodes material Arpgtest 4304
+? 4304->4304
+
+# At 70 the same spots are Northrend's, at 90 the zone's cap (75) holds.
+> .arpg test setup Arpgtest 70 plaguelands-nodes
+? ok .*\(online\)
+> .arpg nodes list Arpgtest
+* changed=[1-9]\d* pending=0 .*(Cobalt|Goldclover|Tiger Lily|Talandra)
+! (Fel Iron|Felweed|Saronite|Lichbloom|Icethorn)
+> .arpg test setup Arpgtest 90 plaguelands-nodes
+? ok .*\(online\)
+> .arpg nodes list Arpgtest
+* changed=[1-9]\d* pending=0 .*(Saronite|Titanium|Lichbloom|Icethorn|Adder)
+! (Obsidium|Elementium|Ghost Iron|Cinderbloom|Green Tea|Cobalt)
+
+# At the zone's own level nothing changes, and changed spots go back.
+> .arpg test setup Arpgtest 60 plaguelands-nodes
+? ok .*\(online\)
+> .arpg nodes list Arpgtest
+* ok nodes=[1-9]\d* changed=0 pending=0
+! (Saronite|Cobalt|Fel Iron)
+# Off, and the share that stays.
+> .arpg config set Arpg.Nodes.LevelUp 0
+? ok
+> .arpg test setup Arpgtest 64 plaguelands-nodes
+? ok .*\(online\)
+~ 3000
+> .arpg nodes list Arpgtest
+? changed=0 pending=0
+> .arpg config set Arpg.Nodes.LevelUp 1
+? ok
+> .arpg config set Arpg.Nodes.KeepPct 100
+? ok
+~ 3000
+> .arpg nodes list Arpgtest
+? changed=0 pending=0
+> .arpg config reset
+? ok

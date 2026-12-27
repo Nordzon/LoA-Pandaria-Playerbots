@@ -18,6 +18,7 @@
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
 #include "Character/Gathering.h"
+#include "Character/LevelNodes.h"
 #include "Loot/LootPet.h"
 #include "Opcodes.h"
 #include "Vehicle.h"
@@ -258,6 +259,12 @@ public:
         {
             { "set",   &HandleConfigSet,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "reset", &HandleConfigReset, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+        };
+        static std::vector<ChatCommand> nodesTable =
+        {
+            { "list",     &HandleNodesList,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "loot",     &HandleNodesLoot,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "material", &HandleNodesMaterial, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> testTable =
         {
@@ -534,6 +541,7 @@ public:
             { "filter",  filterTable,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "dungeon", dungeonTable,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "paragon", paragonTable,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "nodes", nodesTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "superunique", superuniqueTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "lob", lobTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "warlock", warlockTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -660,7 +668,7 @@ public:
         std::string squests = Arpg::Character::LoadStartQuests() + ", " + Arpg::World::LoadQuestBreadcrumbs();
         std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::Charms::LoadBagTiers() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " +
             Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Loot::LoadWorkbench() + ", " + Arpg::Loot::LoadExotic() + ", " + Arpg::Loot::LoadStations() + ", " + Arpg::Character::LoadVows() + ", " + Arpg::Character::LoadProfessionShop() +
-            ", " + Arpg::Character::LoadGatherNodes() + ", " + Arpg::World::LoadQuestCredit() + ", " + Arpg::World::LoadFarmData();
+            ", " + Arpg::Character::LoadGatherNodes() + ", " + Arpg::Character::LoadLevelNodes() + ", " + Arpg::World::LoadQuestCredit() + ", " + Arpg::World::LoadFarmData();
         handler->PSendSysMessage("%s %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s", ok ? "ok" : "error:", msg.c_str(), loot.c_str(), fx.c_str(), zones.c_str(),
             subst.c_str(), uniq.c_str(), champ.c_str(), su.c_str(), pot.c_str(), dun.c_str(), comp.c_str(), mounts.c_str(), blanks.c_str(), wskills.c_str(), squests.c_str(), m9.c_str());
         return ok;
@@ -2552,6 +2560,42 @@ public:
         bool allowed = ArpgHooks::GatherUnderskilled && ArpgHooks::GatherUnderskilled(p, uint32(std::stoul(t[1])),
             std::stoi(t[2]), std::stoi(t[3]));
         handler->PSendSysMessage("ok gather allowed=%u", allowed ? 1u : 0u);
+        return true;
+    }
+
+    // .arpg nodes list <char> [radius]   herb and ore spots near: how many are changed to the players' level (m63)
+    static bool HandleNodesList(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        float const radius = t.size() > 1 ? std::clamp(float(std::atof(t[1].c_str())), 10.0f, 150.0f) : 150.0f;
+        Player* p = OnlineChar(handler, t, "usage: .arpg nodes list <char> [radius]");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok %s", Arpg::Character::DescribeLevelNodes(p, radius).c_str());
+        return true;
+    }
+
+    // .arpg nodes loot <char>   rolls the loot of the nearest changed node through the real loot path (nothing is given)
+    static bool HandleNodesLoot(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg nodes loot <char>");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok %s", Arpg::Character::LevelNodeLoot(p).c_str());
+        return true;
+    }
+
+    // .arpg nodes material <char> <itemId>   leather / cloth as the nearest scaled monster would drop it
+    static bool HandleNodesMaterial(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg nodes material <char> <itemId>");
+        if (!p)
+            return false;
+        if (t.size() != 2)
+            return Fail(handler, "usage: .arpg nodes material <char> <itemId>");
+        handler->PSendSysMessage("ok %s", Arpg::Character::LevelMaterialTest(p, uint32(std::strtoul(t[1].c_str(), nullptr, 10))).c_str());
         return true;
     }
 

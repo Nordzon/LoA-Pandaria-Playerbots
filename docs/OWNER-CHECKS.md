@@ -18,6 +18,10 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## EB. New 2026-12-27 - herbs, ore, leather and cloth of your level (m63)
+- Mordo in Eastern Plaguelands: Fel Iron, Felweed and Dreaming Glory instead of Mithril and Sungrass, with skill-ups? Do nodes ever change in front of you?
+- Skins give Knothide Leather and humanoids Netherweave? Too few or too many old nodes left? `.arpg config set Arpg.Nodes.KeepPct 20`
+
 ## EA. New 2026-12-27 - Flametongue with a shield (m50)
 - Korin, shield on, cast Flametongue: a notice mid-screen and a chat line say the shield has it already; the cast still works?
 

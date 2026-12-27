@@ -456,6 +456,9 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 - **Item locks (m26, owner 2026-12-10):** the ArpgLock addon locks / unlocks the item under the mouse (key binding, Alt+Right-click,
   `/lock`); a locked item can be equipped, socketed, enchanted and imbued but not sold, destroyed, disenchanted, salvaged, mailed,
   auctioned or traded (`Arpg.ItemLock.Enabled`; hook `ArpgHooks::ItemLocked`). Chosen over lock slots in the Charm Pouch.
+- **Nodes, leather and cloth of your level (m63, owner 2026-12-27):** where a zone is upscaled, herb and ore spots turn into nodes of the highest
+  real player near (150 yd), up to the zone's cap (`arpg_level_node`); leather and cloth follow the scaled monster's level
+  (`arpg_level_material`). 20% keep the zone's own (`Arpg.Nodes.LevelUp` / `KeepPct` / `Materials`).
 - **Next tier from gathering (m10b, owner 2026-12-01):** a gather / skin loot holding a material also gets 1-4
   (`Arpg.Gather.NextTierMin/Max`) of the NEXT tier's material once the character reaches that tier's level
   (`arpg_gather_next_tier`: copper -> tin from 20, light -> medium leather from 20, herbs band to band ... ghost iron /

@@ -210,6 +210,7 @@ namespace
             return;
         if (!Arpg::Scaling::IsRealPlayer(owner) && !sArpgConfig.Get().affixBotItems)
             return;   // bots' loot stays vanilla
+        Arpg::Character::LevelUpMaterials(loot, owner);    // scaled monsters: leather / cloth of their level (m63)
         Arpg::Character::DowngradeGatherLoot(loot, owner); // above-skill nodes / skins: materials of your level
         Arpg::Character::MultiplyMaterials(loot, owner);   // 2-4x trade goods (Character/Gathering)
         Arpg::Character::AddNextTier(loot, owner);         // + 1-4 of the next tier's material (m10b)
