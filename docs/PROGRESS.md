@@ -269,6 +269,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-28 Bolt of Runecloth taught at Tailoring 245 instead of 250 (owner; `2026_12_28_02_arpg_runecloth_bolt_skill.sql`): live on the companion's trainer by `.arpg reload`, on town trainers with the next restart. Data only, no GM test run (owner playing).
 - 2026-12-28 18:42 m68: Mag'har / Kurenai Neutral at login (owner: Garadar quest givers red); 57b green.
 - 2026-12-28 18:10 m67: companion breaks Greater / Grand Catalysts down one tier (3 each); 29, 29b green, menu proven with the test client.
 - 2026-12-28 16:10 m66 tooltips still stock (owner): `ARPGR|` was already the Rift panel's line and Rift.lua took it first. Addon-only fix (one number = tooltips, more fields = Rift), installed, `/reload` is enough; new `arpg/scripts/test-addon-tooltips.py` loads all ArpgUI files together. NOT published to mates.
