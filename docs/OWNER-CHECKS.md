@@ -19,8 +19,7 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 
 
 ## EE. New 2026-12-28 - cooldown reduction (m66), pets and friendly NPCs (restart the game client first)
-1. Ranira: the Hand of Gul'dan tooltip says "13.1 sec recharge" in green; other spells show shorter cooldowns too, and they change when
-   you swap gear. > Result:
+1. ~~Spell tooltips show your real cooldowns and recharges~~ > Result: ok (owner 2026-12-28, "all working!")
 2. Use both charges: does the button's recharge timer match (about 13 s each)? > Result:
 3. Kayra Longmane's escort: pets and imps leave her alone at the ambush. > Result:
 
