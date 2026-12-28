@@ -1,0 +1,37 @@
+# quest pass 55: The Ring of Blood: The Final Challenge (9977). Mogor (18069) feigns death at 1%, gets up with full health after
+# 7 s and fights on; his second death gives the credit (owner 2026-12-28: he stayed down at 1%). Needs Arpgtest online.
+> .arpg test setup Arpgtest 70 nagrand-ring
+? ok .*\(online\)
+~ 4000
+> .arpg test questcredit Arpgtest 9977 drop
+? ok questcredit drop quest=9977
+> .arpg test questcredit Arpgtest 9977 talk1
+? ok questcredit talk on=1 status=3
+# His body from an earlier run lies there for minutes: start with him alive.
+> .arpg test respawn Arpgtest 399969
+? ok respawn spawn=399969 found=1
+~ 1500
+# Gurgthock's signal: he walks into the ring and turns hostile (faction 14).
+> .arpg test npcnear Arpgtest 18069 60 data 1
+? ok npcnear entry=18069 found=1 alive=1
+> .arpg test npcnear Arpgtest 18069 60
+*60 npc spawn=\d+ dist=\S+ alive=1 hp_pct=\d+ faction=14 
+> .arpg test npcnear Arpgtest 18069 60 hurt 80
+? hurt spawn=\d+ hp_pct=80
+# The killing blow leaves him at 1 health, playing dead: no credit yet.
+> .arpg test npcnear Arpgtest 18069 60 killall
+? npc spawn=\d+ dist=\S+ alive=1 hp_pct=0 faction=14 
+> .arpg test questcredit Arpgtest 9977 info
+? ok questcredit info status=3
+# Up again after 7 s: full health, and he goes for the player.
+~ 6000
+> .arpg test npcnear Arpgtest 18069 60
+*15 npc spawn=\d+ dist=\S+ alive=1 hp_pct=\d+ faction=14 immune=0 combat=1
+> .arpg test npcnear Arpgtest 18069 60 killall
+? ok npcnear entry=18069 found=1 alive=0
+> .arpg test questcredit Arpgtest 9977 info
+*5 ok questcredit info status=1
+> .arpg test questcredit Arpgtest 9977 drop
+? ok questcredit drop quest=9977
+> .arpg test setup Arpgtest 30 elwynn-wilds
+? ok .*\(online\)

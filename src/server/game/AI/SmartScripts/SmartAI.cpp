@@ -697,6 +697,10 @@ void SmartAI::JustEngagedWith(Unit* enemy)
 
 void SmartAI::JustDied(Unit* killer)
 {
+    // ARPG: a pet's, guardian's or totem's kill is its player's: "invoker" targets of death events (quest credit, Ring of Blood) need the player
+    if (killer)
+        if (Player* player = killer->GetCharmerOrOwnerPlayerOrPlayerItself())
+            killer = player;
     GetScript()->ProcessEventsFor(SMART_EVENT_DEATH, killer);
     if (HasEscortState(SMART_ESCORT_ESCORTING))
         EndPath(true);
