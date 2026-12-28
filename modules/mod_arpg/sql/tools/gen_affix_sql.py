@@ -71,7 +71,7 @@ POOL = [
     (63, 'of Wisdom',         'suffix', 'xp_pct',          HEAD | FINGER, 0, 30, 0, 0, 0, 'pct', 200, 200, 1000, 1000),
     (64, 'of Plenty',         'suffix', 'skillup_pct',     HANDS | BACK, 0, 20, 0, 0, 0, 'pct', 500, 500, 2500, 2500),
     # ---- v2 prefixes (D2-inspired) ----
-    (12, 'Cruel',       'prefix', 'weapon_dmg_pct',    WEAPON, 0, 60, 0, 0, 0, 'pct', 500, 500, 2500, 2500),
+    (12, 'Cruel',       'prefix', 'weapon_dmg_pct',    WEAPON | OFFHAND, 0, 60, 0, 0, 0, 'pct', 500, 500, 2500, 2500),
     (13, 'Socketed',    'prefix', 'prismatic_socket',  WEAPON | CHEST | HEAD | LEGS | WAIST, 0, 15, 0, 0, 1, 'flag', 1, 1, 1, 1),
     (14, 'Venomous',    'prefix', 'proc_poison',       WEAPON, 0, 20, 0, 0, 0, 'pct', 2000, 3000, 6000, 7000),
     (15, 'Siphoning',   'prefix', 'power_on_hit_pct',  WEAPON | FINGER, 0, 25, 0, 0, 0, 'pct', 20, 20, 100, 100),
@@ -120,6 +120,9 @@ POOL = [
     (92, 'of Spellbane',   'suffix', 'magic_dr_pct', SHIELD, 0, 40, 0, 0, 0, 'pct', 200, 300, 800, 1000),
     (93, 'of the Bulwark', 'suffix', 'phys_dr_pct',  JEWEL, 0, 30, 0, 0, 0, 'pct', 100, 150, 400, 500),
     (94, 'of Spellbane',   'suffix', 'magic_dr_pct', JEWEL, 0, 30, 0, 0, 0, 'pct', 100, 150, 400, 500),
+    # ---- m69-malefic (owner 2026-12-28): the casters' Cruel, main and off hand like Cruel; three times the weight for
+    # Intellect builds (Arpg.Loot.MaleficCasterWeightPct) ----
+    (95, 'Malefic', 'prefix', 'spell_dmg_pct', WEAPON | OFFHAND, 0, 30, 0, 0, 0, 'pct', 300, 300, 1500, 1500),
 ]
 
 # Affixes that roll only on items carrying a stat (owner 2026-11-28: caster / healer power on caster gear): id -> stat.

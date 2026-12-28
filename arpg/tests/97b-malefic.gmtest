@@ -1,0 +1,47 @@
+# m69-malefic (owner 2026-12-28): Malefic (affix 95) = the casters' Cruel, +3-15% spell damage and healing; it and Cruel (12) roll on
+# main and off hand. Items: 55069 shield, 59484 held book, 59319 neck. Arpgtest is a warrior: normal weight, pets only by magic.
+> .arpg test setup Arpgtest 90 elwynn-northshire
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.ForceAffixCount 2
+? ok
+# Which items can have it: shield and book yes, neck no. (The options leave out what the item already has.)
+> .arpg test give Arpgtest 55069
+? ok .*affixes=2
+> .arpg imbue options Arpgtest last
+? (ids=.*\b95\b|ids=.*\b12\b)
+> .arpg test give Arpgtest 59484
+? ok .*affixes=2
+> .arpg imbue options Arpgtest last
+? (ids=.*\b95\b|ids=.*\b12\b)
+> .arpg test give Arpgtest 59319
+? ok .*affixes=2
+> .arpg imbue options Arpgtest last
+! ids=.*\b(95|12)\b
+> .arpg config set Arpg.Test.ForceAffixCount 0
+? ok
+> .arpg test clearbags Arpgtest
+? ok
+# The hooks.
+> .arpg test pack Arpgtest 49871 1
+? spawned=1
+> .arpg warlock imp Arpgtest
+? ok imp target=\d+
+~ 1000
+> .arpg test malefic Arpgtest
+? ok malefic pct=0 intbuild=0 weight=30 fire1000=1000 dot1000=1000 phys1000=1000 strike1000=1000 melee1000=1000 heal1000=1000 potion1000=1000 pet=1 petfire1000=1000 petmelee1000=1000
+> .arpg test effect Arpgtest spell_dmg_pct 1500
+? ok effects .*spell_dmg_pct=1500
+~ 1000
+> .arpg test malefic Arpgtest
+? ok malefic pct=1500 intbuild=0 weight=30 fire1000=1150 dot1000=1150 phys1000=1000 strike1000=1000 melee1000=1000 heal1000=1150 potion1000=1000 pet=1 petfire1000=1150 petmelee1000=1000 field=1\.15
+> .arpg test effect Arpgtest spell_dmg_pct -1500
+? ok
+~ 1000
+> .arpg test malefic Arpgtest
+? ok malefic pct=0 .* field=1\.00
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg config reset
+? ok

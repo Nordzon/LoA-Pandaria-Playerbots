@@ -35,6 +35,7 @@ namespace Arpg::Core
             { Effect::DotProcNova, "dot_proc_nova" }, { Effect::DotProcChain, "dot_proc_chain" },
             { Effect::DotProcSpread, "dot_proc_spread" },
             { Effect::PhysDrPct, "phys_dr_pct" }, { Effect::MagicDrPct, "magic_dr_pct" },
+            { Effect::SpellDmgPct, "spell_dmg_pct" },
         };
     }
 
@@ -88,6 +89,11 @@ namespace Arpg::Core
     uint32_t AfterWard(uint32_t damage, int32_t hundredths)
     {
         return damage - std::min(damage, PctOf(damage, std::clamp(hundredths, 0, 10000)));
+    }
+
+    uint32_t CasterWeight(uint32_t weight, bool intellectBuild, uint32_t pct)
+    {
+        return intellectBuild ? uint32_t(uint64_t(weight) * pct / 100u) : weight;
     }
 
     int32_t HealProcDamagePct(int32_t chance, bool nova)

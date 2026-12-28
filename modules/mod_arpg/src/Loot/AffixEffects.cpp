@@ -1,4 +1,5 @@
 #include "Loot/AffixEffects.h"
+#include "Loot/SpellMight.h"
 #include "Character/Difficulty.h"
 #include "Monsters/Champions.h"
 
@@ -1020,6 +1021,7 @@ namespace
                 RefreshAura(player, Effect::SteadyPct, steady);   // Suppression: less spell pushback
                 RefreshAura(player, Effect::SpellPowerPct, spellPower);   // of the Magus: spell power % (sheet, DoTs)
             }
+            Arpg::Loot::UpdateSpellMightFields(player);   // m69 Malefic: the client's spell tooltips
             if (refill)
                 Record(player, "warding pool=" + std::to_string(PctOf(player->GetMaxHealth(), absorb)));
             if (regen && player->IsAlive() && player->GetHealth() < player->GetMaxHealth())

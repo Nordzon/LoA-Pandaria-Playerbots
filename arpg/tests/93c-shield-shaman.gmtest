@@ -19,7 +19,7 @@
 # A shield without the passive: nothing (only Lava Lash's main hand rule, which serves everyone).
 ~ 2500
 > .arpg shaman shield Arpgtest
-? ok shieldshaman on=1 style=0 lavalash=1 ftpassive=0 firepct=1\.000 maelstrom=43\.3 cruelcopy=0
+? ok shieldshaman on=1 style=0 lavalash=1 ftpassive=0 firepct=1\.000 maelstrom=43\.3
 
 # With the passive: Flametongue on the shield (+7%), Lava Lash bonus (3 = both bits), Maelstrom x1.8.
 > .arpg test spell Arpgtest 30814 learn
@@ -36,18 +36,19 @@
 > .arpg test events Arpgtest
 ? shield flametongue notice
 
-# Cruel 25% written on the sword: counted a second time, and at the configured share.
+# Cruel counts once (m69, owner 2026-12-28; the main weapon's counted twice before shields could roll it). procline only writes
+# the worn sword's stored line, which the old second copy was read from: nothing may come of it. Then a real 25%.
 > .arpg test procline Arpgtest 12 1 2500
 ? ok procline affix=12 tier=1 value=2500
 ~ 2500
 > .arpg shaman shield Arpgtest
-? cruelcopy=2500 weaponpct=1\.[2-9]
-> .arpg config set Arpg.Shaman.ShieldCruelPct 40
-? ok
+? weaponpct=1\.000
+> .arpg test effect Arpgtest weapon_dmg_pct 2500
+? ok effects
 ~ 2500
 > .arpg shaman shield Arpgtest
-? cruelcopy=1000 
-> .arpg config set Arpg.Shaman.ShieldCruelPct 0
+? style=1 .*weaponpct=1\.250
+> .arpg test effect Arpgtest weapon_dmg_pct -2500
 ? ok
 > .arpg config set Arpg.Shaman.ShieldMaelstromPct 100
 ? ok
@@ -55,9 +56,7 @@
 ? ok
 ~ 2500
 > .arpg shaman shield Arpgtest
-? style=1 lavalash=1 ftpassive=0 firepct=1\.000 maelstrom=43\.3 cruelcopy=0 
-> .arpg config set Arpg.Shaman.ShieldCruelPct 100
-? ok
+? style=1 lavalash=1 ftpassive=0 firepct=1\.000 maelstrom=43\.3 
 > .arpg config set Arpg.Shaman.ShieldMaelstromPct 180
 ? ok
 > .arpg config set Arpg.Shaman.ShieldFlametongue 1
@@ -129,7 +128,7 @@
 ? ok unequipped
 ~ 2500
 > .arpg shaman shield Arpgtest
-? style=0 lavalash=1 ftpassive=0 firepct=1\.000 maelstrom=43\.3 cruelcopy=0 
+? style=0 lavalash=1 ftpassive=0 firepct=1\.000 maelstrom=43\.3 
 # No shield: no notice.
 > .arpg test events Arpgtest clear
 ? ok

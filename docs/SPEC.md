@@ -126,7 +126,8 @@ mapped to what MoP can do. "Spell" effects reuse existing client spells (level-s
 
 | Affix | Kind | Effect (D2 origin) | Slots | T1 → T5 | Weight | Before patch |
 | --- | --- | --- | --- | --- | --- | --- |
-| Cruel | Prefix | +% weapon damage (Enhanced Damage) | Weapon | 5% → 25% | 60 | Addon |
+| Cruel | Prefix | +% weapon damage (Enhanced Damage) | Weapon, off-hand (m69: off-hand weapons, shields and held items too) | 5% → 25% | 60 | Addon |
+| Malefic | Prefix | +% spell damage and healing, demons / pets included; weapon strikes stay with Cruel; lines add up (m69, owner 2026-12-28) | Weapon, off-hand | 3% → 15% | 30, Intellect builds x3 (`Arpg.Loot.MaleficCasterWeightPct`) | Addon |
 | Socketed | Prefix | +1 prismatic gem socket (Socketed; uses the core's prismatic socket slot) | Weapon, chest, helm, legs, belt | — (1 socket) | 15 | Native |
 | Venomous | Prefix | Chance on hit: poison DoT (Poison Damage) | Weapon | 3% → 8% | 20 | Addon |
 | Siphoning | Prefix | Mana/resource on hit, % of max (Mana Leech) | Weapon, ring | 0.2% → 1% | 25 | Addon |
@@ -396,7 +397,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 - **Enhancement weapon scaling (m49, owner 2026-12-25):** Mental Quickness (spell power = 65% of attack power) follows the final weapon damage of both hands
   (Cruel included) against the normal weapon of the level; strength / floor / cap in `Arpg.Shaman.Weapon*`. A normal weapon = stock, a weaker one too (never below stock; Cruel always adds).
 - **Enhancement with a shield (m50, owner 2026-12-25):** close to dual wield: Lava Lash bonuses / spread from the main hand, Flametongue on the shield (+7% magic, a block burns the attacker; casting it anyway works and shows a notice, 2026-12-27),
-  Maelstrom procs x1.8, the main weapon's Cruel counts twice. All in `Arpg.Shaman.Shield*`. Several Cruel lines multiply.
+  Maelstrom procs x1.8, shields roll their own Cruel (m69, owner 2026-12-28: the main weapon's no longer counts twice). All in `Arpg.Shaman.Shield*`. Several Cruel lines multiply.
 
 ### 4.8 All professions (m1b)
 - Primary-profession limit 2 → 11: `MaxPrimaryTradeSkill = 11` (config, no core patch; set by `write-confs.ps1`). ArpgUI professions panel

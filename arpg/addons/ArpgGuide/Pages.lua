@@ -109,7 +109,8 @@ ArpgGuidePages = {
         "- Most drops are chosen for your specialization.",
         "- Drops do not bind, so you can trade them or send them to your alts.",
         "# Some names to look for",
-        "- Cruel: more weapon damage.   Vampiric: life leech from physical damage.",
+        "- Cruel: more weapon damage.   Malefic: more spell damage and healing, demons included. Both roll on main hand and off hand; Malefic drops more often for Intellect builds.",
+        "- Vampiric: life leech from physical damage.",
         "- of the Soul-Drinker: life leech from spells.   of Speed: movement speed, boots only.",
         "- of Fortune: magic find.   of Greed: gold find.",
         "- of the Bulwark and of Spellbane: less physical or magic damage taken, on shields, rings and necklaces.",
@@ -334,7 +335,7 @@ ArpgGuidePages = {
         "- Lava Lash works from the main hand, keeps its bonuses and spreads Flame Shock.",
         "- The shield counts as carrying Flametongue: 7% more magic damage, and every block burns the attacker. You need to know Flametongue Weapon, but you do not have to cast it: your main hand is free for Windfury.",
         "- Maelstrom Weapon comes 1.8 times as often.",
-        "- Cruel on your weapon counts twice.",
+        "- Shields can roll Cruel too, so look for it on both hands.",
       }, see = { "shields", "affixes" } },
     { id = "warlock", title = "Warlock: Demonology tank", body = {
         "Dark Apotheosis is a full tank stance here, and warlocks can queue as Tank in the Dungeon Finder.",

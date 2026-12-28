@@ -18,7 +18,7 @@ ArpgEffectTexts = {
   [2] = "Heals {v}% of maximum health on hit",
   [3] = "+{v}% damage against elites and bosses",
   [4] = "+{v}% weapon damage",
-  [5] = "+{v}% spell damage",
+  [5] = "+{v}% spell power",
   [6] = "{v}% chance of Crushing Blow",
   [7] = "Restores {v}% power on hit",
   [8] = "{v}% of damage dealt restores mana",
@@ -66,4 +66,5 @@ ArpgEffectTexts = {
   [50] = "{v}% chance when your periodic damage ticks to spread it to a nearby enemy",
   [51] = "-{v}% physical damage taken",
   [52] = "-{v}% magic damage taken",
+  [53] = "+{v}% spell damage and healing",
 }

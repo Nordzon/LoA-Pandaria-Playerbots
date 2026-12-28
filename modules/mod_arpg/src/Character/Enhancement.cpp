@@ -38,12 +38,11 @@ namespace
 
     std::mutex g_lock;
     std::unordered_map<uint32, uint32> g_wait;   // player guid -> ms until the next check (only with the passive)
-    std::unordered_map<uint32, int32> g_cruelCopy;                  // player guid -> the main weapon's Cruel applied a second time
     std::unordered_map<uint32, std::vector<ObjectGuid>> g_burns;    // player guid -> attackers whose hits were blocked
 
     // Settings snapshot per thread, refreshed each second (the config copy is heavy).
     struct Cfg { bool on = true; uint32 strengthPct = 100, floorPct = 100, capPct = 200;
-                 bool shield = true, lavaLash = true, flametongue = true; uint32 burnPct = 100, maelstromPct = 180, cruelPct = 100; uint32 stamp = 0; bool init = false; };
+                 bool shield = true, lavaLash = true, flametongue = true; uint32 burnPct = 100, maelstromPct = 180; uint32 stamp = 0; bool init = false; };
     Cfg const& C()
     {
         thread_local Cfg c;
@@ -60,7 +59,6 @@ namespace
             c.flametongue = s.m9.shamanShieldFlametongue;
             c.burnPct = s.m9.shamanShieldBlockBurnPct;
             c.maelstromPct = s.m9.shamanShieldMaelstromPct;
-            c.cruelPct = s.m9.shamanShieldCruelPct;
             c.stamp = now;
             c.init = true;
         }
@@ -136,31 +134,6 @@ namespace
         }
     }
 
-    // The main weapon's Cruel counts a second time, in place of the off-hand weapon's (a shield cannot roll it).
-    void UpdateCruelCopy(Player* p, bool want)
-    {
-        int32 value = 0;
-        Item* mh = want ? p->GetWeaponForAttack(BASE_ATTACK, true) : nullptr;
-        if (mh && C().cruelPct)
-            for (Arpg::Loot::EffectLine const& el : Arpg::Loot::ItemEffectLines(mh->GetGUID().GetCounter()))
-                if (Arpg::Core::Effect(el.effect) == Arpg::Core::Effect::WeaponDmgPct && el.value > 0)
-                    value += int32(el.value * int64(C().cruelPct) / 100);
-        int32 old = 0;
-        {
-            std::lock_guard<std::mutex> l(g_lock);
-            int32& have = g_cruelCopy[p->GetGUID().GetCounter()];
-            old = have;
-            have = value;
-        }
-        if (old == value)
-            return;
-        int const effect = int(Arpg::Core::Effect::WeaponDmgPct);
-        if (old)
-            Arpg::Loot::ApplyEffectLines(p, { Arpg::Loot::EffectLine{ effect, old, 0 } }, false);
-        if (value)
-            Arpg::Loot::ApplyEffectLines(p, { Arpg::Loot::EffectLine{ effect, value, 0 } }, true);
-    }
-
     ArpgHooks::HitDealtFn g_prevHitDealt = nullptr;
     // A blocked swing: the attacker burns at the player's next update (not in the middle of the monster's hit).
     void HitDealtHook(Unit* attacker, Unit* victim, uint32 damage, bool crit, uint32 blocked, SpellInfo const* spell)
@@ -223,10 +196,7 @@ namespace
                     had = g_wait.erase(p->GetGUID().GetCounter()) > 0;
                 }
                 if (had)   // respecialized: the shield extras go too
-                {
                     UpdateFlametongue(p, false);
-                    UpdateCruelCopy(p, false);
-                }
                 return;
             }
             RunBurns(p);
@@ -241,7 +211,6 @@ namespace
                 wait = CheckEveryMs;
             }
             UpdateFlametongue(p, ShieldFlametongue(p));
-            UpdateCruelCopy(p, ShieldStyle(p));
             int const pct = Compute(p, eff->GetSpellInfo()).pct;
             if (pct != eff->GetAmount())
                 eff->ChangeAmount(float(pct));
@@ -263,7 +232,6 @@ namespace
         {
             std::lock_guard<std::mutex> l(g_lock);
             g_wait.erase(p->GetGUID().GetCounter());
-            g_cruelCopy.erase(p->GetGUID().GetCounter());
             g_burns.erase(p->GetGUID().GetCounter());
         }
     };
@@ -295,20 +263,14 @@ namespace Arpg::Character
 
     std::string DescribeShieldShaman(Player* p)
     {
-        int32 copy = 0;
-        {
-            std::lock_guard<std::mutex> l(g_lock);
-            auto it = g_cruelCopy.find(p->GetGUID().GetCounter());
-            copy = it != g_cruelCopy.end() ? it->second : 0;
-        }
         int passives = 0;
         for (auto const& a : p->GetOwnedAuras())
             passives += a.first == FlametonguePassive ? 1 : 0;
         char buf[256];
-        std::snprintf(buf, sizeof(buf), "shieldshaman on=%u style=%u lavalash=%u ftpassive=%d firepct=%.3f maelstrom=%.1f cruelcopy=%d weaponpct=%.3f",
+        std::snprintf(buf, sizeof(buf), "shieldshaman on=%u style=%u lavalash=%u ftpassive=%d firepct=%.3f maelstrom=%.1f weaponpct=%.3f",
             C().shield ? 1u : 0u, ShieldStyle(p) ? 1u : 0u, LavaLashNoOffhandHook(p), passives,
             p->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_SCHOOL_MASK_FIRE),
-            p->GetPPMProcChance(2600, 10.0f, sSpellMgr->GetSpellInfo(MaelstromPassive)), copy,
+            p->GetPPMProcChance(2600, 10.0f, sSpellMgr->GetSpellInfo(MaelstromPassive)),
             Arpg::Loot::WeaponDamageMultiplier(p));
         return buf;
     }

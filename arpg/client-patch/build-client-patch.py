@@ -32,7 +32,7 @@ EFFECTS = [
     ('heal_on_hit_pct', 'Heals {v}% of maximum health on hit'),
     ('dmg_vs_elite_pct', '+{v}% damage against elites and bosses'),
     ('weapon_dmg_pct', '+{v}% weapon damage'),
-    ('spell_power_pct', '+{v}% spell damage'),
+    ('spell_power_pct', '+{v}% spell power'),
     ('crushing_blow_pct', '{v}% chance of Crushing Blow'),
     ('power_on_hit_pct', 'Restores {v}% power on hit'),
     ('power_leech_pct', '{v}% of damage dealt restores mana'),
@@ -84,6 +84,8 @@ EFFECTS = [
     # m41-damage-wards (2026-12-23)
     ('phys_dr_pct', '-{v}% physical damage taken'),
     ('magic_dr_pct', '-{v}% magic damage taken'),
+    # m69-malefic (2026-12-28)
+    ('spell_dmg_pct', '+{v}% spell damage and healing'),
 ]
 EFFECT_ROWS_PER = 1000
 
@@ -163,7 +165,7 @@ SERVER_SUFFIX_DBC = r'D:\WoWMoPProject\ServerData\data\dbc\ItemRandomSuffix.dbc'
 PREFIX_TAILS = {
     'Deadly': 'of Deadliness', 'Swift': 'of Swiftness', 'Masterful': 'of Mastery', 'Precise': 'of Precision',
     'Keen': 'of Keenness', 'Vampiric': 'of the Vampire', 'Thirsty': 'of Thirst', "Slayer's": 'of Slaying',
-    'Blazing': 'of Flames', 'Shocking': 'of Shock', 'Freezing': 'of Frost', 'Cruel': 'of Cruelty', 'Socketed': 'of Sockets',
+    'Blazing': 'of Flames', 'Shocking': 'of Shock', 'Freezing': 'of Frost', 'Cruel': 'of Cruelty', 'Malefic': 'of Malice', 'Socketed': 'of Sockets',
     'Venomous': 'of Venom', 'Siphoning': 'of Siphoning', "Fanatic's": 'of Fanaticism', 'Arcing': 'of Arcing', 'Lucky': 'of Luck',
     "Champion's": 'of the Champion', 'Radiant': 'of Radiance', 'Zealous': 'of Zeal',
     'Blighted': 'of Blight',   # m24 DoT procs (Withering -> 'of Withering' by default)

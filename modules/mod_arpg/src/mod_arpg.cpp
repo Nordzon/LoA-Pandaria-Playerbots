@@ -44,6 +44,7 @@
 #include "Character/AnyWeapon.h"
 #include "Character/ShieldGuard.h"
 #include "Loot/DamageWards.h"
+#include "Loot/SpellMight.h"
 #include "Character/SwingLog.h"
 #include "Character/AbilityAttack.h"
 #include "Character/AnyWeaponSkills.h"
@@ -143,6 +144,7 @@ void AddSC_mod_arpg()
     Arpg::Loot::InstallAffixStats();
     Arpg::Loot::InstallExotic();
     Arpg::Loot::InstallItemLocks();   // m26 item locks
+    Arpg::Loot::InstallSpellMight();   // m69 Malefic: before the effects, so leech and procs see the raised damage
     Arpg::Loot::InstallAffixEffects();
     Arpg::Loot::InstallSubstitution();
     Arpg::Loot::InstallBossPity();

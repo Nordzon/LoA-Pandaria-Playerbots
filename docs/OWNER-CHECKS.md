@@ -18,8 +18,10 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
-## EG. New 2026-12-28 - Mag'har / Kurenai talk from the start (m68)
-1. Ranira in Garadar after a login: Garrosh, Elkay'gan, Seer Nakha are yellow or green and give their quests. > Result:
+## EH. New 2026-12-28 - Malefic, Cruel on off hands (m69; restart the game client first)
+1. Malefic drops on main-hand and off-hand items: green line "+X% spell damage and healing", name ends in "of Malice" or shows a proper line. > Result:
+2. With Malefic worn, spell tooltips show higher numbers and the demons hit harder too. > Result:
+3. Cruel shows up on shields, books and off-hand weapons. > Result:
 
 ## EF. New 2026-12-28 - break down catalysts (m67)
 1. Right-click the companion, "Break down catalysts": 1 Greater gives 3 Lesser, 1 Grand gives 3 Greater, one or ten at once; the page stays open. > Result:

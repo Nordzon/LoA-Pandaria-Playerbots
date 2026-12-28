@@ -71,6 +71,9 @@ Arpg.Loot.AffixBotItems = 0
 
 #    Arpg.Loot.SmartLootPct   % of items whose first affix is your spec's main stat (if the slot allows it)
 Arpg.Loot.SmartLootPct = 70
+#    Arpg.Loot.MaleficCasterWeightPct  Malefic (spell damage and healing %) rolls this often for Intellect builds, in % of its
+#                                 normal weight (300 = three times; 100 = the same for everyone)
+Arpg.Loot.MaleficCasterWeightPct = 300
 
 #    Arpg.Loot.ZoneCeilingMargin  loot level = min(player level, zone max level + this). Out-levelled zones stop giving
 #                                 better loot (prompts moving on). Instances: no ceiling.
@@ -988,13 +991,11 @@ Arpg.Shaman.WeaponCapPct = 200
 #    ShieldFlametongue   1 = the shield counts as carrying Flametongue (+7% magic damage, +40% Lava Lash); needs the spell learned
 #    ShieldBlockBurnPct  a blocked hit burns the attacker, in % of a Flametongue weapon hit (0 = off)
 #    ShieldMaelstromPct  Maelstrom Weapon proc rate (100 = stock)
-#    ShieldCruelPct      share of the main weapon's Cruel applied a second time, in place of the off-hand weapon's (0 = off)
 Arpg.Shaman.ShieldEnabled = 1
 Arpg.Shaman.ShieldLavaLash = 1
 Arpg.Shaman.ShieldFlametongue = 1
 Arpg.Shaman.ShieldBlockBurnPct = 100
 Arpg.Shaman.ShieldMaelstromPct = 180
-Arpg.Shaman.ShieldCruelPct = 100
 Arpg.Gather.NextTierMin = 1
 Arpg.Gather.NextTierMax = 4
 Arpg.Gather.AnySkill = 1

@@ -145,3 +145,17 @@ TEST(damage_wards)
     CHECK_EQ(AfterWard(1000, 20000), 0u);
     CHECK_EQ(AfterWard(4000000000u, 1000), 3600000000u);            // no overflow
 }
+
+// m69-malefic (owner 2026-12-28)
+TEST(malefic)
+{
+    CHECK(EffectFromName("spell_dmg_pct") == Effect::SpellDmgPct);
+    CHECK_EQ(int(Effect::SpellDmgPct), 53);                         // the client patch's row ids use this number
+    EffectTotals t;
+    t.Add(Effect::SpellDmgPct, 1500);                               // main hand + off hand add up
+    t.Add(Effect::SpellDmgPct, 1500);
+    CHECK_EQ(t.Get(Effect::SpellDmgPct), 3000);
+    CHECK_EQ(CasterWeight(30, true, 300), 90u);
+    CHECK_EQ(CasterWeight(30, false, 300), 30u);
+    CHECK_EQ(CasterWeight(30, true, 0), 0u);
+}

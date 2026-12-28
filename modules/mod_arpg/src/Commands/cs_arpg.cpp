@@ -14,6 +14,7 @@
 #include "Character/WarlockTank.h"
 #include "Character/ShieldGuard.h"
 #include "Loot/DamageWards.h"
+#include "Loot/SpellMight.h"
 #include "Loot/Imbue.h"
 #include "Character/ProfessionGuard.h"
 #include "Character/ProfessionShop.h"
@@ -306,6 +307,7 @@ public:
             { "disenchant", &HandleTestDisenchant, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "catchup",  &HandleTestCatchUp,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "weapons",  &HandleTestWeapons,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "malefic",  &HandleTestMalefic,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "ward",     &HandleTestWard,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "purples",  &HandleTestPurples,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "bolt",     &HandleTestBolt,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -3231,12 +3233,12 @@ public:
     {
         std::vector<std::string> t = Tokens(args);
         if (t.size() < 2 || !IsNameLike(t[0]))
-            return Fail(handler, "usage: .arpg test npcnear <char> <entry> [range] [hurt <pct>|killall|evade]");
+            return Fail(handler, "usage: .arpg test npcnear <char> <entry> [range] [hurt <pct>|killall|evade|data <n>]");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
         uint32 entry = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
-        float range = t.size() >= 3 && t[2] != "hurt" && t[2] != "killall" && t[2] != "evade" ? float(std::atof(t[2].c_str())) : 60.0f;
+        float range = t.size() >= 3 && t[2] != "hurt" && t[2] != "killall" && t[2] != "evade" && t[2] != "data" ? float(std::atof(t[2].c_str())) : 60.0f;
         bool const killAll = t.back() == "killall";
         bool const evade = t.back() == "evade";
         int hurtPct = -1;
@@ -3264,6 +3266,9 @@ public:
                 p->DealDamage(target, uint32(target->GetHealth() - want));
             handler->PSendSysMessage("hurt spawn=%u hp_pct=%.0f", target->GetDBTableGUIDLow(), target->GetHealthPct());
         }
+        // "data <n>": SetData(n, n) on the nearest one, as another NPC's script does (Gurgthock sends Mogor into the ring with 1 1).
+        if (t.size() >= 4 && t[t.size() - 2] == "data" && !list.empty() && list.front()->AI())
+            list.front()->AI()->SetData(uint32(std::atoi(t.back().c_str())), uint32(std::atoi(t.back().c_str())));
         if (evade)
         {
             uint32 n = 0;
@@ -3811,14 +3816,14 @@ public:
         return true;
     }
 
-    // .arpg test petattack <char> <petEntry> <targetEntry>   tells the character's pets / guardians of that entry to attack the
+    // .arpg test petattack <char> <petEntry> <targetEntry> [kill]   ("kill": the first of those pets lands the killing blow) tells the character's pets / guardians of that entry to attack the
     // nearest living creature of the target entry within 40 yd, as their AI does, and shows how many took it as victim.
     static bool HandleTestPetAttack(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
-        Player* p = OnlineChar(handler, t, "usage: .arpg test petattack <char> <petEntry> <targetEntry>");
+        Player* p = OnlineChar(handler, t, "usage: .arpg test petattack <char> <petEntry> <targetEntry> [kill]");
         if (!p || t.size() < 3)
-            return p ? Fail(handler, "usage: .arpg test petattack <char> <petEntry> <targetEntry>") : false;
+            return p ? Fail(handler, "usage: .arpg test petattack <char> <petEntry> <targetEntry> [kill]") : false;
         Creature* target = p->FindNearestCreature(uint32(atoi(t[2].c_str())), 40.0f, true);
         if (!target)
             return Fail(handler, "no such target within 40 yd");
@@ -3832,6 +3837,15 @@ public:
             c->AttackStop();
             c->AI()->AttackStart(target);
             on += c->GetVictim() == target ? 1 : 0;
+        }
+        if (t.size() > 3 && t[3] == "kill")
+        {
+            if (pets.empty())
+                return Fail(handler, "no such pet");
+            pets.front()->Kill(target);
+            handler->PSendSysMessage("ok petattack kill by=%s target=%s alive=%u", pets.front()->GetName().c_str(), target->GetName().c_str(),
+                target->IsAlive() ? 1u : 0u);
+            return true;
         }
         handler->PSendSysMessage("ok petattack pets=%u attacking=%u target=%s friendly=%u", uint32(pets.size()), on, target->GetName().c_str(),
             target->IsFriendlyTo(p) ? 1u : 0u);
@@ -4083,6 +4097,21 @@ public:
         if (!c)
             return Fail(handler, "no hostile creature within 30 yards");
         handler->PSendSysMessage("ok %s", Arpg::Loot::DescribeWards(p, c).c_str());
+        return true;
+    }
+
+    // .arpg test malefic <char>   m69: what the character's Malefic does to a 1000 point hit of each kind (own spell, DoT, physical,
+    // weapon strike, heal, potion, pet) and its roll weight for this build. Needs a hostile creature near.
+    static bool HandleTestMalefic(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg test malefic <char>");
+        if (!p)
+            return false;
+        Creature* c = NearestHostile(p);
+        if (!c)
+            return Fail(handler, "no hostile creature within 30 yards");
+        handler->PSendSysMessage("ok %s", Arpg::Loot::DescribeSpellMight(p, c).c_str());
         return true;
     }
 

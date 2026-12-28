@@ -213,7 +213,7 @@ namespace Arpg
         bool shamanShieldFlametongue = true; // Arpg.Shaman.ShieldFlametongue (the shield counts as carrying Flametongue)
         uint32_t shamanShieldBlockBurnPct = 100; // Arpg.Shaman.ShieldBlockBurnPct (a block burns the attacker, % of a Flametongue hit)
         uint32_t shamanShieldMaelstromPct = 180; // Arpg.Shaman.ShieldMaelstromPct (Maelstrom Weapon proc rate, 100 = stock)
-        uint32_t shamanShieldCruelPct = 100; // Arpg.Shaman.ShieldCruelPct (share of the main weapon's Cruel applied again)
+        uint32_t maleficCasterWeightPct = 300; // Arpg.Loot.MaleficCasterWeightPct (m69: Malefic's roll weight for Intellect builds, % of normal)
         bool dkWeaponScaling = true;        // Arpg.DeathKnight.WeaponScaling (m32: weapon-blind DK damage x weapon factor)
         uint32_t dkWeaponFloorPct = 50;     // Arpg.DeathKnight.WeaponFloorPct (m32: safety floor of the factor, %)
         uint32_t dkWeaponCapPct = 200;      // Arpg.DeathKnight.WeaponCapPct (m32: safety cap of the factor, %)
@@ -650,7 +650,7 @@ namespace Arpg
             shamanShieldFlametongue = f.GetBool("Arpg.Shaman.ShieldFlametongue", true);
             shamanShieldBlockBurnPct = uint32_t(std::clamp(f.GetInt("Arpg.Shaman.ShieldBlockBurnPct", 100), 0, 1000));
             shamanShieldMaelstromPct = uint32_t(std::clamp(f.GetInt("Arpg.Shaman.ShieldMaelstromPct", 180), 0, 1000));
-            shamanShieldCruelPct = uint32_t(std::clamp(f.GetInt("Arpg.Shaman.ShieldCruelPct", 100), 0, 300));
+            maleficCasterWeightPct = uint32_t(std::clamp(f.GetInt("Arpg.Loot.MaleficCasterWeightPct", 300), 0, 2000));
             dkWeaponScaling = f.GetBool("Arpg.DeathKnight.WeaponScaling", true);
             dkWeaponFloorPct = uint32_t(std::clamp(f.GetInt("Arpg.DeathKnight.WeaponFloorPct", 50), 0, 100));
             dkWeaponCapPct = uint32_t(std::clamp(f.GetInt("Arpg.DeathKnight.WeaponCapPct", 200), 100, 1000));
@@ -882,7 +882,7 @@ namespace Arpg
                                   "Arpg.Companion.FreeRespec", "Arpg.Stations.", "Arpg.Hotfix.", "Arpg.Vow.",
                                   "Arpg.Proc.", "Arpg.Disenchant.", "Arpg.ItemLock.",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
-                                  "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.Nodes.", "Arpg.DeathKnight.", "Arpg.Shaman.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
+                                  "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.Nodes.", "Arpg.DeathKnight.", "Arpg.Shaman.", "Arpg.Loot.MaleficCasterWeightPct", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",
                                   "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi.", "Arpg.Reputation.", "Arpg.AltCatchUp.", "Arpg.Farm.", "Arpg.Craft.", "Arpg.Script.", "Arpg.BossSkill.", "Arpg.Dungeon.BossMinDamage", "Arpg.Dungeon.SpellLevelOnce" })
                 if (key.rfind(p, 0) == 0)

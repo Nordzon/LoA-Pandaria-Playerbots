@@ -4,7 +4,7 @@ A character with Mental Quickness and a shield SHALL get, each part with its own
 
 #### Scenario: Shield on
 - **WHEN** the shaman equips a shield
-- **THEN** magic damage is 7% higher, Maelstrom Weapon procs at the configured rate and the main weapon's Cruel counts twice (GM 93c)
+- **THEN** magic damage is 7% higher, Maelstrom Weapon procs at the configured rate (GM 93c; the doubled Cruel was removed in m69)
 
 #### Scenario: Flametongue cast with a shield
 - **WHEN** the shaman casts Flametongue Weapon while the shield counts as carrying it

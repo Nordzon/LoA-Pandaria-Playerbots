@@ -36,6 +36,10 @@ namespace Arpg::Loot
     void AllowNextBotRoll(Player* bot, int tierOffset);
     // The highest affix tier (T1-T5) that unlocks at this level (arpg_affix_tier).
     int MaxAffixTierAtLevel(int level);
+    // m69: the spec's main stat is Intellect (class default before a spec).
+    bool IsIntellectBuild(Player* player);
+    // m69: Malefic's roll weight for this character (Arpg.Loot.MaleficCasterWeightPct for Intellect builds).
+    uint32 MaleficWeight(Player* player);
     // Tests: the character's next roll counts as a drop in a raid of this tier (Ascended tiers).
     void SetTestRaidTier(Player* player, int tier);
 

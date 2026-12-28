@@ -32,6 +32,8 @@ namespace Arpg::Core
         DotProcNova, DotProcChain, DotProcSpread,
         // m41-damage-wards (owner 2026-12-23): less physical / magic damage taken (shields, rings, necks)
         PhysDrPct, MagicDrPct,
+        // m69-malefic (owner 2026-12-28): the casters' Cruel, % spell damage and healing (Loot/SpellMight.cpp)
+        SpellDmgPct,
         Count
     };
 
@@ -110,6 +112,8 @@ namespace Arpg::Core
     Effect WardEffect(bool physical);
     uint32_t AfterWard(uint32_t damage, int32_t hundredths);
 
+    // m69: roll weight of a caster affix: weight x pct % for an Intellect build, unchanged for the others.
+    uint32_t CasterWeight(uint32_t weight, bool intellectBuild, uint32_t pct);
     // Proc check: chance in hundredths of a percent vs a roll in [0, 10000). Force = always.
     bool ProcRoll(int32_t chanceHundredths, uint32_t roll0to9999, bool force);
 

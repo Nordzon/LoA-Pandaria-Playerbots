@@ -281,6 +281,22 @@ namespace Arpg::Loot
         g_botRoll[bot->GetGUID().GetCounter()] = tierOffset;
     }
 
+    bool IsIntellectBuild(Player* player)
+    {
+        return player && MainStat(player) == ITEM_MOD_INTELLECT;
+    }
+
+    uint32 MaleficWeight(Player* player)
+    {
+        bool const caster = IsIntellectBuild(player);
+        uint32 const pct = sArpgConfig.Get().m9.maleficCasterWeightPct;
+        std::lock_guard<std::mutex> l(g_lock);
+        for (AffixInfo const& a : g_affixes)
+            if (a.effect == "spell_dmg_pct")
+                return Core::CasterWeight(a.def.weight, caster, pct);
+        return 0;
+    }
+
     int MaxAffixTierAtLevel(int level)
     {
         std::lock_guard<std::mutex> l(g_lock);
@@ -533,12 +549,17 @@ namespace Arpg::Loot
 
         std::vector<Core::AffixDef> pool;
         std::vector<Core::TierRule> tiers;
+        bool const casterBuild = IsIntellectBuild(player);   // m69: Malefic drops more often for Intellect builds
         {
             std::lock_guard<std::mutex> l(g_lock);
             uint8 mat = Material(proto);
             for (AffixInfo const& a : g_affixes)
                 if ((!a.materialMask || !mat || (a.materialMask & mat)) && ItemCarriesStat(proto, a.itemStat))
+                {
                     pool.push_back(a.def);
+                    if (a.effect == "spell_dmg_pct")
+                        pool.back().weight = Core::CasterWeight(a.def.weight, casterBuild, s.m9.maleficCasterWeightPct);
+                }
             tiers = g_tiers;
         }
 
