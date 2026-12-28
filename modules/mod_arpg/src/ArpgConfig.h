@@ -172,6 +172,8 @@ namespace Arpg
         int catalystCostLesser = 30;        // Arpg.Catalyst.EssenceCostLesser (essences per catalyst at the companion)
         int catalystCostGreater = 90;       // Arpg.Catalyst.EssenceCostGreater
         int catalystCostGrand = 270;        // Arpg.Catalyst.EssenceCostGrand
+        int catalystBreakGreater = 3;       // Arpg.Catalyst.BreakGreater (Lesser from one Greater at the companion, 0 = off; m67)
+        int catalystBreakGrand = 3;         // Arpg.Catalyst.BreakGrand (Greater from one Grand)
         float catalystChampionChancePct = 25.0f;     // Arpg.Catalyst.ChampionChance (% per Champion leader kill)
         float catalystSuperuniqueChancePct = 100.0f; // Arpg.Catalyst.SuperuniqueChance
         bool catalystAutoUse = false;       // Arpg.Catalyst.AutoUse (m11-crafting: normal recipes no longer use them up)

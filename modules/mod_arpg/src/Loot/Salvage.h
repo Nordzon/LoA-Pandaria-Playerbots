@@ -28,6 +28,10 @@ namespace Arpg::Loot
     int CatalystEssenceCost(int band);
     // Buys one catalyst of the band with essences. False (and why in `out`) if not enough essences or no room.
     bool BuyCatalyst(Player* player, int band, std::string& out);
+    // How many catalysts of the band below one catalyst of `band` (2 Greater, 3 Grand) breaks into; 0 = not possible.
+    int CatalystBreakYield(int band);
+    // Breaks `count` catalysts of `band` down one tier (m67). All or nothing; false (and why in `out`) if it can't.
+    bool BreakCatalyst(Player* player, int band, int count, std::string& out);
 }
 
 #endif

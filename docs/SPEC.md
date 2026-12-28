@@ -424,7 +424,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   (Salvaged Essence) via `item_template` + `hotfix_data` (no client patch). Champion leaders (25%) and Superuniques (100%) drop a
   catalyst of their band (by the monster level's affix tier); a craft that rolls affixes uses up the lowest fitting one (+1 tier,
   x2 Unique chance). Companion dialogue: Salvage (affixed greens/blues in the bags, confirm; 1 essence per affix, Uniques kept
-  unless `Arpg.Salvage.IncludeUniques`) and Buy catalysts (30/90/270 essences; blank bases 15/45/135 - tripled 2026-11-30, change `m11b-exchange-costs`). All numbers in `Arpg.Catalyst.*` / `Arpg.Salvage.*`.
+  unless `Arpg.Salvage.IncludeUniques`) and Buy catalysts (30/90/270 essences; blank bases 15/45/135 - tripled 2026-11-30, change `m11b-exchange-costs`). Break down catalysts (`m67`): 1 Greater -> 3 Lesser, 1 Grand -> 3 Greater. All numbers in `Arpg.Catalyst.*` / `Arpg.Salvage.*`.
 
 - **Workbench, Imbue, catalysts by choice (owner 2026-11-30, change `m11-crafting`):** normal recipes no longer use a
   catalyst from the bags (`Arpg.Catalyst.AutoUse` 0). **Workbench** (companion > Professions > <profession> > Workbench, ArpgUI

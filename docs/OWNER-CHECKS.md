@@ -18,6 +18,9 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## EF. New 2026-12-28 - break down catalysts (m67)
+1. Right-click the companion, "Break down catalysts": 1 Greater gives 3 Lesser, 1 Grand gives 3 Greater, one or ten at once; the page stays open. > Result:
+
 ## EE. New 2026-12-28 - cooldown reduction (m66), pets and friendly NPCs (restart the game client first)
 1. ~~Spell tooltips show your real cooldowns and recharges~~ > Result: ok (owner 2026-12-28, "all working!")
 2. Use both charges: does the button's recharge timer match (about 13 s each)? > Result:

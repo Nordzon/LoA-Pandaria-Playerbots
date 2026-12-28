@@ -169,4 +169,40 @@ namespace Arpg::Loot
         Arpg::TestEvents::Record(player->GetGUID().GetCounter(), out);
         return true;
     }
+
+    int CatalystBreakYield(int band)
+    {
+        Arpg::Settings s = sArpgConfig.Get();
+        return band == 2 ? s.catalystBreakGreater : band == 3 ? s.catalystBreakGrand : 0;
+    }
+
+    bool BreakCatalyst(Player* player, int band, int count, std::string& out)
+    {
+        int const yield = CatalystBreakYield(band);
+        if (yield <= 0 || count <= 0 || count > 100)
+        {
+            out = "that catalyst can't be broken down";
+            return false;
+        }
+        uint32 const from = CatalystItemForBand(band);
+        uint32 const to = CatalystItemForBand(band - 1);
+        if (!player->HasItemCount(from, uint32(count)))
+        {
+            out = "not enough catalysts: need " + std::to_string(count) + ", have " + std::to_string(player->GetItemCount(from));
+            return false;
+        }
+        uint32 const made = uint32(count * yield);
+        ItemPosCountVec dest;
+        if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, to, made) != EQUIP_ERR_OK)
+        {
+            out = "no room in the bags";
+            return false;
+        }
+        player->DestroyItemCount(from, uint32(count), true);
+        player->AddItem(to, made);
+        out = "broke down " + std::to_string(count) + (band == 3 ? " Grand" : " Greater") + " into " + std::to_string(made) +
+            (band == 3 ? " Greater" : " Lesser") + " Catalysts";
+        Arpg::TestEvents::Record(player->GetGUID().GetCounter(), out);
+        return true;
+    }
 }

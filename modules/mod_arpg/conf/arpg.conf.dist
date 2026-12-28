@@ -156,6 +156,10 @@ Arpg.Catalyst.SuperuniqueChance = 100
 Arpg.Catalyst.EssenceCostLesser = 30
 Arpg.Catalyst.EssenceCostGreater = 90
 Arpg.Catalyst.EssenceCostGrand = 270
+#    "Break down catalysts" at the companion (m67): Lesser from one Greater, Greater from one Grand; 0 = off. Keep each at or
+#    below the price step above (90 / 30, 270 / 90 = 3), or buying the big one and breaking it is the cheaper way.
+Arpg.Catalyst.BreakGreater = 3
+Arpg.Catalyst.BreakGrand = 3
 
 # --- Playing with friends (m8, owner 2026-11-27) -------------------------------------------
 #    PersonalLoot: when a group with several real players kills a monster, the killer gets the corpse as usual and every

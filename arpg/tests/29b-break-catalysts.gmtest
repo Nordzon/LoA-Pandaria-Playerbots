@@ -1,0 +1,51 @@
+# m67-catalyst-breakdown: the companion's "Break down catalysts" (same code over SOAP): 1 Greater -> 3 Lesser, 1 Grand -> 3 Greater.
+
+> .arpg test setup Arpgtest 20 elwynn-northshire
+? ok .*\(online\)
+~ 4000
+> .arpg test clearbags Arpgtest
+? ok Arpgtest destroyed=\d+
+> .arpg test give Arpgtest 700003
+? item=700003
+
+# --- One Grand -> three Greater, two of those -> six Lesser.
+> .arpg test salvage Arpgtest break 3 1
+? ok broke down 1 Grand into 3 Greater Catalysts
+> .arpg test count Arpgtest 700003
+? count=0\b
+> .arpg test count Arpgtest 700002
+? count=3\b
+> .arpg test salvage Arpgtest break 2 2
+? ok broke down 2 Greater into 6 Lesser Catalysts
+> .arpg test count Arpgtest 700002
+? count=1\b
+> .arpg test count Arpgtest 700001
+? count=6\b
+
+# --- Refused, nothing taken: too few, a Lesser, nonsense counts.
+> .arpg test salvage Arpgtest break 2 10
+? not enough catalysts: need 10, have 1\b
+> .arpg test salvage Arpgtest break 1 1
+? can't be broken down
+> .arpg test salvage Arpgtest break 2 -1
+? can't be broken down
+> .arpg test count Arpgtest 700002
+? count=1\b
+> .arpg test count Arpgtest 700001
+? count=6\b
+
+# --- The rate comes from the config; 0 turns it off.
+> .arpg config set Arpg.Catalyst.BreakGreater 0
+? ok
+> .arpg test salvage Arpgtest break 2 1
+? can't be broken down
+> .arpg config set Arpg.Catalyst.BreakGreater 2
+? ok
+> .arpg test salvage Arpgtest break 2 1
+? ok broke down 1 Greater into 2 Lesser Catalysts
+> .arpg test count Arpgtest 700001
+? count=8\b
+> .arpg config set Arpg.Catalyst.BreakGreater 3
+? ok
+> .arpg test clearbags Arpgtest
+? ok

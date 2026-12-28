@@ -1,0 +1,3 @@
+- [x] 1 `BreakCatalyst`, config keys, companion page, `.arpg test salvage <char> break <band> <count>`, guide line
+- [x] 2 Restart, tests 29, 29b (owner: test in isolation), companion page clicked through with the test client, commit + push
+- [ ] 3 Owner check EF

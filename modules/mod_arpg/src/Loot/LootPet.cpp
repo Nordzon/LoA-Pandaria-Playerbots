@@ -36,6 +36,7 @@
 #include "Character/ProfessionShop.h"
 #include "World.h"
 #include "Group.h"
+#include "Loot/Crafting.h"
 #include "Loot/Salvage.h"
 #include "Loot/MountShop.h"
 #include "WorldSession.h"
@@ -534,7 +535,7 @@ namespace
         ACT_PROVING = 14, ACT_PROF_MENU = 15, ACT_PROF_BASE = 4000, ACT_PROFESSIONS = 16, ACT_IMBUE = 17, ACT_STATIONS = 18, ACT_TOOLS = 19, ACT_STATION_BASE = 8000, ACT_VOWS = 20, ACT_VOW_SLOT_BASE = 21, ACT_BAGS = 26, ACT_BAG_BUY = 27,   /* 22 = Vow slot 2 */ ACT_BAG_UP_BASE = 600000, ACT_VOW_SET_BASE = 9000, ACT_PROF_SKILL_BASE = 5000,
         ACT_PROF_TRAIN_BASE = 6000, ACT_RECIPE_PAGE_BASE = 10000, ACT_SUPPLY_PAGE_BASE = 20000, ACT_WORKBENCH_BASE = 7000, ACT_RIFT_LEVEL_BASE = 400000, ACT_BLANK_SLOT_BASE = 2000, ACT_BLANK_BUY_BASE = 3000,   // buy: base + slot * 10 + quality
         ACT_BUY_BASE = 50, ACT_MODEL_BASE = 100, ACT_MOUNT_PAGE_BASE = 500000, ACT_MOUNT_BUY_BASE = 1000000,
-        ACT_ALT = 24, ACT_ALT_TAXI = 25, ACT_ALT_LEVEL_BASE = 700000, ACT_ALT_TAXI_BASE = 100000000, ACT_GLYPHS = 28 };   // m36: 28   // m27: level + 700000, mate guid + 1e8
+        ACT_ALT = 24, ACT_ALT_TAXI = 25, ACT_ALT_LEVEL_BASE = 700000, ACT_ALT_TAXI_BASE = 100000000, ACT_GLYPHS = 28, ACT_BREAK = 29, ACT_BREAK_BASE = 60 };   // m67: break base + band * 2 + (1 = ten at once)   // m36: 28   // m27: level + 700000, mate guid + 1e8
     uint32 const MountVendorEntry = 1000002;   // npc_vendor list of the mount shop (never spawned)
 
     // m27-alt-catchup: "Level up / catch up" page - raise to a step up to the account's highest level, copy flight paths.
@@ -634,6 +635,12 @@ namespace
                     "Uniques are kept.", 0, false);
             AddGossipItemFor(player, GOSSIP_ICON_TRAINER, "Buy catalysts (" + std::to_string(player->GetItemCount(700010)) +
                 " essences)", GOSSIP_SENDER_MAIN, ACT_CATALYSTS);
+            for (int band = 2; band <= 3; ++band)   // m67: only while there is something to break down
+                if (Arpg::Loot::CatalystBreakYield(band) > 0 && player->HasItemCount(Arpg::Loot::CatalystItemForBand(band), 1))
+                {
+                    AddGossipItemFor(player, GOSSIP_ICON_TRAINER, "Break down catalysts", GOSSIP_SENDER_MAIN, ACT_BREAK);
+                    break;
+                }
             if (sArpgConfig.Get().blankEnabled)
                 AddGossipItemFor(player, GOSSIP_ICON_TRAINER, "Blank bases for essences", GOSSIP_SENDER_MAIN, ACT_BLANKS);
             AddGossipItemFor(player, GOSSIP_ICON_VENDOR, "Bags (Charm Pouch and Essence Bag upgrades)", GOSSIP_SENDER_MAIN, ACT_BAGS);
@@ -1057,6 +1064,39 @@ namespace
                     AddGossipItemFor(player, GOSSIP_ICON_VENDOR, std::string(names[band]) + " - " +
                         std::to_string(Arpg::Loot::CatalystEssenceCost(band)) + " essences", GOSSIP_SENDER_MAIN, ACT_BUY_BASE + band);
                 SendGossipMenuFor(player, DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
+                return true;
+            }
+            if (action == ACT_BREAK || (action >= ACT_BREAK_BASE + 4 && action <= ACT_BREAK_BASE + 7))   // m67
+            {
+                if (action != ACT_BREAK)
+                {
+                    std::string out;
+                    uint32 const code = action - ACT_BREAK_BASE;
+                    Arpg::Loot::BreakCatalyst(player, int(code / 2), code % 2 ? 10 : 1, out);
+                    ChatHandler(player->GetSession()).SendSysMessage(out.c_str());
+                }
+                // The page stays open, so a big pile goes quickly.
+                static char const* const names[] = { "", "Lesser", "Greater", "Grand" };
+                bool any = false;
+                for (int band = 2; band <= 3; ++band)
+                {
+                    int const yield = Arpg::Loot::CatalystBreakYield(band);
+                    uint32 const have = player->GetItemCount(Arpg::Loot::CatalystItemForBand(band));
+                    for (int ten = 0; ten <= 1; ++ten)
+                    {
+                        int const count = ten ? 10 : 1;
+                        if (yield <= 0 || have < uint32(count))
+                            continue;
+                        any = true;
+                        AddGossipItemFor(player, GOSSIP_ICON_INTERACT_1, std::to_string(count) + " " + names[band] + " into " +
+                            std::to_string(count * yield) + " " + names[band - 1] + " (you have " + std::to_string(have) + " " +
+                            names[band] + ")", GOSSIP_SENDER_MAIN, ACT_BREAK_BASE + band * 2 + ten);
+                    }
+                }
+                if (any)
+                    SendGossipMenuFor(player, DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
+                else
+                    CloseGossipMenuFor(player);
                 return true;
             }
             if (action == ACT_LOOKS)

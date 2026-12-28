@@ -23,7 +23,7 @@ namespace
         "Arpg.AnyWeapon.Enabled", "Arpg.AnyWeapon.Bots", "Arpg.AnyWeapon.DualWield", "Arpg.AnyWeapon.Skills", "Arpg.AnyWeapon.MainHandSpells", "Arpg.Shield.Enabled", "Arpg.Shield.Bots", "Arpg.Shield.Tanks", "Arpg.Shield.CritImmune", "Arpg.Shield.BlockChance", "Arpg.Shield.MagicReductionPct", "Arpg.StartQuests.Enabled", "Arpg.Quest.SkipBreadcrumbs", "Arpg.Quest.BreadcrumbRewards",
         "Arpg.MountShop.Enabled", "Arpg.MountShop.Price", "Arpg.GlyphShop.Enabled", "Arpg.GlyphShop.VendorBase", "Arpg.Mount.IndoorGround", "Arpg.Blank.Enabled", "Arpg.Blank.DropChance", "Arpg.Blank.Crafted", "Arpg.Blank.EssenceCost.Green", "Arpg.Blank.EssenceCost.Blue", "Arpg.Blank.EssenceCost.Epic", "Arpg.Bots.AffixScoring", "Arpg.Bots.PartyGear", "Arpg.Bots.PartyAffixTierOffset", "Arpg.AH.AffixShare", "Arpg.AH.TierOffset", "Arpg.AH.AffixMarkup",
         "Arpg.Catalyst.ChampionChance", "Arpg.Catalyst.SuperuniqueChance", "Arpg.Catalyst.AutoUse", "Arpg.Catalyst.EssenceCostLesser",
-        "Arpg.Catalyst.EssenceCostGreater", "Arpg.Catalyst.EssenceCostGrand", "Arpg.Salvage.EssencePerAffix",
+        "Arpg.Catalyst.EssenceCostGreater", "Arpg.Catalyst.EssenceCostGrand", "Arpg.Catalyst.BreakGreater", "Arpg.Catalyst.BreakGrand", "Arpg.Salvage.EssencePerAffix",
         "Arpg.Salvage.UniqueBonus", "Arpg.Salvage.AscendedBonus", "Arpg.Salvage.MaxQuality", "Arpg.Salvage.IncludeUniques",
         "Arpg.Dungeon.Enabled", "Arpg.Dungeon.SoloNonTankDamage", "Arpg.Dungeon.SoloTankDamageDealt",
         "Arpg.Dungeon.SoloHealerDamageDealt", "Arpg.Dungeon.RaidTierStep",
@@ -117,6 +117,8 @@ namespace Arpg
         s.catalystCostLesser = std::max(1, file.GetInt("Arpg.Catalyst.EssenceCostLesser", 30));
         s.catalystCostGreater = std::max(1, file.GetInt("Arpg.Catalyst.EssenceCostGreater", 90));
         s.catalystCostGrand = std::max(1, file.GetInt("Arpg.Catalyst.EssenceCostGrand", 270));
+        s.catalystBreakGreater = std::clamp(file.GetInt("Arpg.Catalyst.BreakGreater", 3), 0, 100);
+        s.catalystBreakGrand = std::clamp(file.GetInt("Arpg.Catalyst.BreakGrand", 3), 0, 100);
         s.catalystChampionChancePct = std::max(0.0f, file.GetFloat("Arpg.Catalyst.ChampionChance", 25.0f));
         s.catalystSuperuniqueChancePct = std::max(0.0f, file.GetFloat("Arpg.Catalyst.SuperuniqueChance", 100.0f));
         s.catalystAutoUse = file.GetBool("Arpg.Catalyst.AutoUse", false);

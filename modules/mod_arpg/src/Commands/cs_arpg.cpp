@@ -1258,11 +1258,12 @@ public:
         return true;
     }
 
-    // .arpg test salvage <char> preview|do|buy <band>   the companion's Salvage / Buy catalysts, by name over SOAP
+    // .arpg test salvage <char> preview|do|buy <band>|break <band> <count>   the companion's Salvage / Buy / Break down
+    // catalysts, by name over SOAP
     static bool HandleTestSalvage(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
-        char const* usage = "usage: .arpg test salvage <char> preview|do|buy <band>";
+        char const* usage = "usage: .arpg test salvage <char> preview|do|buy <band>|break <band> <count>";
         if (t.size() < 2 || !IsNameLike(t[0]))
             return Fail(handler, usage);
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
@@ -1279,6 +1280,11 @@ public:
         else if (t[1] == "buy" && t.size() == 3)
         {
             if (!Arpg::Loot::BuyCatalyst(p, std::atoi(t[2].c_str()), out))
+                return Fail(handler, out);
+        }
+        else if (t[1] == "break" && t.size() == 4)
+        {
+            if (!Arpg::Loot::BreakCatalyst(p, std::atoi(t[2].c_str()), std::atoi(t[3].c_str()), out))
                 return Fail(handler, out);
         }
         else

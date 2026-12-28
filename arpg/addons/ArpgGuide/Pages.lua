@@ -149,6 +149,7 @@ ArpgGuidePages = {
         "- Essence Bags and pouch upgrades.",
         "- Blank bases for 15 (green), 45 (blue) or 135 (purple): gear for your level with the most affixes its quality allows.",
         "- Catalysts: Lesser 30, Greater 90, Grand 270. The Workbench and Imbue use them up.",
+        "- Short of small ones? Break down catalysts: 1 Greater gives 3 Lesser, 1 Grand gives 3 Greater.",
       }, see = { "bags", "workbench", "imbue" } },
     { id = "potions", title = "Potions", body = {
         "- Monsters drop potions that restore a share of your health or resource, so they stay useful at any level.",
