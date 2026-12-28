@@ -267,6 +267,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-28 16:10 m66 tooltips still stock (owner): `ARPGR|` was already the Rift panel's line and Rift.lua took it first. Addon-only fix (one number = tooltips, more fields = Rift), installed, `/reload` is enough; new `arpg/scripts/test-addon-tooltips.py` loads all ArpgUI files together. NOT published to mates.
 - 2026-12-28 03:20 Upstream sync 4 merged, live, tested (Mana Tombs / Auchenai scripts, taunt duration, holiday dates, Grand Commendations, quest fixes); two stand-ins replaced by upstream's versions.
 - 2026-12-28 02:04 — m66: spell tooltips stayed stock for the owner, `.cooldown` is a core command; renamed `.cdr data`, answer proven through the test client's chat (88b, 88c green).
 - 2026-12-28 — m66: cooldown affixes shorten charge recharges and show on tooltips; pets leave friendly NPCs alone (88b, 88c, full suite).

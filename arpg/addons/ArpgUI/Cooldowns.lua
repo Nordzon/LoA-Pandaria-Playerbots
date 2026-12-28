@@ -7,8 +7,9 @@ local pct = 0
 local wait = nil
 
 ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
-    if type(msg) ~= "string" or string.sub(msg, 1, 6) ~= "ARPGR|" then return false end
-    pct = tonumber(string.sub(msg, 7)) or 0
+    local value = type(msg) == "string" and string.match(msg, "^ARPGR|(%d+)$")   -- more fields = a Rift line (Rift.lua)
+    if not value then return false end
+    pct = tonumber(value) or 0
     return true
 end)
 

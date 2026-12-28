@@ -52,7 +52,7 @@ poller:SetScript("OnUpdate", function(_, dt)
 end)
 
 ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, msg)
-    if string.sub(msg, 1, 6) ~= "ARPGR|" then return false end
+    if string.sub(msg, 1, 6) ~= "ARPGR|" or string.match(msg, "^ARPGR|%d+$") then return false end   -- one number = Cooldowns.lua's line
     local _, _, _, _, active, level, elapsed, par, deaths, affix = strsplit("|", msg)
     state.active = active == "1"
     state.level = tonumber(level) or 0
