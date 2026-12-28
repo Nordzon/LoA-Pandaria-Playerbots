@@ -12860,9 +12860,10 @@ Unit* Creature::SelectVictim()
         }
     }
 
-    // First checking if we have some taunt on us
+    // First checking if we have some taunt on us. A usable threat list already has the taunter on top (ThreatManager::TauntUpdate).
+    bool const useThreatList = CanHaveThreatList() && !GetThreatManager().IsThreatListEmpty();
     AuraEffectList const& tauntAuras = GetAuraEffectsByType(SPELL_AURA_MOD_TAUNT);
-    if (!tauntAuras.empty())
+    if (!useThreatList && !tauntAuras.empty())
     {
         Unit* caster = tauntAuras.back()->GetCaster();
 
@@ -12894,8 +12895,7 @@ Unit* Creature::SelectVictim()
 
     if (CanHaveThreatList())
     {
-        if (!target && !GetThreatManager().IsThreatListEmpty())
-            // No taunt aura or taunt aura caster is dead standard target selection
+        if (useThreatList)
             target = GetThreatManager().GetCurrentVictim();
     }
     else if (!HasReactState(REACT_PASSIVE))

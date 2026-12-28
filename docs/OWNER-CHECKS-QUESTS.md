@@ -8,6 +8,13 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## DG. New 2026-12-28 - upstream sync 4
+1. **A Visit with Lorewalker Cho** (31130, Jade Forest): standing next to Cho no longer finishes it. Trim the tree, paint the wall
+   and feed the birds at his house; each chore gives its credit when it ends.
+   > Result:
+2. **Sha Can Awe** (30271, Krasarang, Crane Wing): sha only count when they die within 15 yd of a Hopeless Monk or Acolyte.
+   > Result:
+
 ## DF. New 2026-12-27 - quest pass 54 (live after the 22:39 restart)
 1. **Disturbance at Umbrafen Lake** (Ranira): after logging in, "Umbrafen Lake Investigated" shows as complete in the quest log.
    Hand it in to Ysiel Windsinger, Cenarion Refuge.

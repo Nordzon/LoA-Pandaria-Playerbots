@@ -397,11 +397,11 @@
 ? ok questcredit kill=54938 given=1 status=1
 > .arpg test questcredit Arpgtest 30105 drop
 ? ok questcredit drop quest=30105 status=0
-# pass 18: a Haunt of Despair killed inspires a Hopeless Monk (30271 Sha Can Awe, 1 of 10).
+# upstream sync 4: Sha Can Awe (30271) credits the sha's death near a monk itself, so our kill credit gives nothing more.
 > .arpg test questcredit Arpgtest 30271 drop
 ? ok questcredit drop
 > .arpg test questcredit Arpgtest 30271 kill59236
-? ok questcredit kill=59236 given=1 status=3
+? questcredit no row for creature 59236 status=3
 > .arpg test questcredit Arpgtest 30271 drop
 ? ok questcredit drop quest=30271 status=0
 # pass 21: an Emberspit Scorpion killed = an Ember Pool drunk (29299 Some Like It Hot, 1 of 6).
@@ -638,8 +638,8 @@
 > .arpg test questcredit Arpgtest 32399 drop
 ? ok questcredit drop quest=32399 status=0
 
-# upstream sync 3: Spirits of the Water (29894) is a real event now, so passing by gives nothing; Lorewalker Cho's 31130 credits
-# (his own upstream script replaced the talk credit) come from standing next to him.
+# upstream sync 3: Spirits of the Water (29894) is a real event now, so passing by gives nothing; the same for Lorewalker
+# Cho's chores (31130, real since sync 4).
 > .arpg test setup Arpgtest 90 pearlfin-karasshi
 ? ok .*\(online\)
 ~ 2000
@@ -655,7 +655,7 @@
 > .arpg test questcredit Arpgtest 31130 drop
 ? ok questcredit drop
 > .arpg test questcredit Arpgtest 31130 pass
-? ok questcredit pass given=3 status=1
+? ok questcredit pass given=0
 > .arpg test questcredit Arpgtest 31130 drop
 ? ok questcredit drop quest=31130 status=0
 
