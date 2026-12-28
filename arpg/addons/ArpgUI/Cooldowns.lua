@@ -1,5 +1,5 @@
 -- ArpgUI: spell tooltips show the cooldown / recharge your gear really gives (m66-charge-cooldowns, owner 2026-12-28).
--- The client only knows the stock numbers; the server answers ".cooldown data" with the hidden line
+-- The client only knows the stock numbers; the server answers ".cdr data" with the hidden line
 -- "ARPGR|<hundredths of a percent>" = the capped "-X% ability cooldowns" total of the worn items.
 
 local HEARTHSTONE = 8690   -- the server gives it its own short cooldown
@@ -53,6 +53,6 @@ f:SetScript("OnUpdate", function(_, elapsed)
     wait = wait - elapsed
     if wait <= 0 then
         wait = nil
-        SendChatMessage(".cooldown data", "SAY")
+        SendChatMessage(".cdr data", "SAY")
     end
 end)

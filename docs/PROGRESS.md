@@ -266,6 +266,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-28 02:04 — m66: spell tooltips stayed stock for the owner, `.cooldown` is a core command; renamed `.cdr data`, answer proven through the test client's chat (88b, 88c green).
 - 2026-12-28 — m66: cooldown affixes shorten charge recharges and show on tooltips; pets leave friendly NPCs alone (88b, 88c, full suite).
 - 2026-12-27 — Quest pass 54: event objectives keep their done mark in the quest log after a login (84b).
 - 2026-12-27 19:56 m65 live, committed: kill XP follows the level, not the continent (owner: Superunique in Eastern Plaguelands gave 5,880 at 64, now about 8,900).

@@ -576,7 +576,7 @@ public:
         {
             { "data", &HandleMyLootInfoData, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
         };
-        // .cooldown data - the character's cooldown reduction for ArpgUI's spell tooltips (m66)
+        // .cdr data (.cooldown is a core GM command) - the character's cooldown reduction for ArpgUI's spell tooltips (m66)
         static std::vector<ChatCommand> playerCooldownTable =
         {
             { "data", &HandleMyCooldownData, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
@@ -631,7 +631,7 @@ public:
             { "professions", playerProfessionsTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lootinfo", playerLootInfoTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "siphon", playerSiphonTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
-            { "cooldown", playerCooldownTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            { "cdr", playerCooldownTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lfgsolo", &HandleMyLfgSolo, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "difficulty", &HandleMyDifficulty, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             { "lfgtank", &HandleMyLfgTank, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
@@ -3482,7 +3482,7 @@ public:
         return true;
     }
 
-    // .cooldown data   "ARPGR|<hundredths of a percent>": cooldown reduction from affixes, capped (m66)
+    // .cdr data   "ARPGR|<hundredths of a percent>": cooldown reduction from affixes, capped (m66)
     static bool HandleMyCooldownData(ChatHandler* handler, char const* /*args*/)
     {
         Player* p = Me(handler);
