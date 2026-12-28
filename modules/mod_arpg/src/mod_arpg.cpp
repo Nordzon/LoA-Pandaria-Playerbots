@@ -51,6 +51,7 @@
 #include "Character/Enhancement.h"
 #include "Character/FlyingPets.h"
 #include "Character/StartQuests.h"
+#include "Character/StartReputation.h"
 #include "Loot/AffixDisplayRepair.h"
 #include "Loot/Crafting.h"
 #include "Loot/MountShop.h"
@@ -171,6 +172,7 @@ void AddSC_mod_arpg()
     Arpg::Character::InstallAbilityAttack();    // c2-swing-log: melee abilities start the auto-attack server-side
     Arpg::Character::InstallSwingLog();         // c2-swing-log: attack / equip packets to the server log
     Arpg::Character::InstallStartQuests();
+    Arpg::Character::InstallStartReputation();   // m68: Mag'har / Kurenai talk from the start
     Arpg::Loot::InstallAffixDisplayRepair();
     Arpg::Loot::InstallCatalystDrops();
     Arpg::Bots::InstallBotItemScore();

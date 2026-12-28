@@ -426,6 +426,8 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   x2 Unique chance). Companion dialogue: Salvage (affixed greens/blues in the bags, confirm; 1 essence per affix, Uniques kept
   unless `Arpg.Salvage.IncludeUniques`) and Buy catalysts (30/90/270 essences; blank bases 15/45/135 - tripled 2026-11-30, change `m11b-exchange-costs`). Break down catalysts (`m67`): 1 Greater -> 3 Lesser, 1 Grand -> 3 Greater. All numbers in `Arpg.Catalyst.*` / `Arpg.Salvage.*`.
 
+- **Starting reputation (owner 2026-12-28, change `m68-start-reputation`):** Mag'har and Kurenai are raised from Unfriendly to Neutral at a
+  player's login (`Arpg.Reputation.StartNeutral`).
 - **Workbench, Imbue, catalysts by choice (owner 2026-11-30, change `m11-crafting`):** normal recipes no longer use a
   catalyst from the bags (`Arpg.Catalyst.AutoUse` 0). **Workbench** (companion > Professions > <profession> > Workbench, ArpgUI
   window): the profession's blank bases at the character's 10-level bracket; skill gate per bracket (1/50/125/175/225/300/

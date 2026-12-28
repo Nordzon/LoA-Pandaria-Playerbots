@@ -1,0 +1,3 @@
+- [x] 1 `Character/StartReputation`, config key, `.arpg test startrep`, test 57b
+- [x] 2 Restart, test 57b, commit + push (Ranira: at her next login, check EG)
+- [ ] 3 Owner check EG

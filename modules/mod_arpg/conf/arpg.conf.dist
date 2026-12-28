@@ -555,6 +555,11 @@ Arpg.Hearthstone.CooldownSec = 120
 #    lower level (zone ranges: arpg_zone_levels); applied at login too. 0 = stock (walk to every flight master).
 Arpg.Taxi.CatchUp = 1
 
+# --- Starting reputation (m68, owner 2026-12-28) -------------------------------------------------
+#    StartNeutral  faction ids (spaces between) that a player is raised to Neutral with at login while Unfriendly, so their
+#                  quest givers talk: 941 The Mag'har (Garadar), 978 Kurenai (Telaar). Hostile stays hostile. Empty = off.
+Arpg.Reputation.StartNeutral = 941 978
+
 # --- Alt catch-up (change m27-alt-catchup, owner 2026-12-11) ----------------------------------------------------
 #    Companion "Level up / catch up": raise a character to any multiple of Step up to the highest level among the
 #    account's other characters (and that level itself); levels only go up. CopyTaxi = list the account's other

@@ -18,6 +18,9 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## EG. New 2026-12-28 - Mag'har / Kurenai talk from the start (m68)
+1. Ranira in Garadar after a login: Garrosh, Elkay'gan, Seer Nakha are yellow or green and give their quests. > Result:
+
 ## EF. New 2026-12-28 - break down catalysts (m67)
 1. Right-click the companion, "Break down catalysts": 1 Greater gives 3 Lesser, 1 Grand gives 3 Greater, one or ten at once; the page stays open. > Result:
 

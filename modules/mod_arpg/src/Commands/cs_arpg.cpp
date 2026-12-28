@@ -66,6 +66,7 @@
 #include "Character/AnyWeaponSkills.h"
 #include "Character/IndoorMounts.h"
 #include "Character/StartQuests.h"
+#include "Character/StartReputation.h"
 #include "Loot/Salvage.h"
 #include "Loot/MountShop.h"
 #include "Bots/BotItemScore.h"
@@ -103,6 +104,7 @@
 #include "ObjectAccessor.h"
 #include "Formulas.h"
 #include "Player.h"
+#include "ReputationMgr.h"
 #include "GossipDef.h"
 #include "ScriptMgr.h"
 #include "Log.h"
@@ -279,6 +281,7 @@ public:
             { "npcnear", &HandleTestNpcNear, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "click",   &HandleTestClick,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "gossip",  &HandleTestGossip,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "startrep", &HandleTestStartRep, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "taxi",    &HandleTestTaxi,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "sheet",   &HandleTestSheet,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "turnin",  &HandleTestTurnIn,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -3074,6 +3077,33 @@ public:
             }
         }
         handler->PSendSysMessage("ok sheet sp=%.0f mh=%.1f armor=%.0f%s", now[0], now[1], now[2], pct.c_str());
+        return true;
+    }
+
+    // .arpg test startrep <char> <faction> [<standing>|grant]   total standing (0 = Neutral) and rank (2 Unfriendly, 3 Neutral);
+    // a number sets it first, "grant" runs the login step (m68).
+    static bool HandleTestStartRep(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() < 2 || t.size() > 3 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test startrep <char> <faction> [<standing>|grant]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        FactionEntry const* faction = sFactionStore.LookupEntry(uint32(std::strtoul(t[1].c_str(), nullptr, 10)));
+        if (!faction || faction->reputationListID < 0)
+            return Fail(handler, "no such reputation");
+        ReputationMgr& rep = p->GetReputationMgr();
+        uint32 raised = 0;
+        if (t.size() == 3 && t[2] == "grant")
+            raised = Arpg::Character::GrantStartReputation(p);
+        else if (t.size() == 3)
+        {
+            rep.SetOneFactionReputation(faction, float(std::atoi(t[2].c_str())), false);
+            rep.SendState(rep.GetState(faction));
+        }
+        handler->PSendSysMessage("ok startrep faction=%u standing=%d rank=%d raised=%u", faction->ID, rep.GetReputation(faction),
+            int(rep.GetRank(faction)), raised);
         return true;
     }
 

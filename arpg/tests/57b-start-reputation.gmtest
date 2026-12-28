@@ -1,0 +1,26 @@
+# m68-start-reputation: Unfriendly factions of your own side (978 Kurenai for the human Arpgtest) are Neutral after a login;
+# Hostile ones (941 The Mag'har for an Alliance character) stay Hostile. Ranks: 1 Hostile, 2 Unfriendly, 3 Neutral, 4 Friendly.
+
+# --- The login of this run already did it.
+> .arpg test startrep Arpgtest 978
+? ok startrep faction=978 standing=0 rank=3
+
+# --- The step itself: from the stock starting value (-1200) up to Neutral, once.
+> .arpg test startrep Arpgtest 978 -1200
+? standing=-1200 rank=2
+> .arpg test startrep Arpgtest 978 grant
+? ok startrep faction=978 standing=0 rank=3 raised=1
+> .arpg test startrep Arpgtest 978 grant
+? standing=0 rank=3 raised=0
+
+# --- Earned reputation is left alone, and so is the other side's faction.
+> .arpg test startrep Arpgtest 978 3500
+? standing=3500 rank=4
+> .arpg test startrep Arpgtest 978 grant
+? standing=3500 rank=4 raised=0
+> .arpg test startrep Arpgtest 941 grant
+? ok startrep faction=941 standing=-\d+ rank=[01] raised=0
+
+# --- Back to the stock value, so the next run's login proves the grant again.
+> .arpg test startrep Arpgtest 978 -1200
+? standing=-1200 rank=2

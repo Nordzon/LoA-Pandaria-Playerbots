@@ -355,6 +355,7 @@ namespace Arpg
         // m19-superunique-lob: a thrown missile (fixed flight) leaving a coloured pool; lists are in colour order
         // venom, embers, frost, shadow, radiance, storm (Core/Lob.h).
         int hearthCooldownSec = 120;         // Arpg.Hearthstone.CooldownSec (m21; 0 = the stock 30 min)
+        std::string startNeutralFactions = "941 978";   // Arpg.Reputation.StartNeutral (m68: Unfriendly -> Neutral at login)
         bool taxiCatchUp = true;             // Arpg.Taxi.CatchUp (m22: a new flight path brings the lower zones' paths)
         bool altCatchUp = true;              // Arpg.AltCatchUp.Enable (m27: companion raises an alt to the account's level)
         int altCatchUpStep = 5;              // Arpg.AltCatchUp.Step (level options in steps of this)
@@ -777,6 +778,7 @@ namespace Arpg
             suTestNoSpawn = f.GetBool("Arpg.Superunique.TestNoSpawn", false);
             hearthCooldownSec = std::clamp(f.GetInt("Arpg.Hearthstone.CooldownSec", 120), 0, 3600);
             taxiCatchUp = f.GetBool("Arpg.Taxi.CatchUp", true);
+            startNeutralFactions = f.GetString("Arpg.Reputation.StartNeutral", "941 978");
             altCatchUp = f.GetBool("Arpg.AltCatchUp.Enable", true);
             altCatchUpStep = std::clamp(f.GetInt("Arpg.AltCatchUp.Step", 5), 1, 90);
             altCatchUpTaxi = f.GetBool("Arpg.AltCatchUp.CopyTaxi", true);
@@ -882,7 +884,7 @@ namespace Arpg
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
                                   "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.Nodes.", "Arpg.DeathKnight.", "Arpg.Shaman.", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",
-                                  "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi.", "Arpg.AltCatchUp.", "Arpg.Farm.", "Arpg.Craft.", "Arpg.Script.", "Arpg.BossSkill.", "Arpg.Dungeon.BossMinDamage", "Arpg.Dungeon.SpellLevelOnce" })
+                                  "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi.", "Arpg.Reputation.", "Arpg.AltCatchUp.", "Arpg.Farm.", "Arpg.Craft.", "Arpg.Script.", "Arpg.BossSkill.", "Arpg.Dungeon.BossMinDamage", "Arpg.Dungeon.SpellLevelOnce" })
                 if (key.rfind(p, 0) == 0)
                     return true;
             return false;
