@@ -1,7 +1,7 @@
 // Optional breadcrumbs - pure rules (quest pass 27, owner 2026-12-12: "breadcrumbs are not required to initiate quest
 // chains so I can bounce around zones ... just credit them the breadcrumb"). No game headers.
 //
-// A breadcrumb here = a quest with nothing to do but walk to its ender: no objectives, no item / spell rewards, not
+// A breadcrumb here = a quest with nothing to do but walk to its ender: no objectives or event, no item / spell rewards, not
 // repeatable, no exclusive group (alternatives can be real choices), no skill requirement. When a quest needs one of
 // them (PrevQuestID or the NextQuestID-built dependent list) and the player has not done it, the quest is offered anyway
 // and the missing breadcrumbs are credited on accept. Real work (a kill / collect step) still gates: a breadcrumb whose
@@ -18,6 +18,7 @@ namespace Arpg::Core
     struct BreadcrumbFacts
     {
         int objectives = 0;
+        bool event = false;           // finished by an event, area or escort (special flag 2): real work without an objective line
         int rewardItems = 0;          // fixed + choice reward items
         uint32_t rewardSpell = 0;     // spell cast / taught on reward
         bool repeatable = false;      // repeatable, daily, weekly or seasonal

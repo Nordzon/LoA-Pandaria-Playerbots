@@ -452,6 +452,13 @@
 ? ok forget
 > .arpg questchain skip Arpgtest 27776
 ? ok skip quest=27776 breadcrumb=0 skippable=0 credit=- enabled=1 cantake=0 status=0
+# Survey the Land (9991, a flight) has no objective line but is real work: not a breadcrumb, Buying Time (9999) waits for it.
+> .arpg questchain forget Arpgtest 9991 9999
+? ok forget
+> .arpg questchain skip Arpgtest 9991
+? ok skip quest=9991 breadcrumb=0
+> .arpg questchain skip Arpgtest 9999
+? ok skip quest=9999 breadcrumb=0 skippable=0 credit=- 
 # accepting 27774 (the reward command adds it first) credits both breadcrumbs
 > .arpg questchain reward Arpgtest 27774
 ? ok rewarded quest=27774 status=6

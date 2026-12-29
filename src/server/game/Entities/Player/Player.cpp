@@ -17632,6 +17632,9 @@ void Player::ArpgMarkQuestRewarded(uint32 quest_id)
         return;
     if (GetQuestStatus(quest_id) != QUEST_STATUS_NONE)
         RemoveActiveQuest(quest_id, true, true);
+    uint16 const slot = FindQuestSlot(quest_id);    // RemoveActiveQuest leaves the log entry: it stayed there and could never complete
+    if (slot < MAX_QUEST_LOG_SIZE)
+        SetQuestSlot(slot, 0);
     m_RewardedQuests.insert(quest_id);
     m_RewardedQuestsSave[quest_id] = true;
     if (uint32 questBit = GetQuestUniqueBitFlag(quest_id))

@@ -112,6 +112,7 @@ namespace Arpg::World
         {
             Core::BreadcrumbFacts f;
             f.objectives = int(q->GetObjectives().size());
+            f.event = q->HasSpecialFlag(QUEST_SPECIAL_FLAGS_EXPLORATION_OR_EVENT);
             f.rewardItems = int(q->GetRewItemsCount() + q->GetRewChoiceItemsCount());
             f.rewardSpell = q->GetRewSpell();
             f.repeatable = q->IsRepeatable() || q->IsDailyOrWeekly() || q->IsSeasonal();

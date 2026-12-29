@@ -28,6 +28,7 @@ TEST(breadcrumb_facts)
     f.hasEnder = true;
     CHECK(IsBreadcrumb(f));
     BreadcrumbFacts k = f; k.objectives = 1;      CHECK(!IsBreadcrumb(k));   // real work
+    BreadcrumbFacts v = f; v.event = true;        CHECK(!IsBreadcrumb(v));   // a flight, an escort (Survey the Land 9991)
     BreadcrumbFacts i = f; i.rewardItems = 1;     CHECK(!IsBreadcrumb(i));   // an item that may be needed later
     BreadcrumbFacts s = f; s.rewardSpell = 5;     CHECK(!IsBreadcrumb(s));   // teaches / casts something
     BreadcrumbFacts r = f; r.repeatable = true;   CHECK(!IsBreadcrumb(r));

@@ -8,6 +8,10 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## DI. New 2026-12-29 - quest pass 56
+1. **Survey the Land** (9991, Ranira): complete in the log again; hand it in to Altruis.
+   > Result:
+
 ## DH. New 2026-12-28 - quest pass 55
 1. **The Ring of Blood** (Nagrand; done for Ranira, so only with another character): when your pet lands the killing blow you
    still get the credit. **Mogor** drops at 1%, gets up again after a few seconds at full health, and the second kill counts.

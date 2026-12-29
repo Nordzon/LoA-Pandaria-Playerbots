@@ -6,7 +6,7 @@ namespace Arpg::Core
 {
     bool IsBreadcrumb(BreadcrumbFacts const& f)
     {
-        return f.objectives == 0 && f.rewardItems == 0 && f.rewardSpell == 0 && !f.repeatable && f.exclusiveGroup == 0
+        return f.objectives == 0 && !f.event && f.rewardItems == 0 && f.rewardSpell == 0 && !f.repeatable && f.exclusiveGroup == 0
             && f.requiredSkill == 0 && f.hasEnder;
     }
 
