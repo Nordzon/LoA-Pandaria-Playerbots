@@ -8,6 +8,10 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## DK. New 2026-12-29 - quest pass 57
+1. **Eating Damnation** (9821, Ranira): 9 Enraged Crushers in the eastern hills the quest map marks, none floating or sunk in.
+   > Result:
+
 ## DJ. New 2026-12-29 - upstream sync 5
 1. **What's Mined Is Yours** (29930, Jade Forest): click the Jade Cart in Greenstone Quarry and ride it to Emperor's Omen.
    > Result:
