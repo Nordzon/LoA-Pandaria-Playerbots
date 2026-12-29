@@ -58,6 +58,8 @@ The owner wants work to keep going without him. Every session SHALL:
 - Never commit secrets (`*.local.*`, passwords) or binaries (client patch MPQs, DLLs, DBCs); check `git status` first.
 - **Push after each commit** to the owner's fork: `git push origin arpg` (owner 2026-11-22: "I don't want to lose this").
   Never push to `upstream` (1LineAtaTime) and never force-push.
+- **Publish after every release** (owner 2026-12-29): once a change is live, green and pushed, run `publish-client.ps1` (`-DryRun`
+  first; addon tests green) so mates get the addons + client patch. No need to ask.
 
 ## Code rules
 - Our code lives in `modules/mod_arpg/`. Touch upstream `src/` only to add a missing hook; keep it a tiny,

@@ -4,7 +4,7 @@
   next time they start the game with the "Play Pandaria ARPG" shortcut. No server restart.
 
 .DESCRIPTION
-  Run it by hand when a client change is live on the server; nothing is published automatically. Files go into
+  Run it after every release, once the change is live on the server (owner 2026-12-29); no script does it by itself. Files go into
   <Out>\files\<sha256>, then manifest.json is swapped in one step. Files of the previous version stay for mates who are mid-download.
   Optional addons: the packs in arpg\client-updater\addon-packs.json, taken from the owner's client folder, one zip each. Mates tick
   the ones they want. An installed addon that is in no pack is only mentioned.

@@ -5,5 +5,5 @@
 - [x] 4 `.arpg test malefic`, `97b-malefic.gmtest`, guide text
 - [x] 5 Client patch (tooltip line, item name) built + installed, server suffix table
 - [x] 6 Build, restart, tests green, commit
-- [ ] 7 Publish to the updater (after the owner's yes)
+- [x] 7 Publish to the updater (2026-12-29 23:33)
 - [ ] 8 Owner check, merge deltas, archive
