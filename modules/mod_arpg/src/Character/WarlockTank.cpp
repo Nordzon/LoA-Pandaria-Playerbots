@@ -540,15 +540,21 @@ namespace
         return out;
     }
 
-    // An instant Soul Fire (Molten Core at 100%) crits like any spell instead of always (owner 2026-12-15: "to balance").
+    // An instant Soul Fire (Molten Core at 100%) crits like any spell instead of always (owner 2026-12-15: "to balance"). Off by
+    // default since 2026-12-29 (owner: the spell lost its spice): Arpg.Warlock.MoltenCoreNormalCrit.
     void SpellCritRollHook(Unit* caster, Unit* target, SpellInfo const* spell, int32 castTimeMs, bool& crit)
     {
         if (!spell || (spell->Id != SoulFire && spell->Id != SoulFireMeta) || castTimeMs > 0 || !caster || !target)
             return;
         Player* p = caster->ToPlayer();
         Arpg::M9Settings const m = M();
-        if (!p || !m.warlockMoltenCoreNormalCrit || m.warlockMoltenCoreCastPct < 100)
+        if (!p || m.warlockMoltenCoreCastPct < 100)
             return;
+        if (!m.warlockMoltenCoreNormalCrit)     // owner 2026-12-29: always crits again (the core's rule)
+        {
+            Rec(p, crit ? "warlock tank soulfire instant stock crit=1" : "warlock tank soulfire instant stock crit=0");
+            return;
+        }
         float chance = p->GetFloatValue(PLAYER_FIELD_SPELL_CRIT_PERCENTAGE + GetFirstSchoolInMask(spell->GetSchoolMask()));
         chance += target->GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE, spell->SchoolMask);
         chance += target->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE);

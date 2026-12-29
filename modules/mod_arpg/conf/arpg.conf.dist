@@ -141,7 +141,7 @@ Arpg.Shield.MagicReductionPct = 10
 Arpg.StartQuests.Enabled = 1
 
 # --- Optional breadcrumbs (quest pass 27, owner 2026-12-12) -------------------------------------
-#    SkipBreadcrumbs    1 = a quest whose only missing prerequisites are breadcrumbs ("go talk to X": no objectives, no item
+#    SkipBreadcrumbs    1 = a quest whose only missing prerequisites are breadcrumbs ("go talk to X": no objectives or event, no item
 #                       or spell reward, no exclusive group) is offered anyway; the breadcrumbs are credited when it is accepted.
 #                       Real work (kill / collect quests) still gates.
 #    BreadcrumbRewards  1 = credited breadcrumbs give their XP and money; 0 = only marked done
@@ -652,11 +652,11 @@ Arpg.Warlock.SiphonRay = 910182
 #    SlashRechargeMs: Demonic Slash refills one of its 3 charges this often (stock 4500; 0 = stock). The client patch
 #    (build-client-patch.py, SpellCategory.dbc) carries the same number so the charge display agrees - rebuild it after a change.
 #    MoltenCoreCastPct: a Molten Core proc cuts Soul Fire's cast time by this % (100 = instant, 0 = stock 50%).
-#    MoltenCoreNormalCrit: 1 = an instant Molten Core Soul Fire rolls an ordinary crit instead of always critting (it keeps the
+#    MoltenCoreNormalCrit: 0 = stock, Soul Fire always crits (owner 2026-12-29); 1 = an instant Molten Core Soul Fire rolls an ordinary crit instead of always critting (it keeps the
 #    "damage increased by your crit chance" part). Demonic Siphon's single-target bonus is in arpg_warlock_siphon (single_target_mult).
 Arpg.Warlock.SlashRechargeMs = 3000
 Arpg.Warlock.MoltenCoreCastPct = 100
-Arpg.Warlock.MoltenCoreNormalCrit = 1
+Arpg.Warlock.MoltenCoreNormalCrit = 0
 #    ImpThreatToOwner (owner 2026-12-15): 1 = while the warlock is in Dark Apotheosis, all threat its Wild Imps make goes to
 #    the warlock (mobs stay on the tank instead of turning to the imps). 0 = stock (imps hold their own threat).
 Arpg.Warlock.ImpThreatToOwner = 1

@@ -414,7 +414,7 @@ namespace Arpg
         // m20c-warlock-tank-dps (owner 2026-12-15): single-target damage for the Dark Apotheosis tank.
         uint32_t warlockSlashRechargeMs = 3000; // Arpg.Warlock.SlashRechargeMs (Demonic Slash charge refill; 0 = stock 4500)
         int warlockMoltenCoreCastPct = 100;     // Arpg.Warlock.MoltenCoreCastPct (Soul Fire cast time cut; 100 = instant, 0 = stock 50)
-        bool warlockMoltenCoreNormalCrit = true; // Arpg.Warlock.MoltenCoreNormalCrit (an instant Molten Core Soul Fire rolls crit normally)
+        bool warlockMoltenCoreNormalCrit = false; // Arpg.Warlock.MoltenCoreNormalCrit (1 = an instant Molten Core Soul Fire rolls crit normally)
         bool warlockImpsHideFlying = true;     // Arpg.Warlock.ImpsHideFlying (m47: Wild Imps away while flying, back on landing)
         bool lootPetHideFlying = true;         // Arpg.LootPet.HideFlying (m47: the loot companion too)
         bool warlockImpThreatToOwner = true;   // Arpg.Warlock.ImpThreatToOwner (Wild Imps' threat counts as the warlock's in Dark Apotheosis)
@@ -832,7 +832,7 @@ namespace Arpg
             siphonRay = uint32_t(std::max(0, f.GetInt("Arpg.Warlock.SiphonRay", 910182)));
             warlockSlashRechargeMs = uint32_t(std::clamp(f.GetInt("Arpg.Warlock.SlashRechargeMs", 3000), 0, 60000));
             warlockMoltenCoreCastPct = std::clamp(f.GetInt("Arpg.Warlock.MoltenCoreCastPct", 100), 0, 100);
-            warlockMoltenCoreNormalCrit = f.GetInt("Arpg.Warlock.MoltenCoreNormalCrit", 1) != 0;
+            warlockMoltenCoreNormalCrit = f.GetInt("Arpg.Warlock.MoltenCoreNormalCrit", 0) != 0;
             warlockImpsHideFlying = f.GetInt("Arpg.Warlock.ImpsHideFlying", 1) != 0;
             lootPetHideFlying = f.GetInt("Arpg.LootPet.HideFlying", 1) != 0;
             warlockImpThreatToOwner = f.GetInt("Arpg.Warlock.ImpThreatToOwner", 1) != 0;

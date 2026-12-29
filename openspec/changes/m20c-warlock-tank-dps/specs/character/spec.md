@@ -27,13 +27,16 @@ Each Demonic Siphon damage-over-time tick SHALL roll the warlock's DoT-tick item
 
 ### Requirement: Molten Core instant Soul Fire
 A Molten Core proc SHALL cut Soul Fire's cast time by `Arpg.Warlock.MoltenCoreCastPct` percent (100 = instant, 0 = stock 50),
-and with `Arpg.Warlock.MoltenCoreNormalCrit` 1 an instant Soul Fire SHALL roll an ordinary spell crit instead of always critting.
+and an instant Soul Fire SHALL always crit (owner 2026-12-29); with `Arpg.Warlock.MoltenCoreNormalCrit` 1 it SHALL roll an ordinary
+spell crit instead.
 
-#### Scenario: instant and not a sure crit
+#### Scenario: instant and a sure crit
 - WHEN the character carries Molten Core
 - THEN `.arpg warlock info` reports `soulfire_cast_ms=0`
 - WHEN an instant Soul Fire hits an enemy
-- THEN the event recorder shows `soulfire instant crit_chance=<the character's crit chance>` (not 100)
+- THEN the event recorder shows `soulfire instant stock crit=1`
+- WHEN the same happens with `Arpg.Warlock.MoltenCoreNormalCrit` 1
+- THEN it shows `soulfire instant crit_chance=<the character's crit chance>` (not 100)
 
 ### Requirement: Wild Imp threat in Dark Apotheosis
 While the warlock is in Dark Apotheosis and `Arpg.Warlock.ImpThreatToOwner` is 1, the threat the warlock's Wild Imps make SHALL

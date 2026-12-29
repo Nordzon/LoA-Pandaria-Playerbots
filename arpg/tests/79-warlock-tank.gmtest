@@ -81,7 +81,16 @@
 ? spawned=1
 > .arpg warlock siphon Arpgtest
 ? ok siphon targets=2 damage=[1-9]\d* .*single_mult=100
-# An instant (Molten Core) Soul Fire rolls an ordinary crit: the rule reports the character's crit chance, not 100%.
+# An instant (Molten Core) Soul Fire always crits (owner 2026-12-29).
+> .arpg test events Arpgtest clear
+? ok
+> .arpg warlock soulfire Arpgtest
+? ok soulfire target=46647
+> .arpg test events Arpgtest
+*10 warlock tank soulfire instant stock crit=1
+# With the switch on it rolls an ordinary crit: the rule reports the character's crit chance, not 100%.
+> .arpg config set Arpg.Warlock.MoltenCoreNormalCrit 1
+? ok
 > .arpg test events Arpgtest clear
 ? ok
 > .arpg warlock soulfire Arpgtest
@@ -89,6 +98,8 @@
 > .arpg test events Arpgtest
 *10 warlock tank soulfire instant crit_chance=\d+\.\d crit=[01]
 ! crit_chance=100\.0
+> .arpg config set Arpg.Warlock.MoltenCoreNormalCrit 0
+? ok
 # Wild Imps in Dark Apotheosis (owner 2026-12-15): their threat goes to the warlock (checked per imp hit). The dummy's own
 # script adds the first hit's threat before that check, so the imp may keep a little: the warlock stays far ahead.
 > .arpg test aura Arpgtest 114168
