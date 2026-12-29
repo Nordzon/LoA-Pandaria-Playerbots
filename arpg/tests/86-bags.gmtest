@@ -37,11 +37,33 @@
 > .arpg charm bags Arpgtest essences 60
 ? ok essences=60\b
 > .arpg charm bags Arpgtest upgrade pouch
-? ok upgraded from=720000 to=720020 tier=2 slots=22 charm=9 cost=60
+? ok upgraded from=720000 to=720020 tier=2 slots=22 charm=9 cost=60 moved=1
 > .arpg charm bags Arpgtest info
 ? bags essences=0 .*720020:t2:22/9:used1\b
 > .arpg charm info Arpgtest
 *20 active=1\b
+
+# --- m71: the upgraded bag is a new object (the client never resizes a bag it knows). A new slot takes an item, the next upgrade
+# keeps that item in its slot, and the bag's item lock goes along.
+> .arpg charm bags Arpgtest put last 21
+? ok put pos=21 .* active=0\b
+> .arpg lock Arpgtest 255 19 on
+? set\|255\|19\|1\|720020
+> .arpg test events Arpgtest clear
+? ok
+> .arpg charm bags Arpgtest essences 150
+? ok essences=150\b
+> .arpg charm bags Arpgtest upgrade pouch
+? ok upgraded from=720020 to=720021 tier=3 slots=28 charm=10 cost=150 moved=1
+> .arpg charm bags Arpgtest info
+? bags essences=0 .*720021:t3:28/10:used1\b
+> .arpg test events Arpgtest
+? item lock off item=720020
+? item lock on item=720021
+> .arpg lock Arpgtest 255 19 off
+? set\|255\|19\|0\|720021
+> .arpg charm bags Arpgtest put last 0
+? ok put pos=0 .* active=1\b
 
 # --- Essence Bag: buy (25), upgrade to tier 2 (50).
 > .arpg charm bags Arpgtest essences 24
@@ -55,7 +77,7 @@
 > .arpg charm bags Arpgtest essences 50
 ? ok essences=50\b
 > .arpg charm bags Arpgtest upgrade essence
-? ok upgraded from=720030 to=720031 tier=2 slots=24 charm=0 cost=50
+? ok upgraded from=720030 to=720031 tier=2 slots=24 charm=0 cost=50 moved=0
 
 # --- Clean up: back to a fresh tier-1 pouch, no essences.
 > .arpg test clearbags Arpgtest

@@ -711,7 +711,7 @@ namespace
                 else if (action != ACT_BAGS)
                     ok = Arpg::Charms::UpgradeBag(player, player->GetItemByPos(INVENTORY_SLOT_BAG_0, uint8(action - ACT_BAG_UP_BASE)), why);
                 if (action != ACT_BAGS)
-                    ChatHandler(player->GetSession()).SendSysMessage(ok ? (action == ACT_BAG_BUY ? "Essence Bag bought." : "Bag upgraded.")
+                    ChatHandler(player->GetSession()).SendSysMessage(ok ? (action == ACT_BAG_BUY ? "Essence Bag bought." : "Bag upgraded. If the new slots do not show, log out and back in once.")
                         : ("Not done: " + why).c_str());
                 ShowBagsMenu(player, creature);
                 return true;

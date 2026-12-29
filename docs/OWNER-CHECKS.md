@@ -18,6 +18,9 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## EJ. New 2026-12-29 - bag upgrades (m71)
+1. Upgrade a bag on another character: the new slots show at once (Bagnon closed and opened), without a relog. > Result:
+
 ## EI. New 2026-12-29 - Salvaged Essence for quests (m70)
 1. First login of each character: a chat line with the essence for its earlier quests (Ranira about 3,190), in the bags or the mail. > Result:
 2. Every quest handed in gives 10. > Result:

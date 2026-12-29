@@ -10,6 +10,7 @@
 #include "Loot/BossPity.h"
 #include "Loot/Budget.h"
 #include "Loot/GiveItem.h"
+#include "Loot/ItemLocks.h"
 #include "Loot/PersonalLoot.h"
 #include "Loot/ZoneLevels.h"
 #include "Monsters/Champions.h"
@@ -743,14 +744,36 @@ namespace Arpg::Charms
 
     namespace
     {
-        // The client keeps a bag's entry and size from when it saw the object: send it again, then its contents.
-        void ResendBag(Player* player, Bag* bag)
+        // Puts `fresh` where `old` is, moves the contents over slot by slot and destroys the emptied old bag. A new object on
+        // purpose: the client keeps the size a bag had when it first saw it, even when the same bag is destroyed and sent again
+        // (owner 2026-12-29: 32 -> 36 slots, items in the new slots invisible until a relog). Returns the items moved.
+        uint32 ReplaceBag(Player* player, Bag* old, Bag* fresh)
         {
-            bag->DestroyForPlayer(player);
-            bag->SendUpdateToPlayer(player);
-            for (uint32 i = 0; i < bag->GetBagSize(); ++i)
-                if (Item* it = bag->GetItemByPos(uint8(i)))
-                    it->SendUpdateToPlayer(player);
+            uint16 const pos = old->GetPos();
+            uint8 const inBag = uint8(pos >> 8), slot = uint8(pos & 255);
+            std::vector<std::pair<uint8, Item*>> contents;
+            if (inBag == INVENTORY_SLOT_BAG_0)      // only a bag in a bag slot can hold anything
+                for (uint32 i = 0; i < old->GetBagSize(); ++i)
+                    if (Item* it = old->GetItemByPos(uint8(i)))
+                    {
+                        contents.emplace_back(uint8(i), it);
+                        player->RemoveItem(slot, uint8(i), false);
+                    }
+            bool const locked = Arpg::Loot::IsItemLocked(old->GetGUID().GetCounter());
+            if (locked)
+                Arpg::Loot::SetItemLocked(player, old, false);
+            if (old->IsSoulBound())
+                fresh->SetBinding(true);
+            player->DestroyItem(inBag, slot, true);
+            if (Player::IsEquipmentPos(pos))
+                player->EquipItem(pos, fresh, true);
+            else
+                player->StoreItem({ ItemPosCount(pos, 1) }, fresh, true);
+            for (auto const& kv : contents)
+                player->StoreItem({ ItemPosCount(uint16((slot << 8) | kv.first), kv.second->GetCount()) }, kv.second, true);
+            if (locked)
+                Arpg::Loot::SetItemLocked(player, fresh, true);
+            return uint32(contents.size());
         }
 
         void SaveBags(Player* player)
@@ -782,17 +805,23 @@ namespace Arpg::Charms
             why = "needs " + std::to_string(next->cost) + " Salvaged Essence (you have " + std::to_string(have) + ")";
             return false;
         }
+        Item* created = Item::CreateItem(next->entry, 1, player);
+        Bag* fresh = created ? created->ToBag() : nullptr;
+        if (!fresh || fresh->GetBagSize() < bag->GetBagSize())
+        {
+            delete created;
+            why = "could not create the upgraded bag";
+            return false;
+        }
         if (next->cost)
             player->DestroyItemCount(EssenceEntry, next->cost, true);
         uint32 const from = bag->GetEntry();
-        bag->SetEntry(next->entry);
-        bag->SetUInt32Value(CONTAINER_FIELD_NUM_SLOTS, next->slots);
-        bag->SetState(ITEM_CHANGED, player);
-        ResendBag(player, bag);
+        uint32 const moved = ReplaceBag(player, bag, fresh);
         SaveBags(player);
         Scan(player);
         why = "upgraded from=" + std::to_string(from) + " to=" + std::to_string(next->entry) + " tier=" + std::to_string(next->tier) +
-            " slots=" + std::to_string(next->slots) + " charm=" + std::to_string(next->charmSlots) + " cost=" + std::to_string(next->cost);
+            " slots=" + std::to_string(next->slots) + " charm=" + std::to_string(next->charmSlots) + " cost=" + std::to_string(next->cost) +
+            " moved=" + std::to_string(moved);
         Rec(player, "bag " + why);
         return true;
     }
