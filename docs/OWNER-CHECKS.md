@@ -4,7 +4,7 @@ Work top-down; write the result under each section (`> Result: ...`; "ok" or "no
 the client as **`Wow-64-all.exe`** (stock `Wow-64.exe` ignores our patch: plain blues, no new race-class pairs). Commands go in
 the chat box exactly as written.
 
-**Confirmed and removed:** 2026-12-11: fast crafting (CA, "smelting works, way faster now"). 2026-12-04: Gunslinger on Nordok (AY: axe shots, 8 yd "Out of range", normal range with a bow), Vow buffs go when you change Vows; Moyrok set up (AZ). Battle Caster on Lorida (AW, "works great"). 2026-12-03: no more "?" items (AU, login push: "All back! Good stuff"). 2026-12-02: yellow quest arrow (AK, "simply great"), launcher teleport (AL). charms + Charm Pouch (B1, "working really well"), companion + dialogue, salvage/catalysts, Champion/Unique tags and drops, Paragon, professions panel,
+**Confirmed and removed:** 2026-12-29: bag upgrades show their new slots at once (EJ, "the upgrade now happens live in Bagnon, good stuff!"). 2026-12-11: fast crafting (CA, "smelting works, way faster now"). 2026-12-04: Gunslinger on Nordok (AY: axe shots, 8 yd "Out of range", normal range with a bow), Vow buffs go when you change Vows; Moyrok set up (AZ). Battle Caster on Lorida (AW, "works great"). 2026-12-03: no more "?" items (AU, login push: "All back! Good stuff"). 2026-12-02: yellow quest arrow (AK, "simply great"), launcher teleport (AL). charms + Charm Pouch (B1, "working really well"), companion + dialogue, salvage/catalysts, Champion/Unique tags and drops, Paragon, professions panel,
 any weapon, character creation, catalysts, potion effects, mount purchase, client patch retest (0b), loot beam + Champion
 glow (2), mount vendor window (4), potion tooltip (5), blank bases use (7). 2026-12-01 confirmed and removed: smaller shrines (Y "perfect size"), ground mechanics (X "loving it"), prices x3 + drop tables (W "may tune later"), potions v2 / account professions (U), shield + filter presets (T), no soulbound (S), low-level gear (R), "of Speed" (Q), ArpgUI alerts (P), quest loot (N), friendly Superuniques / goblins (M), Superunique squares (L), no level-up glow (K), loot filter rules (I), auction lines + respec (G), companion professions (F), gathering map (E), Champion camps (D), 999 stacks / trainer (C), shrines / goblins / rifts (B), any-weapon abilities (A), add-on files (1), Superuniques everywhere (2), companion windows (3), multi-player rules (6).
 
@@ -17,9 +17,6 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Gold (6000 g) | target yourself, then `.modify money 60000000` |
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
-
-## EJ. New 2026-12-29 - bag upgrades (m71)
-1. Upgrade a bag on another character: the new slots show at once (Bagnon closed and opened), without a relog. > Result:
 
 ## EI. New 2026-12-29 - Salvaged Essence for quests (m70)
 1. First login of each character: a chat line with the essence for its earlier quests (Ranira about 3,190), in the bags or the mail. > Result:
