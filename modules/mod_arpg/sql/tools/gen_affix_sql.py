@@ -123,6 +123,9 @@ POOL = [
     # ---- m69-malefic (owner 2026-12-28): the casters' Cruel, main and off hand like Cruel; three times the weight for
     # Intellect builds (Arpg.Loot.MaleficCasterWeightPct) ----
     (95, 'Malefic', 'prefix', 'spell_dmg_pct', WEAPON | OFFHAND, 0, 30, 0, 0, 0, 'pct', 300, 300, 1500, 1500),
+    # ---- m74-archmage (owner 2026-12-30: "not built in, but allow it to roll on items as an affix and balance against current
+    # numbers"): flat spell power, 120-140% (T1) .. 210-230% (T5) of B. BALANCE 'Spell power affix'; same build weight as Malefic ----
+    (96, 'of the Archmage', 'suffix', 'spell_power', WEAPON | OFFHAND, 0, 30, 0, 0, 1, 'B', 120, 140, 210, 230),
 ]
 
 # Affixes that roll only on items carrying a stat (owner 2026-11-28: caster / healer power on caster gear): id -> stat.

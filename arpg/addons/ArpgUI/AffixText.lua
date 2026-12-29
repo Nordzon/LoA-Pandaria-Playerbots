@@ -12,6 +12,7 @@ ArpgStatNames = {
   [9] = "Mastery",
   [10] = "Dodge",
   [11] = "Parry",
+  [12] = "Spell Power",
 }
 ArpgEffectTexts = {
   [1] = "{v}% of physical damage dealt heals you",

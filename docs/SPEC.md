@@ -128,6 +128,7 @@ mapped to what MoP can do. "Spell" effects reuse existing client spells (level-s
 | --- | --- | --- | --- | --- | --- | --- |
 | Cruel | Prefix | +% weapon damage (Enhanced Damage) | Weapon, off-hand (m69: off-hand weapons, shields and held items too) | 5% → 25% | 60 | Addon |
 | Malefic | Prefix | +% spell damage and healing, demons / pets included; weapon strikes stay with Cruel; lines add up (m69, owner 2026-12-28) | Weapon, off-hand | 3% → 15% | 30, Intellect builds x3 (`Arpg.Loot.MaleficCasterWeightPct`) | Addon |
+| of the Archmage | Suffix | Flat spell power (m74, owner 2026-12-30: "not built in, but allow it to roll on items as an affix"); our blanks have none of their own | Weapon, off-hand | 120-140% → 210-230% of B (one-hander at 69: ~60, staff ~145; at 90: ~1,600 / ~3,800) | 30, Intellect builds x3 (Malefic's setting) | Native |
 | Socketed | Prefix | +1 prismatic gem socket (Socketed; uses the core's prismatic socket slot) | Weapon, chest, helm, legs, belt | — (1 socket) | 15 | Native |
 | Venomous | Prefix | Chance on hit: poison DoT (Poison Damage) | Weapon | 3% → 8% | 20 | Addon |
 | Siphoning | Prefix | Mana/resource on hit, % of max (Mana Leech) | Weapon, ring | 0.2% → 1% | 25 | Addon |
@@ -201,6 +202,9 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 - **Quest loot (m10-quest-loot, owner 2026-11-29):** gear quest rewards become their blank at the player's level on arrival
   (`Arpg.Quest.BlankRewards`); down-scaled blue/epic blanks fill every bracket without real ones (stats x1.2 per quality step),
   Strength mail up to 40; the spec pass falls back to the blank, the 10% as-dropped share keeps the class's armour type.
+- **Real quest rewards (m73, owner 2026-12-30 "This is a great wand. Ideally I can also bolt on some affxes on it"):** a blue / epic
+  reward with an item level of at least 85% of the blank's (`Arpg.Quest.KeepRealPct`) stays the real item, own stats and all, and
+  rolls the most affixes for its quality on top. Greens and outlevelled rewards still become the blank.
 - **Quest chain rewards (m14-quest-chain-rewards, owner 2026-12-01 "make questing and finishing zones worth it"):** the
   last quest of a chain of 5+ quests in one zone (each quest counts for one chain end; owner 2026-12-01 "at least 5") also gives a blank base in a random gear slot (class armour type, spec main
   stat, weapons like the one worn) at the player's level capped at the quest zone's max level, full affix roll: **blue**;
@@ -241,6 +245,11 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   spiral (four looping legs of 30 yd) are about finding a spot inside, not walking out; the small cone is six cones (`Arpg.Mechanic.SixCones`),
   the cross around the monster is drawn twice, 45 degrees apart (`Arpg.Mechanic.DoubleCross`);
   the triangle is four triangles with their tips at the monster (`Arpg.Mechanic.FourTriangles`, change `m55-four-triangles`).
+- **Starburst (change `m72-starburst`, owner 2026-12-29: "a threat to long range dps as well"):** the big cone is six cones reaching 20 yd
+  past the target plus a 9 yd blast at the monster's feet; a second wave (2.5 s) hits the gaps of the first. `Arpg.Mechanic.Starburst*`.
+- **Crossfire (same change, owner 2026-12-30: "rework the 'just a rectangle going out' skills as well"):** the big rectangle is three waves
+  centred on the player: three beams, three across, both as a grid; the small one is one grid. Hook keeps its lane, dungeon bosses
+  the old shapes. `Arpg.Mechanic.Crossfire*`.
 - **Superunique health slider (change `m57-superunique-health`, owner 2026-12-26):** 100-200% health per character in the Difficulty panel;
   per 25%: +25% XP and essences, 25% chance of one more item, better quality, Unique +25%. `Arpg.Difficulty.Superunique*`.
 - **Movement skills (change `m54-superunique-movement`, owner 2026-12-26):** each Superunique has one of undertow (suction, circle around it),

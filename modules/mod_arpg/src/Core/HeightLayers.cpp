@@ -20,6 +20,7 @@ namespace Arpg::Core
             case GroundShape::Spiral:      return round(0.57f);
             case GroundShape::Lane:        return { -0.03f * s, 1.06f * s, 0.14f * s };
             case GroundShape::HalfMoon:    return { -0.03f * s, 0.6f * s, 0.6f * s };
+            case GroundShape::Starburst:
             case GroundShape::Cones:       return round(1.2f);
             case GroundShape::Triangles:   return round(1.42f);
             case GroundShape::Wall:        return round(0.75f);

@@ -253,6 +253,82 @@ TEST(groundshapes_m55_four_triangles)
     CHECK_EQ(ShapeArtIndex(GroundShape::Triangles, true), ShapeArtIndex(GroundShape::Triangle, true));
 }
 
+// m72: two waves of six cones; a threat at every range, with a way out that can be run in time (7 yd/s).
+TEST(groundshapes_starburst_two_waves)
+{
+    float const pi = 3.14159265f;
+    auto hit = [&](float size, float r, float a, int wave) {
+        float const t = a - (wave == 2 ? StarburstTurn : 0.0f);
+        return InsideShape(GroundShape::Starburst, size, std::cos(t) * r, std::sin(t) * r, 0.5f); };
+    for (float dist : { 3.0f, 8.0f, 15.0f, 25.0f, 35.0f, 40.0f })
+    {
+        float const size = StarburstSize(dist, 20, 30);
+        CHECK(hit(size, dist, 0, 1));                                   // standing still is hit
+        CHECK(hit(size, dist + 18, 0, 1));                              // running straight back does not help
+        // The nearest safe spot of wave 1 can be reached in 3.4 s (level 90) and is hit by wave 2; from there the next in 2.5 s.
+        auto nearest = [&](float fr, float fa, int wave, float& br, float& ba) {
+            float best = 1e6f;
+            for (float r = 0.5f; r < 65; r += 0.5f)
+                for (float a = -pi; a < pi; a += 0.02f)
+                {
+                    float const d = std::hypot(std::cos(a) * r - std::cos(fa) * fr, std::sin(a) * r - std::sin(fa) * fr);
+                    if (d < best && !hit(size, r, a, wave)) { best = d; br = r; ba = a; }
+                }
+            return best; };
+        float r1, a1, r2, a2;
+        CHECK(nearest(dist, 0, 1, r1, a1) < 7.0f * 2.9f);
+        CHECK(nearest(dist, 0, 1, r1, a1) > 1.8f);
+        float const gapR = std::max(r1, 10.0f);
+        CHECK(!hit(size, gapR, pi / 6, 1));                             // the middle of a gap is safe first ...
+        CHECK(hit(size, gapR, pi / 6, 2));                              // ... and hit by the second wave
+        CHECK(nearest(gapR, pi / 6, 2, r2, a2) < 7.0f * 2.0f);
+    }
+    CHECK(hit(30, 8, pi / 6, 1));                                       // next to the monster there is no gap
+    CHECK(hit(30, 8, pi / 6, 2));
+    CHECK_EQ(OutlinePieces(GroundShape::Starburst, 30).size(), size_t(7));
+    CHECK_EQ(FillPieces(GroundShape::Starburst, 30).size(), size_t(7));
+    CHECK_EQ(ShapeArtIndex(GroundShape::Starburst, true), ShapeArtIndex(GroundShape::Cone, true));
+}
+
+// m72: beams, beams across, grid, each centred on the player: hit when standing, a gap within a short run, no way around.
+TEST(groundshapes_crossfire)
+{
+    float const s = 45;
+    for (GroundShape g : { GroundShape::Beams, GroundShape::Grid })
+    {
+        CHECK(InsideShape(g, s, 0, 0, 0.5f));
+        CHECK(InsideShape(g, s, 20, 0, 0.5f));                      // along the beam: 2.5 s of running do not get you out
+        float best = 1e6f;
+        for (float x = -30; x <= 30; x += 0.25f)
+            for (float y = -30; y <= 30; y += 0.25f)
+            {
+                float const d = ShapeDistance(g, s, x, y);
+                if (d > 0.5f)
+                    best = std::min(best, std::hypot(x, y));
+                float art = 1e6f, fill = 1e6f;                      // the pieces drawn are the area that hits
+                for (OutlinePiece const& o : OutlinePieces(g, s))
+                {
+                    float const dx = x - o.x, dy = y - o.y, c = std::cos(o.angle), n = std::sin(o.angle);
+                    art = std::min(art, ShapeDistance(o.shape, o.size, dx * c + dy * n, -dx * n + dy * c));
+                }
+                for (FillPiece const& o : FillPieces(g, s))
+                {
+                    float const dx = x - o.x, dy = y - o.y, c = std::cos(o.angle), n = std::sin(o.angle);
+                    fill = std::min(fill, FillDistance(o.kind, o.size, dx * c + dy * n, -dx * n + dy * c));
+                }
+                CHECK(std::fabs(d - art) < 0.01f && std::fabs(d - fill) < 0.01f);
+            }
+        CHECK(best > 4.5f);
+        CHECK(best < 3.5f * 2.3f);                                  // reachable in 2.5 s even at half speed
+    }
+    CHECK(!InsideShape(GroundShape::Beams, s, 0, 7.5f, 0.5f));      // the gap of the beams ...
+    CHECK(InsideShape(GroundShape::Grid, s, 0, 7.5f, 0.5f));        // ... is not enough in the grid
+    CHECK(!InsideShape(GroundShape::Grid, s, 7.5f, 7.5f, 0.5f));
+    CHECK_EQ(OutlinePieces(GroundShape::Beams, s).size(), size_t(3));
+    CHECK_EQ(FillPieces(GroundShape::Grid, s).size(), size_t(6));
+    CHECK_EQ(ShapeArtIndex(GroundShape::Grid, true), ShapeArtIndex(GroundShape::Lane, true));
+}
+
 TEST(groundshapes_hit_margin_and_art_index)
 {
     CHECK(std::fabs(ShapeHitMargin(16, 95) - 0.4f) < 0.001f);

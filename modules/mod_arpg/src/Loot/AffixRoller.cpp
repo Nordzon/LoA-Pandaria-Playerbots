@@ -181,6 +181,7 @@ namespace
             { "haste_rating", ITEM_MOD_HASTE_RATING }, { "mastery_rating", ITEM_MOD_MASTERY_RATING },
             { "hit_rating", ITEM_MOD_HIT_RATING }, { "expertise_rating", ITEM_MOD_EXPERTISE_RATING },
             { "dodge_rating", ITEM_MOD_DODGE_RATING }, { "parry_rating", ITEM_MOD_PARRY_RATING },
+            { "spell_power", ITEM_MOD_SPELL_POWER },
         };
         auto it = m.find(e);
         return it == m.end() ? 0 : it->second;
@@ -557,7 +558,7 @@ namespace Arpg::Loot
                 if ((!a.materialMask || !mat || (a.materialMask & mat)) && ItemCarriesStat(proto, a.itemStat))
                 {
                     pool.push_back(a.def);
-                    if (a.effect == "spell_dmg_pct")
+                    if (a.effect == "spell_dmg_pct" || a.effect == "spell_power")   // m74: the flat one too
                         pool.back().weight = Core::CasterWeight(a.def.weight, casterBuild, s.m9.maleficCasterWeightPct);
                 }
             tiers = g_tiers;
@@ -659,7 +660,7 @@ namespace Arpg::Loot
                 req.tierBonus += 1;
         // Typed blank bases (m6-blank-bases): a dropped or bought blank rolls the most affixes for its quality; a crafted one
         // keeps the crafting wheel's count.
-        if (!craft.isCraft && IsBlank(proto->ItemId) &&
+        if (!craft.isCraft && (IsBlank(proto->ItemId) || (InQuestRoll() && proto->Quality >= ITEM_QUALITY_RARE)) &&   // m73: kept rewards too
             !(InQuestRoll() && int(player->GetLevel()) < sArpgConfig.Get().m9.questFullAffixLevel))   // m18: early quest rewards
             req.forceCount = Core::BlankAffixCount(int(proto->Quality), req.maxCount);
         if (sArpgConfig.Get().forceAffixCount > 0)   // tests (e.g. 72-imbue needs a free line)

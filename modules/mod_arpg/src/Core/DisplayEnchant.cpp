@@ -5,7 +5,8 @@ namespace Arpg::Core
     uint32_t DisplayEnchantId(DisplayRule const& rule, DisplayStat stat, int32_t value)
     {
         int s = int(stat);
-        if (s < 0 || s >= int(DisplayStat::Count) || value < 1 || rule.stride < 2 || uint32_t(value) >= rule.stride)
+        if (s < 0 || s >= int(DisplayStat::Count) || value < 1 || rule.stride < 2 ||
+            uint32_t(value) >= rule.stride * (stat == DisplayStat::SpellPower ? SpellPowerStrides : 1u))
             return 0;
         return rule.base + uint32_t(s) * rule.stride + uint32_t(value);
     }
@@ -30,7 +31,7 @@ namespace Arpg::Core
     int DisplayStatFromItemMod(uint32_t itemMod)
     {
         // ITEM_MOD_* ids of the 5.4.8 core (ItemPrototype.h): 3 agi, 4 str, 5 int, 6 spi, 7 sta, 13 dodge, 14 parry,
-        // 31 hit, 32 crit, 36 haste, 37 expertise, 49 mastery.
+        // 31 hit, 32 crit, 36 haste, 37 expertise, 49 mastery, 45 spell power.
         switch (itemMod)
         {
             case 4:  return int(DisplayStat::Strength);
@@ -45,6 +46,7 @@ namespace Arpg::Core
             case 49: return int(DisplayStat::Mastery);
             case 13: return int(DisplayStat::Dodge);
             case 14: return int(DisplayStat::Parry);
+            case 45: return int(DisplayStat::SpellPower);
             default: return -1;
         }
     }

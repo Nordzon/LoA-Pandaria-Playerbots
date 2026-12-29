@@ -505,3 +505,16 @@ the Stockade. Floor 6: Skum x2.7, Adarogg and Gordoth x3, Hogger and Glubtok unc
 | Lob, per second in the pool | 10% of maximum | 5% of maximum | yes |
 
 One every 8-12 s after the last one ended (Superunique: 3-5 s, the Lob on its own timer). The skills ignore the solo reduction.
+
+## 21. Spell power affix (m74, owner 2026-12-30: "balance against current numbers")
+Blizzard's caster weapons carry 7-8 x B of spell power (B = epic budget of a one-hander): 176 at item level 103, 232 at 115, 5,152 at 463.
+Our blanks have none, so a full copy would raise a caster's damage by 15-30% in one line. "of the Archmage" gives 1.2-2.3 x B instead.
+A nuke grows with (class scaling value + spell power): 515 + ~860 for the owner's level 69 warlock (gear Intellect 567, two Magus lines),
+~1,070 + ~12,500 (estimate) at 90 in epic blanks.
+
+| Two lines (one-hander + off hand), or one on a staff | 69, T4 | 90, T5 |
+| --- | --- | --- |
+| of the Archmage | ~+145 spell power = ~+10.5% | ~+3,700 = ~+27% |
+| of the Magus (+8% / +10% spell power each; a staff has one) | ~+120 = ~+9% | ~+18% |
+| Malefic (+12% / +15% damage each; a staff has one) | +24% | +30% |
+Two-handers get 2.3 x a one-hander's B, so a staff's one line equals the pair. The level 90 column is computed, not measured in game.

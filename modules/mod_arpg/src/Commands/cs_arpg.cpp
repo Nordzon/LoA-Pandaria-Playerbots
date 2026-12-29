@@ -3634,26 +3634,39 @@ public:
     }
 
     // .arpg test equip <char> <itemId>   creates the item (affixes roll as for loot), equips it in its slot (the old item
-    // goes to the bags) and reports the measured stat change against the expected one (new item - old item).
+    // goes to the bags) and reports the measured stat change against the expected one (new item - old item). "last" = the item
+    // of the last roll, as it is in the bags (m74: after an Imbue).
     static bool HandleTestEquip(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
         if (t.size() != 2 || !IsNameLike(t[0]))
-            return Fail(handler, "usage: .arpg test equip <char> <itemId>");
+            return Fail(handler, "usage: .arpg test equip <char> <itemId|last>");
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
         if (!p || !p->IsInWorld())
             return Fail(handler, "character not online");
-        uint32 itemId = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
-        if (!sObjectMgr->GetItemTemplate(itemId))
-            return Fail(handler, "unknown item " + t[1]);
-        ItemPosCountVec bagDest;
-        if (p->CanStoreNewItem(NULL_BAG, NULL_SLOT, bagDest, itemId, 1) != EQUIP_ERR_OK)
-            return Fail(handler, "bags full");
-        Item* item = p->StoreNewItem(bagDest, itemId, true);
-        if (!item)
-            return Fail(handler, "could not create item");
-        std::string why;
-        int n = Arpg::Loot::RollForItem(p, item, ItemPickupSourceType::Command, why);
+        Item* item = nullptr;
+        int n = -1;
+        if (t[1] == "last")
+        {
+            item = p->GetItemByGuid(ObjectGuid(HighGuid::Item, ImbueItemArg(p, t[1])));
+            if (!item || item->IsEquipped())
+                return Fail(handler, "last item not in the bags");
+        }
+        else
+        {
+            uint32 const newId = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
+            if (!sObjectMgr->GetItemTemplate(newId))
+                return Fail(handler, "unknown item " + t[1]);
+            ItemPosCountVec bagDest;
+            if (p->CanStoreNewItem(NULL_BAG, NULL_SLOT, bagDest, newId, 1) != EQUIP_ERR_OK)
+                return Fail(handler, "bags full");
+            item = p->StoreNewItem(bagDest, newId, true);
+            if (!item)
+                return Fail(handler, "could not create item");
+            std::string why;
+            n = Arpg::Loot::RollForItem(p, item, ItemPickupSourceType::Command, why);
+        }
+        uint32 const itemId = item->GetEntry();
         // Test tool: armour can't be changed in combat (a previous test's monsters may still be on the character).
         if (p->IsInCombat())
             p->CombatStop(true);
@@ -5801,7 +5814,7 @@ public:
     static bool HandleTestShape(ChatHandler* handler, char const* args)
     {
         std::vector<std::string> t = Tokens(args);
-        char const* usage = "usage: .arpg test shape <char> <circle|cone|cones|square|triangle|triangles|wall|nova|checkers|x|doublex|spiral|lane|halfmoon|meteors|pool> [size] [seconds=10] [move|kick | pool colour 0-5]";
+        char const* usage = "usage: .arpg test shape <char> <circle|cone|cones|starburst|beams|grid|square|triangle|triangles|wall|nova|checkers|x|doublex|spiral|lane|halfmoon|meteors|pool> [size] [seconds=10] [move|kick | pool colour 0-5]";
         if (t.size() < 2 || !IsNameLike(t[0]))
             return Fail(handler, usage);
         Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));

@@ -12,6 +12,10 @@ TEST(display_enchant_ids)
     CHECK_EQ(DisplayEnchantId(r, DisplayStat::Agility, 1), 62001u);
     CHECK_EQ(DisplayEnchantId(r, DisplayStat::Parry, 1999), 60000u + 11u * 2000u + 1999u);   // last row of the range
     CHECK_EQ(DisplayEnchantId(r, DisplayStat::Parry, 2000), 0u);    // above the range: no row (addon shows it)
+    CHECK_EQ(DisplayEnchantId(r, DisplayStat::SpellPower, 63), 84063u);      // m74
+    CHECK_EQ(DisplayEnchantId(r, DisplayStat::SpellPower, 5113), 89113u);    // staff at 90, Ascended
+    CHECK_EQ(DisplayEnchantId(r, DisplayStat::SpellPower, 7999), 91999u);    // last one, below the effect rows (100000)
+    CHECK_EQ(DisplayEnchantId(r, DisplayStat::SpellPower, 8000), 0u);
     CHECK_EQ(DisplayEnchantId(r, DisplayStat::Crit, 0), 0u);
     CHECK_EQ(DisplayEnchantId(r, DisplayStat::Crit, -5), 0u);
     CHECK_EQ(DisplayEnchantId(r, DisplayStat::Count, 5), 0u);
@@ -45,5 +49,6 @@ TEST(display_enchant_item_mods)
     CHECK_EQ(DisplayStatFromItemMod(3), int(DisplayStat::Agility));
     CHECK_EQ(DisplayStatFromItemMod(49), int(DisplayStat::Mastery));
     CHECK_EQ(DisplayStatFromItemMod(14), int(DisplayStat::Parry));
-    CHECK_EQ(DisplayStatFromItemMod(45), -1);   // spell power: no rows
+    CHECK_EQ(DisplayStatFromItemMod(45), int(DisplayStat::SpellPower));
+    CHECK_EQ(DisplayStatFromItemMod(12), -1);
 }

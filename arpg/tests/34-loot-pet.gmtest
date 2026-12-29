@@ -104,6 +104,10 @@
 > .arpg test setup Arpgtest 30 mulgore-quiet
 ? ok .*\(online\)
 ~ 6000
+# 40 yd aside: the ground-skill tests summon a Superunique on this spot, its body would be the nearest corpse.
+> .arpg test step Arpgtest 40
+? ok step
+~ 2500
 > .arpg test clearbags Arpgtest
 ? ok
 # A unique free-for-all item next to a quest item (Arix'Amal: Missive 29588 + key 29795, quest 10397): the Missive is taken

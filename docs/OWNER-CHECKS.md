@@ -18,6 +18,17 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## EM. New 2026-12-30 - "of the Archmage": spell power as an affix (m74)
+1. Weapons, shields and held items can roll "+N Spell Power" (about 60-85 at your level, staff about 145). Line readable, amount fair? > Result:
+
+## EL. New 2026-12-30 - blue / epic quest rewards stay the real item, with affixes (m73)
+1. Hand in "The Ultimate Bloodsport" for the Nesingwary Safari Stick: 176 spell power still there, plus 3 affixes? > Result:
+
+## EK. New 2026-12-29 - Starburst instead of the big red cone (m72)
+1. Unique Voidhunter Yar: six cones + blast, then "SWAP" and a second wave into the gaps. Fair in melee and at range? > Result:
+2. Too fast or too slow? `.arpg config set Arpg.Mechanic.StarburstWaveMs 2500` (ms) > Result:
+3. The rectangle is now Crossfire: beams, beams across, grid, each where you stand by then (small skill: one grid). Fair? > Result:
+
 ## EI. New 2026-12-29 - Salvaged Essence for quests (m70)
 1. First login of each character: a chat line with the essence for its earlier quests (Ranira about 3,190), in the bags or the mail. > Result:
 2. Every quest handed in gives 10. > Result:

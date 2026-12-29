@@ -91,7 +91,9 @@ EFFECT_ROWS_PER = 1000
 
 # (display name, core ITEM_MOD id) in DisplayStat order (Core/DisplayEnchant.h)
 STATS = [('Strength', 4), ('Agility', 3), ('Intellect', 5), ('Spirit', 6), ('Stamina', 7), ('Critical Strike', 32),
-         ('Haste', 36), ('Hit', 31), ('Expertise', 37), ('Mastery', 49), ('Dodge', 13), ('Parry', 14)]
+         ('Haste', 36), ('Hit', 31), ('Expertise', 37), ('Mastery', 49), ('Dodge', 13), ('Parry', 14),
+         ('Spell Power', 45)]   # m74: the last stat owns LAST_STRIDES blocks (SpellPowerStrides in Core/DisplayEnchant.h)
+LAST_STRIDES = 4
 
 
 def conf_int(key, default):
@@ -120,7 +122,7 @@ def build_dbc(path_out, base, stride, effect_base, unique_rows=()):
     for s, (name, item_mod) in enumerate(STATS):
         text_off = len(strings)
         strings += f'+$k1 {name}'.encode() + b'\0'                      # one shared string per stat
-        for value in range(1, stride):
+        for value in range(1, stride * (LAST_STRIDES if s == len(STATS) - 1 else 1)):
             rid = base + s * stride + value
             # niiiiiiiiiisiiiiiiiixixfff: id, charges, type[3], amount[3], spellid[3], desc, aura, flags, gem, cond,
             # skill, skillval, reqlevel, maxlevel, unk20, scalinglevel, unk22, scalingpoints[3]
@@ -129,7 +131,7 @@ def build_dbc(path_out, base, stride, effect_base, unique_rows=()):
             rows += struct.pack('<11i', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
             rows += struct.pack('<3f', 0, 0, 0)
             count += 1
-    assert effect_base >= base + len(STATS) * stride, 'Arpg.Display.EffectBase overlaps the stat rows'
+    assert effect_base >= base + (len(STATS) - 1 + LAST_STRIDES) * stride, 'Arpg.Display.EffectBase overlaps the stat rows'
     for idx, (name, text) in enumerate(EFFECTS, start=1):
         # value 0 (m24): the exotic gem's own text before it is socketed ("Exotic: Chance on hit to cast Fire Nova")
         values = [0] if name == 'prismatic_socket' else range(0, EFFECT_ROWS_PER)
@@ -954,7 +956,7 @@ def main():
     lob = json.load(open(os.path.join(here, 'lob_spells.json'), encoding='utf-8'))
     vows = build_vow_spells(files, files.get(b'DBFilesClient\\Spell.dbc', SERVER_SPELL_DBC), ground_shapes.spell_rows(lob))   # m17-vows buff spells
     build_mpq(files, mpq)
-    print(f'built {mpq} ({os.path.getsize(mpq)} bytes): {rows} affix display rows (stats {base + 1}..{base + len(STATS) * stride - 1}, '
+    print(f'built {mpq} ({os.path.getsize(mpq)} bytes): {rows} affix display rows (stats {base + 1}..{base + (len(STATS) - 1 + LAST_STRIDES) * stride - 1}, '
           f'effects {effect_base + EFFECT_ROWS_PER}..{effect_base + (len(EFFECTS) + 1) * EFFECT_ROWS_PER - 1})')
     print(f'  + {len(urows)} Unique power rows ({unique_base}+)')
     print(f'  + {len(srows)} random-suffix rows ({srows[0][0]}..{srows[-1][0]}) for 5 lines + item names')

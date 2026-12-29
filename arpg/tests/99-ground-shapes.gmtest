@@ -185,23 +185,99 @@
 ? ok
 > .arpg test events Arpgtest clear
 ? ok
+> .arpg config set Arpg.Mechanic.Starburst 0
+? ok
 > .arpg superunique mechanic Arpgtest cone 0
 ? ok mechanic shape=cone .* exact=1 shape_drawn=1
 ~ 5800
 > .arpg test events Arpgtest
 ? mechanic end shape=cone result=hit
+> .arpg config set Arpg.Mechanic.Starburst 1
+? ok
+
+# Weaker hits: at 90% two waves + a melee hit kill the character, and a monster without an enemy starts no further wave.
+> .arpg config set Arpg.Mechanic.HitPct 20
+? ok
+# m72: the big cone is the starburst: six cones + the blast in the middle, then a second wave into the gaps. Who stays next to
+# the monster is hit by both.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest cone 0
+? ok mechanic shape=starburst interruptible=0 .* small=0 .* exact=1 shape_drawn=1 fills=7 .* wave=1
+~ 5800
+> .arpg test events Arpgtest
+? mechanic end shape=starburst result=hit
+? mechanic start mechanic shape=starburst interruptible=0 .* cast_ms=2500 .* wave=2
+> .arpg test heal Arpgtest 9999999
+? ok
+~ 3000
+> .arpg test events Arpgtest
+*2 mechanic end shape=starburst result=hit
+# Interrupted: no second wave.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest cone 1
+? ok mechanic shape=starburst interruptible=1
+~ 1000
+> .arpg superunique interrupt Arpgtest
+? ok interrupted=1
+~ 1000
+> .arpg test events Arpgtest
+? mechanic end shape=starburst result=interrupted
+! wave=2
 
 > .arpg test heal Arpgtest 9999999
 ? ok
 > .arpg test events Arpgtest clear
+? ok
+> .arpg config set Arpg.Mechanic.Crossfire 0
 ? ok
 > .arpg superunique mechanic Arpgtest lane 0
 ? ok mechanic shape=lane .* exact=1 shape_drawn=1
 ~ 5800
 > .arpg test events Arpgtest
 ? mechanic end shape=lane result=hit
+> .arpg config set Arpg.Mechanic.Crossfire 1
+? ok
 
-# m53: the small cone is six cones, the first one at the character; the big one stays one cone. Standing still is hit.
+# m72: the lane is the crossfire: beams through the character, beams across, grid. Who stays is hit three times; the small one is one grid.
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest lane 0
+? ok mechanic shape=beams interruptible=0 .* size=45 exact=1 shape_drawn=1 fills=3 .* wave=1
+~ 5800
+> .arpg test events Arpgtest
+? mechanic end shape=beams result=hit
+? mechanic start mechanic shape=beams interruptible=0 .* cast_ms=2500 .* wave=2
+> .arpg test heal Arpgtest 9999999
+? ok
+~ 3000
+> .arpg test events Arpgtest
+*4 mechanic start mechanic shape=grid interruptible=0 .* cast_ms=2500 .* wave=3
+> .arpg test heal Arpgtest 9999999
+? ok
+~ 2500
+> .arpg test events Arpgtest
+*4 mechanic end shape=grid result=hit
+! wave=4
+> .arpg test heal Arpgtest 9999999
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique mechanic Arpgtest lane s
+? ok mechanic shape=grid .* small=1 size=45 exact=1 shape_drawn=1 fills=6
+~ 3300
+> .arpg test events Arpgtest
+? mechanic end shape=grid result=hit
+! wave=2
+> .arpg config set Arpg.Mechanic.HitPct 90
+? ok
+
+# m53: the small cone is six cones, the first one at the character; the big one is the starburst (above). Standing still is hit.
 > .arpg test heal Arpgtest 9999999
 ? ok
 > .arpg test events Arpgtest clear

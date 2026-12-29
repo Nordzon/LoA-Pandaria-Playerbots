@@ -31,7 +31,7 @@ namespace
 // The box holds the whole shape, or a corner would get no ground heights.
 TEST(heightlayers_boxes_hold_the_shapes)
 {
-    for (int g = 0; g <= int(GroundShape::Wall); ++g)
+    for (int g = 0; g <= int(GroundShape::Grid); ++g)
     {
         LocalBox const b = ShapeBox(GroundShape(g), 20.0f);
         int out = 0;

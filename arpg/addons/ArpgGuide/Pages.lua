@@ -110,6 +110,7 @@ ArpgGuidePages = {
         "- Drops do not bind, so you can trade them or send them to your alts.",
         "# Some names to look for",
         "- Cruel: more weapon damage.   Malefic: more spell damage and healing, demons included. Both roll on main hand and off hand; Malefic drops more often for Intellect builds.",
+        "- of the Archmage: flat spell power on main hand and off hand, also more often for Intellect builds.",
         "- Vampiric: life leech from physical damage.",
         "- of the Soul-Drinker: life leech from spells.   of Speed: movement speed, boots only.",
         "- of Fortune: magic find.   of Greed: gold find.",

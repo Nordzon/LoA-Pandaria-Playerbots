@@ -10,8 +10,13 @@
 
 namespace Arpg::Core
 {
-    enum class GroundShape { Circle, Cone, Square, Triangle, Nova, Checkers, Cross, Spiral, Lane, HalfMoon, Meteors, Cones, DoubleCross, Triangles, Wall };
+    enum class GroundShape { Circle, Cone, Square, Triangle, Nova, Checkers, Cross, Spiral, Lane, HalfMoon, Meteors, Cones, DoubleCross, Triangles, Wall, Starburst, Beams, Grid };
     struct GroundCircle { float x, y, r; };
+    float constexpr StarburstDisc = 9.0f;
+    // m72: size whose cones reach `past` yd beyond a target at `distance`, never below minSize. And the turn of the second
+    // wave: its cones cover the gaps of the first.
+    float StarburstSize(float distance, float past, float minSize);
+    float constexpr StarburstTurn = 0.52359878f;   // 30 degrees
 
     bool GroundShapeFromName(std::string const& name, GroundShape& out);
     // size: circle / square / triangle / checkers = width, cone = length, nova = outer ring radius, cross = arm length
@@ -24,6 +29,9 @@ namespace Arpg::Core
     // Triangles (m55): four triangles of size around (0,0), tips meeting there, the first one along +x, and the same disc in
     // the middle; reach 1.2 x size (corners 1.39). Stand between two of them.
     // Wall (m56): a ring of 12 blocks around (0,0), 0.37 to 0.63 x size out: safe inside and beyond.
+    // Starburst (m72): the six cones with a bigger disc of fixed radius (StarburstDisc yd) in the middle: melee has to move too.
+    // Beams (m72): three lanes side by side through (0,0) along x, size long, 0.2 wide, 0.13 x size of safe ground between them.
+    // Grid (m72): the beams along x and along y; safe inside its four squares.
     // Lane: a band ~6 yd wide from (0,0) along +x for size. HalfMoon: the
     // half disc of radius size/2 in front (+x). Meteors: 37 circles of size/20 spread within size/2, one on (0,0).
     // Circle, square, triangle are centred on (0,0); cone starts at (0,0) and points along +x; nova rings around (0,0).

@@ -12,6 +12,7 @@ namespace Arpg::Core
         {
             case GroundShape::Cone:
             case GroundShape::Cones:
+            case GroundShape::Starburst:
             case GroundShape::Triangles:
             case GroundShape::Lane:
             case GroundShape::HalfMoon:

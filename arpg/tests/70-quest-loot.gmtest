@@ -46,3 +46,33 @@
 ? ok
 > .arpg test clearbags Arpgtest
 ? ok
+
+# m73: a blue reward that is not outlevelled stays the real item, with the most affixes for a blue (3) on top; at level 90 it
+# becomes the blank. Nesingwary Safari Stick (25640): blue wand, item level 103, 176 spell power.
+> .arpg test setup Arpgtest 69 elwynn-wilds
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test questreward Arpgtest 25640
+? ok questreward from=25640 to=25640 quality=3 .*level=69
+> .arpg test events Arpgtest
+? quest reward kept item=25640 ilvl=103 blank_ilvl=115 level=69
+? affix item=25640 .*q=3 n=3\b
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Quest.KeepRealPct 0
+? ok
+> .arpg test questreward Arpgtest 25640
+? ok questreward from=25640 to=711488 quality=3
+> .arpg config set Arpg.Quest.KeepRealPct 85
+? ok
+> .arpg test setup Arpgtest 90 elwynn-wilds
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test questreward Arpgtest 25640
+? ok questreward from=25640 to=71\d{4} quality=3 .*level=90
+> .arpg test clearbags Arpgtest
+? ok

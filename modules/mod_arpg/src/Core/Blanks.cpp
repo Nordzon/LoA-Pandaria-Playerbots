@@ -36,6 +36,11 @@ namespace Arpg::Core
         }
     }
 
+    bool KeepQuestReward(int quality, int itemLevel, int blankItemLevel, int pct)
+    {
+        return pct > 0 && quality >= 3 && itemLevel * 100 >= blankItemLevel * pct;
+    }
+
     int BlankAffixCount(int quality, int cap)
     {
         int lo = 0, hi = 0;

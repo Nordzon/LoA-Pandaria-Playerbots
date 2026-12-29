@@ -183,6 +183,14 @@ namespace Arpg::Loot
         ItemTemplate const* bp = blank ? sObjectMgr->GetItemTemplate(blank) : nullptr;
         if (!bp || int(bp->RequiredLevel) > level)
             return item;   // no blank of this kind at or below the player's level: the reward stays
+        // m73 (owner 2026-12-30: "This is a great wand. Ideally I can also bolt on some affxes on it"): blanks carry no spell power,
+        // haste, crit ...; a blue / epic that is not outlevelled keeps its own stats and gets the affixes on top.
+        if (Core::KeepQuestReward(int(p->Quality), int(p->ItemLevel), int(bp->ItemLevel), sArpgConfig.Get().m9.questKeepRealPct))
+        {
+            Rec(player, "quest reward kept item=" + std::to_string(p->ItemId) + " ilvl=" + std::to_string(p->ItemLevel) + " blank_ilvl=" +
+                std::to_string(bp->ItemLevel) + " level=" + std::to_string(level));
+            return item;
+        }
         uint8 const bag = item->GetBagSlot(), slot = item->GetSlot();
         uint32 const from = p->ItemId;
         player->DestroyItem(bag, slot, true);

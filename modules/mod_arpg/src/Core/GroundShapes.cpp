@@ -22,6 +22,9 @@ namespace Arpg::Core
         else if (n == "doublex") out = GroundShape::DoubleCross;
         else if (n == "triangles") out = GroundShape::Triangles;
         else if (n == "wall") out = GroundShape::Wall;
+        else if (n == "starburst") out = GroundShape::Starburst;
+        else if (n == "beams") out = GroundShape::Beams;
+        else if (n == "grid") out = GroundShape::Grid;
         else return false;
         return true;
     }
@@ -36,6 +39,7 @@ namespace Arpg::Core
         float const TriangleOut = 0.8f;    // their middles: as far out as a tip reaches, so the tips meet at (0,0)
         int const WallCount = 12;          // wall: blocks, turned towards the middle, touching halfway out
         float const WallOut = 0.5f, WallHalf = 0.134f;
+        float const BeamPitch = 1.0f / 3.0f, BeamBack = 0.515f;   // beams: from middle to middle; a lane starts at its end, not its middle
         float const LegHalf = 0.025f;
         // m53 spiral (owner's drawing 2026-12-26): one leg from the middle out, with a loop; the other three are quarter turns.
         float const Leg[][2] = {
@@ -170,14 +174,26 @@ namespace Arpg::Core
                     out.push_back({ x * s, y * s, 0.05f * s });
                 }
                 break;
+            case GroundShape::Starburst:
             case GroundShape::Cones:   // six cones, the first along +x
-                out.push_back({ 0, 0, ConesDisc * s });
+                out.push_back({ 0, 0, shape == GroundShape::Starburst ? StarburstDisc : ConesDisc * s });
                 for (int k = 0; k < ConeCount; ++k)
                 {
                     float const a = 2.0f * pi * float(k) / float(ConeCount), c = std::cos(a), n = std::sin(a);
                     for (GroundCircle const& g : ShapeCircles(GroundShape::Cone, s))
                         out.push_back({ g.x * c, g.x * n, g.r });
                 }
+                break;
+            case GroundShape::Beams:
+            case GroundShape::Grid:
+                for (int k = -1; k <= 1; ++k)
+                    for (int i = -3; i <= 3; ++i)
+                    {
+                        float const along = float(i) * 0.138f * s, across = float(k) * BeamPitch * s;
+                        out.push_back({ along, across, 0.1f * s });
+                        if (shape == GroundShape::Grid)
+                            out.push_back({ across, along, 0.1f * s });
+                    }
                 break;
             case GroundShape::Wall:
                 for (int k = 0; k < WallCount; ++k)
@@ -259,6 +275,11 @@ namespace Arpg::Core
         }
     }
 
+    float StarburstSize(float distance, float past, float minSize)
+    {
+        return std::max(minSize, (std::max(0.0f, distance) + past) / 1.15f);
+    }
+
     // All numbers are parts of the size (size 1). Keep in step with arpg/client-patch/ground_shapes.py.
     float ShapeDistance(GroundShape shape, float s, float wx, float wy)
     {
@@ -334,6 +355,9 @@ namespace Arpg::Core
                     d = std::min(d, Disc(x, y, cx, cy, 0.05f));
                 }
                 break;
+            case GroundShape::Starburst:
+                d = std::min(ShapeDistance(GroundShape::Cones, 1.0f, x, y), Disc(x, y, 0, 0, StarburstDisc / s));
+                break;
             case GroundShape::Cones:
                 d = Disc(x, y, 0, 0, ConesDisc);
                 for (int k = 0; k < ConeCount; ++k)
@@ -341,6 +365,13 @@ namespace Arpg::Core
                     float const a = 2.0f * Pi * float(k) / float(ConeCount);
                     d = std::min(d, ShapeDistance(GroundShape::Cone, 1.0f, x * std::cos(a) + y * std::sin(a), -x * std::sin(a) + y * std::cos(a)));
                 }
+                break;
+            case GroundShape::Beams:
+                for (int k = -1; k <= 1; ++k)
+                    d = std::min(d, Box(x, y, 0, float(k) * BeamPitch, BeamBack, 0.1f));
+                break;
+            case GroundShape::Grid:
+                d = std::min(ShapeDistance(GroundShape::Beams, 1.0f, x, y), ShapeDistance(GroundShape::Beams, 1.0f, y, x));
                 break;
             case GroundShape::Wall:
                 for (int k = 0; k < WallCount; ++k)
@@ -385,7 +416,7 @@ namespace Arpg::Core
     int ShapeArtIndex(GroundShape shape, bool interruptible)
     {
         // The variants use the art of the shape they repeat.
-        if (shape == GroundShape::Cones)
+        if (shape == GroundShape::Cones || shape == GroundShape::Starburst)
             shape = GroundShape::Cone;
         else if (shape == GroundShape::DoubleCross)
             shape = GroundShape::Cross;
@@ -393,6 +424,8 @@ namespace Arpg::Core
             shape = GroundShape::Triangle;
         else if (shape == GroundShape::Wall)
             shape = GroundShape::Square;
+        else if (shape == GroundShape::Beams || shape == GroundShape::Grid)
+            shape = GroundShape::Lane;
         return int(shape) + (interruptible ? 11 : 0);
     }
 
@@ -406,6 +439,16 @@ namespace Arpg::Core
         if (shape == GroundShape::DoubleCross)
             return { { GroundShape::Cross, s, 0.0f }, { GroundShape::Cross, s, Pi / 4.0f } };
         std::vector<OutlinePiece> out;
+        if (shape == GroundShape::Beams || shape == GroundShape::Grid)
+        {
+            for (int k = -1; k <= 1; ++k)
+            {
+                out.push_back({ GroundShape::Lane, s, 0.0f, -BeamBack * s, float(k) * BeamPitch * s });
+                if (shape == GroundShape::Grid)
+                    out.push_back({ GroundShape::Lane, s, Pi / 2.0f, float(k) * BeamPitch * s, -BeamBack * s });
+            }
+            return out;
+        }
         if (shape == GroundShape::Wall)
         {
             for (int k = 0; k < WallCount; ++k)
@@ -425,11 +468,11 @@ namespace Arpg::Core
             out.push_back({ GroundShape::Circle, 2.0f * ConesDisc * s, 0.0f });
             return out;
         }
-        if (shape != GroundShape::Cones)
+        if (shape != GroundShape::Cones && shape != GroundShape::Starburst)
             return { { shape, s, 0.0f } };
         for (int k = 0; k < ConeCount; ++k)
             out.push_back({ GroundShape::Cone, s, 2.0f * Pi * float(k) / float(ConeCount) });
-        out.push_back({ GroundShape::Circle, 2.0f * ConesDisc * s, 0.0f });
+        out.push_back({ GroundShape::Circle, 2.0f * (shape == GroundShape::Starburst ? StarburstDisc : ConesDisc * s), 0.0f });
         return out;
     }
 
@@ -466,9 +509,15 @@ namespace Arpg::Core
                     out.push_back({ FillKind::Circle, x * s, y * s, s * 0.1f });
                 }
                 break;
+            case GroundShape::Starburst:
             case GroundShape::Cones:
                 for (OutlinePiece const& o : OutlinePieces(shape, s))
                     out.push_back({ o.shape == GroundShape::Circle ? FillKind::Circle : FillKind::Cone, 0, 0, o.size, o.angle });
+                break;
+            case GroundShape::Beams:
+            case GroundShape::Grid:
+                for (OutlinePiece const& o : OutlinePieces(shape, s))
+                    out.push_back({ FillKind::Lane, o.x, o.y, o.size, o.angle });
                 break;
             case GroundShape::Wall:
                 for (OutlinePiece const& o : OutlinePieces(shape, s))

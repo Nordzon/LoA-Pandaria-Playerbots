@@ -1,0 +1,47 @@
+# m74-archmage (owner 2026-12-30): "of the Archmage" (affix 96) = flat spell power on weapons and off-hands, 120-230% of B.
+# Items: 55069 shield, 59319 neck. At 90 the shield's B is 953: T5 = 2001-2192.
+> .arpg test setup Arpgtest 90 elwynn-northshire
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test learnall Arpgtest
+? ok
+> .arpg test setskill Arpgtest 333 600
+? ok
+> .arpg config set Arpg.Test.ForceAffixCount 1
+? ok
+# Loot level 90 in Northshire.
+> .arpg config set Arpg.Loot.ZoneCeilingMargin 100
+? ok
+
+# Not on a neck.
+> .arpg test give Arpgtest 59319
+? ok .*affixes=1
+> .arpg imbue options Arpgtest last
+! ids=.*\b96\b
+
+# On a shield, with its own tooltip line ("shown" = a client patch row): the sheet's spell power has it at once ...
+> .arpg test give Arpgtest 55069
+? ok .*affixes=1
+> .arpg test give Arpgtest 700003
+? item=700003
+> .arpg imbue add Arpgtest last 96
+? (ok imbue Imbued|refused imbue That affix can't go on this item)
+> .arpg loot last Arpgtest
+? of the Archmage T5=2[01]\d\d shown=86[01]\d\d\b
+> .arpg test equip Arpgtest last
+? ok equipped item=55069 .* slot=16 .*match=yes
+> .arpg loot applied Arpgtest
+? \bsp=\+2[01]\d\d\b
+> .arpg test sheet Arpgtest
+? ok sheet sp=2\d\d\d mh
+# ... and loses it with the shield.
+> .arpg test unequip Arpgtest 16
+? ok unequipped
+> .arpg test sheet Arpgtest
+? ok sheet sp=\d{1,3} mh
+
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config reset
+? ok

@@ -23,6 +23,9 @@ namespace Arpg::Core
     // The affix count a dropped or bought blank rolls: the most its quality allows (green 2, blue 3, epic 5), at most
     // `cap` when cap > 0 (a Unique keeps 4 + its power line).
     int BlankAffixCount(int quality, int cap);
+    // m73: a blue / epic quest reward stays the item it is (its own stats, our affixes on top) while its item level is at least
+    // pct % of the blank's for the player's level; an outlevelled one becomes the blank. pct 0 = always the blank.
+    bool KeepQuestReward(int quality, int itemLevel, int blankItemLevel, int pct);
 }
 
 #endif

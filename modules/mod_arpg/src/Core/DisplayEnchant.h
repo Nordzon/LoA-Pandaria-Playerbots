@@ -13,7 +13,7 @@ namespace Arpg::Core
     // Display stat order: must match STATS in arpg/client-patch/build-client-patch.py.
     enum class DisplayStat : int
     {
-        Strength = 0, Agility, Intellect, Spirit, Stamina, Crit, Haste, Hit, Expertise, Mastery, Dodge, Parry,
+        Strength = 0, Agility, Intellect, Spirit, Stamina, Crit, Haste, Hit, Expertise, Mastery, Dodge, Parry, SpellPower,
         Count
     };
 
@@ -23,7 +23,10 @@ namespace Arpg::Core
         uint32_t stride = 2000;     // Arpg.Display.EnchantStride (ids per stat; values 1..stride-1 have a row)
     };
 
-    // Row id for "+value <stat>", or 0 if there is no row (value < 1, value >= stride, bad stat).
+    // m74: spell power runs past one stride (staff at 90: ~4000), so it owns this many; it must stay the last stat.
+    uint32_t constexpr SpellPowerStrides = 4;
+
+    // Row id for "+value <stat>", or 0 if there is no row (value < 1, value >= stride (spell power: 4 strides), bad stat).
     uint32_t DisplayEnchantId(DisplayRule const& rule, DisplayStat stat, int32_t value);
 
     // Effect affix rows: id = effectBase + effectIndex * 1000 + value in tenths of a percent (1..999); 0 = no row.

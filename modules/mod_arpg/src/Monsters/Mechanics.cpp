@@ -72,6 +72,7 @@ namespace
         std::set<ObjectGuid> wasIn;   // m52: players seen inside while it was cast (only those whose Unique rewards the dodge)
         Arpg::Core::MoveSkill move = Arpg::Core::MoveSkill::None;   // m56: Hook's lane does no damage, it yanks
         int hitPct = -1;            // m42: a dungeon boss's own hit (-1 = Arpg.Mechanic.HitPct / SmallHitPct)
+        int wave = 1;               // m72: starburst has two, crossfire three
         bool keepRoot = false;      // m42: the boss stood rooted before the cast (its script): it stays so
     };
 
@@ -197,10 +198,19 @@ namespace
             Arpg::Loot::WardMult(u, true);   // m41: of the Bulwark
     }
 
+    // before (m72): the wave this one follows. Starburst: over the gaps of that one, same spot and size, turned. Crossfire (beams,
+    // beams, grid): crosswise to that one, where the player stands now.
     bool Start(Player* p, Creature* c, ShapeDef def, bool interruptible, bool isSmall, std::string& out, int hitPct = -1,
-        Arpg::Core::MoveSkill move = Arpg::Core::MoveSkill::None)
+        Arpg::Core::MoveSkill move = Arpg::Core::MoveSkill::None, Placed const* before = nullptr, int wave = 1)
     {
         Arpg::M9Settings const m = M();
+        // m72 (owner 2026-12-29: "it's a joke to step out of"): a Superunique's big cone is a starburst in two waves.
+        if (def.shape == Arpg::Core::GroundShape::Cone && !isSmall && hitPct < 0 && m.mechStarburst)
+            ShapeByName("starburst", def);
+        // Its lane (not Hook's) is the crossfire: three waves that follow the player; the small one is one grid.
+        if (def.shape == Arpg::Core::GroundShape::Lane && move == Arpg::Core::MoveSkill::None && hitPct < 0 && m.mechCrossfire)
+            ShapeByName(isSmall ? "grid" : "beams", def);
+        bool const burst = def.shape == Arpg::Core::GroundShape::Starburst;
         // m53 (owner 2026-12-26): the small cone is six cones, one aimed at the player - stand between them.
         if (def.shape == Arpg::Core::GroundShape::Cone && (m.mechSixCones >= 2 || (m.mechSixCones == 1 && isSmall)))
             ShapeByName("cones", def);
@@ -215,7 +225,7 @@ namespace
             interruptible = true;   // m18: small skills can always be interrupted
         uint32 const carrier = interruptible ? m.mechCarrierInterrupt : m.mechCarrierSolid;
         // Faster with the player's level (5.0 s at 10 -> 3.4 s at 90); the shape's cast_ms is its base. Small: flat.
-        uint32 const castMs = isSmall ? m.mechSmallCastMs : move == Arpg::Core::MoveSkill::Hook ? m.moveHookMs : Arpg::Core::MechanicCastMs(def.castMs ? def.castMs : m.mechCastMs,
+        uint32 const castMs = isSmall ? m.mechSmallCastMs : before ? (burst ? m.mechStarburstWaveMs : m.mechCrossfireWaveMs) : move == Arpg::Core::MoveSkill::Hook ? m.moveHookMs : Arpg::Core::MechanicCastMs(def.castMs ? def.castMs : m.mechCastMs,
             int(p->GetLevel()), m.mechCastBaseLevel, m.mechCastStepMs, m.mechCastStepLevels, m.mechCastMinMs);
         if (!art || !sSpellMgr->GetSpellInfo(carrier))
         {
@@ -223,9 +233,9 @@ namespace
             return false;
         }
         Placed pl;
-        float const angle = c->GetAngle(p);
+        float const angle = before ? before->angle + (burst ? Arpg::Core::StarburstTurn : float(M_PI) / 2.0f) : c->GetAngle(p);
         float size = def.size;
-        if (isSmall)   // owner 2026-12-12: small skills at SmallSizePct % (60) of the big size - escapable in 2.5 s even slowed
+        if (isSmall && def.shape != Arpg::Core::GroundShape::Grid)   // (a smaller grid has no room to stand in) owner 2026-12-12: small skills at SmallSizePct % (60) of the big size - escapable in 2.5 s even slowed
             size *= float(m.mechSmallSizePct) / 100.0f;
         Arpg::Core::ShapeAnchor anchor = Arpg::Core::AnchorOf(def.shape);
         if (move == Arpg::Core::MoveSkill::Undertow)   // m54: the circle lies around the monster that pulls
@@ -238,6 +248,8 @@ namespace
         std::string const moveName = Arpg::Core::MoveName(move);
         if (def.shape == Arpg::Core::GroundShape::Cone)
             size = Arpg::Core::ConeLengthFor(c->GetExactDist2d(p), 8.0f, 40.0f);
+        else if (burst)
+            size = before ? before->size : Arpg::Core::StarburstSize(c->GetExactDist2d(p), m.mechStarburstPast, size);
         else if (anchor == Arpg::Core::ShapeAnchor::MobToPlayer)
             size = std::max(size, c->GetExactDist2d(p) + 6.0f);   // lane / half-moon always reach past the player
         float const back = anchor == Arpg::Core::ShapeAnchor::MobToPlayer ? Arpg::Core::SetBack(def.shape) : 0.0f;
@@ -246,6 +258,12 @@ namespace
         pl.ox = origin->GetPositionX() - back * std::cos(angle);
         pl.oy = origin->GetPositionY() - back * std::sin(angle);
         pl.oz = origin->GetPositionZ();
+        if (before && burst)
+        {
+            pl.ox = before->ox;
+            pl.oy = before->oy;
+            pl.oz = before->oz;
+        }
         pl.gz = c->GetMap()->GetHeight(c->GetPhaseMask(), pl.ox, pl.oy, pl.oz + 5.0f);
         if (pl.gz < pl.oz - 20.0f)
             pl.gz = pl.oz;
@@ -280,6 +298,7 @@ namespace
             st.target = p->GetGUID();
             st.hitPct = hitPct;
             st.move = move;
+            st.wave = wave;
             st.keepRoot = hitPct >= 0 && c->HasUnitState(UNIT_STATE_ROOT);
         }
         std::vector<ObjectGuid> markers;
@@ -376,12 +395,12 @@ namespace
         });
         std::string const name = c->GetName();
         SendLine(p, "ARPGM|start|" + std::string(interruptible ? "1" : "0") + "|" + std::to_string(castMs) + "|" +
-            (move == Arpg::Core::MoveSkill::None ? def.name : moveName) + "|" + name);
+            (wave == 2 ? def.name + "2" : move == Arpg::Core::MoveSkill::None ? def.name : moveName) + "|" + name);
         Arpg::Monsters::StartMove(p, c, move, castMs);
         out = "mechanic shape=" + def.name + " interruptible=" + (interruptible ? "1" : "0") + " circles=" +
             std::to_string(circlesDrawn) + " casting=" + (casting ? "1" : "0") + " carrier=" + std::to_string(carrier) +
             " cast_ms=" + std::to_string(castTime) + " small=" + (isSmall ? "1" : "0") + " size=" + std::to_string(int(size + 0.5f)) +
-            " exact=" + (pl.exact ? "1" : "0") + " shape_drawn=" + (shapeDrawn ? "1" : "0") + " fills=" + std::to_string(fills) + " contour=" + std::to_string(contour) + " layers=" + std::to_string(layers) + " move=" + moveName;
+            " exact=" + (pl.exact ? "1" : "0") + " shape_drawn=" + (shapeDrawn ? "1" : "0") + " fills=" + std::to_string(fills) + " contour=" + std::to_string(contour) + " layers=" + std::to_string(layers) + " wave=" + std::to_string(wave) + " move=" + moveName;
         Rec(p, "mechanic start " + out);
         return true;
     }
@@ -504,6 +523,19 @@ namespace
         Rec(target, "mechanic end shape=" + st.shape + " result=" + (targetDmg ? "hit" : "dodged") + " hits=" + std::to_string(hits) +
             " completed=" + (st.completed ? "1" : "0") + " target_d=" + std::to_string(int(td * 10.0f) / 10.0f).substr(0, 5) +
             " players_near=" + std::to_string(players.size()));
+        // m72: the second wave covers the gaps of the first, so the safe ground is what just burned.
+        // Crossfire: beams, beams across, grid.
+        char const* next = nullptr;
+        if (st.placed.shape == Arpg::Core::GroundShape::Starburst && st.wave == 1 && m.mechStarburstWaveMs)
+            next = "starburst";
+        else if (st.placed.shape == Arpg::Core::GroundShape::Beams && m.mechCrossfireWaveMs)
+            next = st.wave == 1 ? "beams" : "grid";
+        ShapeDef def;
+        if (next && c->IsAlive() && c->IsInCombat() && target && target->IsAlive() && target->GetMap() == c->GetMap() && ShapeByName(next, def))
+        {
+            std::string why;
+            Start(target, c, def, st.interruptible, false, why, -1, Arpg::Core::MoveSkill::None, &st.placed, st.wave + 1);
+        }
     }
 
     // m54: a movement skill with the shape that goes with it.

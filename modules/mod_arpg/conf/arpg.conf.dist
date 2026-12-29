@@ -216,6 +216,9 @@ Arpg.Blank.EssenceCost.Epic = 135
 #                             (same slot, item type, quality and main stat) at your level when it lands in the bags, and rolls
 #                             the most affixes for its quality. The quest window still shows the original. 0 = rewards stay.
 Arpg.Quest.BlankRewards = 1
+#    Arpg.Quest.KeepRealPct   (m73, owner 2026-12-30) a blue / epic reward whose item level is at least this % of the blank's
+#                             stays the real item (own stats such as spell power) with the affixes on top. 0 = always the blank.
+Arpg.Quest.KeepRealPct = 85
 #    Arpg.Quest.FullAffixLevel  (m18) quest reward blanks and chain rewards roll the most affixes for their quality only from
 #                               this player level; below it a normal roll (fewer strong items early).
 Arpg.Quest.FullAffixLevel = 60
@@ -505,8 +508,21 @@ Arpg.Mechanic.SmallCastMs = 2500
 #    7 -> 4.2 yd), so they can be left in 2.5 s even when slowed. Lane / half-moon still reach past the player.
 Arpg.Mechanic.SmallSizePct = 60
 #    m53 (owner 2026-12-26): the small cone goes out on six sides, one cone aimed at the player: stand between two of them.
-#    0 = one cone as before, 1 = small skill only, 2 = the big cone too. Its length: arpg_mechanic_shape 'cones'.
+#    0 = one cone as before, 1 = small skill only, 2 = the big cone too (with Starburst 0). Its length: arpg_mechanic_shape 'cones'.
 Arpg.Mechanic.SixCones = 1
+#    m72 (owner 2026-12-29: "it's a joke to step out of", "a threat to long range dps as well"): Starburst 1 = a Superunique's big
+#    cone is six long cones around it plus a blast of 9 yd at its feet; a second wave then hits the gaps between them. 0 = one cone.
+#    StarburstPast    yards the cones reach beyond the target (never shorter than arpg_mechanic_shape 'starburst', reach 1.15 x size)
+#    StarburstWaveMs  cast time of the second wave, 0 = only one wave
+Arpg.Mechanic.Starburst = 1
+Arpg.Mechanic.StarburstPast = 20
+Arpg.Mechanic.StarburstWaveMs = 2500
+#    m72 (owner 2026-12-30: 'rework the "just a rectangle going out" skills as well'): Crossfire 1 = a Superunique's big rectangle is
+#    three beams through the player, then three across where the player stands by then, then both as a grid; the small one is
+#    one grid (at full size). Size: arpg_mechanic_shape 'beams' / 'grid' (gaps 0.13 x size). 0 = one rectangle. Hook keeps its lane.
+#    CrossfireWaveMs  cast time of the second and third wave, 0 = only the first
+Arpg.Mechanic.Crossfire = 1
+Arpg.Mechanic.CrossfireWaveMs = 2500
 #    1 = the cross around the monster is drawn twice, 45 degrees apart (eight arms: step away from the monster to find a gap).
 Arpg.Mechanic.DoubleCross = 1
 #    m55 (owner 2026-12-26): 1 = the triangle is four triangles around the monster, tips at the monster, one aimed at the player:

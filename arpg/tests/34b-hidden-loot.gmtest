@@ -7,6 +7,10 @@
 ? (ok .*killed superunique|no live superunique)
 > .arpg superunique kill Arpgtest
 ? (ok .*killed superunique|no live superunique)
+# 40 yd aside: the ground-skill tests summon a Superunique on this spot, its body would be the nearest corpse.
+> .arpg test step Arpgtest 40
+? ok step
+~ 2500
 > .arpg lootpet off Arpgtest
 ? ok lootpet off
 > .arpg filter reset Arpgtest

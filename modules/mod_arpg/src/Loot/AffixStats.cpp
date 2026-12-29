@@ -47,6 +47,7 @@ namespace
             case ITEM_MOD_MASTERY_RATING:   p->ApplyRatingMod(CR_MASTERY, v, apply); break;
             case ITEM_MOD_DODGE_RATING:     p->ApplyRatingMod(CR_DODGE, v, apply); break;
             case ITEM_MOD_PARRY_RATING:     p->ApplyRatingMod(CR_PARRY, v, apply); break;
+            case ITEM_MOD_SPELL_POWER:      p->ApplySpellPowerBonus(v, apply); break;   // m74
             default: break;
         }
     }
@@ -114,7 +115,7 @@ namespace
             case ITEM_MOD_STRENGTH: return "str"; case ITEM_MOD_AGILITY: return "agi"; case ITEM_MOD_INTELLECT: return "int";
             case ITEM_MOD_SPIRIT: return "spi"; case ITEM_MOD_STAMINA: return "sta"; case ITEM_MOD_CRIT_RATING: return "crit";
             case ITEM_MOD_HASTE_RATING: return "haste"; case ITEM_MOD_HIT_RATING: return "hit"; case ITEM_MOD_EXPERTISE_RATING: return "exp";
-            case ITEM_MOD_MASTERY_RATING: return "mastery"; case ITEM_MOD_DODGE_RATING: return "dodge"; case ITEM_MOD_PARRY_RATING: return "parry";
+            case ITEM_MOD_MASTERY_RATING: return "mastery"; case ITEM_MOD_DODGE_RATING: return "dodge"; case ITEM_MOD_PARRY_RATING: return "parry"; case ITEM_MOD_SPELL_POWER: return "sp";
             default: return "?";
         }
     }
@@ -137,6 +138,7 @@ namespace Arpg::Loot
             { "haste_rating", ITEM_MOD_HASTE_RATING }, { "mastery_rating", ITEM_MOD_MASTERY_RATING },
             { "hit_rating", ITEM_MOD_HIT_RATING }, { "expertise_rating", ITEM_MOD_EXPERTISE_RATING },
             { "dodge_rating", ITEM_MOD_DODGE_RATING }, { "parry_rating", ITEM_MOD_PARRY_RATING },
+            { "spell_power", ITEM_MOD_SPELL_POWER },
         };
         auto it = m.find(name);
         return it == m.end() ? 0 : it->second;

@@ -38,6 +38,11 @@ TEST(blank_armor_type_by_class_and_level)
 
 TEST(blank_rolls_max_affixes_for_quality)                 // Scenario: a blank drops -> 2 / 3 affixes
 {
+    CHECK(KeepQuestReward(3, 103, 115, 85));               // m73: Nesingwary Safari Stick at 69
+    CHECK(!KeepQuestReward(3, 90, 115, 85));               // outlevelled
+    CHECK(!KeepQuestReward(2, 115, 115, 85));              // greens always become the blank
+    CHECK(KeepQuestReward(4, 463, 450, 85));
+    CHECK(!KeepQuestReward(4, 463, 450, 0));               // off
     CHECK_EQ(BlankAffixCount(2, 0), 2);
     CHECK_EQ(BlankAffixCount(3, 0), 3);
     CHECK_EQ(BlankAffixCount(4, 0), 5);
