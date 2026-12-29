@@ -8,6 +8,14 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## DJ. New 2026-12-29 - upstream sync 5
+1. **What's Mined Is Yours** (29930, Jade Forest): click the Jade Cart in Greenstone Quarry and ride it to Emperor's Omen.
+   > Result:
+2. **What Lies Beneath** (30827, Kun-Lai): light the totems, then ask Yalia Sagewhisper for the ritual and stay with her.
+   > Result:
+3. **Ain't Too Proud to Beg** (25598, Vashj'ir): Captain Samir gives directions; find him and Mack in the cave.
+   > Result:
+
 ## DI. New 2026-12-29 - quest pass 56
 1. **Survey the Land** (9991, Ranira): complete in the log again; hand it in to Altruis.
    > Result:

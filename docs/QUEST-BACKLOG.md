@@ -180,7 +180,7 @@ Wowhead: "no longer available within the game". Not worth fixing. The audit stil
 | 31519-31528, 31998-32007 | A Worthy Challenge (9 dungeons, A + H) | 2026-12-16 pass 35 | (APPROX) killing the dungeon's last boss counts (no Challenge Mode); Shado-Pan: Sha of Violence (Taran Zhu yields) |
 | 29886 | Zen Healing | 2026-12-16 pass 35 | hand-in Mishka had no quest-giver flag (TDB 83) |
 | 29984, 29987, 29989 | Unyielding Fists: Trials of Bamboo / Wood / Stone | 2026-12-16 pass 35 | (APPROX) hit the matching stack next to Master Bruised Paw |
-| 30827 | What Lies Beneath | 2026-12-16 pass 35 | (APPROX) talk to Yalia, light the totems, talk again |
+| 30827 | What Lies Beneath | 2026-12-16 pass 35 | real ritual from upstream (sync 5) |
 | 27905 | Tailgunner! | 2026-12-16 pass 35 | (APPROX) talk to Harrison Jones on the obelisk = escaped + teleport to the landing |
 | 29272 | Need... Water... Badly... | 2026-12-16 pass 35 | (APPROX) accepting counts the escort |
 | 25218 | Undersea Inflation | 2026-12-16 pass 35 | balloon filled at an Air Source; broken TDB caster condition dropped |
@@ -193,7 +193,7 @@ Wowhead: "no longer available within the game". Not worth fixing. The audit stil
 | 31130 | A Visit with Lorewalker Cho | 2026-12-10 q4 pass 6 | (simplified) talking to Cho at his house (56287) does the three chores |
 | 31001, 31189, 31254/31255, 31367/31368, 32321, 33228, 33335 | "Speak to X" objectives | 2026-12-10 q4 pass 6 | opening the NPC now counts (core credited "speak to" only from a spell click) |
 | 30052 | Weed War | 2026-12-09 q4 pass 5 | 14 weeds spawned (Wowhead pins); click = retail pull spell 108197, regrow 15 s |
-| 29930 | What's Mined Is Yours | 2026-12-09 q4 pass 5 | (simplified) arriving at Emperor's Omen = Jade Delivered, no cart ride |
+| 29930 | What's Mined Is Yours | 2026-12-09 q4 pass 5 | real cart ride from upstream (sync 5) |
 | 29744 | Some "Pupil of Nature" | 2026-12-09 q4 pass 5 | entering the Woods of the Lost gives the credit |
 | 31277 | Surprise Attack! | 2026-12-09 q4 pass 5 | (simplified) reaching Ban Bearheart outside Niuzao Temple = Join Battle, no battle event |
 | 30282 | Burning Away the Filth | 2026-12-09 q4 pass 5 | (simplified) each Shado-Pan Torch use = one banner |
