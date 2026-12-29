@@ -228,6 +228,15 @@ Arpg.Quest.ChainRewards = 1
 #    Arpg.Quest.ChainBlueLevel  (m18) a blue chain reward is green below this player level (epic chains unchanged)
 Arpg.Quest.ChainBlueLevel = 20
 
+#    Arpg.Quest.Essence             (m70-quest-essence, owner 2026-12-29) Salvaged Essence for every quest handed in. 0 = none.
+Arpg.Quest.Essence = 10
+#    Arpg.Quest.EssenceRepeatDaily  1 = quests that can be handed in over and over pay once a day each (dailies and weeklies
+#                                   always pay). 0 = every hand-in pays.
+Arpg.Quest.EssenceRepeatDaily = 1
+#    Arpg.Quest.EssenceBackPay      1 = a character's first login pays the quests it finished before, once. 0 = that login only
+#                                   marks the character as settled, so switching this on later pays it nothing.
+Arpg.Quest.EssenceBackPay = 1
+
 #    Arpg.Items.NoBinding  (owner 2026-11-29) 1 = no soulbound: bind-on-pickup / -equip / -use items never bind (quest items and
 #                          account-bound heirlooms keep theirs) and items already soulbound are freed at login - trade, mail,
 #                          auction them freely. The client side (tooltip, "will bind" prompts) is the client patch's

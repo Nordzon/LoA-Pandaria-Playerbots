@@ -251,6 +251,9 @@ namespace Arpg
         // Quest loot (change m10-quest-loot)
         bool questBlankRewards = true;      // Arpg.Quest.BlankRewards (a gear reward becomes its blank at your level)
         bool questChainRewards = true;      // Arpg.Quest.ChainRewards (m14: a 3+ chain end gives a scaled blue/epic blank)
+        int questEssence = 10;              // Arpg.Quest.Essence (m70: Salvaged Essence per quest handed in)
+        bool questEssenceRepeatDaily = true;// Arpg.Quest.EssenceRepeatDaily (m70: unlimited repeatables pay once a day each)
+        bool questEssenceBackPay = true;    // Arpg.Quest.EssenceBackPay (m70: once per character, for quests done before)
         int questFullAffixLevel = 60;       // Arpg.Quest.FullAffixLevel (m18: quest / chain blanks roll the most affixes from here)
         int questChainBlueLevel = 20;       // Arpg.Quest.ChainBlueLevel (m18: a blue chain reward is green below this level)
         bool noBinding = true;              // Arpg.Items.NoBinding (no soulbound: BoP/BoE/BoU items do not bind)
@@ -683,6 +686,9 @@ namespace Arpg
             suSquareLeaveS = uint32_t(std::max(10, f.GetInt("Arpg.Superunique.SquareLeave", 120)));
             questBlankRewards = f.GetBool("Arpg.Quest.BlankRewards", true);
             questChainRewards = f.GetBool("Arpg.Quest.ChainRewards", true);
+            questEssence = std::clamp(f.GetInt("Arpg.Quest.Essence", 10), 0, 999);
+            questEssenceRepeatDaily = f.GetBool("Arpg.Quest.EssenceRepeatDaily", true);
+            questEssenceBackPay = f.GetBool("Arpg.Quest.EssenceBackPay", true);
             questFullAffixLevel = std::clamp(f.GetInt("Arpg.Quest.FullAffixLevel", 60), 1, 100);
             questChainBlueLevel = std::clamp(f.GetInt("Arpg.Quest.ChainBlueLevel", 20), 1, 100);
             noBinding = f.GetBool("Arpg.Items.NoBinding", true);

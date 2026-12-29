@@ -75,6 +75,7 @@
 #include "Loot/LootBeam.h"
 #include "Loot/Blanks.h"
 #include "Loot/QuestChainRewards.h"
+#include "Loot/QuestEssence.h"
 #include "Character/DeathKnight.h"
 #include "Character/Enhancement.h"
 #include "Commands/M9Commands.h"
@@ -354,6 +355,7 @@ public:
             { "corpse",   &HandleTestCorpse,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "opencorpse", &HandleTestOpenCorpse, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questlog", &HandleTestQuestLog, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "questessence", &HandleTestQuestEssence, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "charge",   &HandleTestCharge,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "petattack", &HandleTestPetAttack, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "killxp",   &HandleTestKillXp,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -3849,6 +3851,21 @@ public:
         }
         handler->PSendSysMessage("ok petattack pets=%u attacking=%u target=%s friendly=%u", uint32(pets.size()), on, target->GetName().c_str(),
             target->IsFriendlyTo(p) ? 1u : 0u);
+        return true;
+    }
+
+    // .arpg test questessence <char> info|forget|backpay   m70: what quests paid; forget the bookkeeping (test characters only:
+    // the next login pays again); run the login's back pay now.
+    static bool HandleTestQuestEssence(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg test questessence <char> info|forget|backpay");
+        if (!p || t.size() != 2 || (t[1] != "info" && t[1] != "forget" && t[1] != "backpay"))
+            return p ? Fail(handler, "usage: .arpg test questessence <char> info|forget|backpay") : false;
+        if (t[1] == "forget")
+            Arpg::Loot::ForgetQuestEssence(p);
+        uint32 const given = t[1] == "backpay" ? Arpg::Loot::QuestEssenceBackPay(p) : 0;
+        handler->PSendSysMessage("ok questessence given=%u %s", given, Arpg::Loot::DescribeQuestEssence(p).c_str());
         return true;
     }
 

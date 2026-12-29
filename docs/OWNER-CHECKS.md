@@ -18,6 +18,11 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## EI. New 2026-12-29 - Salvaged Essence for quests (m70)
+1. First login of each character: a chat line with the essence for its earlier quests (Ranira about 3,190), in the bags or the mail. > Result:
+2. Every quest handed in gives 10. > Result:
+3. A quest you can hand in over and over pays once a day (chat line on the second hand-in). > Result:
+
 ## EH. New 2026-12-28 - Malefic, Cruel on off hands (m69; restart the game client first)
 1. Malefic drops on main-hand and off-hand items: green line "+X% spell damage and healing", name ends in "of Malice" or shows a proper line. > Result:
 2. With Malefic worn, spell tooltips show higher numbers and the demons hit harder too. > Result:

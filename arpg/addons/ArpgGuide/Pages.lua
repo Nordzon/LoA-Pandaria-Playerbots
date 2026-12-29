@@ -145,6 +145,7 @@ ArpgGuidePages = {
         "# How to get it",
         "- Salvage at the companion: 1 essence per affix. It takes greens and blues, never Uniques. Lock what you want to keep.",
         "- A Dismantle rule in the loot filter does it for you.",
+        "- Every quest you hand in gives 10. A quest you can repeat without limit pays once a day.",
         "- Superuniques and Treasure Goblins drop it too.",
         "# What to buy at the companion",
         "- Essence Bags and pouch upgrades.",

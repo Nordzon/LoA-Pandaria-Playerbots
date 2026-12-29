@@ -61,6 +61,7 @@
 #include "Loot/LootBeam.h"
 #include "Loot/Blanks.h"
 #include "Loot/QuestChainRewards.h"
+#include "Loot/QuestEssence.h"
 #include "Character/DeathKnight.h"
 #include "Charms/Charms.h"
 #include "World/Shrines.h"
@@ -167,6 +168,7 @@ void AddSC_mod_arpg()
     Arpg::Character::InstallFlyingPets();   // m47
     Arpg::Loot::InstallBlanks();
     Arpg::Loot::InstallQuestChainRewards();
+    Arpg::Loot::InstallQuestEssence();          // m70: Salvaged Essence per quest, back pay at login
     Arpg::Character::InstallDeathKnight();        // m15: Death Knights from level 1   // m14: 3+ quest chain ends give a scaled blue/epic blank
     Arpg::Character::InstallAnyWeapon();
     Arpg::Character::InstallShieldGuard();      // m40: a shield protects everyone, shieldless tanks too

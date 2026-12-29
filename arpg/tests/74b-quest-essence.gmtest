@@ -1,0 +1,81 @@
+# Salvaged Essence for quests (change m70-quest-essence, owner 2026-12-29). Needs Arpgtest online.
+> .arpg test setup Arpgtest 30 elwynn-wilds
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg test questessence Arpgtest forget
+? ok questessence given=0 quests=\d+ settled=0 paid=0 limited=0 essences=0\b
+> .arpg test events Arpgtest clear
+? ok
+
+# An ordinary quest: 10.
+> .arpg questchain reward Arpgtest 114
+? ok rewarded quest=114
+> .arpg test events Arpgtest
+? quest essence quest=114 count=10
+> .arpg test questessence Arpgtest info
+? limited=0 essences=10\b
+
+# A quest that can be handed in without limit (Identify Plant Parts): only the first hand-in of the day pays.
+> .arpg questchain reward Arpgtest 9784
+? ok rewarded quest=9784
+> .arpg test events Arpgtest
+? quest essence quest=9784 count=10
+> .arpg test questessence Arpgtest info
+? limited=1 essences=20\b
+> .arpg questchain reward Arpgtest 9784
+? ok rewarded quest=9784
+> .arpg test events Arpgtest
+? quest essence quest=9784 none \(paid today\)
+> .arpg test questessence Arpgtest info
+? limited=1 essences=20\b
+
+# A daily (Vale of Eternal Blossoms) pays each time it is handed in; its own daily limit does the rest.
+> .arpg questchain reward Arpgtest 30190
+? ok rewarded quest=30190
+> .arpg test events Arpgtest
+? quest essence quest=30190 count=10
+> .arpg test questessence Arpgtest info
+? limited=1 essences=30\b
+
+# Back pay: every quest on the done list, once. 999 per quest makes more than one stack.
+> .arpg config set Arpg.Quest.Essence 999
+? ok
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test questessence Arpgtest backpay
+? ok questessence given=[1-9]\d{3,} quests=\d+ settled=1 paid=[1-9]\d{3,} limited=1 essences=[1-9]\d{3,}\b
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test questessence Arpgtest backpay
+? ok questessence given=0 .*settled=1 .*essences=0\b
+
+# Back pay off: the character is settled without essence.
+> .arpg test questessence Arpgtest forget
+? settled=0
+> .arpg config set Arpg.Quest.EssenceBackPay 0
+? ok
+> .arpg test questessence Arpgtest backpay
+? ok questessence given=0 .*settled=1 paid=0 .*essences=0\b
+> .arpg config set Arpg.Quest.EssenceBackPay 1
+? ok
+
+# Switched off: nothing.
+> .arpg config set Arpg.Quest.Essence 0
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg questchain reward Arpgtest 114
+? ok rewarded quest=114
+> .arpg test events Arpgtest
+! quest essence
+> .arpg config set Arpg.Quest.Essence 10
+? ok
+> .arpg questchain forget Arpgtest 114 9784 30190
+? ok forget
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 0
+? ok
