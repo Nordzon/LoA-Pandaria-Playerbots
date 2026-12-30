@@ -86,6 +86,8 @@ ArpgHooks::BlockChanceFn ArpgHooks::BlockChance = nullptr; // ARPG: set by mod_a
 ArpgHooks::CritTakenFn ArpgHooks::CritTaken = nullptr; // ARPG: set by mod_arpg (m40 Shield Guard)
 ArpgHooks::ProcPpmFactorFn ArpgHooks::ProcPpmFactor = nullptr; // ARPG: set by mod_arpg (m50 shield shaman)
 ArpgHooks::LavaLashNoOffhandFn ArpgHooks::LavaLashNoOffhand = nullptr; // ARPG: set by mod_arpg (m50 shield shaman)
+ArpgHooks::OffhandStandInFn ArpgHooks::OffhandStandIn = nullptr; // ARPG: set by mod_arpg (m78 shield rogue)
+ArpgHooks::MainSwingLandedFn ArpgHooks::MainSwingLanded = nullptr; // ARPG: set by mod_arpg (m78 shield rogue)
 ArpgHooks::PowerGainFn ArpgHooks::PowerGain = nullptr; // ARPG: set by mod_arpg (m17b Overdrive)
 
 float baseMoveSpeed [MAX_MOVE_TYPE] =
@@ -2580,6 +2582,8 @@ void Unit::AttackerStateUpdate(Unit* victim, bool ignoreLos, WeaponAttackType at
             CastSpell(victim, m_autoattackOverrideOffhandSpell, true);
         else
             CastSpell(victim, m_autoattackOverrideSpell, true);
+        if (attType == BASE_ATTACK && !extra && ArpgHooks::MainSwingLanded && GetTypeId() == TYPEID_PLAYER)   // ARPG: m78 shield rogue (Shadow Blades)
+            ArpgHooks::MainSwingLanded(ToPlayer(), victim);
     }
     else
     {
@@ -2623,6 +2627,11 @@ void Unit::AttackerStateUpdate(Unit* victim, bool ignoreLos, WeaponAttackType at
 
         if (Player* player = ToPlayer())
             player->AddToAsisstList(victim->GetGUID());
+
+        if (attType == BASE_ATTACK && !extra && ArpgHooks::MainSwingLanded && GetTypeId() == TYPEID_PLAYER   // ARPG: m78 shield rogue
+            && damageInfo.hitOutCome != MELEE_HIT_MISS && damageInfo.hitOutCome != MELEE_HIT_DODGE
+            && damageInfo.hitOutCome != MELEE_HIT_PARRY && damageInfo.hitOutCome != MELEE_HIT_EVADE)
+            ArpgHooks::MainSwingLanded(ToPlayer(), victim);
     }
 }
 
@@ -2775,7 +2784,9 @@ uint32 Unit::CalculateDamage(WeaponAttackType attType, bool normalized, bool add
 {
     float min_damage, max_damage;
 
-    if (GetTypeId() == TYPEID_PLAYER && (normalized || !addTotalPct))
+    bool const standIn = attType == OFF_ATTACK && GetTypeId() == TYPEID_PLAYER && ArpgHooks::OffhandStandIn
+        && ArpgHooks::OffhandStandIn(ToPlayer(), nullptr) > 0.0f;   // ARPG: m78 shield rogue - no off-hand damage on the sheet to read
+    if (GetTypeId() == TYPEID_PLAYER && (normalized || !addTotalPct || standIn))
         ToPlayer()->CalculateMinMaxDamage(attType, normalized, addTotalPct, min_damage, max_damage);
     else
     {
@@ -15773,7 +15784,11 @@ bool Unit::IsTriggeredAtSpellProcEvent(Unit* victim, ProcTriggeredData& triggerD
             if (attType == BASE_ATTACK || attType == RANGED_ATTACK)
                 item = player->GetUseableItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
             else if (attType == OFF_ATTACK)
+            {
                 item = player->GetUseableItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+                if (ArpgHooks::OffhandStandIn && ArpgHooks::OffhandStandIn(player, nullptr) > 0.0f)   // ARPG: m78 shield rogue (poisons)
+                    item = player->GetWeaponForAttack(BASE_ATTACK, true);
+            }
 
             if (player->IsInFeralForm())
                 return false;

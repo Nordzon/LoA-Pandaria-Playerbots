@@ -509,6 +509,9 @@ def build_weapon_skills(eq_out, misc_out):
     eq_new, misc_new = bytearray(eq), bytearray(misc)
     widened, main_hand, row_users = set(), set(), {}
     want_main = set(conf_id_list('Arpg.AnyWeapon.MainHandSpells', [1329, 60103, 100130]))
+    # m78 shield rogue: Shiv needs no off-hand weapon on the client; the server keeps the rule and lets a shield rogue through.
+    if conf_int('Arpg.Rogue.ShieldEnabled', 1) and conf_int('Arpg.Rogue.ShieldShiv', 1):
+        want_main.add(5938)
     gunslinger = conf_int('Arpg.Vow.Gunslinger', 1) != 0
     for i in range(sn):
         s = rec(spell, i, ssz_, sf)

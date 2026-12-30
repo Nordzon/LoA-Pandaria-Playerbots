@@ -23,11 +23,29 @@ namespace Arpg::World
         std::once_flag g_once;
         std::unordered_map<uint32, uint32> g_nodeZone;   // taxi node -> zone id (from its position)
 
+        // A capital counts as the zone around it. Its own zone id shows up only while its indoor map is loaded (Ironforge: 31 or
+        // Dun Morogh's 2, by chance at each server start), and a starting path must not count as a high-level zone.
+        uint32 LevelZone(uint32 zone)
+        {
+            switch (zone)
+            {
+                case 1537: return 1;      // Ironforge -> Dun Morogh
+                case 1519: return 12;     // Stormwind -> Elwynn Forest
+                case 1657: return 141;    // Darnassus -> Teldrassil
+                case 3557: return 3524;   // The Exodar -> Azuremyst Isle
+                case 1637: return 14;     // Orgrimmar -> Durotar
+                case 1638: return 215;    // Thunder Bluff -> Mulgore
+                case 1497: return 85;     // Undercity -> Tirisfal Glades
+                case 3487: return 3430;   // Silvermoon -> Eversong Woods
+                default:   return zone;
+            }
+        }
+
         void Build()
         {
             for (uint32 i = 1; i < sTaxiNodesStore.GetNumRows(); ++i)
                 if (TaxiNodesEntry const* n = sTaxiNodesStore.LookupEntry(i))
-                    g_nodeZone[n->ID] = sMapMgr->GetZoneId(PHASEMASK_NORMAL, n->map_id, n->x, n->y, n->z);
+                    g_nodeZone[n->ID] = LevelZone(sMapMgr->GetZoneId(PHASEMASK_NORMAL, n->map_id, n->x, n->y, n->z));
         }
 
         int ZoneMin(uint32 node)

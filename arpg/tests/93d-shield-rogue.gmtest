@@ -1,0 +1,175 @@
+# m78-shield-rogue (owner 2026-12-31): a rogue with a shield. Arpgtest is a Warrior: ShieldClassMask 1 puts the rule on it.
+# 2129 = shield, 1727 = one-hander. 27576 = Mutilate Off-Hand, 57842 = Killing Spree Off-Hand, 5938 = Shiv, 2823 = Deadly Poison.
+> .arpg test setup Arpgtest 30 elwynn-northshire
+? ok
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg config set Arpg.Rogue.ShieldStrikeChance 100
+? ok
+> .arpg test equip Arpgtest 1727
+? ok
+> .arpg test equip Arpgtest 2129
+? ok equipped item=2129 .*slot=16
+~ 1500
+
+# Other classes get nothing: no stand-in, no off-hand spell, no strike.
+> .arpg rogue shield Arpgtest
+? ok shieldrogue style=0 skills=0 shiv=0 strike=0
+
+# The rule on: off-hand damage = half of the main hand, a strike half of that.
+> .arpg config set Arpg.Rogue.ShieldClassMask 1
+? ok
+~ 1500
+> .arpg rogue shield Arpgtest
+? style=1 skills=1 shiv=1 strike=1 .*offpct=50 strikepct=25
+
+# The off-hand halves and Shiv land. 448 = Hogger (elite: a normal monster dies to the first hit).
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 448 4 aggro
+? spawned=4
+~ 1500
+> .arpg test events Arpgtest clear
+? ok
+> .arpg rogue cast Arpgtest 27576
+? ok cast
+> .arpg rogue cast Arpgtest 57842
+? ok cast
+> .arpg rogue cast Arpgtest 5938
+? ok cast
+~ 1000
+> .arpg test events Arpgtest
+? rogue hit spell=27576 strike=0 damage=[1-9]
+? rogue hit spell=57842 strike=0 damage=[1-9]
+? rogue hit spell=5938 strike=0 damage=[1-9]
+
+# Auto attacks: every landed one brings a strike at 100%, none at 0%.
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 448 4 aggro
+? spawned=4
+> .arpg test heal Arpgtest 9999999
+? ok
+~ 1500
+> .arpg test events Arpgtest clear
+? ok
+> .arpg rogue cast Arpgtest swing 10
+? ok cast
+~ 500
+> .arpg test events Arpgtest
+? rogue hit spell=0 strike=0 damage=[1-9]
+? rogue hit spell=0 strike=1 damage=[1-9]
+> .arpg config set Arpg.Rogue.ShieldStrikeChance 0
+? ok
+~ 1500
+> .arpg test events Arpgtest clear
+? ok
+> .arpg rogue cast Arpgtest swing 10
+? ok cast
+~ 500
+> .arpg test events Arpgtest
+? rogue hit spell=0 strike=0
+! strike=1
+
+# Combat Potency (35551) gives energy from the strikes.
+> .arpg config set Arpg.Rogue.ShieldStrikeChance 100
+? ok
+> .arpg test spell Arpgtest 35551 learn
+? ok
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 448 4 aggro
+? spawned=4
+> .arpg test heal Arpgtest 9999999
+? ok
+~ 1500
+> .arpg test events Arpgtest clear
+? ok
+> .arpg rogue cast Arpgtest swing 20
+? ok cast
+> .arpg rogue cast Arpgtest swing 20
+? ok cast
+> .arpg rogue cast Arpgtest swing 20
+? ok cast
+> .arpg rogue cast Arpgtest swing 20
+? ok cast
+~ 500
+> .arpg test events Arpgtest
+? rogue combat potency
+> .arpg test spell Arpgtest 35551 forget
+? ok
+
+# Deadly Poison (2823, 30% a hit) from off-hand hits alone (Mutilate Off-Hand; no auto attacks here): about 30 hits.
+> .arpg test aura Arpgtest 2823
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 448 6 aggro
+? spawned=6
+> .arpg test heal Arpgtest 9999999
+? ok
+~ 1500
+> .arpg rogue cast Arpgtest 27576 10
+? ok cast
+> .arpg rogue cast Arpgtest 27576 10
+? ok cast
+> .arpg rogue cast Arpgtest 27576 10
+? ok cast
+> .arpg rogue cast Arpgtest 27576 10
+? ok cast
+> .arpg rogue cast Arpgtest 27576 10
+? ok cast
+> .arpg rogue cast Arpgtest 27576 10
+? ok cast
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 448 6 aggro
+? spawned=6
+> .arpg test heal Arpgtest 9999999
+? ok
+~ 1500
+> .arpg rogue cast Arpgtest 27576 10
+? ok cast
+> .arpg rogue cast Arpgtest 27576 10
+? ok cast
+> .arpg rogue cast Arpgtest 27576 10
+? ok cast
+> .arpg rogue cast Arpgtest 27576 10
+? ok cast
+> .arpg rogue cast Arpgtest 27576 10
+? ok cast
+> .arpg rogue cast Arpgtest 27576 10
+? ok cast
+~ 500
+> .arpg test events Arpgtest
+? rogue poison
+> .arpg test aura Arpgtest 2823 remove
+? ok
+
+# Parts off, then the shield off: nothing left.
+> .arpg config set Arpg.Rogue.ShieldShiv 0
+? ok
+> .arpg config set Arpg.Rogue.ShieldSkills 0
+? ok
+~ 1500
+> .arpg rogue shield Arpgtest
+? style=1 skills=0 shiv=0 strike=1
+> .arpg config set Arpg.Rogue.ShieldShiv 1
+? ok
+> .arpg config set Arpg.Rogue.ShieldSkills 1
+? ok
+> .arpg test unequip Arpgtest 16
+? ok unequipped
+~ 1500
+> .arpg rogue shield Arpgtest
+? style=0 skills=0 shiv=0 strike=0
+> .arpg test pack Arpgtest clear
+? ok
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config reset
+? ok

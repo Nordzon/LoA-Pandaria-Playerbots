@@ -18,6 +18,10 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## EQ. New 2026-12-31 - rogue with a shield (m78)
+1. Rogue with a shield: Shiv usable, Mutilate / Killing Spree show two hits, off-hand hits between your auto attacks? > Result:
+2. Damage against two weapons: about right? (`Arpg.Rogue.ShieldStrikeChance` / `ShieldStrikePct`, 50 / 50) > Result:
+
 ## EP. New 2026-12-30 - Jackpot drops (m77)
 1. About 1 in 100 kills: a yellow "Jackpot!" chat line and one more blue / purple / Unique item. Often enough, not too much? > Result:
 

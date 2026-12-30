@@ -213,6 +213,13 @@ namespace Arpg
         bool shamanShieldFlametongue = true; // Arpg.Shaman.ShieldFlametongue (the shield counts as carrying Flametongue)
         uint32_t shamanShieldBlockBurnPct = 100; // Arpg.Shaman.ShieldBlockBurnPct (a block burns the attacker, % of a Flametongue hit)
         uint32_t shamanShieldMaelstromPct = 180; // Arpg.Shaman.ShieldMaelstromPct (Maelstrom Weapon proc rate, 100 = stock)
+        bool rogueShieldEnabled = true;     // Arpg.Rogue.ShieldEnabled (m78: the main weapon stands in for the off hand behind a shield)
+        bool rogueShieldSkills = true;      // Arpg.Rogue.ShieldSkills (off-hand halves of Mutilate, Killing Spree, Shuriken Toss)
+        bool rogueShieldShiv = true;        // Arpg.Rogue.ShieldShiv (the client patch reads it too)
+        bool rogueShieldStrike = true;      // Arpg.Rogue.ShieldStrike (a landed main-hand auto attack adds an off-hand hit)
+        uint32_t rogueShieldStrikePct = 50; // Arpg.Rogue.ShieldStrikePct (its damage, % of a normal off-hand hit)
+        uint32_t rogueShieldStrikeChance = 50; // Arpg.Rogue.ShieldStrikeChance (% of the landed auto attacks)
+        uint32_t rogueShieldClassMask = 8;  // Arpg.Rogue.ShieldClassMask (classes it serves: 8 = rogue)
         uint32_t maleficCasterWeightPct = 300; // Arpg.Loot.MaleficCasterWeightPct (m69: Malefic's roll weight for Intellect builds, % of normal)
         bool dkWeaponScaling = true;        // Arpg.DeathKnight.WeaponScaling (m32: weapon-blind DK damage x weapon factor)
         uint32_t dkWeaponFloorPct = 50;     // Arpg.DeathKnight.WeaponFloorPct (m32: safety floor of the factor, %)
@@ -665,6 +672,13 @@ namespace Arpg
             shamanShieldFlametongue = f.GetBool("Arpg.Shaman.ShieldFlametongue", true);
             shamanShieldBlockBurnPct = uint32_t(std::clamp(f.GetInt("Arpg.Shaman.ShieldBlockBurnPct", 100), 0, 1000));
             shamanShieldMaelstromPct = uint32_t(std::clamp(f.GetInt("Arpg.Shaman.ShieldMaelstromPct", 180), 0, 1000));
+            rogueShieldEnabled = f.GetBool("Arpg.Rogue.ShieldEnabled", true);
+            rogueShieldSkills = f.GetBool("Arpg.Rogue.ShieldSkills", true);
+            rogueShieldShiv = f.GetBool("Arpg.Rogue.ShieldShiv", true);
+            rogueShieldStrike = f.GetBool("Arpg.Rogue.ShieldStrike", true);
+            rogueShieldStrikePct = uint32_t(std::clamp(f.GetInt("Arpg.Rogue.ShieldStrikePct", 50), 1, 1000));
+            rogueShieldStrikeChance = uint32_t(std::clamp(f.GetInt("Arpg.Rogue.ShieldStrikeChance", 50), 0, 100));
+            rogueShieldClassMask = uint32_t(std::clamp(f.GetInt("Arpg.Rogue.ShieldClassMask", 8), 0, 0xFFFF));
             maleficCasterWeightPct = uint32_t(std::clamp(f.GetInt("Arpg.Loot.MaleficCasterWeightPct", 300), 0, 2000));
             dkWeaponScaling = f.GetBool("Arpg.DeathKnight.WeaponScaling", true);
             dkWeaponFloorPct = uint32_t(std::clamp(f.GetInt("Arpg.DeathKnight.WeaponFloorPct", 50), 0, 100));
@@ -910,7 +924,7 @@ namespace Arpg
                                   "Arpg.Companion.FreeRespec", "Arpg.Stations.", "Arpg.Hotfix.", "Arpg.Vow.",
                                   "Arpg.Proc.", "Arpg.Disenchant.", "Arpg.ItemLock.",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",
-                                  "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.Nodes.", "Arpg.DeathKnight.", "Arpg.Shaman.", "Arpg.Loot.MaleficCasterWeightPct", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
+                                  "Arpg.Gather.AnySkill", "Arpg.Gather.NextTier", "Arpg.Nodes.", "Arpg.DeathKnight.", "Arpg.Shaman.", "Arpg.Rogue.", "Arpg.Loot.MaleficCasterWeightPct", "Arpg.Loot.MaterialMultMin", "Arpg.Loot.MaterialMultMax",
                                   "Arpg.Craft.YellowExtend", "Arpg.Craft.GreyExtend",
                                   "Arpg.Superunique.Cc", "Arpg.Superunique.TestNoSpawn", "Arpg.Lob.", "Arpg.Warlock.", "Arpg.Hearthstone.", "Arpg.Taxi.", "Arpg.Reputation.", "Arpg.AltCatchUp.", "Arpg.Farm.", "Arpg.Craft.", "Arpg.Script.", "Arpg.BossSkill.", "Arpg.Dungeon.BossMinDamage", "Arpg.Dungeon.SpellLevelOnce" })
                 if (key.rfind(p, 0) == 0)

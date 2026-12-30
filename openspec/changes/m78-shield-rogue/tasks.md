@@ -1,0 +1,4 @@
+- [x] Hooks `OffhandStandIn`, `MainSwingLanded`; Character/ShieldRogue; settings; Shiv in the client patch
+- [x] Test 93d
+- [x] Live, 93d green, full suite 97 of 98 (82 fixed and green after), client patch installed and published
+- [ ] Owner check EQ

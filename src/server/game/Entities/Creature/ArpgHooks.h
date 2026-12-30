@@ -254,6 +254,13 @@ namespace ArpgHooks
     // damage bonuses), bit 2 = the shield counts as carrying Flametongue.
     using LavaLashNoOffhandFn = uint32 (*)(Player const* player);
     TC_GAME_API extern LavaLashNoOffhandFn LavaLashNoOffhand;
+    // The main weapon stands in for a missing off-hand weapon (mod_arpg m78: rogue with a shield): the factor on the off-hand damage,
+    // 0 = no. spell = the off-hand ability that asks for the weapon (Spell::CheckItems), nullptr = damage, procs, swing speed.
+    using OffhandStandInFn = float (*)(Player const* player, SpellInfo const* spell);
+    TC_GAME_API extern OffhandStandInFn OffhandStandIn;
+    // End of Unit::AttackerStateUpdate: a player's main-hand auto attack (no extra attack) landed on `victim` (m78 shield strike).
+    using MainSwingLandedFn = void (*)(Player* player, Unit* victim);
+    TC_GAME_API extern MainSwingLandedFn MainSwingLanded;
     // SpellHistory: the time a spent spell charge takes to come back, in ms (mod_arpg m66: cooldown affixes shorten it).
     using ChargeRegenFn = void (*)(Player* player, uint32& regenMs);
     TC_GAME_API extern ChargeRegenFn ChargeRegen;

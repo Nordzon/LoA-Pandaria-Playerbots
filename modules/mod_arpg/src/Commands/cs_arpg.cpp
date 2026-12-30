@@ -78,6 +78,7 @@
 #include "Loot/QuestEssence.h"
 #include "Character/DeathKnight.h"
 #include "Character/Enhancement.h"
+#include "Character/ShieldRogue.h"
 #include "Commands/M9Commands.h"
 #include "Charms/Charms.h"
 #include "World/Shrines.h"
@@ -510,6 +511,11 @@ public:
             { "lavalash", &HandleShamanLavaLash, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "flametongue", &HandleShamanFlametongue, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
+        static std::vector<ChatCommand> rogueTable =
+        {
+            { "shield", &HandleRogueShield, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "cast",   &HandleRogueCast,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+        };
         static std::vector<ChatCommand> questChainTable =
         {
             { "info",   &HandleQuestChainInfo,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -543,6 +549,7 @@ public:
             { "lfgtank", &HandleArpgLfgTank, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "questchain", questChainTable, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "dk",      dkTable,         rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "rogue",   rogueTable,      rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "shaman",  shamanTable,     rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "charm",   Arpg::Commands::CharmTable(),  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "shrine",  Arpg::Commands::ShrineTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -1920,6 +1927,32 @@ public:
         if (!p)
             return false;
         handler->PSendSysMessage("ok %s", Arpg::Character::DescribeDkWeapon(p).c_str());
+        return true;
+    }
+
+    // .arpg rogue shield <char>   m78: what the main weapon stands in for now
+    static bool HandleRogueShield(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = OnlineChar(handler, t, "usage: .arpg rogue shield <char>");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok %s", Arpg::Character::DescribeShieldRogue(p).c_str());
+        return true;
+    }
+
+    // .arpg rogue cast <char> <spell>|swing [n]   m78 test: the spell (triggered, item checks on) or auto attacks at the nearest enemy
+    static bool HandleRogueCast(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        std::string const what = t.size() > 1 ? t[1] : "";
+        int const n = t.size() > 2 ? std::clamp(atoi(t[2].c_str()), 1, 100) : 1;
+        if (t.size() > 1)
+            t.resize(1);
+        Player* p = OnlineChar(handler, t, "usage: .arpg rogue cast <char> <spell>|swing [n]");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok %s", Arpg::Character::ShieldRogueCastTest(p, what == "swing" ? 0 : uint32(atoi(what.c_str())), n).c_str());
         return true;
     }
 

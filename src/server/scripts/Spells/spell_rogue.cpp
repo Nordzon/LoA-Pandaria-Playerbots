@@ -1061,6 +1061,9 @@ class spell_rog_combat_potency : public AuraScript
         float offHandSpeed = player->GetAttackTime(OFF_ATTACK) / IN_MILLISECONDS;
         if (Item* offItem = player->GetWeaponForAttack(OFF_ATTACK))
             offHandSpeed = offItem->GetTemplate() ? (float)offItem->GetTemplate()->Delay / 1000.f : offHandSpeed;
+        else if (ArpgHooks::OffhandStandIn && ArpgHooks::OffhandStandIn(player, nullptr) > 0.0f)   // ARPG: m78 shield rogue
+            if (Item* mainItem = player->GetWeaponForAttack(BASE_ATTACK))
+                offHandSpeed = float(mainItem->GetTemplate()->Delay) / 1000.f;
 
         return roll_chance_f(20.0f * offHandSpeed / 1.4f);
     }

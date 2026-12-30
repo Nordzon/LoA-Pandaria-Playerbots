@@ -8037,6 +8037,8 @@ SpellCastResult Spell::CheckItems()
         if (m_spellInfo->AttributesEx3 & SPELL_ATTR3_REQ_OFFHAND)
         {
             Item* item = m_caster->ToPlayer()->GetWeaponForAttack(OFF_ATTACK);
+            if (!item && ArpgHooks::OffhandStandIn && ArpgHooks::OffhandStandIn(m_caster->ToPlayer(), m_spellInfo) > 0.0f)   // ARPG: m78 shield rogue
+                item = m_caster->ToPlayer()->GetWeaponForAttack(BASE_ATTACK);
 
             // skip spell if no weapon in slot or broken
             if (!item || item->IsBroken())

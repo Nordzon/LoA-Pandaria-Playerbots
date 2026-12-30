@@ -605,7 +605,11 @@ void Player::CalculateMinMaxDamage(WeaponAttackType attType, bool normalized, bo
             break;
     }
 
-    float att_speed = GetAPMultiplier(attType, normalized);
+    // ARPG: m78 shield rogue - off-hand damage from the main weapon (the off hand's halving in TOTAL_PCT stays)
+    float const standIn = attType == OFF_ATTACK && ArpgHooks::OffhandStandIn ? ArpgHooks::OffhandStandIn(this, nullptr) : 0.0f;
+    WeaponAttackType const weaponType = standIn > 0.0f ? BASE_ATTACK : attType;
+
+    float att_speed = GetAPMultiplier(weaponType, normalized);
 
     float base_value  = GetModifierValue(unitMod, BASE_VALUE) + GetTotalAttackPowerValue(attType) / 14.0f * att_speed;
     float base_pct    = GetModifierValue(unitMod, BASE_PCT);
@@ -620,9 +624,11 @@ void Player::CalculateMinMaxDamage(WeaponAttackType attType, bool normalized, bo
 
     if (!normalized)
         total_pct *= GetTotalAuraMultiplier(SPELL_AURA_MOD_AUTOATTACK_DAMAGE);
+    if (standIn > 0.0f)   // ARPG: m78
+        total_pct *= standIn;
 
-    float weapon_mindamage = GetWeaponDamageRange(attType, MINDAMAGE);
-    float weapon_maxdamage = GetWeaponDamageRange(attType, MAXDAMAGE);
+    float weapon_mindamage = GetWeaponDamageRange(weaponType, MINDAMAGE);
+    float weapon_maxdamage = GetWeaponDamageRange(weaponType, MAXDAMAGE);
 
     if (IsInFeralForm())                                    //check if player is druid and in cat or bear forms
     {
