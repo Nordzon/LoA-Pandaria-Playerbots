@@ -1,0 +1,4 @@
+- [x] `Core::JackpotRates`, Loot/Jackpot, settings, guide addon line
+- [x] Unit test, 67c
+- [x] Live, full suite green (95 of 96, 99 after the wave fix), published
+- [ ] Owner check EP

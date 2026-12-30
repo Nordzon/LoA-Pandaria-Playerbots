@@ -1,0 +1,71 @@
+# m77-jackpot (owner 2026-12-30): any monster may drop one more item, 1% of the kills: 80 blue / 17 purple / 3 Unique. Here 100%.
+# Kobold Vermin 6 at level 20; critters (Rabbit 721) never. Needs Arpgtest online.
+> .arpg config set Arpg.Superunique.TestNoSpawn 1
+? ok
+> .arpg config set Arpg.Champion.Chance 0
+? ok
+> .arpg test setup Arpgtest 20 elwynn-northshire
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg lootpet off Arpgtest
+? lootpet
+~ 2000
+> .arpg config set Arpg.Jackpot.ChancePct 100
+? ok
+> .arpg config set Arpg.Jackpot.Purple 0
+? ok
+> .arpg config set Arpg.Jackpot.Unique 0
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 6 2 kill loot
+? killed=2
+> .arpg test events Arpgtest
+? jackpot quality=blue item=\d+ from=6
+? loot plan item=\d+ rp=-\d+ n=[23]
+# A Unique: the base item is planned as one.
+> .arpg config set Arpg.Jackpot.Blue 0
+? ok
+> .arpg config set Arpg.Jackpot.Unique 3
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 6 1 kill loot
+? killed=1
+> .arpg test events Arpgtest
+? jackpot quality=unique item=\d+ from=6
+? loot plan item=\d+ rp=-\d+ n=\d+ unique=[1-9]
+# Purple.
+> .arpg config set Arpg.Jackpot.Unique 0
+? ok
+> .arpg config set Arpg.Jackpot.Purple 17
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 6 1 kill loot
+? killed=1
+> .arpg test events Arpgtest
+? jackpot quality=purple item=\d+ from=6
+# Critters: never.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg test pack Arpgtest 721 2 kill loot
+? killed=2
+> .arpg test events Arpgtest
+! jackpot
+# Off.
+> .arpg config set Arpg.Jackpot.ChancePct 0
+? ok
+> .arpg test pack Arpgtest 6 2 kill loot
+? killed=2
+> .arpg test events Arpgtest
+! jackpot
+> .arpg lootpet on Arpgtest
+? ok
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config reset
+? ok

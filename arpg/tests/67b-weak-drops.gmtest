@@ -1,0 +1,26 @@
+# m76-weak-drops (owner 2026-12-30: every one-hander at 70 was the item level 62 Hardened Steel Warhammer): a blue whose item level is
+# below Arpg.Loot.WeakPct % of a usual blue of the loot level becomes the blank of its slot and main stat. Arpgtest is a Warrior.
+# Dal'Rend's Sacred Charge 12940 (main hand, 60), Dreadguard's Protector 18756 (shield, 62), Distracting Dagger 18392 (off hand), Latro's Shifting Sword 28189 (115).
+> .arpg test setup Arpgtest 70 vale-krikthik
+? ok .*\(online\)
+~ 4000
+> .arpg config set Arpg.Loot.SpecDropPct 100
+? ok
+> .arpg loot substitute Arpgtest 12940
+? substitute item=12940 req=55 -> item=71\d{4} req=61 quality=3 .*too weak: 12940 ilvl 60 -> blank ilvl 115
+# The hammer's path: an Agility off-hand dagger is swapped to Strength; the only Strength off-hand (12939) is level 55, item level 60.
+> .arpg loot substitute Arpgtest 18392
+? substitute item=18392 req=40 -> item=71\d{4} req=61 quality=3 .*spec stat=4 .*too weak: 12939 ilvl 60 -> blank ilvl 115
+# A weak shield: the older level rule already finds a usual one.
+> .arpg loot substitute Arpgtest 18756
+? substitute item=18756 req=57 -> item=\d+ req=(6[1-9]|70) quality=3
+# A usual blue is left to the older rules.
+> .arpg loot substitute Arpgtest 28189
+! too weak
+# Off: the weak ones stay.
+> .arpg config set Arpg.Loot.WeakPct 0
+? ok
+> .arpg loot substitute Arpgtest 12940
+! too weak
+> .arpg config reset
+? ok

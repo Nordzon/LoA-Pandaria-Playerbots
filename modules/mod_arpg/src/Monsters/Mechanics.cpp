@@ -534,7 +534,10 @@ namespace
         if (next && c->IsAlive() && c->IsInCombat() && target && target->IsAlive() && target->GetMap() == c->GetMap() && ShapeByName(next, def))
         {
             std::string why;
-            Start(target, c, def, st.interruptible, false, why, -1, Arpg::Core::MoveSkill::None, &st.placed, st.wave + 1);
+            if (c->HasUnitState(UNIT_STATE_CASTING))
+                c->InterruptNonMeleeSpells(false);   // its own spell would block the wave's cast
+            if (!Start(target, c, def, st.interruptible, false, why, -1, Arpg::Core::MoveSkill::None, &st.placed, st.wave + 1))
+                Rec(target, "mechanic wave " + std::to_string(st.wave + 1) + " not started: " + why);
         }
     }
 

@@ -86,3 +86,18 @@ TEST(droptable_catalyst_spread)                          // m33: Superunique cat
     CHECK(RollDropQuality(DropRatesAt(c, 1), 0.5) == DropQuality::Green);
     CHECK(RollDropQuality(DropRatesAt(c, 90), 0.0) == DropQuality::Unique);
 }
+
+TEST(jackpot_rates)                                   // m77
+{
+    DropPoint const r = JackpotRates(1.0, 80, 17, 3);
+    CHECK_NEAR(r.blue, 0.8, 1e-9);
+    CHECK_NEAR(r.epic, 0.17, 1e-9);
+    CHECK_NEAR(r.unique, 0.03, 1e-9);
+    CHECK(RollDropQuality(r, 0.0) == DropQuality::Unique);
+    CHECK(RollDropQuality(r, 0.0015) == DropQuality::Epic);
+    CHECK(RollDropQuality(r, 0.005) == DropQuality::Blue);
+    CHECK(RollDropQuality(r, 0.0101) == DropQuality::None);
+    CHECK(RollDropQuality(JackpotRates(0, 80, 17, 3), 0.0) == DropQuality::None);
+    CHECK(RollDropQuality(JackpotRates(5, 0, 0, 0), 0.0) == DropQuality::None);
+    CHECK(RollDropQuality(JackpotRates(500, 1, 0, 0), 0.9999) == DropQuality::Blue);
+}

@@ -71,4 +71,13 @@ namespace Arpg::Core
             return DropQuality::Green;
         return DropQuality::None;
     }
+
+    DropPoint JackpotRates(double chancePct, double blue, double epic, double unique)
+    {
+        double const sum = blue + epic + unique;
+        if (chancePct <= 0.0 || sum <= 0.0)
+            return DropPoint{ 1, 0.0, 0.0, 0.0, 0.0 };
+        double const f = (chancePct < 100.0 ? chancePct : 100.0) / sum;
+        return DropPoint{ 1, 0.0, blue * f, unique * f, epic * f };
+    }
 }

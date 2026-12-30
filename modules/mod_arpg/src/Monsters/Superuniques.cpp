@@ -670,7 +670,8 @@ namespace
             }
             // m13: a ground mechanic when one is due (always aimed at this real player); its cast blocks the skills.
             Arpg::Monsters::MechanicTick(p, c, lv.id);
-            if (c->HasUnitState(UNIT_STATE_CASTING))
+            // Also between the end of the cast and the impact (2026-12-30: a spell started there swallowed the crossfire's next wave).
+            if (c->HasUnitState(UNIT_STATE_CASTING) || Arpg::Monsters::MechanicActive(c->GetGUID().GetRawValue()))
                 continue;
             for (size_t i = 0; i < lv.abilities.size(); ++i)
             {

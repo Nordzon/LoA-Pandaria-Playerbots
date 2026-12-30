@@ -64,6 +64,11 @@ namespace Arpg::Core
         return 0;
     }
 
+    bool TooWeak(int itemLevel, int typicalItemLevel, int pct)
+    {
+        return pct > 0 && typicalItemLevel > 0 && itemLevel * 100 < typicalItemLevel * pct;
+    }
+
     uint32_t PickSubstitute(std::vector<SubstituteCandidate> const& candidates, int lootLevel, SubstituteRandFn const& rand)
     {
         int best = -1;

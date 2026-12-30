@@ -1,0 +1,4 @@
+- [x] `Core::TooWeak`, `Stronger` in Loot/Substitution, `Arpg.Loot.WeakPct`
+- [x] Unit test, 67b
+- [x] Live, full suite green (95 of 96, 99 after the wave fix), published
+- [ ] Owner check EO

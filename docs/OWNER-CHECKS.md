@@ -18,6 +18,12 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## EP. New 2026-12-30 - Jackpot drops (m77)
+1. About 1 in 100 kills: a yellow "Jackpot!" chat line and one more blue / purple / Unique item. Often enough, not too much? > Result:
+
+## EO. New 2026-12-30 - no more Hardened Steel Warhammer (m76)
+1. Blue weapons that drop at 70: item level 115 (or close) with Intellect, different weapon types? > Result:
+
 ## EN. New 2026-12-30 - crafting without tools (m75)
 1. After a game restart, open Blacksmithing at an anvil without a Blacksmith Hammer: no hammer listed, crafting works? > Result:
 2. Same for one recipe of another profession (Enchanting without a rod)? > Result:

@@ -15,7 +15,7 @@ namespace
         "Arpg.Scale.DamageMod", "Arpg.Scale.SpellDamagePct", "Arpg.Scale.SpellFormulaPct", "Arpg.Scale.SpellExtraLevelPct", "Arpg.Scale.TickMs", "Arpg.Test.RecordEvents", "Arpg.Test.SwingLog", "Arpg.Combat.AbilityStartsAttack", "Arpg.Combat.SpellStartsAttack", "Arpg.Loot.EpicIlvlCurve",
         "Arpg.Loot.Enabled", "Arpg.Loot.AffixBotItems", "Arpg.Loot.SmartLootPct", "Arpg.Display.Enabled",
         "Arpg.Display.EnchantBase", "Arpg.Display.EnchantStride", "Arpg.Display.EffectBase", "Arpg.Display.SuffixBase", "Arpg.Display.UniqueBase", "Arpg.Test.ForceProcs", "Arpg.Test.ForceAffixCount", "Arpg.Scale.ZoneCapAbove", "Arpg.Scale.XpByLevel", "Arpg.Scale.UncappedZones",
-        "Arpg.Loot.ZoneCeilingMargin", "Arpg.Loot.SubstituteGap", "Arpg.Loot.StrongPurples", "Arpg.Loot.SellCopperPerAffixLevel", "Arpg.Loot.GodRollPityEvery",
+        "Arpg.Loot.ZoneCeilingMargin", "Arpg.Loot.SubstituteGap", "Arpg.Loot.StrongPurples", "Arpg.Loot.WeakPct", "Arpg.Loot.SellCopperPerAffixLevel", "Arpg.Loot.GodRollPityEvery",
         "Arpg.Craft.MaxSkill", "Arpg.Craft.UniqueChance", "Arpg.Craft.UniquePityStep", "Arpg.Potion.DropMult",
         "Arpg.Companion.Vendor", "Arpg.Companion.Repair", "Arpg.Companion.Bank", "Arpg.Companion.Mail",
         "Arpg.Companion.Reforge", "Arpg.Companion.Transmog", "Arpg.Companion.VoidStorage", "Arpg.Companion.InCombat",
@@ -87,6 +87,7 @@ namespace Arpg
         s.scaleXpByLevel = file.GetInt("Arpg.Scale.XpByLevel", 1) != 0;
         s.scaleZoneCapAbove = std::max(0, file.GetInt("Arpg.Scale.ZoneCapAbove", 15));
         s.lootZoneCeilingMargin = std::max(0, file.GetInt("Arpg.Loot.ZoneCeilingMargin", 15));
+        s.lootWeakPct = std::min(100, std::max(0, file.GetInt("Arpg.Loot.WeakPct", 70)));
         s.lootStrongPurples = file.GetInt("Arpg.Loot.StrongPurples", 1) != 0;
         s.lootSubstituteGap = std::max(0, file.GetInt("Arpg.Loot.SubstituteGap", 5));
         s.sellCopperPerAffixLevel = uint32_t(std::max(0, file.GetInt("Arpg.Loot.SellCopperPerAffixLevel", 200)));

@@ -142,8 +142,35 @@ namespace
         return pick;
     }
 
+    // m76 (owner 2026-12-30: every one-hander was the same item level 62 hammer at 70): the picks above go by required level only.
+    // A blue / purple far below a usual blue of the loot level becomes the blank of its slot and main stat. 0 = no better one.
+    uint32 Stronger(Player* player, ItemTemplate const* dropped, uint32 chosen, std::string& why)
+    {
+        ItemTemplate const* p = sObjectMgr->GetItemTemplate(chosen);
+        if (!p || p->Quality < ITEM_QUALITY_RARE || !Arpg::Scaling::IsRealPlayer(player) || Arpg::Loot::IsBlank(chosen))
+            return 0;
+        int const level = Arpg::Loot::LootLevelFor(player);
+        if (!Arpg::Core::TooWeak(int(p->ItemLevel), Arpg::Loot::TypicalBlueItemLevel(level), sArpgConfig.Get().lootWeakPct))
+            return 0;
+        uint32 const stat = ItemMainStat(p) ? ItemMainStat(p) : Arpg::Loot::SpecMainStat(player);
+        // Blanks have one-handers only, no main-hand / off-hand kinds.
+        bool const hand = p->Class == ITEM_CLASS_WEAPON && (p->InventoryType == INVTYPE_WEAPONMAINHAND || p->InventoryType == INVTYPE_WEAPONOFFHAND);
+        uint32 const inv = hand ? uint32(INVTYPE_WEAPON) : p->InventoryType;
+        // The weapon type that dropped first (variety), if it comes with that main stat; else the type of the weak pick.
+        for (uint32 sub : { p->Class == ITEM_CLASS_WEAPON ? dropped->SubClass : p->SubClass, p->SubClass })
+        {
+            uint32 const blank = Arpg::Loot::BlankFor(inv, p->Class, sub, p->Quality, level, stat);
+            ItemTemplate const* bp = blank ? sObjectMgr->GetItemTemplate(blank) : nullptr;
+            if (!bp || int(bp->RequiredLevel) > level || bp->ItemLevel <= p->ItemLevel || (sub != p->SubClass && ItemMainStat(bp) != stat))
+                continue;
+            why += ", too weak: " + std::to_string(chosen) + " ilvl " + std::to_string(p->ItemLevel) + " -> blank ilvl " + std::to_string(bp->ItemLevel);
+            return blank;
+        }
+        return 0;
+    }
+
     // The core of the swap: 0 = keep the item.
-    uint32 Choose(Player* player, ItemTemplate const* proto, std::string& why)
+    uint32 ChooseByLevel(Player* player, ItemTemplate const* proto, std::string& why)
     {
         Arpg::Settings s = sArpgConfig.Get();
         if (!Eligible(proto))
@@ -202,6 +229,16 @@ namespace
         }
         why = (tooHigh ? "above level, " : "") + std::string("loot level ") + std::to_string(lootLevel);
         return pick;
+    }
+
+    // The swap, then the check that the result is worth a drop at this level (m76).
+    uint32 Choose(Player* player, ItemTemplate const* proto, std::string& why)
+    {
+        uint32 const to = ChooseByLevel(player, proto, why);
+        if (!Eligible(proto))
+            return to;
+        uint32 const better = Stronger(player, proto, to ? to : proto->ItemId, why);
+        return better ? better : to;
     }
 
     void LootFilledHook(Loot* loot, Player* owner)

@@ -204,6 +204,9 @@
 ? ok
 > .arpg test events Arpgtest clear
 ? ok
+# (in a fight: a monster without an enemy starts no further wave)
+> .arpg superunique fight Arpgtest
+? in_combat=1
 > .arpg superunique mechanic Arpgtest cone 0
 ? ok mechanic shape=starburst interruptible=0 .* small=0 .* exact=1 shape_drawn=1 fills=7 .* wave=1
 ~ 5800
@@ -247,6 +250,9 @@
 ? ok
 > .arpg test events Arpgtest clear
 ? ok
+# (in a fight: a monster without an enemy starts no further wave)
+> .arpg superunique fight Arpgtest
+? in_combat=1
 > .arpg superunique mechanic Arpgtest lane 0
 ? ok mechanic shape=beams interruptible=0 .* size=45 exact=1 shape_drawn=1 fills=3 .* wave=1
 ~ 5800

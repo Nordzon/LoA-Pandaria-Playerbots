@@ -44,6 +44,7 @@ namespace Arpg
         int scaleZoneCapAbove = 15;      // Arpg.Scale.ZoneCapAbove (monsters scale to at most zone max + this)
         std::set<uint32_t> uncappedZones{ 5840 }; // Arpg.Scale.UncappedZones (comma list; Vale of Eternal Blossoms)
         int lootZoneCeilingMargin = 15;  // Arpg.Loot.ZoneCeilingMargin (loot level <= zone max + this)
+        int lootWeakPct = 70;            // Arpg.Loot.WeakPct (m76: a swapped / kept blue or purple below this % of a usual blue = our blank)
         bool lootStrongPurples = true;   // Arpg.Loot.StrongPurples (m60: our purples are at least as strong as a blue)
         int lootSubstituteGap = 5;       // Arpg.Loot.SubstituteGap (swap drops more than this below the loot level)
         uint32_t sellCopperPerAffixLevel = 200; // Arpg.Loot.SellCopperPerAffixLevel (vendor value per affix per item level)

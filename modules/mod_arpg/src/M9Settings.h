@@ -248,6 +248,12 @@ namespace Arpg
         float uniqueAlertRange = 100.0f;    // Arpg.Superunique.AlertRange (yards; 0 = off)
         float uniqueLeaveRange = 350.0f;    // Arpg.Superunique.AlertLeaveRange (farther: removed from the ArpgUI queue)
 
+        // Jackpot drops (change m77-jackpot): one more item from any monster
+        float jackpotChancePct = 1.0f;      // Arpg.Jackpot.ChancePct (% of kills; 0 = off)
+        float jackpotBlue = 80.0f;          // Arpg.Jackpot.Blue / Purple / Unique (shares of the jackpots)
+        float jackpotPurple = 17.0f;
+        float jackpotUnique = 3.0f;
+
         // Quest loot (change m10-quest-loot)
         int questKeepRealPct = 85;          // Arpg.Quest.KeepRealPct (m73: a blue / epic reward this close to the blank's item level stays)
         bool questBlankRewards = true;      // Arpg.Quest.BlankRewards (a gear reward becomes its blank at your level)
@@ -690,6 +696,10 @@ namespace Arpg
             nodesKeepPct = std::clamp(f.GetInt("Arpg.Nodes.KeepPct", 20), 0, 100);
             materialsLevelUp = f.GetBool("Arpg.Nodes.Materials", true);
             suSquareLeaveS = uint32_t(std::max(10, f.GetInt("Arpg.Superunique.SquareLeave", 120)));
+            jackpotChancePct = std::clamp(f.GetFloat("Arpg.Jackpot.ChancePct", 1.0f), 0.0f, 100.0f);
+            jackpotBlue = std::max(0.0f, f.GetFloat("Arpg.Jackpot.Blue", 80.0f));
+            jackpotPurple = std::max(0.0f, f.GetFloat("Arpg.Jackpot.Purple", 17.0f));
+            jackpotUnique = std::max(0.0f, f.GetFloat("Arpg.Jackpot.Unique", 3.0f));
             questKeepRealPct = std::clamp(f.GetInt("Arpg.Quest.KeepRealPct", 85), 0, 1000);
             questBlankRewards = f.GetBool("Arpg.Quest.BlankRewards", true);
             questChainRewards = f.GetBool("Arpg.Quest.ChainRewards", true);
@@ -896,7 +906,7 @@ namespace Arpg
                                   "Arpg.Companion.Trainer", "Arpg.Companion.DualSpecCost", "Arpg.Professions.AllowClientAbandon",
                                   "Arpg.Companion.ProfessionCost", "Arpg.Companion.ProfessionLevel", "Arpg.Champion.Camp",
                                   "Arpg.Companion.ProfessionTrainer", "Arpg.Companion.RecipeShop",
-                                  "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Items.NoBinding", "Arpg.Professions.AccountWide", "Arpg.Workbench.", "Arpg.Imbue.", "Arpg.Mechanic.", "Arpg.Move.", "Arpg.Superunique.AlertRange", "Arpg.Superunique.AlertLeaveRange",
+                                  "Arpg.Superunique.MaxHealthMod", "Arpg.Superunique.Square", "Arpg.Quest.", "Arpg.Jackpot.", "Arpg.Items.NoBinding", "Arpg.Professions.AccountWide", "Arpg.Workbench.", "Arpg.Imbue.", "Arpg.Mechanic.", "Arpg.Move.", "Arpg.Superunique.AlertRange", "Arpg.Superunique.AlertLeaveRange",
                                   "Arpg.Companion.FreeRespec", "Arpg.Stations.", "Arpg.Hotfix.", "Arpg.Vow.",
                                   "Arpg.Proc.", "Arpg.Disenchant.", "Arpg.ItemLock.",
                                   "Arpg.Loot.SpecDropPct", "Arpg.Loot.ClassDropPct",

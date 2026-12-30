@@ -42,3 +42,13 @@ TEST(loot_typical_item_level)
     CHECK_EQ(TypicalItemLevel(blues, 90, 3), 94);
     CHECK_EQ(TypicalItemLevel(blues, 10, 1), 0);
 }
+
+TEST(loot_too_weak)                                   // m76
+{
+    CHECK(TooWeak(62, 115, 70));                      // Hardened Steel Warhammer at 70
+    CHECK(TooWeak(68, 115, 70));                      // Zulian Stone Axe
+    CHECK(!TooWeak(97, 115, 70));                     // an ordinary blue of level 64
+    CHECK(!TooWeak(115, 159, 70));                    // level 71: the level-70 dungeon blues stay
+    CHECK(!TooWeak(62, 115, 0));                      // off
+    CHECK(!TooWeak(62, 0, 70));                       // no usual level known
+}

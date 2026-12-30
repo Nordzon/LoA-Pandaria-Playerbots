@@ -77,6 +77,10 @@ Every `.arpg` debug command takes an explicit character name or GUID (works over
 - Tables: `arpg_affix` (name, kind, stat/effect, allowed slots, weight), `arpg_affix_tier` (T1–T5 ranges, unlock level).
 - Per item: ≤ 3 prefixes, ≤ 3 suffixes, ≤ 5 total, no duplicates.
 - Smart loot: main-stat suffix matches the player's spec `Arpg.Loot.SmartLootPct` (70%) of the time.
+- **No weak blues (m76, owner 2026-12-30):** after the swap, a blue / purple below `Arpg.Loot.WeakPct` (70) % of a usual blue's item level becomes the
+  blank of its slot and main stat (no caster one-hander exists between 57 and 78).
+- **Jackpot (m77, owner 2026-12-30):** any monster killed (no critters) has a 1% chance to drop one more item, 80 blue / 17 purple / 3 Unique, rolled
+  for each real player near; kills by pets and party bots count (`Arpg.Jackpot.*`).
 - **Spec-weighted drops (owner 2026-11-28):** gear drops swap to your spec's main stat + class armour type 65 % (`Arpg.Loot.SpecDropPct`), another spec's main stat of your class 25 % (`ClassDropPct`), 10 % as dropped. **Proc scale (owner 2026-12-10, change `m24-exotic-crafting`):** every proc line rolls in its rank's window (`arpg_proc_rank`, rank from tier T1-5 = 1-5, Ascended = 6, or from the crafting bracket): on-hit/cast 20-30% .. 70-80% chance, damage 50 .. 150% of max(attack power, spell power) (+-10%, `Arpg.Proc.DamageVariancePct`); DoT-tick procs (Withering, Blighted, of Contagion) 10-15% .. 35-40%, damage 40 .. 120%; heal procs 30-40% .. 80-90% (HoT ticks roll at half chance). Chances stack to 100%. Crushing Blow rolls a damage % too: it multiplies its health share (owner 2026-12-11). One **global proc cooldown** (`Arpg.Proc.GlobalCooldownMs` 1000) covers all procs, crushing blow and heal procs: procs roll in random order and the first that fires starts it. Old proc lines move to this scale at startup.
 - Tiers unlock at player level: T1 1, T2 15, T3 35, T4 60, T5 85. Higher quality, Champion kills (+1 tier), magic find shift rolls up.
 - Flat stat values are a share of **B** = stat budget of an epic item in that slot at the player's level (from the core's item stat tables).

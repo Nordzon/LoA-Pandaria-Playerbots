@@ -20,6 +20,8 @@ namespace Arpg::Core
     // u in [0, 1): which quality the roll gives, bands in the order unique, epic, blue, green (percentages are of 100;
     // anything past their sum = None).
     DropQuality RollDropQuality(DropPoint const& rates, double u);
+    // m77 jackpot: chancePct % of the kills, split by the weights (80 / 17 / 3), as rates of 100 for RollDropQuality.
+    DropPoint JackpotRates(double chancePct, double blue, double epic, double unique);
 }
 
 #endif

@@ -44,6 +44,9 @@ namespace Arpg::Core
     // `minItems` items. 0 = none.
     int TypicalItemLevel(std::map<int, std::vector<int>> const& itemLevelsByRequired, int level, size_t minItems);
 
+    // m76: is an item level below pct % of the usual one? pct 0 or an unknown usual level = never.
+    bool TooWeak(int itemLevel, int typicalItemLevel, int pct);
+
     // Pick from candidates (same slot/type/quality, chosen by the caller): those whose required level is closest to the
     // loot level without exceeding it; a random one among ties (variety). 0 if none are <= loot level.
     uint32_t PickSubstitute(std::vector<SubstituteCandidate> const& candidates, int lootLevel, SubstituteRandFn const& rand);

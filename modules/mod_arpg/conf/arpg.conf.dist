@@ -86,6 +86,19 @@ Arpg.Loot.SubstituteGap = 5
 #                                 blue of your level (vanilla raid gear at 61-69) becomes the scaled-down epic of the same slot.
 Arpg.Loot.StrongPurples = 1
 
+#    Arpg.Jackpot.ChancePct      % of all kills that drop one more item (m77, owner 2026-12-30); any monster but critters. 0 = off.
+#                                 Every real player of the group near rolls for themselves. Level rules as for other loot.
+#    Arpg.Jackpot.Blue / Purple / Unique   how the jackpots split
+Arpg.Jackpot.ChancePct = 1
+Arpg.Jackpot.Blue = 80
+Arpg.Jackpot.Purple = 17
+Arpg.Jackpot.Unique = 3
+
+#    Arpg.Loot.WeakPct           a blue / purple drop whose item level is below this % of a usual blue of the loot level becomes the blank of
+#                                 its slot and main stat (m76: no caster one-hander exists between 57 and 78, so every one was the
+#                                 Hardened Steel Warhammer). 0 = off.
+Arpg.Loot.WeakPct = 70
+
 #    Arpg.Loot.SellCopperPerAffixLevel  vendor price = template price + affixes x required level x this (copper).
 #                                       200 = a level-90 item with 4 affixes sells for 7.2 gold more. Buyback uses the same price.
 Arpg.Loot.SellCopperPerAffixLevel = 200
