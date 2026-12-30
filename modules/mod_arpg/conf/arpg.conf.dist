@@ -1057,6 +1057,10 @@ Arpg.Stations.IdleSeconds = 300
 Arpg.Stations.Distance = 4
 Arpg.Stations.Tools = 1
 
+#    Arpg.Profession.NoToolSkills (m75, owner 2026-12-30) - professions (skill ids) whose recipes need no tool in the bags.
+#        164 Blacksmithing, 171 Alchemy, 202 Engineering, 333 Enchanting, 755 Jewelcrafting, 773 Inscription. Read by build-client-patch.py only (the client asks for tools, the server does not): rebuild the client patch.
+Arpg.Profession.NoToolSkills = 164,171,202,333,755,773
+
 #    Arpg.Hotfix.PushOnLogin (m11f, owner 2026-12-03) - 1 = right after login the server sends the client the Item / Item-sparse
 #        records of our own items (id >= Arpg.Hotfix.PushFromEntry), so "?" icons from a damaged client cache heal at once
 #    Arpg.Hotfix.FreshOnLogin - 1 = the login hotfix list carries the login time (the client re-fetches all 16k records

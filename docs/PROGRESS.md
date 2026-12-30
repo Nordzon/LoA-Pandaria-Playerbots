@@ -4,6 +4,7 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-30) m75-no-profession-tools LIVE, client patch only** (no restart), installed for the owner, committed, published. Not yet seen in game: owner check EN. Next change id m76.
 - **NOW (2026-12-30) LIVE since 00:52: m72-starburst** (big cone = Starburst, rectangle = Crossfire), **m73-quest-real-rewards** (near-level blue / epic
   quest rewards stay the real item + affixes), **m74-archmage** (affix 96, flat spell power; client patch installed). New tests 99, 70, 97c
   pass, 255 unit tests. Full suite 94/94 (34 and 34b
@@ -278,6 +279,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-30 m75: recipes of the six crafting professions need no tools (SpellTotems.dbc in the client patch; the server never checks tool categories).
 - 2026-12-30 00:55 m72 (Starburst + Crossfire), m73 (real quest rewards), m74 (spell power affix) live. Test lesson: run GM tests through `rebuild-and-test.ps1 -TestsOnly`, `run-gmtests.ps1` alone has nobody online.
 - 2026-12-29 23:35 Client patch + addons published to mates (m62, m66, m67, m69, m70); owner: publish after every release from now on.
 - 2026-12-29 23:20 m71 (bag upgrades show new slots without a relog; owner lost sight of 9 items) and quest pass 57 (Enraged Crushers, 9821) live.

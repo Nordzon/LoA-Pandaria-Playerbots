@@ -466,6 +466,8 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 
 - **Gathering nodes (owner 2026-11-28 "respawn VERY fast"):** herbs, ore veins and fishing pools respawn after 30 s (`arpg_node_respawn.seconds`, server start; stock timers in `arpg_node_respawn_stock`). Pools unchanged.
 
+- **No tools (m75, owner 2026-12-30):** recipes of the six crafting professions need no hammer, rod, kit, inking set, ... in the
+  bags (`Arpg.Profession.NoToolSkills`, client patch `SpellTotems.dbc`; the server never checks tools). Workstations are still needed.
 - **Less profession grind (owner 2026-11-28):** herbs / ore / skinning / fishing at any skill (`Arpg.Gather.AnySkill`; below the requirement: catch-up - the loot of the best node your skill allows, leather of your skinning bracket; fishing pools no catch; the skill-up always; hook `ArpgHooks::GatherUnderskilled` + client patch Lock.dbc requirement 0); trade goods in loot x2-4 per stack (`Arpg.Loot.MaterialMultMin/Max`); crafting skill-ups 5 points (`SkillGain.Crafting`), recipes yellow +25 / grey +50 later (`Arpg.Craft.YellowExtend/GreyExtend`, hook `ArpgHooks::CraftSkillRange`). Disenchanting at any Enchanting skill (m25, owner 2026-12-10, `Arpg.Disenchant.AnySkill`): below
   the item's requirement you get the best disenchant loot your skill allows (same class, quality, else lower); every disenchant is
   an orange skill-up (`Arpg.Disenchant.AlwaysSkillUp`); hooks `GatherUnderskilled` (Spell::CheckItems) + `DisenchantLootId`.

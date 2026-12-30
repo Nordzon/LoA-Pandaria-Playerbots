@@ -468,6 +468,31 @@ def build_gather_locks(path_out):
     return changed
 
 
+def build_no_tools(path_out):
+    """SpellTotems.dbc without the tool (hammer, ...) on every recipe of the professions in Arpg.Profession.NoToolSkills
+    (m75, owner 2026-12-30: no tools for any crafting profession). Only the client asks for tools; the server never checks
+    TotemCategory. A row also used by a spell outside those professions stays. Fields: ID, TotemCategory[2], Totem[2]."""
+    skills = set(conf_id_list('Arpg.Profession.NoToolSkills', [164, 171, 202, 333, 755, 773]))
+    d, n, f, sz = read_dbc('SkillLineAbility.dbc')
+    recipes = {r[2] for r in (struct.unpack_from('<%dI' % f, d, 20 + i * sz) for i in range(n)) if r[1] in skills}
+    d, n, f, sz = read_dbc('Spell.dbc')
+    users = {}
+    for i in range(n):
+        r = struct.unpack_from('<%dI' % f, d, 20 + i * sz)
+        if r[22]:                                   # SpellTotemsId
+            users.setdefault(r[22], set()).add(r[0])
+    d, n, f, sz = read_dbc('SpellTotems.dbc')
+    out, changed = bytearray(d), 0
+    for i in range(n):
+        off = 20 + i * sz
+        r = struct.unpack_from('<%dI' % f, out, off)
+        if (r[1] or r[2]) and r[0] in users and users[r[0]] <= recipes:
+            struct.pack_into('<2I', out, off + 4, 0, 0)
+            changed += 1
+    open(path_out, 'wb').write(out)
+    return changed
+
+
 def build_weapon_skills(eq_out, misc_out):
     """Client SpellEquippedItems.dbc (widened rows) and SpellMisc.dbc (REQ_OFFHAND cleared for MainHandSpells).
     Only those fields change; every other byte stays Blizzard's. Returns (widened spells, main-hand spells)."""
@@ -917,6 +942,10 @@ def main():
     locks = build_gather_locks(lock_dbc)
     if locks:
         files[b'DBFilesClient\\Lock.dbc'] = lock_dbc
+    totems_dbc = os.path.join(OUT_DIR, 'SpellTotems.client.dbc')
+    no_tools = build_no_tools(totems_dbc)
+    if no_tools:
+        files[b'DBFilesClient\\SpellTotems.dbc'] = totems_dbc
     dk_levels = os.path.join(OUT_DIR, 'SpellLevels.client.dbc')
     dk_spells = build_dk_spell_levels(dk_levels)
     if dk_spells:
@@ -969,6 +998,7 @@ def main():
     print(f'  + no soulbound: {unbound} items do not bind (Item-sparse.db2)' if unbound else '  + binding: stock')
     print(f'  + level-up glow hidden, {levelup} level-up sounds muted' if levelup else '  + level-up effect: stock')
     print(f'  + Lock: {locks} herb / ore / fishing skill requirements lifted (gather anywhere)')
+    print(f'  + Profession tools: {no_tools} recipes without a tool (m75)')
     print(f'  + Death Knights: {dk_spells} spell levels, {dk_outfits} start outfits (m15)')
     print(f'  + Warlock tank role: Demonology = tank ({wl_tank} row, m20b)' if wl_tank else '  + Warlock tank role: stock')
     print(f'  + Demonic Slash charge refill: {conf_int("Arpg.Warlock.SlashRechargeMs", 3000)} ms (m20c)' if wl_slash

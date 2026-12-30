@@ -18,6 +18,10 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## EN. New 2026-12-30 - crafting without tools (m75)
+1. After a game restart, open Blacksmithing at an anvil without a Blacksmith Hammer: no hammer listed, crafting works? > Result:
+2. Same for one recipe of another profession (Enchanting without a rod)? > Result:
+
 ## EM. New 2026-12-30 - "of the Archmage": spell power as an affix (m74)
 1. Weapons, shields and held items can roll "+N Spell Power" (about 60-85 at your level, staff about 145). Line readable, amount fair? > Result:
 

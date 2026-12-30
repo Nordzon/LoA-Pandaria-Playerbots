@@ -1,0 +1,5 @@
+- [x] `build_no_tools` in build-client-patch.py + `Arpg.Profession.NoToolSkills`
+- [x] Built patch checked: 2962 rows lost their tool, no other row changed
+- [x] Installed in the owner's game folder (game closed)
+- [ ] Owner check EN
+- [x] Published to mates
