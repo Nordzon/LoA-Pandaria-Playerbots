@@ -4,6 +4,9 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2026-12-31 14:22) m79-blank-weapon-stats LIVE (restart 14:20):** weapon blanks no longer count spell power / bonus armour as main stat (40 fixed), Intellect weapons
+  carry a caster weapon's spell power (103). Tests 36, 36b, 67*, 70, 71 + unit tests green; **full suite NOT run** (owner plays), run it with the next feature. Server-side only,
+  nothing for the client. **Next:** owner checks ER, EQ, EP, EO; next change id m80. **Blockers:** none.
 - **NOW (2026-12-31) m78-shield-rogue LIVE:** a rogue with a shield keeps the off-hand hits (Mutilate, Killing Spree), Shiv (client patch) and gets a shield strike on half of the landed
   auto attacks (`Arpg.Rogue.Shield*`, estimated 93-97% of dual wield, not measured). m76 + m77 committed (f338081e), published. Full suite 97/98; 82-flight-catchup failed on an old
   bug (Ironforge's zone depended on whether its indoor map was loaded at start), fixed in `World/FlightCatchUp.cpp`. **Next:** owner checks EQ, EP, EO; next change id m79. **Blockers:** none.
@@ -284,6 +287,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2026-12-31 14:22 m79: weapon blanks' main stat and spell power fixed (The Willbreaker 129 Intellect -> 25 + 190 spell power). GM test lesson: `$` after a value fails on command output, use `\b`.
 - 2026-12-31 m78 (rogue with a shield) live; flight points of capitals count as the surrounding zone (82 failed by chance of what was loaded at start). Test lesson: a new `Arpg.X.` settings group needs its prefix in `M9Settings::KnownKey`.
 - 2026-12-30 23:09 m76 (weak blues become blanks: the spec swap picked by required level only) and m77 (jackpot drops) live.
 - 2026-12-30 m75: recipes of the six crafting professions need no tools (SpellTotems.dbc in the client patch; the server never checks tool categories).

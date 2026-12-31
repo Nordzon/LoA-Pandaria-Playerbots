@@ -496,6 +496,7 @@ public:
         static std::vector<ChatCommand> blankTable =
         {
             { "for",  &HandleBlankFor,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "stats",  &HandleBlankStats,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "buy",  &HandleBlankBuy,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         static std::vector<ChatCommand> dkTable =
@@ -2106,6 +2107,21 @@ public:
         handler->PSendSysMessage("ok item=%u blank=%u name=%s q=%u req=%u stat1=%u:%d stat2=%u:%d blank_check=%d", item, blank,
             bp->Name1.c_str(), bp->Quality, bp->RequiredLevel, bp->ItemStat[0].ItemStatType, bp->ItemStat[0].ItemStatValue,
             bp->ItemStat[1].ItemStatType, bp->ItemStat[1].ItemStatValue, Arpg::Loot::IsBlank(blank) ? 1 : 0);
+        return true;
+    }
+
+    // .arpg blank stats <blankId>   a blank's stat lines as type:value (m79)
+    static bool HandleBlankStats(ChatHandler* handler, char const* args)
+    {
+        uint32 id = uint32(atoi(args));
+        ItemTemplate const* p = Arpg::Loot::IsBlank(id) ? sObjectMgr->GetItemTemplate(id) : nullptr;
+        if (!p)
+            return Fail(handler, "usage: .arpg blank stats <blankId>");
+        std::string s;
+        for (uint8 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+            if (p->ItemStat[i].ItemStatValue)
+                s += " " + std::to_string(p->ItemStat[i].ItemStatType) + ":" + std::to_string(p->ItemStat[i].ItemStatValue);
+        handler->PSendSysMessage("ok blank=%u ilvl=%u q=%u%s", id, p->ItemLevel, p->Quality, s.c_str());
         return true;
     }
 

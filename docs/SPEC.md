@@ -54,6 +54,8 @@ Every `.arpg` debug command takes an explicit character name or GUID (works over
   blank rolls the most affixes for its quality. 1,495 blanks (slot x type x quality x 10-level bracket x main stat).
   **Owner 2026-12-12:** the blank for a level is the highest bracket the character can wear (level 45 -> the 41-50 bracket),
   and bought blanks use the character's own level in every zone (drops keep the zone loot ceiling).
+  **Owner 2026-12-31 (m79):** Intellect weapons (level 11+) carry a third line, the spell power of a real caster weapon of that item level and
+  quality; spell power / bonus armour of an original no longer count towards the main stat (The Willbreaker: 129 Intellect -> 25 + 190 spell power).
 - **Corpse loot preview** (owner 2026-11-27): affix values are fixed when corpse loot is planned; the loot window tooltip shows
   the lines (ArpgUI, `.lootinfo data`), identical to the picked-up item.
 - **Level-appropriate loot with a zone ceiling** (owner 2026-11-22, to build in m2): when a drop's required level is more than

@@ -18,6 +18,9 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## ER. New 2026-12-31 - weapon blanks (m79)
+1. The Willbreaker: 25 Intellect, 190 spell power (was 129 Intellect), affixes still there? Greatstaff of the Leviathan: 42 / 190? > Result:
+
 ## EQ. New 2026-12-31 - rogue with a shield (m78)
 1. Rogue with a shield: Shiv usable, Mutilate / Killing Spree show two hits, off-hand hits between your auto attacks? > Result:
 2. Damage against two weapons: about right? (`Arpg.Rogue.ShieldStrikeChance` / `ShieldStrikePct`, 50 / 50) > Result:

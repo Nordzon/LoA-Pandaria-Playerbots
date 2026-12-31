@@ -4,12 +4,15 @@
 A blank base is a copy of a real, droppable item (same look, armour / weapon damage, sockets, quality) that keeps only two
 stat lines: its armour type's main stat + Stamina, at the original's own values. Everything else comes from affixes, and a
 dropped or bought blank always rolls the most affixes for its quality (mod_arpg Loot/Blanks).
+Intellect weapons also carry the spell power a real caster weapon of that item level, quality and hand has (m79).
 
 One blank per (slot, item class/subclass, quality, 10-level bracket of RequiredLevel, main stat variant); the original is the
 candidate whose RequiredLevel is highest in the bracket. Ids FIRST_ID+ (custom item range, below the mount copies at 800000).
 Idempotent; re-run after a world DB update. Usage: py -I gen_blank_bases.py
 """
+import bisect
 import os
+import statistics
 import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +23,7 @@ OUT = os.path.join(HERE, '..', 'world', '2026_11_27_03_arpg_blank_bases.sql')
 
 FIRST_ID, LAST_ID = 710000, 799999
 STR, AGI, INT, STA = 4, 3, 5, 7
+ATTACK_POWER, RANGED_AP, SPELL_POWER, EXTRA_ARMOR = 38, 39, 45, 50
 BRACKET = 10
 DESCRIPTION = 'Blank base: always rolls the most affixes for its quality.'
 
@@ -64,6 +68,20 @@ rows = [r for r in q("SELECT entry, class, subclass, InventoryType, Quality, Req
                      "AND RandomProperty = 0 AND RandomSuffix = 0 ORDER BY entry" % (stat_cols, FIRST_ID))
         if int(r[0]) in drops]
 
+
+
+def plain_budget(cls, stats):
+    """(for the main stat, for Stamina): the stat total an original without such a line stands for. Weapons (m79, owner
+    2026-12-31, The Willbreaker's 129 Intellect): spell power and bonus armour come in far bigger numbers than stats and do not
+    count; ranged attack power, and attack power next to bonus armour (feral staves), counts half."""
+    total = sum(stats.values())
+    if cls != 2:
+        return total, total
+    big = stats.get(SPELL_POWER, 0) + stats.get(EXTRA_ARMOR, 0)
+    half = stats.get(RANGED_AP, 0) + (stats.get(ATTACK_POWER, 0) if big else 0)
+    return total - big - (half + 1) // 2, total - big
+
+
 best = {}   # (inv, class, sub, quality, bracket) -> (requiredLevel, entry, main value, stamina)
 base_ilvl = {}   # original entry -> ItemLevel
 for r in rows:
@@ -79,8 +97,9 @@ for r in rows:
     total = sum(stats.values())
     if total <= 0:
         continue   # stat-less originals (some low greens) have no budget to copy
+    total, total_sta = plain_budget(cls, stats)
     main = max(stats.get(STR, 0), stats.get(AGI, 0), stats.get(INT, 0)) or max(1, (total * 55 + 99) // 100)
-    sta = stats.get(STA, 0) or max(1, (total * 45 + 99) // 100)
+    sta = stats.get(STA, 0) or max(1, (total_sta * 45 + 99) // 100)
     key = (inv, cls, sub, quality, (req + BRACKET - 1) // BRACKET * BRACKET)
     if key not in best or (req, -entry) > (best[key][0], -best[key][1]):
         best[key] = (req, entry, main, sta)
@@ -160,6 +179,53 @@ for g in sorted(lowest):
             level_scaled += 1
 assert nid <= LAST_ID, 'too many blanks'
 
+# Spell power for Intellect weapons (m79): what real caster weapons have, by quality, interpolated over item level. Read from
+# one-handers and wands; staves have the same from Outland on, the classic ones are all over the place. The first real ones
+# are worn at 20, so blanks of the lowest bracket get none; off-hand-only weapons get none, like real off-hands.
+CASTER_INV = (13, 17, 21, 26)
+caster = {}   # quality -> item level -> [(spell power, stat allocation)]
+for r in q("SELECT InventoryType, Quality, ItemLevel, subclass, name, %s, %s FROM item_template WHERE entry < %d AND class = 2 AND "
+           "Quality BETWEEN 2 AND 4 AND RequiredLevel BETWEEN 1 AND 90"
+           % (stat_cols, ', '.join('stat_unk1_%d' % i for i in range(1, 11)), FIRST_ID)):
+    inv, quality, ilvl, sub = (int(x) for x in r[:4])
+    if inv not in (13, 21, 26) or (inv == 26 and sub != 19) or ' TEST ' in r[4] or 'Epic Fire' in r[4]:
+        continue
+    for i in range(10):
+        if int(r[5 + 2 * i]) == SPELL_POWER and int(r[6 + 2 * i]) > 0:
+            caster.setdefault(quality, {}).setdefault(ilvl, []).append((int(r[6 + 2 * i]), int(r[25 + i])))
+
+
+for table in caster.values():   # a few odd items (hybrid weapons, unfinished ones) sit far below the curve: it only goes up
+    top = 0
+    for lv in sorted(table):
+        mid_sp = statistics.median(v[0] for v in table[lv])
+        if mid_sp < top:
+            del table[lv]
+        else:
+            top = mid_sp
+
+
+def spell_power(quality, ilvl):
+    """(spell power, stat allocation) of a caster weapon; below the lowest real one it shrinks with the item level."""
+    table = caster[quality]
+    levels = sorted(table)
+    mid = lambda lv, col: statistics.median(v[col] for v in table[lv])
+    k = bisect.bisect_left(levels, ilvl)
+    if k == 0:
+        sp = mid(levels[0], 0) * min(1.0, ilvl / levels[0])
+    elif k == len(levels):
+        sp = mid(levels[-1], 0)
+    else:
+        a, b = levels[k - 1], levels[k]
+        sp = mid(a, 0) + (mid(b, 0) - mid(a, 0)) * (ilvl - a) / (b - a)
+    return max(1, int(round(sp))), int(mid(levels[min(k, len(levels) - 1)], 1))
+
+
+spell = {}   # blank id -> (spell power, stat allocation)
+for b in blanks:
+    if b[3] == 2 and b[7] == INT and b[2] in CASTER_INV and b[6] > BRACKET:
+        spell[b[0]] = spell_power(b[5], ilvl_override.get(b[0], base_ilvl[b[1]]))
+
 sql = ['-- Generated by modules/mod_arpg/sql/tools/gen_blank_bases.py - typed blank bases (%d items). Idempotent.' % len(blanks),
        '-- Do not edit; change the generator and re-run it.',
        'CREATE TABLE IF NOT EXISTS `arpg_blank` (',
@@ -201,6 +267,8 @@ for b in blanks:
 sql += ['UPDATE `arpg_tmp_bl` t SET %s, %s, t.`itemset` = 0, t.`RandomProperty` = 0, t.`RandomSuffix` = 0, '
         't.`ScalingStatDistribution` = 0, t.`ScalingStatValue` = 0, t.`description` = "%s";'
         % (stat_reset, spell_reset, DESCRIPTION),
+        *('UPDATE `arpg_tmp_bl` SET `stat_type3` = %d, `stat_value3` = %d, `stat_unk1_3` = %d WHERE `entry` = %d;'
+          % (SPELL_POWER, sp, alloc, bid) for bid, (sp, alloc) in sorted(spell.items())),
         'INSERT INTO `item_template` SELECT * FROM `arpg_tmp_bl`;',
         'DROP TEMPORARY TABLE `arpg_tmp_bl`;',
         'DROP TEMPORARY TABLE `arpg_tmp_it`;',

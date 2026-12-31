@@ -1,0 +1,4 @@
+- [x] Generator, SQL, `.arpg blank stats`
+- [x] Test 36b, live, related tests (36, 67*, 70, 71)
+- [ ] Full suite: with the next feature (owner 2026-12-31)
+- [ ] Owner check ER

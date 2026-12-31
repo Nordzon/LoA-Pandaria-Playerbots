@@ -1,0 +1,44 @@
+# m79-blank-weapon-stats (owner 2026-12-31: The Willbreaker's blank had 129 Intellect): spell power / bonus armour of the original no longer
+# count as main stat, Intellect weapons carry a caster weapon's spell power.
+> .arpg blank stats 711098
+? ok blank=711098 .* 5:25 7:27 45:190\b
+> .arpg blank stats 711096
+? ok blank=711096 .* 4:25 7:27\b
+> .arpg blank stats 711096
+! 45:
+> .arpg blank stats 711357
+? ok blank=711357 .* 5:42 7:36 45:190\b
+# The epic made from a melee sword (Spiteblade, 14 Agility) and a level 90 one.
+> .arpg blank stats 711110
+? ok blank=711110 .* 5:14 7:38 45:232\b
+> .arpg blank stats 711074
+? ok blank=711074 .* 5:491 7:\d+ 45:6564\b
+# Lowest bracket and off-hand-only weapons: no spell power.
+> .arpg blank stats 711042
+! 45:
+
+# Worn: the sheet's spell power has it, and loses it again (a Warrior: Intellect gives none).
+> .arpg test setup Arpgtest 70 vale-krikthik
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config set Arpg.Test.ForceAffixCount 0
+? ok
+> .arpg test unequip Arpgtest 15
+? .
+> .arpg test sheet Arpgtest
+? ok sheet sp=0 mh
+> .arpg test give Arpgtest 711098
+? ok
+> .arpg test equip Arpgtest last
+? ok equipped item=711098 .* slot=15
+> .arpg test sheet Arpgtest
+? ok sheet sp=190 mh
+> .arpg test unequip Arpgtest 15
+? ok unequipped
+> .arpg test sheet Arpgtest
+? ok sheet sp=0 mh
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg config reset
+? ok

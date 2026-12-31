@@ -1077,18 +1077,18 @@ INSERT INTO `arpg_blank` VALUES
 (711058,19908,13,2,4,3,60,5,3,2),
 (711059,27476,13,2,4,3,70,4,27,19),
 (711060,27476,13,2,4,3,70,5,27,19),
-(711061,37681,13,2,4,3,80,4,302,74),
-(711062,37681,13,2,4,3,80,5,302,74),
+(711061,37681,13,2,4,3,80,4,59,74),
+(711062,37681,13,2,4,3,80,5,59,74),
 (711063,81062,13,2,4,3,90,4,385,578),
 (711064,81062,13,2,4,3,90,5,385,578),
-(711065,868,13,2,4,4,40,4,26,22),
-(711066,868,13,2,4,4,40,5,26,22),
-(711067,17105,13,2,4,4,60,4,99,19),
-(711068,17105,13,2,4,4,60,5,99,19),
-(711069,28522,13,2,4,4,70,4,158,39),
-(711070,28522,13,2,4,4,70,5,158,39),
-(711071,37169,13,2,4,4,80,4,350,74),
-(711072,37169,13,2,4,4,80,5,350,74),
+(711065,868,13,2,4,4,40,4,4,4),
+(711066,868,13,2,4,4,40,5,4,4),
+(711067,17105,13,2,4,4,60,4,18,19),
+(711068,17105,13,2,4,4,60,5,18,19),
+(711069,28522,13,2,4,4,70,4,31,39),
+(711070,28522,13,2,4,4,70,5,31,39),
+(711071,37169,13,2,4,4,80,4,68,74),
+(711072,37169,13,2,4,4,80,5,68,74),
 (711073,86148,13,2,4,4,90,4,491,737),
 (711074,86148,13,2,4,4,90,5,491,737),
 (711075,2035,13,2,7,2,20,4,2,2),
@@ -1112,18 +1112,18 @@ INSERT INTO `arpg_blank` VALUES
 (711093,19901,13,2,7,3,60,4,7,6),
 (711094,19901,13,2,7,3,60,3,7,6),
 (711095,19901,13,2,7,3,60,5,7,6),
-(711096,27512,13,2,7,3,70,4,129,27),
-(711097,27512,13,2,7,3,70,3,129,27),
-(711098,27512,13,2,7,3,70,5,129,27),
+(711096,27512,13,2,7,3,70,4,25,27),
+(711097,27512,13,2,7,3,70,3,25,27),
+(711098,27512,13,2,7,3,70,5,25,27),
 (711099,37179,13,2,7,3,80,4,24,49),
 (711100,37179,13,2,7,3,80,3,24,49),
 (711101,37179,13,2,7,3,80,5,24,49),
 (711102,81061,13,2,7,3,90,4,385,578),
 (711103,81061,13,2,7,3,90,3,385,578),
 (711104,81061,13,2,7,3,90,5,385,578),
-(711105,17103,13,2,7,4,60,4,104,19),
-(711106,17103,13,2,7,4,60,3,104,19),
-(711107,17103,13,2,7,4,60,5,104,19),
+(711105,17103,13,2,7,4,60,4,19,19),
+(711106,17103,13,2,7,4,60,3,19,19),
+(711107,17103,13,2,7,4,60,5,19,19),
 (711108,28729,13,2,7,4,70,4,14,38),
 (711109,28729,13,2,7,4,70,3,14,38),
 (711110,28729,13,2,7,4,70,5,14,38),
@@ -1159,16 +1159,16 @@ INSERT INTO `arpg_blank` VALUES
 (711140,10761,13,2,15,3,40,5,7,4),
 (711141,10828,13,2,15,3,50,3,7,7),
 (711142,10828,13,2,15,3,50,5,7,7),
-(711143,19965,13,2,15,3,60,3,75,61),
-(711144,19965,13,2,15,3,60,5,75,61),
+(711143,19965,13,2,15,3,60,3,9,8),
+(711144,19965,13,2,15,3,60,5,9,8),
 (711145,27463,13,2,15,3,70,3,35,15),
 (711146,27463,13,2,15,3,70,5,35,15),
 (711147,37181,13,2,15,3,80,3,24,58),
 (711148,37181,13,2,15,3,80,5,24,58),
 (711149,81088,13,2,15,3,90,3,385,578),
 (711150,81088,13,2,15,3,90,5,385,578),
-(711151,17070,13,2,15,4,60,3,103,15),
-(711152,17070,13,2,15,4,60,5,103,15),
+(711151,17070,13,2,15,4,60,3,22,15),
+(711152,17070,13,2,15,4,60,5,22,15),
 (711153,28524,13,2,15,4,70,3,19,34),
 (711154,28524,13,2,15,4,70,5,19,34),
 (711155,37667,13,2,15,4,80,3,22,86),
@@ -1317,8 +1317,8 @@ INSERT INTO `arpg_blank` VALUES
 (711298,1406,17,2,6,2,20,3,6,3),
 (711299,1522,17,2,6,2,40,4,11,8),
 (711300,1522,17,2,6,2,40,3,11,8),
-(711301,12989,17,2,6,3,20,4,10,16),
-(711302,12989,17,2,6,3,20,3,10,16),
+(711301,12989,17,2,6,3,20,4,10,5),
+(711302,12989,17,2,6,3,20,3,10,5),
 (711303,6679,17,2,6,3,30,4,15,8),
 (711304,6679,17,2,6,3,30,3,15,8),
 (711305,13058,17,2,6,3,40,4,17,20),
@@ -1371,10 +1371,10 @@ INSERT INTO `arpg_blank` VALUES
 (711352,18353,17,2,10,3,40,3,17,16),
 (711353,10844,17,2,10,3,50,5,16,16),
 (711354,10844,17,2,10,3,50,3,16,16),
-(711355,20258,17,2,10,3,60,5,38,28),
-(711356,20258,17,2,10,3,60,3,38,28),
-(711357,27757,17,2,10,3,70,5,120,36),
-(711358,27757,17,2,10,3,70,3,120,36),
+(711355,20258,17,2,10,3,60,5,16,28),
+(711356,20258,17,2,10,3,60,3,16,28),
+(711357,27757,17,2,10,3,70,5,42,36),
+(711358,27757,17,2,10,3,70,3,42,36),
 (711359,37190,17,2,10,3,80,5,78,146),
 (711360,37190,17,2,10,3,80,3,78,146),
 (711361,81079,17,2,10,3,90,5,899,1349),
@@ -1383,12 +1383,12 @@ INSERT INTO `arpg_blank` VALUES
 (711364,13937,17,2,10,4,40,3,18,18),
 (711365,812,17,2,10,4,50,5,29,15),
 (711366,812,17,2,10,4,50,3,29,15),
-(711367,17113,17,2,10,4,60,5,77,30),
-(711368,17113,17,2,10,4,60,3,77,30),
-(711369,28604,17,2,10,4,70,5,193,63),
-(711370,28604,17,2,10,4,70,3,193,63),
-(711371,37360,17,2,10,4,80,5,452,152),
-(711372,37360,17,2,10,4,80,3,452,152),
+(711367,17113,17,2,10,4,60,5,47,30),
+(711368,17113,17,2,10,4,60,3,47,30),
+(711369,28604,17,2,10,4,70,5,65,63),
+(711370,28604,17,2,10,4,70,3,65,63),
+(711371,37360,17,2,10,4,80,5,170,152),
+(711372,37360,17,2,10,4,80,3,170,152),
 (711373,82859,17,2,10,4,90,5,1015,1523),
 (711374,82859,17,2,10,4,90,3,1015,1523),
 (711375,6527,20,4,1,2,10,5,2,1),
@@ -1494,7 +1494,7 @@ INSERT INTO `arpg_blank` VALUES
 (711475,27507,26,2,18,3,70,3,47,36),
 (711476,43284,26,2,18,3,80,3,90,148),
 (711477,81693,26,2,18,3,90,3,899,1349),
-(711478,19361,26,2,18,4,60,3,73,21),
+(711478,19361,26,2,18,4,60,3,42,21),
 (711479,28504,26,2,18,4,70,3,81,67),
 (711480,37191,26,2,18,4,80,3,93,135),
 (711481,94814,26,2,18,4,90,3,1478,2338),
@@ -1505,7 +1505,7 @@ INSERT INTO `arpg_blank` VALUES
 (711486,10836,26,2,19,3,50,5,9,9),
 (711487,19967,26,2,19,3,60,5,10,8),
 (711488,27540,26,2,19,3,70,5,9,24),
-(711489,37177,26,2,19,3,80,5,25,241),
+(711489,37177,26,2,19,3,80,5,25,41),
 (711490,82826,26,2,19,3,90,5,385,578),
 (711491,19130,26,2,19,4,60,5,18,14),
 (711492,28588,26,2,19,4,70,5,18,27),
@@ -1847,8 +1847,8 @@ INSERT INTO `arpg_blank` VALUES
 (711827,1976,17,2,5,4,30,4,18,12),
 (711828,22333,17,2,5,4,40,4,17,17),
 (711829,11803,17,2,5,4,50,4,24,11),
-(711830,12989,17,2,6,4,20,4,12,19),
-(711831,12989,17,2,6,4,20,3,12,19),
+(711830,12989,17,2,6,4,20,4,12,6),
+(711831,12989,17,2,6,4,20,3,12,6),
 (711832,6679,17,2,6,4,30,4,18,10),
 (711833,6679,17,2,6,4,30,3,18,10),
 (711834,13058,17,2,6,4,40,4,20,24),
@@ -2079,10 +2079,10 @@ INSERT INTO `arpg_blank` VALUES
 (712058,1959,17,2,1,4,10,4,8,5),
 (712059,1406,17,2,6,2,10,4,4,2),
 (712060,1406,17,2,6,2,10,3,4,2),
-(712061,12989,17,2,6,3,10,4,7,11),
-(712062,12989,17,2,6,3,10,3,7,11),
-(712063,12989,17,2,6,4,10,4,8,13),
-(712064,12989,17,2,6,4,10,3,8,13),
+(712061,12989,17,2,6,3,10,4,7,3),
+(712062,12989,17,2,6,3,10,3,7,3),
+(712063,12989,17,2,6,4,10,4,8,4),
+(712064,12989,17,2,6,4,10,3,8,4),
 (712065,3227,17,2,10,2,10,5,3,3),
 (712066,3227,17,2,10,2,10,3,3,3),
 (712067,1155,17,2,10,3,10,5,7,5),
@@ -4362,29 +4362,29 @@ UPDATE `arpg_tmp_bl` SET `entry` = 711059, `Quality` = 3, `RequiredLevel` = 61, 
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 27476;
 UPDATE `arpg_tmp_bl` SET `entry` = 711060, `Quality` = 3, `RequiredLevel` = 61, `stat_type1` = 5, `stat_value1` = 27, `stat_type2` = 7, `stat_value2` = 19 WHERE `entry` = 27476;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 37681;
-UPDATE `arpg_tmp_bl` SET `entry` = 711061, `Quality` = 3, `RequiredLevel` = 71, `stat_type1` = 4, `stat_value1` = 302, `stat_type2` = 7, `stat_value2` = 74 WHERE `entry` = 37681;
+UPDATE `arpg_tmp_bl` SET `entry` = 711061, `Quality` = 3, `RequiredLevel` = 71, `stat_type1` = 4, `stat_value1` = 59, `stat_type2` = 7, `stat_value2` = 74 WHERE `entry` = 37681;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 37681;
-UPDATE `arpg_tmp_bl` SET `entry` = 711062, `Quality` = 3, `RequiredLevel` = 71, `stat_type1` = 5, `stat_value1` = 302, `stat_type2` = 7, `stat_value2` = 74 WHERE `entry` = 37681;
+UPDATE `arpg_tmp_bl` SET `entry` = 711062, `Quality` = 3, `RequiredLevel` = 71, `stat_type1` = 5, `stat_value1` = 59, `stat_type2` = 7, `stat_value2` = 74 WHERE `entry` = 37681;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 81062;
 UPDATE `arpg_tmp_bl` SET `entry` = 711063, `Quality` = 3, `RequiredLevel` = 81, `stat_type1` = 4, `stat_value1` = 385, `stat_type2` = 7, `stat_value2` = 578 WHERE `entry` = 81062;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 81062;
 UPDATE `arpg_tmp_bl` SET `entry` = 711064, `Quality` = 3, `RequiredLevel` = 81, `stat_type1` = 5, `stat_value1` = 385, `stat_type2` = 7, `stat_value2` = 578 WHERE `entry` = 81062;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 868;
-UPDATE `arpg_tmp_bl` SET `entry` = 711065, `Quality` = 4, `RequiredLevel` = 31, `stat_type1` = 4, `stat_value1` = 26, `stat_type2` = 7, `stat_value2` = 22 WHERE `entry` = 868;
+UPDATE `arpg_tmp_bl` SET `entry` = 711065, `Quality` = 4, `RequiredLevel` = 31, `stat_type1` = 4, `stat_value1` = 4, `stat_type2` = 7, `stat_value2` = 4 WHERE `entry` = 868;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 868;
-UPDATE `arpg_tmp_bl` SET `entry` = 711066, `Quality` = 4, `RequiredLevel` = 31, `stat_type1` = 5, `stat_value1` = 26, `stat_type2` = 7, `stat_value2` = 22 WHERE `entry` = 868;
+UPDATE `arpg_tmp_bl` SET `entry` = 711066, `Quality` = 4, `RequiredLevel` = 31, `stat_type1` = 5, `stat_value1` = 4, `stat_type2` = 7, `stat_value2` = 4 WHERE `entry` = 868;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 17105;
-UPDATE `arpg_tmp_bl` SET `entry` = 711067, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 4, `stat_value1` = 99, `stat_type2` = 7, `stat_value2` = 19 WHERE `entry` = 17105;
+UPDATE `arpg_tmp_bl` SET `entry` = 711067, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 4, `stat_value1` = 18, `stat_type2` = 7, `stat_value2` = 19 WHERE `entry` = 17105;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 17105;
-UPDATE `arpg_tmp_bl` SET `entry` = 711068, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 5, `stat_value1` = 99, `stat_type2` = 7, `stat_value2` = 19 WHERE `entry` = 17105;
+UPDATE `arpg_tmp_bl` SET `entry` = 711068, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 5, `stat_value1` = 18, `stat_type2` = 7, `stat_value2` = 19 WHERE `entry` = 17105;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 28522;
-UPDATE `arpg_tmp_bl` SET `entry` = 711069, `Quality` = 4, `RequiredLevel` = 61, `stat_type1` = 4, `stat_value1` = 158, `stat_type2` = 7, `stat_value2` = 39 WHERE `entry` = 28522;
+UPDATE `arpg_tmp_bl` SET `entry` = 711069, `Quality` = 4, `RequiredLevel` = 61, `stat_type1` = 4, `stat_value1` = 31, `stat_type2` = 7, `stat_value2` = 39 WHERE `entry` = 28522;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 28522;
-UPDATE `arpg_tmp_bl` SET `entry` = 711070, `Quality` = 4, `RequiredLevel` = 61, `stat_type1` = 5, `stat_value1` = 158, `stat_type2` = 7, `stat_value2` = 39 WHERE `entry` = 28522;
+UPDATE `arpg_tmp_bl` SET `entry` = 711070, `Quality` = 4, `RequiredLevel` = 61, `stat_type1` = 5, `stat_value1` = 31, `stat_type2` = 7, `stat_value2` = 39 WHERE `entry` = 28522;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 37169;
-UPDATE `arpg_tmp_bl` SET `entry` = 711071, `Quality` = 4, `RequiredLevel` = 71, `stat_type1` = 4, `stat_value1` = 350, `stat_type2` = 7, `stat_value2` = 74 WHERE `entry` = 37169;
+UPDATE `arpg_tmp_bl` SET `entry` = 711071, `Quality` = 4, `RequiredLevel` = 71, `stat_type1` = 4, `stat_value1` = 68, `stat_type2` = 7, `stat_value2` = 74 WHERE `entry` = 37169;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 37169;
-UPDATE `arpg_tmp_bl` SET `entry` = 711072, `Quality` = 4, `RequiredLevel` = 71, `stat_type1` = 5, `stat_value1` = 350, `stat_type2` = 7, `stat_value2` = 74 WHERE `entry` = 37169;
+UPDATE `arpg_tmp_bl` SET `entry` = 711072, `Quality` = 4, `RequiredLevel` = 71, `stat_type1` = 5, `stat_value1` = 68, `stat_type2` = 7, `stat_value2` = 74 WHERE `entry` = 37169;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 86148;
 UPDATE `arpg_tmp_bl` SET `entry` = 711073, `Quality` = 4, `RequiredLevel` = 81, `stat_type1` = 4, `stat_value1` = 491, `stat_type2` = 7, `stat_value2` = 737 WHERE `entry` = 86148;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 86148;
@@ -4432,11 +4432,11 @@ UPDATE `arpg_tmp_bl` SET `entry` = 711094, `Quality` = 3, `RequiredLevel` = 51, 
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 19901;
 UPDATE `arpg_tmp_bl` SET `entry` = 711095, `Quality` = 3, `RequiredLevel` = 51, `stat_type1` = 5, `stat_value1` = 7, `stat_type2` = 7, `stat_value2` = 6 WHERE `entry` = 19901;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 27512;
-UPDATE `arpg_tmp_bl` SET `entry` = 711096, `Quality` = 3, `RequiredLevel` = 61, `stat_type1` = 4, `stat_value1` = 129, `stat_type2` = 7, `stat_value2` = 27 WHERE `entry` = 27512;
+UPDATE `arpg_tmp_bl` SET `entry` = 711096, `Quality` = 3, `RequiredLevel` = 61, `stat_type1` = 4, `stat_value1` = 25, `stat_type2` = 7, `stat_value2` = 27 WHERE `entry` = 27512;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 27512;
-UPDATE `arpg_tmp_bl` SET `entry` = 711097, `Quality` = 3, `RequiredLevel` = 61, `stat_type1` = 3, `stat_value1` = 129, `stat_type2` = 7, `stat_value2` = 27 WHERE `entry` = 27512;
+UPDATE `arpg_tmp_bl` SET `entry` = 711097, `Quality` = 3, `RequiredLevel` = 61, `stat_type1` = 3, `stat_value1` = 25, `stat_type2` = 7, `stat_value2` = 27 WHERE `entry` = 27512;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 27512;
-UPDATE `arpg_tmp_bl` SET `entry` = 711098, `Quality` = 3, `RequiredLevel` = 61, `stat_type1` = 5, `stat_value1` = 129, `stat_type2` = 7, `stat_value2` = 27 WHERE `entry` = 27512;
+UPDATE `arpg_tmp_bl` SET `entry` = 711098, `Quality` = 3, `RequiredLevel` = 61, `stat_type1` = 5, `stat_value1` = 25, `stat_type2` = 7, `stat_value2` = 27 WHERE `entry` = 27512;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 37179;
 UPDATE `arpg_tmp_bl` SET `entry` = 711099, `Quality` = 3, `RequiredLevel` = 71, `stat_type1` = 4, `stat_value1` = 24, `stat_type2` = 7, `stat_value2` = 49 WHERE `entry` = 37179;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 37179;
@@ -4450,11 +4450,11 @@ UPDATE `arpg_tmp_bl` SET `entry` = 711103, `Quality` = 3, `RequiredLevel` = 81, 
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 81061;
 UPDATE `arpg_tmp_bl` SET `entry` = 711104, `Quality` = 3, `RequiredLevel` = 81, `stat_type1` = 5, `stat_value1` = 385, `stat_type2` = 7, `stat_value2` = 578 WHERE `entry` = 81061;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 17103;
-UPDATE `arpg_tmp_bl` SET `entry` = 711105, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 4, `stat_value1` = 104, `stat_type2` = 7, `stat_value2` = 19 WHERE `entry` = 17103;
+UPDATE `arpg_tmp_bl` SET `entry` = 711105, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 4, `stat_value1` = 19, `stat_type2` = 7, `stat_value2` = 19 WHERE `entry` = 17103;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 17103;
-UPDATE `arpg_tmp_bl` SET `entry` = 711106, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 3, `stat_value1` = 104, `stat_type2` = 7, `stat_value2` = 19 WHERE `entry` = 17103;
+UPDATE `arpg_tmp_bl` SET `entry` = 711106, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 3, `stat_value1` = 19, `stat_type2` = 7, `stat_value2` = 19 WHERE `entry` = 17103;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 17103;
-UPDATE `arpg_tmp_bl` SET `entry` = 711107, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 5, `stat_value1` = 104, `stat_type2` = 7, `stat_value2` = 19 WHERE `entry` = 17103;
+UPDATE `arpg_tmp_bl` SET `entry` = 711107, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 5, `stat_value1` = 19, `stat_type2` = 7, `stat_value2` = 19 WHERE `entry` = 17103;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 28729;
 UPDATE `arpg_tmp_bl` SET `entry` = 711108, `Quality` = 4, `RequiredLevel` = 61, `stat_type1` = 4, `stat_value1` = 14, `stat_type2` = 7, `stat_value2` = 38 WHERE `entry` = 28729;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 28729;
@@ -4526,9 +4526,9 @@ UPDATE `arpg_tmp_bl` SET `entry` = 711141, `Quality` = 3, `RequiredLevel` = 41, 
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 10828;
 UPDATE `arpg_tmp_bl` SET `entry` = 711142, `Quality` = 3, `RequiredLevel` = 41, `stat_type1` = 5, `stat_value1` = 7, `stat_type2` = 7, `stat_value2` = 7 WHERE `entry` = 10828;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 19965;
-UPDATE `arpg_tmp_bl` SET `entry` = 711143, `Quality` = 3, `RequiredLevel` = 51, `stat_type1` = 3, `stat_value1` = 75, `stat_type2` = 7, `stat_value2` = 61 WHERE `entry` = 19965;
+UPDATE `arpg_tmp_bl` SET `entry` = 711143, `Quality` = 3, `RequiredLevel` = 51, `stat_type1` = 3, `stat_value1` = 9, `stat_type2` = 7, `stat_value2` = 8 WHERE `entry` = 19965;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 19965;
-UPDATE `arpg_tmp_bl` SET `entry` = 711144, `Quality` = 3, `RequiredLevel` = 51, `stat_type1` = 5, `stat_value1` = 75, `stat_type2` = 7, `stat_value2` = 61 WHERE `entry` = 19965;
+UPDATE `arpg_tmp_bl` SET `entry` = 711144, `Quality` = 3, `RequiredLevel` = 51, `stat_type1` = 5, `stat_value1` = 9, `stat_type2` = 7, `stat_value2` = 8 WHERE `entry` = 19965;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 27463;
 UPDATE `arpg_tmp_bl` SET `entry` = 711145, `Quality` = 3, `RequiredLevel` = 61, `stat_type1` = 3, `stat_value1` = 35, `stat_type2` = 7, `stat_value2` = 15 WHERE `entry` = 27463;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 27463;
@@ -4542,9 +4542,9 @@ UPDATE `arpg_tmp_bl` SET `entry` = 711149, `Quality` = 3, `RequiredLevel` = 81, 
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 81088;
 UPDATE `arpg_tmp_bl` SET `entry` = 711150, `Quality` = 3, `RequiredLevel` = 81, `stat_type1` = 5, `stat_value1` = 385, `stat_type2` = 7, `stat_value2` = 578 WHERE `entry` = 81088;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 17070;
-UPDATE `arpg_tmp_bl` SET `entry` = 711151, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 3, `stat_value1` = 103, `stat_type2` = 7, `stat_value2` = 15 WHERE `entry` = 17070;
+UPDATE `arpg_tmp_bl` SET `entry` = 711151, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 3, `stat_value1` = 22, `stat_type2` = 7, `stat_value2` = 15 WHERE `entry` = 17070;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 17070;
-UPDATE `arpg_tmp_bl` SET `entry` = 711152, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 5, `stat_value1` = 103, `stat_type2` = 7, `stat_value2` = 15 WHERE `entry` = 17070;
+UPDATE `arpg_tmp_bl` SET `entry` = 711152, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 5, `stat_value1` = 22, `stat_type2` = 7, `stat_value2` = 15 WHERE `entry` = 17070;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 28524;
 UPDATE `arpg_tmp_bl` SET `entry` = 711153, `Quality` = 4, `RequiredLevel` = 61, `stat_type1` = 3, `stat_value1` = 19, `stat_type2` = 7, `stat_value2` = 34 WHERE `entry` = 28524;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 28524;
@@ -4842,9 +4842,9 @@ UPDATE `arpg_tmp_bl` SET `entry` = 711299, `Quality` = 2, `RequiredLevel` = 31, 
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 1522;
 UPDATE `arpg_tmp_bl` SET `entry` = 711300, `Quality` = 2, `RequiredLevel` = 31, `stat_type1` = 3, `stat_value1` = 11, `stat_type2` = 7, `stat_value2` = 8 WHERE `entry` = 1522;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 12989;
-UPDATE `arpg_tmp_bl` SET `entry` = 711301, `Quality` = 3, `RequiredLevel` = 11, `stat_type1` = 4, `stat_value1` = 10, `stat_type2` = 7, `stat_value2` = 16 WHERE `entry` = 12989;
+UPDATE `arpg_tmp_bl` SET `entry` = 711301, `Quality` = 3, `RequiredLevel` = 11, `stat_type1` = 4, `stat_value1` = 10, `stat_type2` = 7, `stat_value2` = 5 WHERE `entry` = 12989;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 12989;
-UPDATE `arpg_tmp_bl` SET `entry` = 711302, `Quality` = 3, `RequiredLevel` = 11, `stat_type1` = 3, `stat_value1` = 10, `stat_type2` = 7, `stat_value2` = 16 WHERE `entry` = 12989;
+UPDATE `arpg_tmp_bl` SET `entry` = 711302, `Quality` = 3, `RequiredLevel` = 11, `stat_type1` = 3, `stat_value1` = 10, `stat_type2` = 7, `stat_value2` = 5 WHERE `entry` = 12989;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 6679;
 UPDATE `arpg_tmp_bl` SET `entry` = 711303, `Quality` = 3, `RequiredLevel` = 21, `stat_type1` = 4, `stat_value1` = 15, `stat_type2` = 7, `stat_value2` = 8 WHERE `entry` = 6679;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 6679;
@@ -4950,13 +4950,13 @@ UPDATE `arpg_tmp_bl` SET `entry` = 711353, `Quality` = 3, `RequiredLevel` = 41, 
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 10844;
 UPDATE `arpg_tmp_bl` SET `entry` = 711354, `Quality` = 3, `RequiredLevel` = 41, `stat_type1` = 3, `stat_value1` = 16, `stat_type2` = 7, `stat_value2` = 16 WHERE `entry` = 10844;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 20258;
-UPDATE `arpg_tmp_bl` SET `entry` = 711355, `Quality` = 3, `RequiredLevel` = 51, `stat_type1` = 5, `stat_value1` = 38, `stat_type2` = 7, `stat_value2` = 28 WHERE `entry` = 20258;
+UPDATE `arpg_tmp_bl` SET `entry` = 711355, `Quality` = 3, `RequiredLevel` = 51, `stat_type1` = 5, `stat_value1` = 16, `stat_type2` = 7, `stat_value2` = 28 WHERE `entry` = 20258;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 20258;
-UPDATE `arpg_tmp_bl` SET `entry` = 711356, `Quality` = 3, `RequiredLevel` = 51, `stat_type1` = 3, `stat_value1` = 38, `stat_type2` = 7, `stat_value2` = 28 WHERE `entry` = 20258;
+UPDATE `arpg_tmp_bl` SET `entry` = 711356, `Quality` = 3, `RequiredLevel` = 51, `stat_type1` = 3, `stat_value1` = 16, `stat_type2` = 7, `stat_value2` = 28 WHERE `entry` = 20258;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 27757;
-UPDATE `arpg_tmp_bl` SET `entry` = 711357, `Quality` = 3, `RequiredLevel` = 61, `stat_type1` = 5, `stat_value1` = 120, `stat_type2` = 7, `stat_value2` = 36 WHERE `entry` = 27757;
+UPDATE `arpg_tmp_bl` SET `entry` = 711357, `Quality` = 3, `RequiredLevel` = 61, `stat_type1` = 5, `stat_value1` = 42, `stat_type2` = 7, `stat_value2` = 36 WHERE `entry` = 27757;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 27757;
-UPDATE `arpg_tmp_bl` SET `entry` = 711358, `Quality` = 3, `RequiredLevel` = 61, `stat_type1` = 3, `stat_value1` = 120, `stat_type2` = 7, `stat_value2` = 36 WHERE `entry` = 27757;
+UPDATE `arpg_tmp_bl` SET `entry` = 711358, `Quality` = 3, `RequiredLevel` = 61, `stat_type1` = 3, `stat_value1` = 42, `stat_type2` = 7, `stat_value2` = 36 WHERE `entry` = 27757;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 37190;
 UPDATE `arpg_tmp_bl` SET `entry` = 711359, `Quality` = 3, `RequiredLevel` = 71, `stat_type1` = 5, `stat_value1` = 78, `stat_type2` = 7, `stat_value2` = 146 WHERE `entry` = 37190;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 37190;
@@ -4974,17 +4974,17 @@ UPDATE `arpg_tmp_bl` SET `entry` = 711365, `Quality` = 4, `RequiredLevel` = 41, 
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 812;
 UPDATE `arpg_tmp_bl` SET `entry` = 711366, `Quality` = 4, `RequiredLevel` = 41, `stat_type1` = 3, `stat_value1` = 29, `stat_type2` = 7, `stat_value2` = 15 WHERE `entry` = 812;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 17113;
-UPDATE `arpg_tmp_bl` SET `entry` = 711367, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 5, `stat_value1` = 77, `stat_type2` = 7, `stat_value2` = 30 WHERE `entry` = 17113;
+UPDATE `arpg_tmp_bl` SET `entry` = 711367, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 5, `stat_value1` = 47, `stat_type2` = 7, `stat_value2` = 30 WHERE `entry` = 17113;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 17113;
-UPDATE `arpg_tmp_bl` SET `entry` = 711368, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 3, `stat_value1` = 77, `stat_type2` = 7, `stat_value2` = 30 WHERE `entry` = 17113;
+UPDATE `arpg_tmp_bl` SET `entry` = 711368, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 3, `stat_value1` = 47, `stat_type2` = 7, `stat_value2` = 30 WHERE `entry` = 17113;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 28604;
-UPDATE `arpg_tmp_bl` SET `entry` = 711369, `Quality` = 4, `RequiredLevel` = 61, `stat_type1` = 5, `stat_value1` = 193, `stat_type2` = 7, `stat_value2` = 63 WHERE `entry` = 28604;
+UPDATE `arpg_tmp_bl` SET `entry` = 711369, `Quality` = 4, `RequiredLevel` = 61, `stat_type1` = 5, `stat_value1` = 65, `stat_type2` = 7, `stat_value2` = 63 WHERE `entry` = 28604;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 28604;
-UPDATE `arpg_tmp_bl` SET `entry` = 711370, `Quality` = 4, `RequiredLevel` = 61, `stat_type1` = 3, `stat_value1` = 193, `stat_type2` = 7, `stat_value2` = 63 WHERE `entry` = 28604;
+UPDATE `arpg_tmp_bl` SET `entry` = 711370, `Quality` = 4, `RequiredLevel` = 61, `stat_type1` = 3, `stat_value1` = 65, `stat_type2` = 7, `stat_value2` = 63 WHERE `entry` = 28604;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 37360;
-UPDATE `arpg_tmp_bl` SET `entry` = 711371, `Quality` = 4, `RequiredLevel` = 71, `stat_type1` = 5, `stat_value1` = 452, `stat_type2` = 7, `stat_value2` = 152 WHERE `entry` = 37360;
+UPDATE `arpg_tmp_bl` SET `entry` = 711371, `Quality` = 4, `RequiredLevel` = 71, `stat_type1` = 5, `stat_value1` = 170, `stat_type2` = 7, `stat_value2` = 152 WHERE `entry` = 37360;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 37360;
-UPDATE `arpg_tmp_bl` SET `entry` = 711372, `Quality` = 4, `RequiredLevel` = 71, `stat_type1` = 3, `stat_value1` = 452, `stat_type2` = 7, `stat_value2` = 152 WHERE `entry` = 37360;
+UPDATE `arpg_tmp_bl` SET `entry` = 711372, `Quality` = 4, `RequiredLevel` = 71, `stat_type1` = 3, `stat_value1` = 170, `stat_type2` = 7, `stat_value2` = 152 WHERE `entry` = 37360;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 82859;
 UPDATE `arpg_tmp_bl` SET `entry` = 711373, `Quality` = 4, `RequiredLevel` = 81, `stat_type1` = 5, `stat_value1` = 1015, `stat_type2` = 7, `stat_value2` = 1523 WHERE `entry` = 82859;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 82859;
@@ -5196,7 +5196,7 @@ UPDATE `arpg_tmp_bl` SET `entry` = 711476, `Quality` = 3, `RequiredLevel` = 71, 
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 81693;
 UPDATE `arpg_tmp_bl` SET `entry` = 711477, `Quality` = 3, `RequiredLevel` = 81, `stat_type1` = 3, `stat_value1` = 899, `stat_type2` = 7, `stat_value2` = 1349 WHERE `entry` = 81693;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 19361;
-UPDATE `arpg_tmp_bl` SET `entry` = 711478, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 3, `stat_value1` = 73, `stat_type2` = 7, `stat_value2` = 21 WHERE `entry` = 19361;
+UPDATE `arpg_tmp_bl` SET `entry` = 711478, `Quality` = 4, `RequiredLevel` = 51, `stat_type1` = 3, `stat_value1` = 42, `stat_type2` = 7, `stat_value2` = 21 WHERE `entry` = 19361;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 28504;
 UPDATE `arpg_tmp_bl` SET `entry` = 711479, `Quality` = 4, `RequiredLevel` = 61, `stat_type1` = 3, `stat_value1` = 81, `stat_type2` = 7, `stat_value2` = 67 WHERE `entry` = 28504;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 37191;
@@ -5218,7 +5218,7 @@ UPDATE `arpg_tmp_bl` SET `entry` = 711487, `Quality` = 3, `RequiredLevel` = 51, 
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 27540;
 UPDATE `arpg_tmp_bl` SET `entry` = 711488, `Quality` = 3, `RequiredLevel` = 61, `stat_type1` = 5, `stat_value1` = 9, `stat_type2` = 7, `stat_value2` = 24 WHERE `entry` = 27540;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 37177;
-UPDATE `arpg_tmp_bl` SET `entry` = 711489, `Quality` = 3, `RequiredLevel` = 71, `stat_type1` = 5, `stat_value1` = 25, `stat_type2` = 7, `stat_value2` = 241 WHERE `entry` = 37177;
+UPDATE `arpg_tmp_bl` SET `entry` = 711489, `Quality` = 3, `RequiredLevel` = 71, `stat_type1` = 5, `stat_value1` = 25, `stat_type2` = 7, `stat_value2` = 41 WHERE `entry` = 37177;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 82826;
 UPDATE `arpg_tmp_bl` SET `entry` = 711490, `Quality` = 3, `RequiredLevel` = 81, `stat_type1` = 5, `stat_value1` = 385, `stat_type2` = 7, `stat_value2` = 578 WHERE `entry` = 82826;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 19130;
@@ -5900,9 +5900,9 @@ UPDATE `arpg_tmp_bl` SET `entry` = 711828, `Quality` = 4, `RequiredLevel` = 31, 
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 11803;
 UPDATE `arpg_tmp_bl` SET `entry` = 711829, `Quality` = 4, `RequiredLevel` = 41, `stat_type1` = 4, `stat_value1` = 24, `stat_type2` = 7, `stat_value2` = 11 WHERE `entry` = 11803;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 12989;
-UPDATE `arpg_tmp_bl` SET `entry` = 711830, `Quality` = 4, `RequiredLevel` = 11, `stat_type1` = 4, `stat_value1` = 12, `stat_type2` = 7, `stat_value2` = 19 WHERE `entry` = 12989;
+UPDATE `arpg_tmp_bl` SET `entry` = 711830, `Quality` = 4, `RequiredLevel` = 11, `stat_type1` = 4, `stat_value1` = 12, `stat_type2` = 7, `stat_value2` = 6 WHERE `entry` = 12989;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 12989;
-UPDATE `arpg_tmp_bl` SET `entry` = 711831, `Quality` = 4, `RequiredLevel` = 11, `stat_type1` = 3, `stat_value1` = 12, `stat_type2` = 7, `stat_value2` = 19 WHERE `entry` = 12989;
+UPDATE `arpg_tmp_bl` SET `entry` = 711831, `Quality` = 4, `RequiredLevel` = 11, `stat_type1` = 3, `stat_value1` = 12, `stat_type2` = 7, `stat_value2` = 6 WHERE `entry` = 12989;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 6679;
 UPDATE `arpg_tmp_bl` SET `entry` = 711832, `Quality` = 4, `RequiredLevel` = 21, `stat_type1` = 4, `stat_value1` = 18, `stat_type2` = 7, `stat_value2` = 10 WHERE `entry` = 6679;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 6679;
@@ -6362,13 +6362,13 @@ UPDATE `arpg_tmp_bl` SET `entry` = 712059, `Quality` = 2, `RequiredLevel` = 1, `
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 1406;
 UPDATE `arpg_tmp_bl` SET `entry` = 712060, `Quality` = 2, `RequiredLevel` = 1, `stat_type1` = 3, `stat_value1` = 4, `stat_type2` = 7, `stat_value2` = 2, `ItemLevel` = 15 WHERE `entry` = 1406;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 12989;
-UPDATE `arpg_tmp_bl` SET `entry` = 712061, `Quality` = 3, `RequiredLevel` = 1, `stat_type1` = 4, `stat_value1` = 7, `stat_type2` = 7, `stat_value2` = 11, `ItemLevel` = 15 WHERE `entry` = 12989;
+UPDATE `arpg_tmp_bl` SET `entry` = 712061, `Quality` = 3, `RequiredLevel` = 1, `stat_type1` = 4, `stat_value1` = 7, `stat_type2` = 7, `stat_value2` = 3, `ItemLevel` = 15 WHERE `entry` = 12989;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 12989;
-UPDATE `arpg_tmp_bl` SET `entry` = 712062, `Quality` = 3, `RequiredLevel` = 1, `stat_type1` = 3, `stat_value1` = 7, `stat_type2` = 7, `stat_value2` = 11, `ItemLevel` = 15 WHERE `entry` = 12989;
+UPDATE `arpg_tmp_bl` SET `entry` = 712062, `Quality` = 3, `RequiredLevel` = 1, `stat_type1` = 3, `stat_value1` = 7, `stat_type2` = 7, `stat_value2` = 3, `ItemLevel` = 15 WHERE `entry` = 12989;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 12989;
-UPDATE `arpg_tmp_bl` SET `entry` = 712063, `Quality` = 4, `RequiredLevel` = 1, `stat_type1` = 4, `stat_value1` = 8, `stat_type2` = 7, `stat_value2` = 13, `ItemLevel` = 15 WHERE `entry` = 12989;
+UPDATE `arpg_tmp_bl` SET `entry` = 712063, `Quality` = 4, `RequiredLevel` = 1, `stat_type1` = 4, `stat_value1` = 8, `stat_type2` = 7, `stat_value2` = 4, `ItemLevel` = 15 WHERE `entry` = 12989;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 12989;
-UPDATE `arpg_tmp_bl` SET `entry` = 712064, `Quality` = 4, `RequiredLevel` = 1, `stat_type1` = 3, `stat_value1` = 8, `stat_type2` = 7, `stat_value2` = 13, `ItemLevel` = 15 WHERE `entry` = 12989;
+UPDATE `arpg_tmp_bl` SET `entry` = 712064, `Quality` = 4, `RequiredLevel` = 1, `stat_type1` = 3, `stat_value1` = 8, `stat_type2` = 7, `stat_value2` = 4, `ItemLevel` = 15 WHERE `entry` = 12989;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 3227;
 UPDATE `arpg_tmp_bl` SET `entry` = 712065, `Quality` = 2, `RequiredLevel` = 1, `stat_type1` = 5, `stat_value1` = 3, `stat_type2` = 7, `stat_value2` = 3, `ItemLevel` = 15 WHERE `entry` = 3227;
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 3227;
@@ -6670,6 +6670,109 @@ UPDATE `arpg_tmp_bl` SET `entry` = 712213, `Quality` = 3, `RequiredLevel` = 1, `
 INSERT INTO `arpg_tmp_bl` SELECT * FROM `arpg_tmp_it` WHERE `entry` = 5243;
 UPDATE `arpg_tmp_bl` SET `entry` = 712214, `Quality` = 4, `RequiredLevel` = 1, `stat_type1` = 5, `stat_value1` = 3, `stat_type2` = 7, `stat_value2` = 3, `ItemLevel` = 15 WHERE `entry` = 5243;
 UPDATE `arpg_tmp_bl` t SET t.`stat_type3` = 0, t.`stat_value3` = 0, t.`stat_type4` = 0, t.`stat_value4` = 0, t.`stat_type5` = 0, t.`stat_value5` = 0, t.`stat_type6` = 0, t.`stat_value6` = 0, t.`stat_type7` = 0, t.`stat_value7` = 0, t.`stat_type8` = 0, t.`stat_value8` = 0, t.`stat_type9` = 0, t.`stat_value9` = 0, t.`stat_type10` = 0, t.`stat_value10` = 0, t.`spellid_1` = 0, t.`spelltrigger_1` = 0, t.`spellid_2` = 0, t.`spelltrigger_2` = 0, t.`spellid_3` = 0, t.`spelltrigger_3` = 0, t.`spellid_4` = 0, t.`spelltrigger_4` = 0, t.`spellid_5` = 0, t.`spelltrigger_5` = 0, t.`itemset` = 0, t.`RandomProperty` = 0, t.`RandomSuffix` = 0, t.`ScalingStatDistribution` = 0, t.`ScalingStatValue` = 0, t.`description` = "Blank base: always rolls the most affixes for its quality.";
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 32, `stat_unk1_3` = 70282 WHERE `entry` = 711044;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 45, `stat_unk1_3` = 70282 WHERE `entry` = 711046;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 58, `stat_unk1_3` = 70282 WHERE `entry` = 711048;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 43, `stat_unk1_3` = 70282 WHERE `entry` = 711050;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 60, `stat_unk1_3` = 70282 WHERE `entry` = 711052;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 78, `stat_unk1_3` = 70282 WHERE `entry` = 711054;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 95, `stat_unk1_3` = 70282 WHERE `entry` = 711056;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 112, `stat_unk1_3` = 70282 WHERE `entry` = 711058;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 190, `stat_unk1_3` = 70282 WHERE `entry` = 711060;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 443, `stat_unk1_3` = 70282 WHERE `entry` = 711062;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 5152, `stat_unk1_3` = 70282 WHERE `entry` = 711064;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 91, `stat_unk1_3` = 70282 WHERE `entry` = 711066;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 148, `stat_unk1_3` = 70282 WHERE `entry` = 711068;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 232, `stat_unk1_3` = 70282 WHERE `entry` = 711070;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 513, `stat_unk1_3` = 70282 WHERE `entry` = 711072;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 6564, `stat_unk1_3` = 70282 WHERE `entry` = 711074;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 31, `stat_unk1_3` = 70282 WHERE `entry` = 711077;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 36, `stat_unk1_3` = 70282 WHERE `entry` = 711080;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 43, `stat_unk1_3` = 70282 WHERE `entry` = 711083;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 60, `stat_unk1_3` = 70282 WHERE `entry` = 711086;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 78, `stat_unk1_3` = 70282 WHERE `entry` = 711089;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 95, `stat_unk1_3` = 70282 WHERE `entry` = 711092;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 119, `stat_unk1_3` = 70282 WHERE `entry` = 711095;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 190, `stat_unk1_3` = 70282 WHERE `entry` = 711098;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 443, `stat_unk1_3` = 70282 WHERE `entry` = 711101;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 5152, `stat_unk1_3` = 70282 WHERE `entry` = 711104;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 155, `stat_unk1_3` = 70282 WHERE `entry` = 711107;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 232, `stat_unk1_3` = 70282 WHERE `entry` = 711110;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 513, `stat_unk1_3` = 70282 WHERE `entry` = 711113;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 7007, `stat_unk1_3` = 70282 WHERE `entry` = 711116;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 29, `stat_unk1_3` = 70282 WHERE `entry` = 711130;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 52, `stat_unk1_3` = 70282 WHERE `entry` = 711132;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 343, `stat_unk1_3` = 70282 WHERE `entry` = 711134;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 43, `stat_unk1_3` = 70282 WHERE `entry` = 711136;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 60, `stat_unk1_3` = 70282 WHERE `entry` = 711138;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 78, `stat_unk1_3` = 70282 WHERE `entry` = 711140;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 95, `stat_unk1_3` = 70282 WHERE `entry` = 711142;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 119, `stat_unk1_3` = 70282 WHERE `entry` = 711144;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 190, `stat_unk1_3` = 70282 WHERE `entry` = 711146;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 443, `stat_unk1_3` = 70282 WHERE `entry` = 711148;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 5152, `stat_unk1_3` = 70282 WHERE `entry` = 711150;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 148, `stat_unk1_3` = 70282 WHERE `entry` = 711152;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 232, `stat_unk1_3` = 70282 WHERE `entry` = 711154;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 513, `stat_unk1_3` = 70282 WHERE `entry` = 711156;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 6564, `stat_unk1_3` = 70282 WHERE `entry` = 711158;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 30, `stat_unk1_3` = 70282 WHERE `entry` = 711341;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 43, `stat_unk1_3` = 70282 WHERE `entry` = 711343;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 53, `stat_unk1_3` = 70282 WHERE `entry` = 711345;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 43, `stat_unk1_3` = 70282 WHERE `entry` = 711347;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 60, `stat_unk1_3` = 70282 WHERE `entry` = 711349;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 78, `stat_unk1_3` = 70282 WHERE `entry` = 711351;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 95, `stat_unk1_3` = 70282 WHERE `entry` = 711353;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 112, `stat_unk1_3` = 70282 WHERE `entry` = 711355;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 190, `stat_unk1_3` = 70282 WHERE `entry` = 711357;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 443, `stat_unk1_3` = 70282 WHERE `entry` = 711359;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 5152, `stat_unk1_3` = 70282 WHERE `entry` = 711361;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 96, `stat_unk1_3` = 70282 WHERE `entry` = 711363;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 115, `stat_unk1_3` = 70282 WHERE `entry` = 711365;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 146, `stat_unk1_3` = 70282 WHERE `entry` = 711367;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 232, `stat_unk1_3` = 70282 WHERE `entry` = 711369;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 513, `stat_unk1_3` = 70282 WHERE `entry` = 711371;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 5812, `stat_unk1_3` = 70282 WHERE `entry` = 711373;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 103, `stat_unk1_3` = 70282 WHERE `entry` = 711415;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 148, `stat_unk1_3` = 70282 WHERE `entry` = 711418;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 40, `stat_unk1_3` = 70282 WHERE `entry` = 711482;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 36, `stat_unk1_3` = 70282 WHERE `entry` = 711483;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 53, `stat_unk1_3` = 70282 WHERE `entry` = 711484;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 78, `stat_unk1_3` = 70282 WHERE `entry` = 711485;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 95, `stat_unk1_3` = 70282 WHERE `entry` = 711486;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 119, `stat_unk1_3` = 70282 WHERE `entry` = 711487;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 190, `stat_unk1_3` = 70282 WHERE `entry` = 711488;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 443, `stat_unk1_3` = 70282 WHERE `entry` = 711489;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 5152, `stat_unk1_3` = 70282 WHERE `entry` = 711490;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 148, `stat_unk1_3` = 70282 WHERE `entry` = 711491;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 232, `stat_unk1_3` = 70282 WHERE `entry` = 711492;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 513, `stat_unk1_3` = 70282 WHERE `entry` = 711493;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 6564, `stat_unk1_3` = 70282 WHERE `entry` = 711494;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 53, `stat_unk1_3` = 70282 WHERE `entry` = 711760;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 74, `stat_unk1_3` = 70282 WHERE `entry` = 711762;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 117, `stat_unk1_3` = 70282 WHERE `entry` = 711764;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 53, `stat_unk1_3` = 70282 WHERE `entry` = 711767;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 74, `stat_unk1_3` = 70282 WHERE `entry` = 711770;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 96, `stat_unk1_3` = 70282 WHERE `entry` = 711773;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 117, `stat_unk1_3` = 70282 WHERE `entry` = 711776;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 53, `stat_unk1_3` = 70282 WHERE `entry` = 711784;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 74, `stat_unk1_3` = 70282 WHERE `entry` = 711786;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 96, `stat_unk1_3` = 70282 WHERE `entry` = 711788;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 117, `stat_unk1_3` = 70282 WHERE `entry` = 711790;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 53, `stat_unk1_3` = 70282 WHERE `entry` = 711844;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 74, `stat_unk1_3` = 70282 WHERE `entry` = 711846;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 45, `stat_unk1_3` = 70282 WHERE `entry` = 711868;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 66, `stat_unk1_3` = 70282 WHERE `entry` = 711869;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 96, `stat_unk1_3` = 70282 WHERE `entry` = 711870;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 117, `stat_unk1_3` = 70282 WHERE `entry` = 711871;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 43, `stat_unk1_3` = 70282 WHERE `entry` = 712112;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 60, `stat_unk1_3` = 70282 WHERE `entry` = 712115;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 78, `stat_unk1_3` = 70282 WHERE `entry` = 712118;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 95, `stat_unk1_3` = 70282 WHERE `entry` = 712121;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 53, `stat_unk1_3` = 70282 WHERE `entry` = 712127;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 74, `stat_unk1_3` = 70282 WHERE `entry` = 712130;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 96, `stat_unk1_3` = 70282 WHERE `entry` = 712133;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 117, `stat_unk1_3` = 70282 WHERE `entry` = 712136;
+UPDATE `arpg_tmp_bl` SET `stat_type3` = 45, `stat_value3` = 32, `stat_unk1_3` = 70282 WHERE `entry` = 712212;
 INSERT INTO `item_template` SELECT * FROM `arpg_tmp_bl`;
 DROP TEMPORARY TABLE `arpg_tmp_bl`;
 DROP TEMPORARY TABLE `arpg_tmp_it`;
