@@ -196,6 +196,22 @@ namespace Arpg::Character
         new ArpgLevelNodesPlayerScript();
     }
 
+    uint32 NodeForLevel(int kind, int level, uint32 roll)
+    {
+        std::shared_ptr<Tables const> const t = Get();
+        auto const it = t->choices.find(kind);
+        if (it == t->choices.end())
+            return 0;
+        auto const tier = it->second.find(Arpg::Core::TierFor(Keys(it->second), level));
+        if (tier == it->second.end())
+            return 0;
+        std::vector<int> weights;
+        for (Node const& n : tier->second)
+            weights.push_back(n.weight);
+        int const pick = Arpg::Core::WeightedPick(weights, roll);
+        return pick < 0 ? 0 : tier->second[size_t(pick)].entry;
+    }
+
     std::string LoadLevelNodes()
     {
         auto t = std::make_shared<Tables>();

@@ -36,6 +36,10 @@ namespace Arpg::Scaling
     // SpellFormulaPct and SpellExtraLevelPct). 1 in instances and for spells that already hit for a share of the target's health.
     float SpellFactor(Unit* attacker, Unit* victim, SpellInfo const* spell);
 
+    // m83: 10 when the core has just cut this kill's XP to 10 % because the character has outgrown the monster's expansion
+    // (KillRewarder 4.2.3) and Arpg.Scale.FullXpOldZones takes that back, else 1.
+    uint32 OldZoneXpFactor(Player* player, Unit const* victim);
+
     // Number of creatures currently scaled (all maps).
     size_t ScaledCount();
 

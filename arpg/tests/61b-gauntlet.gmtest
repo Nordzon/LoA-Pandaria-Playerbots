@@ -1,0 +1,146 @@
+# The Gauntlet (change m83-gauntlet): an emptied Ragefire Chasm, 10 Superuniques one after the other. Needs Arpgtest online.
+> .arpg config set Arpg.Lob.Enabled 0
+? ok
+> .arpg config set Arpg.Mechanic.Enabled 0
+? ok
+> .arpg config set Arpg.Gauntlet.PauseSeconds 3
+? ok
+> .arpg config set Arpg.Gauntlet.ReviveSeconds 2
+? ok
+> .arpg config set Arpg.Test.RecordEvents 1
+? ok
+> .arpg test setup Arpgtest 5 park-stormwind
+? ok .*\(online\)
+~ 6000
+> .arpg gauntlet enter Arpgtest
+? error: The Gauntlet opens at level 10
+
+# --- Enter at 72: no stock monsters, 10 opponents, the first one appears alone.
+> .arpg test setup Arpgtest 72 park-stormwind
+? ok .*\(online\)
+~ 3000
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg gauntlet enter Arpgtest new
+? ok gauntlet enter new=1 beaten=0
+~ 15000
+> .arpg gauntlet info Arpgtest
+? gauntlet inside=1 home=1 .* unfinished=0 stock=0 step=0 of=10 done=0 deaths=0 nodes=0 ids=(\d+,){9}\d+ opponent=\d+ level=75 hp=(\d+)/\2 fighting=0
+> .arpg test events Arpgtest
+? gauntlet start opponents=10 level=72
+? gauntlet opponent step=1 superunique id=\d+
+> .arpg gauntlet spots Arpgtest
+? ok spots=10 bad=0
+> .arpg gauntlet enter Arpgtest
+? error: Leave this place first
+
+# --- Death: alive again at the entrance, the same opponent at full health.
+> .arpg gauntlet go Arpgtest 1
+? ok at spot 1
+~ 2000
+> .arpg gauntlet die Arpgtest
+? ok killed by
+~ 9000
+> .arpg test events Arpgtest
+? gauntlet revive outside=[01] deaths=1
+> .arpg gauntlet info Arpgtest
+? step=0 of=10 done=0 deaths=1 .* hp=(\d+)/\1 fighting=0
+
+# --- A kill: normal loot, about 2.5% of the level (not capped at 72), ore / herbs of level 72, the next one 3 s later.
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique kill Arpgtest
+? ok Arpgtest killed superunique entry=\d+ .* loot_items=([5-9]|\d\d)
+> .arpg test events Arpgtest
+? gauntlet xp=\d{5} before=\d{5} pct=[23]\.\d+
+? gauntlet node step=1 entry=\d+ name=(Cobalt Deposit|Rich Cobalt Deposit|Goldclover|Tiger Lily|Talandra's Rose)
+? gauntlet beaten step=1 of=10
+~ 5000
+> .arpg gauntlet info Arpgtest
+? unfinished=1 .*step=1 of=10 done=0 .* nodes=[12] .* opponent=\d+ level=75
+
+# --- Leave: back to Stormwind; return: the run goes on.
+> .arpg gauntlet leave Arpgtest
+? ok gauntlet leave
+~ 8000
+> .arpg gauntlet info Arpgtest
+? gauntlet inside=0 home=0 .* unfinished=1
+> .arpg superunique info Arpgtest
+? superunique zone=\d+\b
+> .arpg gauntlet enter Arpgtest
+? ok gauntlet enter new=0 beaten=1
+~ 12000
+> .arpg gauntlet info Arpgtest
+? inside=1 home=1 .* stock=0 step=1 of=10 done=0 .* opponent=\d+ level=75
+
+# --- The rest of them; the last one pays more, the run ends.
+> .arpg superunique kill Arpgtest
+? ok Arpgtest killed
+~ 5000
+> .arpg superunique kill Arpgtest
+? ok Arpgtest killed
+~ 5000
+> .arpg superunique kill Arpgtest
+? ok Arpgtest killed
+~ 5000
+> .arpg superunique kill Arpgtest
+? ok Arpgtest killed
+~ 5000
+> .arpg superunique kill Arpgtest
+? ok Arpgtest killed
+~ 5000
+> .arpg superunique kill Arpgtest
+? ok Arpgtest killed
+~ 5000
+> .arpg superunique kill Arpgtest
+? ok Arpgtest killed
+~ 5000
+> .arpg superunique kill Arpgtest
+? ok Arpgtest killed
+~ 5000
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique kill Arpgtest
+? ok Arpgtest killed
+> .arpg test events Arpgtest
+? gauntlet finale item=\d+ quality=4
+? gauntlet finish opponents=10 seconds=\d+ deaths=1 got_pct=2\d\.\d+ bonus=0 nodes=1[2-5] runs=\d+
+> .arpg gauntlet info Arpgtest
+? step=10 of=10 done=1 .* opponent=none
+> .arpg gauntlet leave Arpgtest
+? ok
+~ 8000
+
+# --- Ragefire Chasm after a finished Gauntlet: its own monsters are there.
+> .arpg test setup Arpgtest 20 ragefire-inside
+? ok .*\(online\)
+~ 10000
+> .arpg gauntlet info Arpgtest
+? gauntlet inside=0 home=0 .* unfinished=-1 stock=[1-9]\d*
+
+# --- The XP cap at level 20 (5% of the level a kill).
+> .arpg test setup Arpgtest 20 park-stormwind
+? ok .*\(online\)
+~ 3000
+> .arpg gauntlet enter Arpgtest
+? ok gauntlet enter new=1 beaten=0
+~ 15000
+> .arpg test events Arpgtest clear
+? ok
+> .arpg superunique kill Arpgtest
+? ok Arpgtest killed
+> .arpg test events Arpgtest
+? gauntlet xp=\d+ before=\d{4} pct=(5\.00|4\.99)
+> .arpg gauntlet leave Arpgtest
+? ok
+~ 8000
+
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test setup Arpgtest 20 elwynn-northshire
+? ok .*\(online\)
+~ 8000
+> .arpg config set Arpg.Test.RecordEvents 0
+? ok

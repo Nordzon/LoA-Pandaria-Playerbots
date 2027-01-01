@@ -40,6 +40,22 @@
 ~ 1000
 > .arpg test events Arpgtest
 ? kill_xp kind=champion mult=2\.00 base=(58[23]|611)\b
+# m83: an old-world monster (expansion 0) pays a level 64 in full, not the core's 10 %; with the switch off it does not.
+? old_zone_xp before=(\d+) xp=\k<1>0\b
+> .arpg config set Arpg.Scale.FullXpOldZones 0
+? ok
+> .arpg test events Arpgtest clear
+? ok
+> .arpg champion make Arpgtest 49871
+? ok Arpgtest champion entry=49871 .* level=6[56]\b
+> .arpg champion kill Arpgtest all
+? ok .* killed champion
+~ 1000
+> .arpg test events Arpgtest
+? kill_xp kind=champion
+! old_zone_xp
+> .arpg config set Arpg.Scale.FullXpOldZones 1
+? ok
 > .arpg test setup Arpgtest 64 zangar-marsh
 ? ok .*\(online\)
 ~ 7000

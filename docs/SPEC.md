@@ -240,6 +240,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   health. They only act while a real player is near (~100 yd).
   Loot: three items from the Superunique drop table (`Arpg.Superunique.DropCount` 3, owner 2026-12-10, change `m24b`), plus a separate Unique roll, essences and a catalyst (m33, below).
 - **Kill XP (m34; owner 2026-12-26: 5 -> 7):** Superunique x7, Champion x2 of the core kill XP (`Arpg.Superunique.XpMult`, `Arpg.Champion.XpMult`); a Superunique is worth 60-106% of a typical quest from level 40, 120-170% at 10-30.
+- **Full XP in old zones (m83; owner 2027-01-01: "support people wanting to level up in another zone"):** below the max level the core's cut to 10 % XP for monsters of an outgrown expansion is taken back in the open world and the Gauntlet (`Arpg.Scale.FullXpOldZones`); dungeons and Paragon XP keep the core's rule.
 - **XP of scaled monsters (m65; owner 2026-12-27):** the core's flat XP amount follows the lower of the monster's and the player's level when that is above the continent's (`Arpg.Scale.XpByLevel`): Eastern Plaguelands at 64 pays as Outland.
 - **Ground shapes (change `m43-ground-shapes`, owner 2026-12-23):** our own flat markers from the client patch under the circles:
   red = move out, orange = can be interrupted, Lob pools in their colour; the hit is exactly the drawn outline (up to 0.5 yd
@@ -356,6 +357,13 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
 - **Paragon raises raid loot tier:** Ascended affix tiers T6/T7/T8 (110/120/130% of T5) need raid tier 3/5/7 **and** Paragon 25/60/110 (`docs/BALANCE.md` §12).
 - **Raids are the endgame tier** (owner 2026-11-22): every raid scales to the leader's level, then party size (solo: 10% health, 25% damage of 10-man normal), then a per-raid tier multiplier `1 + 0.15 × tier` from `arpg_raid_tier` (tiers 1–7: Classic → Siege of Orgrimmar, with recommended Paragon). Paragon power is how you climb tiers; loot affixes roll for your level so old raids stay useful. Details: `docs/BALANCE.md` §6.
 
+- **The Gauntlet (owner 2027-01-01, change m83-gauntlet):** "an alternative to leveling", cramped on purpose. Companion menu /
+  `.gauntlet enter|new|leave` (level 10+): own instance of Ragefire Chasm without stock monsters, 10 different Superuniques
+  (`arpg_gauntlet_spot`) from zones within 2 levels, one at a time, 10 s apart; open-world strength (no solo-dungeon numbers, no
+  zone cap), dungeon difficulty slider, party-size health. Death: revived at the entrance after 8 s, opponent healed. XP of the
+  kills capped at 50% of a level per run, finishing lifts a run to 10% ("so it's a grind fest"). Last one: + a purple, a second
+  Unique roll. 15 ore / herb nodes of the character's level, each chamber's after its kill. Unfinished runs stay open 60 min;
+  leaving returns to where one entered from. `Arpg.Gauntlet.*`.
 - **Rifts (owner 2026-11-28, change m9-rifts):** timed, levelled runs of any 5-man dungeon. Key per character (starts 1);
   open a level 1..key at the companion ("Open a Rift") or `.rift open <n>` (old instances reset); the next 5-man dungeon is
   the rift. Monsters x `Arpg.Rift.HealthGrowth`^level (1.10) health, x `DamageGrowth`^level (1.07) damage on top of party

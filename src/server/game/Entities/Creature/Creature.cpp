@@ -19,6 +19,7 @@
 #include "AutoBalanceLevelScaling.h"  // #702: instance level scaling (off unless AutoBalance.Enable.Global = 1)
 #include "ArpgHooks.h"                // ARPG: mod_arpg hook points
 
+ArpgHooks::CreatureSpawnBlockedFn ArpgHooks::CreatureSpawnBlocked = nullptr; // ARPG: set by mod_arpg (the Gauntlet)
 ArpgHooks::CreatureLevelFn ArpgHooks::CreatureLevel = nullptr; // ARPG: set by mod_arpg (open-world scaling)
 ArpgHooks::RespawnDelayFn ArpgHooks::RespawnDelay = nullptr; // ARPG: set by mod_arpg (minimum open-world respawn)
 #include "BattlegroundMgr.h"
@@ -1602,6 +1603,9 @@ bool Creature::LoadCreatureFromDB(uint32 guid, Map* map, bool addToMap)
     if (data->gameEventId)
         if (!map->CheckGameEventSpawn(data->gameEventId))
             return false;
+
+    if (ArpgHooks::CreatureSpawnBlocked && ArpgHooks::CreatureSpawnBlocked(map))   // ARPG: the Gauntlet uses an empty dungeon
+        return false;
 
     m_spawnId = guid;
     if (map->GetInstanceId() == 0)

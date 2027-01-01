@@ -69,6 +69,7 @@
 #include "World/Shrines.h"
 #include "Monsters/TreasureGoblin.h"
 #include "Dungeons/Rifts.h"
+#include "Dungeons/Gauntlet.h"
 #include "Dungeons/BossSkills.h"
 #include "Commands/M9Commands.h"
 
@@ -125,6 +126,7 @@ namespace
             Arpg::World::LoadQuestCredit();
             Arpg::World::LoadFarmData();
             Arpg::Dungeons::LoadRiftData();
+            TC_LOG_INFO("server.loading", "mod_arpg: %s", Arpg::Dungeons::LoadGauntletData().c_str());   // m83
             Arpg::Items::ApplyStacks();
             Arpg::Items::ApplyNoBinding();
             Arpg::Loot::LoadWorkbench();
@@ -202,6 +204,7 @@ void AddSC_mod_arpg()
     Arpg::Character::InstallBodyguard();
     Arpg::Monsters::InstallTreasureGoblins();
     Arpg::Dungeons::InstallRifts();
+    Arpg::Dungeons::InstallGauntlet();
     Arpg::Loot::InstallJackpot();       // m77: any kill may drop one more item (after Superunique / boss Uniques, before the planner)
     Arpg::Loot::InstallLootPlanner();   // plans corpse loot after the others added items and pity
     Arpg::Loot::InstallPersonalLoot();  // last kill script (m8): friends' own loot, after every extra was queued

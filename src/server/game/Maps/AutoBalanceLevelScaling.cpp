@@ -1060,6 +1060,8 @@ namespace
     // DisabledID check of :516-522 (the parts that apply when the level is chosen).
     bool IsRelevant(Creature* creature, uint8 unmodifiedLevel, InstanceState const& state, Settings const& s, Map* map)
     {
+        if (ArpgHooks::InstanceScaleSkip && ArpgHooks::InstanceScaleSkip(creature)) // ARPG: the Gauntlet's Superuniques
+            return false;
         // player pets and player-controlled summons are never scaled
         if (creature->IsPet() || ((creature->IsHunterPet() || creature->IsSummon()) && creature->IsControlledByPlayer()))
             return false;

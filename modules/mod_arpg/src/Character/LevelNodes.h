@@ -22,6 +22,9 @@ namespace Arpg::Character
     // Leather and cloth of a scaled open-world monster by its level (`level` = the real one of a corpse lowered for skinning).
     void LevelMaterials(::Loot* loot, Player* owner, Creature* source, int level);
 
+    // m83: a herb (kind 1) or ore (kind 2) node for a level, by the same table and weights; 0 = none.
+    uint32 NodeForLevel(int kind, int level, uint32 roll);
+
     // Tests: .arpg nodes list / loot / material
     std::string DescribeLevelNodes(Player* player, float radius);
     std::string LevelNodeLoot(Player* player);

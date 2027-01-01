@@ -17,6 +17,7 @@
 > .arpg blank stats 711042
 ! 45:
 
+# (190 and up: the weapon may roll a spell power affix of its own.)
 # Worn: the sheet's spell power has it, and loses it again (a Warrior: Intellect gives none).
 > .arpg test setup Arpgtest 70 vale-krikthik
 ? ok .*\(online\)
@@ -33,7 +34,7 @@
 > .arpg test equip Arpgtest last
 ? ok equipped item=711098 .* slot=15
 > .arpg test sheet Arpgtest
-? ok sheet sp=190 mh
+? ok sheet sp=(19\d|2[0-4]\d) mh
 > .arpg test unequip Arpgtest 15
 ? ok unequipped
 > .arpg test sheet Arpgtest

@@ -18,6 +18,7 @@
 #include "ScriptMgrMacros.h"
 #include "ArpgHooks.h"   // ARPG: mod_arpg hook points
 
+ArpgHooks::InstanceScaleSkipFn ArpgHooks::InstanceScaleSkip = nullptr; // ARPG: set by mod_arpg (the Gauntlet)
 ArpgHooks::InstanceScaleFn ArpgHooks::InstanceScale = nullptr; // ARPG: set by mod_arpg (dungeon/raid scaling)
 ArpgHooks::InstanceLevelFn ArpgHooks::InstanceLevel = nullptr; // ARPG: set by mod_arpg (dungeon level selector)
 ArpgHooks::InstanceBossMeleeFn ArpgHooks::InstanceBossMelee = nullptr; // ARPG: set by mod_arpg (soft bosses, m42)

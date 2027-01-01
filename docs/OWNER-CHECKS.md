@@ -18,6 +18,14 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## EV. New 2027-01-01 - the Gauntlet (m83)
+1. Right-click the companion -> "Enter the Gauntlet": does it feel right (cramped, 10 in a row, the next one easy to find)? > Result:
+2. Any opponent stuck in a wall, far too big, or shapes you cannot dodge in the tunnels (which one, which chamber)? > Result:
+3. Ore / herbs in the chambers reachable and of your level? > Result:
+4. Die once: back at the entrance, opponent healed, fair? > Result:
+5. Afterwards "Leave the Gauntlet": back where you were? > Result:
+6. Outland at 72: kills and Superuniques pay full XP now (ten times as much as before)? > Result:
+
 ## EU. New 2027-01-01 - mounting in combat (m82)
 1. Open world, in combat, nothing hitting you: does the mount button work (ground and flying)? > Result:
 2. A monster hits you during the cast: cancelled? > Result:

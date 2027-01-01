@@ -4,6 +4,7 @@
 #include "ArpgConfig.h"
 #include "Charms/Charms.h"
 #include "Dungeons/Rifts.h"
+#include "Dungeons/Gauntlet.h"
 #include "Items/Stacks.h"
 #include "Items/Binding.h"
 #include "Loot/GiveItem.h"
@@ -706,6 +707,95 @@ namespace
         return true;
     }
 
+    // ---- the Gauntlet (m83) ----
+    // .arpg gauntlet enter <char> [new] | leave | info | spots | die <char> | go <char> <spot>
+    bool HandleGauntletEnter(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg gauntlet enter <char> [new]");
+        if (!p)
+            return false;
+        std::string out;
+        if (!Arpg::Dungeons::EnterGauntlet(p, t.size() > 1 && t[1] == "new", out))
+            return Fail(handler, out);
+        handler->PSendSysMessage("ok %s", out.c_str());
+        return true;
+    }
+
+    bool HandleGauntletLeave(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg gauntlet leave <char>");
+        if (!p)
+            return false;
+        std::string out;
+        if (!Arpg::Dungeons::LeaveGauntlet(p, out))
+            return Fail(handler, out);
+        handler->PSendSysMessage("ok %s", out.c_str());
+        return true;
+    }
+
+    bool HandleGauntletInfo(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg gauntlet info <char>");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok %s", Arpg::Dungeons::DescribeGauntlet(p).c_str());
+        return true;
+    }
+
+    bool HandleGauntletSpots(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg gauntlet spots <char>");
+        if (!p)
+            return false;
+        handler->PSendSysMessage("ok %s", Arpg::Dungeons::DescribeGauntletSpots(p).c_str());
+        return true;
+    }
+
+    bool HandleGauntletGo(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg gauntlet go <char> <spot>");
+        if (!p)
+            return false;
+        std::string out;
+        if (t.size() != 2 || !Arpg::Dungeons::GauntletGo(p, int(Num(t[1])), out))
+            return Fail(handler, out.empty() ? "usage: .arpg gauntlet go <char> <spot>" : out);
+        handler->PSendSysMessage("ok %s", out.c_str());
+        return true;
+    }
+
+    bool HandleGauntletDie(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        Player* p = Online(handler, t, "usage: .arpg gauntlet die <char>");
+        if (!p)
+            return false;
+        std::string out;
+        if (!Arpg::Dungeons::GauntletDie(p, out))
+            return Fail(handler, out);
+        handler->PSendSysMessage("ok %s", out.c_str());
+        return true;
+    }
+
+    // player: .gauntlet enter | new | leave
+    bool MyGauntlet(ChatHandler* handler, int what)
+    {
+        Player* p = handler->GetSession() ? handler->GetSession()->GetPlayer() : nullptr;
+        if (!p)
+            return false;
+        std::string out;
+        if (!(what == 2 ? Arpg::Dungeons::LeaveGauntlet(p, out) : Arpg::Dungeons::EnterGauntlet(p, what == 1, out)))
+            return Fail(handler, out);
+        return true;
+    }
+    bool HandleMyGauntletEnter(ChatHandler* handler, char const* /*args*/) { return MyGauntlet(handler, 0); }
+    bool HandleMyGauntletNew(ChatHandler* handler, char const* /*args*/) { return MyGauntlet(handler, 1); }
+    bool HandleMyGauntletLeave(ChatHandler* handler, char const* /*args*/) { return MyGauntlet(handler, 2); }
+
     // ---- player: .rift info | open <n> | close | data ----
     bool HandleMyRiftInfo(ChatHandler* handler, char const* /*args*/)
     {
@@ -761,8 +851,15 @@ namespace
                 { "close", &HandleMyRiftClose, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
                 { "data",  &HandleMyRiftData,  rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             };
+            static std::vector<ChatCommand> gauntletTable =
+            {
+                { "enter", &HandleMyGauntletEnter, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+                { "new",   &HandleMyGauntletNew,   rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+                { "leave", &HandleMyGauntletLeave, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
+            };
             static std::vector<ChatCommand> commandTable =
             {
+                { "gauntlet", gauntletTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
                 { "rift", riftTable, rbac::RBAC_PERM_COMMAND_HELP, Console::No },
             };
             return commandTable;
@@ -908,6 +1005,20 @@ namespace Arpg::Commands
             { "kill",  &HandleGoblinKill,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "loot",  &HandleGoblinLoot,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "info",  &HandleGoblinInfo,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+        };
+        return t;
+    }
+
+    std::vector<ChatCommand> const& GauntletTable()
+    {
+        static std::vector<ChatCommand> t =
+        {
+            { "enter", &HandleGauntletEnter, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "leave", &HandleGauntletLeave, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "info",  &HandleGauntletInfo,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "spots", &HandleGauntletSpots, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "go",    &HandleGauntletGo,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "die",   &HandleGauntletDie,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
         };
         return t;
     }

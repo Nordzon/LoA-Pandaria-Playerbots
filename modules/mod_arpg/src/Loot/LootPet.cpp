@@ -5,6 +5,7 @@
 #include "Character/AltCatchUp.h"
 #include "Character/FlyingPets.h"
 #include "Dungeons/Rifts.h"
+#include "Dungeons/Gauntlet.h"
 
 #include "ArpgConfig.h"
 #include "ArpgHooks.h"
@@ -537,7 +538,7 @@ namespace
         ACT_PROVING = 14, ACT_PROF_MENU = 15, ACT_PROF_BASE = 4000, ACT_PROFESSIONS = 16, ACT_IMBUE = 17, ACT_STATIONS = 18, ACT_TOOLS = 19, ACT_STATION_BASE = 8000, ACT_VOWS = 20, ACT_VOW_SLOT_BASE = 21, ACT_BAGS = 26, ACT_BAG_BUY = 27,   /* 22 = Vow slot 2 */ ACT_BAG_UP_BASE = 600000, ACT_VOW_SET_BASE = 9000, ACT_PROF_SKILL_BASE = 5000,
         ACT_PROF_TRAIN_BASE = 6000, ACT_RECIPE_PAGE_BASE = 10000, ACT_SUPPLY_PAGE_BASE = 20000, ACT_WORKBENCH_BASE = 7000, ACT_RIFT_LEVEL_BASE = 400000, ACT_BLANK_SLOT_BASE = 2000, ACT_BLANK_BUY_BASE = 3000,   // buy: base + slot * 10 + quality
         ACT_BUY_BASE = 50, ACT_MODEL_BASE = 100, ACT_MOUNT_PAGE_BASE = 500000, ACT_MOUNT_BUY_BASE = 1000000,
-        ACT_ALT = 24, ACT_ALT_TAXI = 25, ACT_ALT_LEVEL_BASE = 700000, ACT_ALT_TAXI_BASE = 100000000, ACT_GLYPHS = 28, ACT_BREAK = 29, ACT_BREAK_BASE = 60 };   // m67: break base + band * 2 + (1 = ten at once)   // m36: 28   // m27: level + 700000, mate guid + 1e8
+        ACT_ALT = 24, ACT_ALT_TAXI = 25, ACT_ALT_LEVEL_BASE = 700000, ACT_ALT_TAXI_BASE = 100000000, ACT_GLYPHS = 28, ACT_BREAK = 29, ACT_GAUNTLET = 30, ACT_GAUNTLET_NEW = 31, ACT_GAUNTLET_LEAVE = 32, ACT_BREAK_BASE = 60 };   // m67: break base + band * 2 + (1 = ten at once)   // m36: 28   // m27: level + 700000, mate guid + 1e8
     uint32 const MountVendorEntry = 1000002;   // npc_vendor list of the mount shop (never spawned)
 
     // m27-alt-catchup: "Level up / catch up" page - raise to a step up to the account's highest level, copy flight paths.
@@ -650,6 +651,22 @@ namespace
                 AddGossipItemFor(player, GOSSIP_ICON_VENDOR, "Mounts for gold", GOSSIP_SENDER_MAIN, ACT_MOUNT_PAGE_BASE);
             if (sArpgConfig.Get().glyphShopEnabled)   // m36-glyph-shop
                 AddGossipItemFor(player, GOSSIP_ICON_VENDOR, "Glyphs", GOSSIP_SENDER_MAIN, ACT_GLYPHS);
+            if (sArpgConfig.Get().m9.gauntletEnabled)   // m83
+            {
+                int total = 0;
+                int const beaten = Arpg::Dungeons::UnfinishedGauntlet(player, total);
+                if (Arpg::Dungeons::IsGauntlet(player->GetMap()))
+                    AddGossipItemFor(player, GOSSIP_ICON_BATTLE, "Leave the Gauntlet (back to where you were)", GOSSIP_SENDER_MAIN, ACT_GAUNTLET_LEAVE);
+                else if (beaten >= 0)
+                {
+                    AddGossipItemFor(player, GOSSIP_ICON_BATTLE, "Return to the Gauntlet (" + std::to_string(beaten) + " of " +
+                        std::to_string(total) + " beaten)", GOSSIP_SENDER_MAIN, ACT_GAUNTLET);
+                    AddGossipItemFor(player, GOSSIP_ICON_BATTLE, "Start a new Gauntlet", GOSSIP_SENDER_MAIN, ACT_GAUNTLET_NEW);
+                }
+                else
+                    AddGossipItemFor(player, GOSSIP_ICON_BATTLE, "Enter the Gauntlet (" + std::to_string(total) + " Superuniques in a row)",
+                        GOSSIP_SENDER_MAIN, ACT_GAUNTLET);
+            }
             if (sArpgConfig.Get().m9.riftEnabled)
                 AddGossipItemFor(player, GOSSIP_ICON_BATTLE, "Open a Rift (your key: " + std::to_string(Arpg::Dungeons::KeyLevel(player)) + ")",
                     GOSSIP_SENDER_MAIN, ACT_RIFT);
@@ -1000,6 +1017,15 @@ namespace
                     return true;
                 lfg::LfgDungeonSet scenario = { 658 };
                 sLFGMgr->JoinLfg(player, lfg::PLAYER_ROLE_DAMAGE, scenario, "");
+                return true;
+            }
+            if (action == ACT_GAUNTLET || action == ACT_GAUNTLET_NEW || action == ACT_GAUNTLET_LEAVE)   // m83
+            {
+                CloseGossipMenuFor(player);
+                std::string out;
+                if (!(action == ACT_GAUNTLET_LEAVE ? Arpg::Dungeons::LeaveGauntlet(player, out) :
+                    Arpg::Dungeons::EnterGauntlet(player, action == ACT_GAUNTLET_NEW, out)))
+                    ChatHandler(player->GetSession()).SendSysMessage(out.c_str());
                 return true;
             }
             // Rifts (m9-rifts): pick a level up to the key; the next 5-man dungeon entered becomes the rift.

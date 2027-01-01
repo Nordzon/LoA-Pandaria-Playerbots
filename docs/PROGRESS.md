@@ -4,6 +4,9 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2027-01-01 22:25) m83-gauntlet LIVE (restart 21:40):** the Gauntlet (companion menu): 10 Superuniques one after the other in an emptied Ragefire Chasm, half a level of XP at most per run;
+  and full kill XP in outgrown zones below the max level (`Arpg.Scale.FullXpOldZones`). Full suite green (covers m81, m82), 36b and 96 after test fixes (random spell power affix; the sheet's block chance refreshes late under load). Groups of real players untested.
+  **Next:** owner checks EV, EU, ET, ES, ER; open question on Ranira's three weak greens (m80 entry); next change id m84. **Blockers:** none.
 - **NOW (2027-01-01 18:37) m82-combat-mounts LIVE (restart 18:30):** mounts castable in combat (open world all, dungeons / raids ground only, battlegrounds none; hits and moving cancel),
   `Arpg.Mount.InCombat*`; client patch installed for the owner and published to mates. Tests 35, 35b, 99b + unit tests green, **full suite NOT run** (due since m81, run it with the next feature).
   **Next:** owner checks EU, ET, ES, ER; open question on Ranira's three weak greens (m80 entry); next change id m83. **Blockers:** none.
@@ -297,6 +300,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2027-01-01 22:25 m83: the Gauntlet + full XP in old zones. Lessons: `WorldSession::SendAreaTriggerMessage` is declared but not implemented (use `SendNotification`); the core pays 10 % kill XP past an expansion's level cap (KillRewarder 4.2.3); `near` is a Windows macro.
 - 2027-01-01 18:37 m82: mounts in combat. Test lesson: inside the Deadmines flying mounts fail as "outdoors only" (96) before any combat rule; `zulfarrak-inside` is the open-air dungeon spot.
 - 2027-01-01 12:26 m81: server crash fixed (companion followed a player slowed to zero, path duration overflow); found from the dump with cdb, `C:/Users/<user>/AppData/Local/CrashDumps`.
 - 2027-01-01 02:54 m80: greens above 60 had no blanks (real ones have random suffixes, which the generator skips); 399 added. Full suite green with reruns of 54 and 93d.

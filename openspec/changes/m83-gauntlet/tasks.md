@@ -1,0 +1,9 @@
+- [x] Core rules + unit tests (`Core/Gauntlet`, `test_gauntlet.cpp`)
+- [x] Hooks: stock creatures blocked, AutoBalance skip
+- [x] Superuniques inside an instance (pseudo zone, no cap, no patrol, line-up)
+- [x] Runs: enter, leave, resume, death, XP limits, nodes, finish (`Dungeons/Gauntlet`)
+- [x] Companion menu, `.gauntlet`, `.arpg gauntlet`, settings, tables
+- [x] GM test `61b-gauntlet`
+- [x] Guide addon page, docs, owner check EV
+- [x] Full suite, commit, push, publish
+- [x] Full kill XP in outgrown zones (owner 2027-01-01): `Arpg.Scale.FullXpOldZones`, GM `30b`

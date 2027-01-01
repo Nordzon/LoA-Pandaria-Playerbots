@@ -20,7 +20,7 @@
 ? ok equipped item=2129 .*slot=16
 ~ 2500
 > .arpg test shield Arpgtest
-? ok guard=1 shield=1 .* block=25\.0 sheet=25\.0 casting=0
+* ok guard=1 shield=1 .* block=25\.0 sheet=25\.0 casting=0
 > .arpg test shield Arpgtest cast
 ? ok guard=1 .* block=25\.0 sheet=25\.0 casting=1
 

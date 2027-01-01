@@ -66,6 +66,12 @@ namespace ArpgHooks
     using InstanceScaleFn = void (*)(Map* map, uint32 maxPlayers, uint32 playerCount, bool boss, float& health, float& damage);
     TC_GAME_API extern InstanceScaleFn InstanceScale;
 
+    // Creature::LoadCreatureFromDB: true = this map gets none of its stock creatures (m83: the Gauntlet's Ragefire Chasm).
+    using CreatureSpawnBlockedFn = bool (*)(Map* map);
+    TC_GAME_API extern CreatureSpawnBlockedFn CreatureSpawnBlocked;
+    // AutoBalance IsRelevant: true = this dungeon creature has its level and strength from mod_arpg, leave it alone (m83).
+    using InstanceScaleSkipFn = bool (*)(Creature* creature);
+    TC_GAME_API extern InstanceScaleSkipFn InstanceScaleSkip;
     // AutoBalance RecountPlayers: the player level the instance scales its creatures to (the highest player level).
     // mod_arpg may lower it (dungeon level selector, m5).
     using InstanceLevelFn = void (*)(Map* map, uint8& level);

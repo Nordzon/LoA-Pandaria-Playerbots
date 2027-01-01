@@ -83,6 +83,7 @@
 #include "Charms/Charms.h"
 #include "World/Shrines.h"
 #include "Dungeons/Rifts.h"
+#include "Dungeons/Gauntlet.h"
 #include "Group.h"
 #include "GroupMgr.h"
 #include "StatsWeightCalculator.h"
@@ -559,6 +560,7 @@ public:
             { "vow",     Arpg::Commands::VowTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "stacks",  Arpg::Commands::StackTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "goblin",  Arpg::Commands::GoblinTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "gauntlet", Arpg::Commands::GauntletTable(), rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "rift",    Arpg::Commands::RiftTable(),   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "lootpet", lootpetTable,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "filter",  filterTable,    rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -695,7 +697,7 @@ public:
         std::string blanks = Arpg::Loot::LoadBlanks() + ", " + Arpg::Loot::LoadQuestChainRewards() + ", " + Arpg::Character::LoadDeathKnight() + ", " + Arpg::Scaling::LoadNamedQuestMobs();
         std::string wskills = Arpg::Character::ApplyAnyWeaponSkills() + ", " + Arpg::Character::ApplyIndoorMounts();
         std::string squests = Arpg::Character::LoadStartQuests() + ", " + Arpg::World::LoadQuestBreadcrumbs();
-        std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::Charms::LoadBagTiers() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " +
+        std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::Charms::LoadBagTiers() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " + Arpg::Dungeons::LoadGauntletData() + ", " +
             Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Loot::LoadWorkbench() + ", " + Arpg::Loot::LoadExotic() + ", " + Arpg::Loot::LoadStations() + ", " + Arpg::Character::LoadVows() + ", " + Arpg::Character::LoadProfessionShop() +
             ", " + Arpg::Character::LoadGatherNodes() + ", " + Arpg::Character::LoadLevelNodes() + ", " + Arpg::World::LoadQuestCredit() + ", " + Arpg::World::LoadFarmData();
         handler->PSendSysMessage("%s %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s", ok ? "ok" : "error:", msg.c_str(), loot.c_str(), fx.c_str(), zones.c_str(),

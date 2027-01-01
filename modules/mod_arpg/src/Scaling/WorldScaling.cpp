@@ -6,6 +6,7 @@
 #include "Core/Difficulty.h"
 #include "Core/BossSkills.h"
 #include "Dungeons/BossSkills.h"
+#include "Dungeons/Gauntlet.h"
 #include "Monsters/Lob.h"
 #include "Monsters/Superuniques.h"
 
@@ -25,6 +26,8 @@
 #include "Timer.h"
 #include "WorldSession.h"
 #include "DatabaseEnv.h"
+#include "DBCStores.h"
+#include "World.h"
 #include <memory>
 #include <unordered_set>
 
@@ -304,6 +307,17 @@ namespace
     public:
         ArpgScalingPlayerScript() : PlayerScript("arpg_world_scaling") { }
 
+        // m83: full kill XP in zones of an expansion the character has outgrown. The Gauntlet does it itself, before its cap.
+        void OnGiveXP(Player* player, uint32& amount, Unit* victim) override
+        {
+            if (!amount || !victim || Arpg::Dungeons::IsGauntlet(player->GetMap()))
+                return;
+            uint32 const before = amount, factor = Arpg::Scaling::OldZoneXpFactor(player, victim);
+            amount *= factor;
+            if (factor > 1 && Arpg::TestEvents::Enabled())
+                Arpg::TestEvents::Record(player->GetGUID().GetCounter(), "old_zone_xp before=" + std::to_string(before) + " xp=" + std::to_string(amount));
+        }
+
         void OnUpdate(Player* player, uint32 /*diff*/) override
         {
             if (!player->IsInWorld() || !Arpg::Scaling::IsRealPlayer(player))
@@ -435,14 +449,26 @@ namespace Arpg::Scaling
     {
         ArpgHooks::CreatureLevel = &CreatureLevelHook;
         ArpgHooks::RespawnDelay = &RespawnDelayHook;
+        ArpgHooks::InstanceScaleSkip = [](Creature* c) { return Arpg::Dungeons::IsGauntlet(c->GetMap()); };   // m83
         new ArpgScalingPlayerScript();
         new ArpgSpellScalingUnitScript();
+    }
+
+    uint32 OldZoneXpFactor(Player* player, Unit const* victim)
+    {
+        Creature const* c = victim ? victim->ToCreature() : nullptr;
+        if (!c || !sArpgConfig.Get().scaleFullXpOldZones || !IsRealPlayer(player) ||
+            player->GetLevel() >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL) ||
+            (player->GetMap()->Instanceable() && !Arpg::Dungeons::IsGauntlet(player->GetMap())))
+            return 1;
+        return player->GetLevel() >= sDBCManager.GetMaxLevelForExpansion(c->GetCreatureTemplate()->expansion) ? 10 : 1;
     }
 
     float SpellFactor(Unit* attacker, Unit* victim, SpellInfo const* spell)
     {
         Creature* c = attacker ? attacker->ToCreature() : nullptr;
-        if (!c || !victim || !spell || !c->IsInWorld() || c->GetMap()->Instanceable() || c->GetCharmerOrOwnerPlayerOrPlayerItself() ||
+        if (!c || !victim || !spell || !c->IsInWorld() || (c->GetMap()->Instanceable() && !Arpg::Dungeons::IsGauntlet(c->GetMap())) ||
+            c->GetCharmerOrOwnerPlayerOrPlayerItself() ||
             !victim->GetCharmerOrOwnerPlayerOrPlayerItself())
             return 1.0f;
         for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)

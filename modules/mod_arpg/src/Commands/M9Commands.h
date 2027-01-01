@@ -15,6 +15,7 @@ namespace Arpg::Commands
     std::vector<ChatCommand> const& VowTable();
     std::vector<ChatCommand> const& GoblinTable();
     std::vector<ChatCommand> const& RiftTable();
+    std::vector<ChatCommand> const& GauntletTable();
     std::vector<ChatCommand> const& StackTable();
 }
 

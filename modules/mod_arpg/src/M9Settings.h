@@ -46,6 +46,21 @@ namespace Arpg
         float goblinCharmPct = 35.0f;       // Arpg.Goblin.CharmChance
         float goblinUniqueCharmPct = 5.0f;  // Arpg.Goblin.UniqueCharmChance
 
+        // The Gauntlet (m83)
+        bool gauntletEnabled = true;        // Arpg.Gauntlet.Enabled
+        int gauntletMinLevel = 10;          // Arpg.Gauntlet.MinLevel
+        int gauntletLevelRange = 2;         // Arpg.Gauntlet.LevelRange (zones this many levels off still count as the character's own)
+        uint32_t gauntletPauseS = 10;       // Arpg.Gauntlet.PauseSeconds (between a kill and the next opponent)
+        uint32_t gauntletReviveS = 8;       // Arpg.Gauntlet.ReviveSeconds
+        uint32_t gauntletResumeMin = 60;    // Arpg.Gauntlet.ResumeMinutes (an unfinished run nobody is in ends after this)
+        float gauntletXpCapPct = 50.0f;     // Arpg.Gauntlet.XpCapPct (% of a level per run, 0 = no cap)
+        float gauntletXpMinPct = 10.0f;     // Arpg.Gauntlet.XpMinPct (the finishing bonus lifts a run to this)
+        int gauntletNodes = 15;             // Arpg.Gauntlet.Nodes (ore + herb nodes per run)
+        bool gauntletFinishPurple = true;   // Arpg.Gauntlet.FinishPurple
+        int gauntletFinishUniqueRolls = 1;  // Arpg.Gauntlet.FinishUniqueRolls (extra ones on the last opponent)
+        bool gauntletPartyHealth = true;    // Arpg.Gauntlet.PartyHealth (more health with more players, like a dungeon)
+        float gauntletMaxHeight = 6.0f;     // Arpg.Gauntlet.MaxHeight (yards; taller opponents are made smaller, 0 = never)
+
         // Rifts
         bool riftEnabled = true;            // Arpg.Rift.Enabled
         float riftHealthGrowth = 1.10f;     // Arpg.Rift.HealthGrowth (x per level)
@@ -515,6 +530,19 @@ namespace Arpg
             goblinCharmPct = pos(f.GetFloat("Arpg.Goblin.CharmChance", 35.0f));
             goblinUniqueCharmPct = pos(f.GetFloat("Arpg.Goblin.UniqueCharmChance", 5.0f));
 
+            gauntletEnabled = f.GetBool("Arpg.Gauntlet.Enabled", true);
+            gauntletMinLevel = std::clamp(f.GetInt("Arpg.Gauntlet.MinLevel", 10), 1, 100);
+            gauntletLevelRange = std::clamp(f.GetInt("Arpg.Gauntlet.LevelRange", 2), 0, 100);
+            gauntletPauseS = uint32_t(std::clamp(f.GetInt("Arpg.Gauntlet.PauseSeconds", 10), 0, 600));
+            gauntletReviveS = uint32_t(std::clamp(f.GetInt("Arpg.Gauntlet.ReviveSeconds", 8), 0, 600));
+            gauntletResumeMin = uint32_t(std::clamp(f.GetInt("Arpg.Gauntlet.ResumeMinutes", 60), 1, 10000));
+            gauntletXpCapPct = std::clamp(f.GetFloat("Arpg.Gauntlet.XpCapPct", 50.0f), 0.0f, 100000.0f);
+            gauntletXpMinPct = std::clamp(f.GetFloat("Arpg.Gauntlet.XpMinPct", 10.0f), 0.0f, 100.0f);
+            gauntletNodes = std::clamp(f.GetInt("Arpg.Gauntlet.Nodes", 15), 0, 100);
+            gauntletFinishPurple = f.GetBool("Arpg.Gauntlet.FinishPurple", true);
+            gauntletFinishUniqueRolls = std::clamp(f.GetInt("Arpg.Gauntlet.FinishUniqueRolls", 1), 0, 10);
+            gauntletPartyHealth = f.GetBool("Arpg.Gauntlet.PartyHealth", true);
+            gauntletMaxHeight = std::clamp(f.GetFloat("Arpg.Gauntlet.MaxHeight", 6.0f), 0.0f, 100.0f);
             riftEnabled = f.GetBool("Arpg.Rift.Enabled", true);
             riftHealthGrowth = std::max(1.0f, f.GetFloat("Arpg.Rift.HealthGrowth", 1.10f));
             riftDamageGrowth = std::max(1.0f, f.GetFloat("Arpg.Rift.DamageGrowth", 1.07f));
@@ -916,7 +944,7 @@ namespace Arpg
 
         static bool KnownKey(std::string const& key)
         {
-            for (char const* p : { "Arpg.Charms.", "Arpg.Shrine.", "Arpg.Goblin.", "Arpg.Rift.", "Arpg.Stacks.",
+            for (char const* p : { "Arpg.Charms.", "Arpg.Shrine.", "Arpg.Goblin.", "Arpg.Rift.", "Arpg.Gauntlet.", "Arpg.Stacks.",
                                   "Arpg.Companion.Trainer", "Arpg.Companion.DualSpecCost", "Arpg.Professions.AllowClientAbandon",
                                   "Arpg.Companion.ProfessionCost", "Arpg.Companion.ProfessionLevel", "Arpg.Champion.Camp",
                                   "Arpg.Companion.ProfessionTrainer", "Arpg.Companion.RecipeShop",

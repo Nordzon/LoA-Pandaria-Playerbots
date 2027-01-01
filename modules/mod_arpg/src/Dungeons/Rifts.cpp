@@ -1,4 +1,5 @@
 #include "Dungeons/Rifts.h"
+#include "Dungeons/Gauntlet.h"
 
 #include "ArpgConfig.h"
 #include "Charms/Charms.h"
@@ -230,7 +231,7 @@ namespace
     void StartIfPending(Player* p)
     {
         Map* map = p->GetMap();
-        if (!IsFiveMan(map) || !Arpg::Scaling::IsRealPlayer(p) || !sArpgConfig.Get().m9.riftEnabled)
+        if (!IsFiveMan(map) || !Arpg::Scaling::IsRealPlayer(p) || !sArpgConfig.Get().m9.riftEnabled || Arpg::Dungeons::IsGauntlet(map))
             return;
         uint32 const low = p->GetGUID().GetCounter();
         uint32 const inst = map->GetInstanceId();

@@ -2,6 +2,7 @@
 #include "Character/Difficulty.h"
 #include "Core/Difficulty.h"
 #include "Dungeons/Rifts.h"
+#include "Dungeons/Gauntlet.h"
 
 #include "ArpgConfig.h"
 #include "ArpgHooks.h"
@@ -155,7 +156,7 @@ namespace
         if (!p || !sArpgConfig.Get().dungeonEnabled)
             return 1.0f;
         Map* map = p->GetMap();
-        if (SoloPlayer(map) != p)
+        if (Arpg::Dungeons::IsGauntlet(map) || SoloPlayer(map) != p)   // m83: the Gauntlet fights as in the open world
             return 1.0f;
         return Arpg::Core::SoloPlayerDamageDealt(Arpg::Core::RoleForSpec(p->GetTalentSpecialization()), true, Knobs());
     }
@@ -231,6 +232,19 @@ namespace Arpg::Dungeons
         ArpgHooks::InstanceScale = &InstanceScaleHook;
         ArpgHooks::InstanceLevel = &InstanceLevelHook;
         new ArpgInstanceUnitScript();
+    }
+
+    float PartyHealthGrowth(int players)
+    {
+        std::vector<Core::PartyScaleRow> rows;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            rows = g_fiveMan;
+        }
+        float one = 1.0f, many = 1.0f, d = 1.0f;
+        Core::PartyScale(rows, 1, one, d);
+        Core::PartyScale(rows, std::max(1, players), many, d);
+        return one > 0.0f ? many / one : 1.0f;
     }
 
     int RaidTierOf(uint32 mapId)

@@ -55,6 +55,12 @@ Arpg.Scale.ZoneCapAbove = 15
 #    The lower of the monster's and the player's level counts. 0 = the core's XP.
 Arpg.Scale.XpByLevel = 1
 
+#    Arpg.Scale.FullXpOldZones   1 = full kill XP from monsters of an expansion the character has outgrown (owner 2027-01-01, so one
+#    can level in any zone): the core pays only 10 % from level 60 (old world), 70 (Outland), 80 (Northrend), 85 (Cataclysm) on.
+#    Open world and the Gauntlet; monsters far below the character still give nothing. At the max level (Paragon XP) and in
+#    dungeons / raids the core's rule stays. 0 = the core's rule everywhere.
+Arpg.Scale.FullXpOldZones = 1
+
 #    Arpg.Scale.UncappedZones  comma list of zone ids that scale to any level (5840 = Vale of Eternal Blossoms, endgame hub)
 Arpg.Scale.UncappedZones = "5840"
 
@@ -919,6 +925,34 @@ Arpg.Goblin.Essences = 6
 Arpg.Goblin.CatalystChance = 25
 Arpg.Goblin.CharmChance = 35
 Arpg.Goblin.UniqueCharmChance = 5
+
+# --- The Gauntlet (m83-gauntlet, owner 2027-01-01) -----------------------------------------------
+#    Companion menu "Enter the Gauntlet" / ".gauntlet enter": an emptied Ragefire Chasm with one Superunique after the other (one per
+#    row of arpg_gauntlet_spot) from the zones of the character's level. Only one exists at a time.
+#    MinLevel          - the dungeon itself needs 10.
+#    LevelRange        - zones this many levels away still count as the character's own.
+#    PauseSeconds      - between a kill and the next opponent.
+#    ReviveSeconds     - after a death the character is back at the entrance (half health), its opponent at full health.
+#    ResumeMinutes     - an unfinished run nobody is in ends after this.
+#    XpCapPct          - a run's kills give at most this % of the character's level (without rested XP); 0 = no cap.
+#    XpMinPct          - finishing lifts a run to at least this % of the level.
+#    Nodes             - ore and herb nodes of the character's level per run, in a chamber once its opponent is dead.
+#    FinishPurple      - 1 = the last opponent also drops a purple. FinishUniqueRolls = extra chances for a Unique from it.
+#    PartyHealth       - 1 = health grows with the number of players like in other dungeons (arpg_party_scale, 1 player = 100%).
+#    MaxHeight         - taller opponents are made this small (yards), 0 = never.
+Arpg.Gauntlet.Enabled = 1
+Arpg.Gauntlet.MinLevel = 10
+Arpg.Gauntlet.LevelRange = 2
+Arpg.Gauntlet.PauseSeconds = 10
+Arpg.Gauntlet.ReviveSeconds = 8
+Arpg.Gauntlet.ResumeMinutes = 60
+Arpg.Gauntlet.XpCapPct = 50
+Arpg.Gauntlet.XpMinPct = 10
+Arpg.Gauntlet.Nodes = 15
+Arpg.Gauntlet.FinishPurple = 1
+Arpg.Gauntlet.FinishUniqueRolls = 1
+Arpg.Gauntlet.PartyHealth = 1
+Arpg.Gauntlet.MaxHeight = 6
 
 # --- Rifts (m9-rifts) ----------------------------------------------------------------
 #    Monsters in a rift: health x HealthGrowth^level, damage x DamageGrowth^level (on top of party scaling); from AffixLevel a

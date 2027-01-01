@@ -15,6 +15,9 @@ namespace Arpg::Dungeons
     std::string LoadInstanceData();
     void InstallInstanceScaling();
 
+    // m83: a 5-man's health for `players` compared with one player (arpg_party_scale).
+    float PartyHealthGrowth(int players);
+
     // Raid tier of a map (0 = not in the ladder).
     int RaidTierOf(uint32 mapId);
     // Chosen level for a dungeon (0 = own level). Setting 0 clears it.

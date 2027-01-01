@@ -9,9 +9,12 @@
 #include "Define.h"
 
 #include <string>
+#include <vector>
 
 class Creature;
+class Map;
 class Player;
+struct Position;
 class Unit;
 
 namespace Arpg::Monsters
@@ -25,6 +28,16 @@ namespace Arpg::Monsters
     void SkipSuperuniqueDelay(Player* player);
     // m61: the spawn points of the player's zone and how many are nearer than 10 yd to water; 10 picks per Superunique, as a spawn does.
     std::string DescribeDrySpots(Player* player);
+    // m83-gauntlet: `count` Superuniques for a level (Core::GauntletOpponents; none that can only fly), leaving out `without`.
+    std::vector<uint32> GauntletLineUp(int level, int count, std::vector<uint32> const& without);
+    // Spawns one in the player's Gauntlet instance, at the players' level (null + reason in `out` when it cannot).
+    Creature* SpawnGauntletOpponent(Player* player, uint32 id, Position const& pos, std::string& out);
+    // The home zone of a Superunique id (0 = unknown).
+    uint32 SuperuniqueZone(uint32 id);
+    // A Gauntlet run ended: drops what is tracked for its instance.
+    void ForgetInstance(uint32 instanceId);
+    // Yards to the nearest water or lava, at most `want`.
+    float SpotDryRadius(Map* map, Position const& pos, float want);
     // The live Superunique of the player's zone (on the player's map), or null.
     Creature* ZoneSuperunique(Player* player);
     // The last Superunique killed by this player (its corpse), or null.

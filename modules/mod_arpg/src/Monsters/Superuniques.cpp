@@ -5,6 +5,8 @@
 #include "Core/DropTable.h"
 #include "Core/Difficulty.h"
 #include "Character/Difficulty.h"
+#include "Core/Gauntlet.h"
+#include "Dungeons/Gauntlet.h"
 
 #include <algorithm>
 #include <cmath>
@@ -65,6 +67,7 @@ namespace
         uint32 id = 0;
         uint64 guid = 0;
         uint32 mapId = 0;                  // a player's tick only checks creatures on its own map
+        uint32 instanceId = 0;             // m83: the Gauntlet's instance, 0 = open world
         Arpg::Core::MonsterBand band;
         std::vector<Ability> abilities;
         std::vector<uint32> lastUse;       // getMSTime per ability
@@ -102,6 +105,11 @@ namespace
     std::unordered_map<uint32, std::pair<float, float>> g_alertRanges;          // player guid -> (alert, leave) yards
     std::unordered_map<uint32, uint32> g_lastRareScan;               // player guid -> getMSTime of the last rare scan
     uint32 g_nextSlot = 0;
+    std::unordered_set<uint32> g_offGround;                          // m83: monsters that only fly or swim (creature_template_movement)
+
+    // m83: the key of g_zones for where the player stands: its zone, or its Gauntlet instance (a pseudo zone without a pool).
+    uint32 ZoneKey(uint32 instanceId) { return 0x80000000u | instanceId; }
+    uint32 ZoneKeyOf(Player* p) { return p->GetMap()->Instanceable() ? ZoneKey(p->GetInstanceId()) : p->GetZoneId(); }
 
     uint32 Rand(uint32 n) { return n ? urand(0, n - 1) : 0u; }
 
@@ -194,7 +202,8 @@ namespace
     }
 
     // Builds the live state and spawns the creature at `pos` (grid loaded first; kept active so it isn't unloaded).
-    bool Spawn(Player* p, uint32 zone, uint32 id, Position const& pos, std::string& out, uint32 slot = 0, uint64 square = 0)
+    bool Spawn(Player* p, uint32 zone, uint32 id, Position const& pos, std::string& out, uint32 slot = 0, uint64 square = 0,
+        Creature** made = nullptr)
     {
         Def def;
         std::vector<Ability> kit;
@@ -202,6 +211,7 @@ namespace
         // m35: the real players near the player: average level, difficulty and tier (BALANCE §17).
         Arpg::Character::DifficultyGroup const group = Arpg::Character::DifficultyNear(p, p);
         int const groupLevel = std::max(1, group.level);
+        bool const gauntlet = Arpg::Dungeons::IsGauntlet(p->GetMap());   // m83: stands still, no zone cap, the dungeon slider
         {
             std::lock_guard<std::mutex> l(g_lock);
             auto d = g_defs.find(id);
@@ -233,32 +243,43 @@ namespace
         float const water = ps.m9.suWaterDistance;
         float const patrol = water > 0.0f && ps.superuniquePatrolRadius > 0.0f
             ? std::max(0.0f, DryRadius(map, pos, water + ps.superuniquePatrolRadius) - water) : ps.superuniquePatrolRadius;
-        if (patrol > 0.0f)
+        if (patrol > 0.0f && !gauntlet)
         {
             c->SetWanderDistance(patrol);
             c->SetDefaultMovementType(RANDOM_MOTION_TYPE);
             c->GetMotionMaster()->MoveRandom(patrol);
         }
         Arpg::Settings const& s = sArpgConfig.Get();
-        int effective = Arpg::Core::LootLevel(groupLevel, Arpg::Loot::ZoneLevelsFor(zone, c->GetAreaId()), s.scaleZoneCapAbove, false);
+        int effective = gauntlet ? groupLevel : Arpg::Core::LootLevel(groupLevel, Arpg::Loot::ZoneLevelsFor(zone, c->GetAreaId()), s.scaleZoneCapAbove, false);
+        int const difficulty = gauntlet ? Arpg::Character::InstanceDifficulty(map) : group.difficulty;
         uint8 level = uint8(std::max<int>(c->GetLevel(), Arpg::Core::MonsterLevel(band, effective, int(sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL)),
-            group.difficulty, s.difficultyEnabled ? s.difficultyMaxAbove : 0)));
+            difficulty, s.difficultyEnabled ? s.difficultyMaxAbove : 0)));
         // A creature whose template health multiplier is huge (scripted event monsters, world-boss rares: Darkened Horror x272,
         // Garr x150) counts as at most Arpg.Superunique.MaxHealthMod before our band multiplier (owner 2026-11-28: 232k hp
         // Superunique on the Wandering Isle).
         float const maxMod = s.m9.specialMaxHealthMod;
         float const modCap = (maxMod > 0.0f && c->GetCreatureTemplate()->ModHealth > maxMod) ? maxMod / c->GetCreatureTemplate()->ModHealth : 1.0f;
-        float const healthMult = band.healthMult * modCap * Arpg::Core::TierMult(group.tier, s.difficultyTierHealthPct);
+        float const healthMult = band.healthMult * modCap * Arpg::Core::TierMult(group.tier, s.difficultyTierHealthPct) *
+            (gauntlet ? Arpg::Dungeons::GauntletPartyHealth(map) : 1.0f);
         float const damageMult = band.damageMult * Arpg::Core::TierMult(group.tier, s.difficultyTierDamagePct);
         Arpg::Scaling::Pin(c, level, healthMult * Arpg::Core::SuHealthOf(s.superuniqueHealth, group.superunique).healthMult, damageMult);
         // Bigger than its kin outdoors only: indoors (a lair inside a building or cave) it keeps its normal size.
         bool const outdoors = map->IsOutdoors(pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ() + 1.0f);
-        if (s.superuniqueScale > 0.0f && outdoors)
+        if (gauntlet)
+        {
+            float const tall = c->GetCollisionHeight();
+            if (s.m9.gauntletMaxHeight > 0.0f && tall > s.m9.gauntletMaxHeight)
+                c->SetObjectScale(c->GetObjectScale() * s.m9.gauntletMaxHeight / tall);
+        }
+        else if (s.superuniqueScale > 0.0f && outdoors)
             c->SetObjectScale(c->GetObjectScale() * s.superuniqueScale);
+        if (made)
+            *made = c;
         Live live;
         live.id = id;
         live.guid = c->GetGUID().GetRawValue();
         live.mapId = map->GetId();
+        live.instanceId = map->Instanceable() ? map->GetInstanceId() : 0;
         live.band = band;
         live.healthStep = group.superunique;
         live.level = level;
@@ -288,7 +309,7 @@ namespace
             " scale=" + std::to_string(c->GetObjectScale()).substr(0, 4) + " health_step=" + std::to_string(group.superunique);
         Rec(p, "spawn " + out);
         // Zone announce (m3 3.4): everyone in the zone learns a Superunique is about.
-        if (sArpgConfig.Get().superuniqueAnnounce)
+        if (sArpgConfig.Get().superuniqueAnnounce && !gauntlet)
         {
             std::string text = "|cffff8000" + c->GetName() + "|r stalks " + (c->GetAreaId() && sAreaTableStore.LookupEntry(c->GetAreaId())
                 ? std::string(sAreaTableStore.LookupEntry(c->GetAreaId())->area_name) : std::string("the zone")) + "!";
@@ -445,11 +466,13 @@ namespace
     void Tick(Player* p)
     {
         Arpg::Settings const& s = sArpgConfig.Get();
-        if (!s.superuniqueEnabled || p->GetMap()->Instanceable())
+        bool const instanced = p->GetMap()->Instanceable();
+        if (!s.superuniqueEnabled || (instanced && !Arpg::Dungeons::IsGauntlet(p->GetMap())))
             return;
+        uint32 const instanceId = instanced ? p->GetInstanceId() : 0;
         uint32 now = getMSTime();
         uint32 key = p->GetGUID().GetCounter();
-        uint32 zone = p->GetZoneId();
+        uint32 zone = ZoneKeyOf(p);   // in the Gauntlet: no pool, so nothing spawns here by itself
         int target = 0;
         int aliveCount = 0;
         bool due = false;
@@ -478,7 +501,7 @@ namespace
             // (friends on different continents, 2026-11-27).
             for (auto& zs : g_zones)
                 for (auto& kv : zs.second.alive)
-                    if (kv.second.mapId == p->GetMapId())
+                    if (kv.second.mapId == p->GetMapId() && kv.second.instanceId == instanceId)
                         check.push_back({ zs.first, kv.second.guid });
         }
         // Drop what vanished (despawned, grid unloaded, killed without a player kill) and empty zones nobody visits.
@@ -598,7 +621,7 @@ namespace
                 std::lock_guard<std::mutex> l(g_lock);
                 for (auto& zs : g_zones)
                     for (auto& kv : zs.second.alive)
-                        if (kv.second.mapId == p->GetMapId())
+                        if (kv.second.mapId == p->GetMapId() && kv.second.instanceId == instanceId)
                             nearby.push_back(kv.second.guid);
             }
             for (uint64 g : nearby)
@@ -797,6 +820,7 @@ namespace
             // Salvaged Essences scaled by level.
             std::vector<Arpg::Core::DropPoint> const forcedUnique = { Arpg::Core::DropPoint{ 1, 0.0, 0.0, 100.0, 0.0 } };
             Arpg::Core::SuHealthBonus const tough = Arpg::Core::SuHealthOf(s.superuniqueHealth, lv.healthStep);   // m57
+            bool const finale = Arpg::Dungeons::IsGauntletFinale(killed);   // m83: the last opponent pays more
             auto share = [&](Player* p, bool intoCorpse)
             {
                 std::string firstQuality, items, qualities, stats;
@@ -847,11 +871,21 @@ namespace
                     stats += (stats.empty() ? "" : ",") + std::to_string(mainStat);
                     give(item, 1);
                 }
+                if (finale && s.m9.gauntletFinishPurple)
+                    if (uint32 const purple = Arpg::Monsters::FloorItem(p, ITEM_QUALITY_EPIC))
+                    {
+                        give(purple, 1);
+                        Rec(p, "gauntlet finale item=" + std::to_string(purple) + " quality=" +
+                            std::to_string(sObjectMgr->GetItemTemplate(purple) ? sObjectMgr->GetItemTemplate(purple)->Quality : 0));
+                    }
                 // The Unique: its own roll (the pending Unique is one per player and kill).
                 uint32 uniqueBase = 0;
                 Arpg::Core::DropPoint uniqueRates = Arpg::Core::DropRatesAt(s.superuniqueUniques, int(p->GetLevel()));
                 Arpg::Core::BoostRates(uniqueRates.green, uniqueRates.blue, uniqueRates.unique, 0.0f, boost.uniqueMult);
-                if (Arpg::Core::RollDropQuality(uniqueRates, rand_norm()) == Arpg::Core::DropQuality::Unique)
+                bool unique = false;
+                for (int i = 0; i <= (finale ? s.m9.gauntletFinishUniqueRolls : 0) && !unique; ++i)
+                    unique = Arpg::Core::RollDropQuality(uniqueRates, rand_norm()) == Arpg::Core::DropQuality::Unique;
+                if (unique)
                 {
                     std::string quality;
                     uniqueBase = Arpg::Monsters::DropTableItem(p, killed, forcedUnique, ownUnique, quality);
@@ -1025,7 +1059,13 @@ namespace Arpg::Monsters
                 b.affixDamagePct = f[10].GetUInt8();
                 bands.push_back(b);
             } while (r->NextRow());
+        std::unordered_set<uint32> offGround;
+        if (QueryResult r = WorldDatabase.Query("SELECT CreatureId FROM creature_template_movement WHERE Ground = 0 OR Flight > 0"))
+            do
+                offGround.insert(r->Fetch()[0].GetUInt32());
+            while (r->NextRow());
         std::lock_guard<std::mutex> l(g_lock);
+        g_offGround = offGround;
         g_defs = defs;
         g_pools = pools;
         g_points = points;
@@ -1151,6 +1191,62 @@ namespace Arpg::Monsters
         return Spawn(player, zone, id, pos, out);
     }
 
+    std::vector<uint32> GauntletLineUp(int level, int count, std::vector<uint32> const& without)
+    {
+        std::vector<Arpg::Core::GauntletCandidate> all;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            for (auto const& kv : g_defs)
+                if (kv.second.weight && !g_offGround.count(kv.second.entry) && std::find(without.begin(), without.end(), kv.first) == without.end())
+                    all.push_back({ kv.first, kv.second.entry, int(kv.second.zone), 0 });
+        }
+        std::vector<Arpg::Core::GauntletCandidate> fit;
+        for (Arpg::Core::GauntletCandidate& c : all)
+        {
+            Arpg::Core::ZoneLevels const z = Arpg::Loot::ZoneLevelsFor(uint32(c.minLevel), 0);
+            if (z.minLevel <= 0)
+                continue;   // a zone without known levels
+            c.minLevel = z.minLevel;
+            c.maxLevel = z.maxLevel;
+            fit.push_back(c);
+        }
+        return Arpg::Core::GauntletOpponents(fit, level, sArpgConfig.Get().m9.gauntletLevelRange, count, &Rand);
+    }
+
+    Creature* SpawnGauntletOpponent(Player* player, uint32 id, Position const& pos, std::string& out)
+    {
+        Creature* c = nullptr;
+        return Spawn(player, ZoneKey(player->GetInstanceId()), id, pos, out, 0, 0, &c) ? c : nullptr;
+    }
+
+    uint32 SuperuniqueZone(uint32 id)
+    {
+        std::lock_guard<std::mutex> l(g_lock);
+        auto const it = g_defs.find(id);
+        return it == g_defs.end() ? 0 : it->second.zone;
+    }
+
+    void ForgetInstance(uint32 instanceId)
+    {
+        std::vector<uint64> gone;
+        {
+            std::lock_guard<std::mutex> l(g_lock);
+            auto const z = g_zones.find(ZoneKey(instanceId));
+            if (z == g_zones.end())
+                return;
+            for (auto const& kv : z->second.alive)
+            {
+                gone.push_back(kv.second.guid);
+                g_byGuid.erase(kv.second.guid);
+            }
+            g_zones.erase(z);
+        }
+        for (uint64 g : gone)
+            Arpg::Scaling::Forget(g);
+    }
+
+    float SpotDryRadius(Map* map, Position const& pos, float want) { return DryRadius(map, pos, want); }
+
     std::string DescribeDrySpots(Player* player)
     {
         uint32 const zone = player->GetZoneId();
@@ -1203,7 +1299,7 @@ namespace Arpg::Monsters
         uint64 guid = 0;
         {
             std::lock_guard<std::mutex> l(g_lock);
-            auto z = g_zones.find(player->GetZoneId());
+            auto z = g_zones.find(ZoneKeyOf(player));
             if (z == g_zones.end() || z->second.alive.empty())
                 return nullptr;
             guid = z->second.alive.begin()->second.guid;
