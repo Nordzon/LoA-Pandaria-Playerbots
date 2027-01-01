@@ -465,6 +465,7 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   level's cap (300, Greater) or add a chosen affix to a free line at the level's top tier (450, Grand); the other lines keep
   their values (`Arpg.Imbue.*`). **Exotics (owner 2026-12-10, change `m24-exotic-crafting`):** the Workbench of Jewelcrafting cuts exotic proc gems (prismatic, Unique-Equipped per effect, gem rolls kept per item) and Enchanting puts an exotic proc straight on a worn item (weapon: hit/spell/DoT procs; off-hand and shield: when-struck; gloves and bracers: heal procs). Cost 40 of the bracket's family material + bracket x 500 x 5 copper (`Arpg.Workbench.Exotic*`); the bracket gives the proc rank. **Supplies:** the companion's profession menu sells the reagents base vendors sell.
 
+- *Mounts in combat (owner 2027-01-01, m82):* ground and flying mounts can be summoned in combat in the open world, ground-only ones in dungeons and raids too, none in battlegrounds; a direct hit or moving cancels the cast (`Arpg.Mount.InCombat`, `InCombatDungeon`).
 - *Mount shop (owner 2026-11-26, change `m2b-mount-shop`):* the companion's dialogue sells the 64 reputation mounts for gold
   (`Arpg.MountShop.Price` 5000, per-row override in `arpg_mount_shop`), no reputation needed. First of the planned gold sinks.
 

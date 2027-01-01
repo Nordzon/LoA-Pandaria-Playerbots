@@ -292,6 +292,7 @@ public:
             { "height",   &HandleTestHeight,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "profshop", &HandleTestProfShop, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "glyphshop", &HandleTestGlyphShop, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "mountcast", &HandleTestMountCast, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "indoormount", &HandleTestIndoorMount, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "spell", &HandleTestSpell, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "setskill", &HandleTestSetSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -2872,6 +2873,46 @@ public:
         uint32 const pct = std::min<uint32>(100, uint32(std::strtoul(t[1].c_str(), nullptr, 10)));
         p->SetHealth(std::max<uint32>(1, uint32(uint64(p->GetMaxHealth()) * pct / 100u)));
         handler->PSendSysMessage("ok hurt health=%u/%u", p->GetHealth(), p->GetMaxHealth());
+        return true;
+    }
+
+    // .arpg test mountcast <char> <spell> [combat] [hit]   (m82) casts a mount like a player: "combat" puts the character in
+    // combat first (5 s), "hit" lets the nearest hostile creature deal 1 damage during the cast. Spell 0 = state only.
+    static bool HandleTestMountCast(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() < 2 || t.size() > 4 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test mountcast <char> <spell|0> [combat] [hit]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld() || !p->IsAlive())
+            return Fail(handler, "character not online or dead");
+        bool const combat = std::find(t.begin() + 2, t.end(), "combat") != t.end();
+        bool const hit = std::find(t.begin() + 2, t.end(), "hit") != t.end();
+        uint32 const id = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
+        int32 check = -1;
+        if (id)
+        {
+            SpellInfo const* info = sSpellMgr->GetSpellInfo(id);
+            if (!info)
+                return Fail(handler, "unknown spell");
+            if (combat)
+                p->SetInCombatState(true);
+            Spell* probe = new Spell(p, info, TRIGGERED_NONE);
+            check = int32(probe->CheckCast(true));
+            delete probe;
+            p->CastSpell(p, id, false);
+            if (hit)
+            {
+                Creature* c = NearestHostile(p);
+                if (!c)
+                    return Fail(handler, "no hostile creature within 30 yards");
+                c->DealDamage(p, 1);
+            }
+        }
+        std::string const result = check < 0 ? "-" : check == int32(SPELL_CAST_OK) ? "ok" :
+            check == int32(SPELL_FAILED_AFFECTING_COMBAT) ? "in_combat" : std::to_string(check);
+        handler->PSendSysMessage("ok mountcast spell=%u check=%s combat=%d casting=%d mounted=%d", id, result.c_str(),
+            p->IsInCombat() ? 1 : 0, p->GetCurrentSpell(CURRENT_GENERIC_SPELL) ? 1 : 0, p->IsMounted() ? 1 : 0);
         return true;
     }
 

@@ -155,6 +155,8 @@ namespace Arpg
         bool botAffixScoring = true;        // Arpg.Bots.AffixScoring (party bots count affixes when choosing gear)
         bool mountShopEnabled = true;       // Arpg.MountShop.Enabled (companion dialogue)
         uint32_t mountShopPriceGold = 5000; // Arpg.MountShop.Price (gold; a row's price_gold overrides)
+        bool mountInCombat = true;          // Arpg.Mount.InCombat (m82: mounts may be cast in combat)
+        bool mountInCombatDungeon = true;   // Arpg.Mount.InCombatDungeon (m82: ground-only mounts, in dungeons / raids too)
         bool mountIndoorGround = true;      // Arpg.Mount.IndoorGround (m37: ground-only mounts indoors, arpg_indoor_mount)
         bool glyphShopEnabled = true;       // Arpg.GlyphShop.Enabled (m36: companion "Glyphs" vendor window)
         uint32_t glyphShopVendorBase = 1000500; // Arpg.GlyphShop.VendorBase (+ class id; sql/tools/gen_glyph_shop.py)

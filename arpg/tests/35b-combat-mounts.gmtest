@@ -1,0 +1,76 @@
+# m82-combat-mounts (owner 2027-01-01): mounts can be summoned in combat; a hit cancels the cast. Open world: ground and flying,
+# dungeons: ground only. 458 = Brown Horse, 32235 = Golden Gryphon (flying); "combat" = 5 s of combat, "hit" = 1 damage mid-cast.
+> .arpg test setup Arpgtest 60 mulgore-quiet
+? ok .*\(online\)
+~ 4000
+> .arpg test spell Arpgtest 34090 learn
+? ok spell=34090 known=1
+> .arpg test spell Arpgtest 90267 learn
+? ok spell=90267 known=1
+
+# Open world, ground mount.
+> .arpg test mountcast Arpgtest 458 combat
+? ok mountcast spell=458 check=ok combat=1 casting=1 mounted=0
+~ 2500
+> .arpg test mountcast Arpgtest 0
+? combat=1 casting=0 mounted=1
+> .arpg test aura Arpgtest 458 remove
+? ok aura removed
+
+# Open world, flying mount.
+> .arpg test mountcast Arpgtest 32235 combat
+? ok mountcast spell=32235 check=ok combat=1 casting=1 mounted=0
+~ 2500
+> .arpg test mountcast Arpgtest 0
+? casting=0 mounted=1
+> .arpg test aura Arpgtest 32235 remove
+? ok aura removed
+
+# A hit during the cast cancels it.
+> .arpg test pack Arpgtest 46647 1
+? spawned=1
+> .arpg test mountcast Arpgtest 458 combat hit
+? ok mountcast spell=458 check=ok combat=1 casting=0 mounted=0
+~ 2500
+> .arpg test mountcast Arpgtest 0
+? casting=0 mounted=0
+
+# Switched off: refused in combat as before.
+> .arpg config set Arpg.Mount.InCombat 0
+? ok
+> .arpg reload
+? in_combat=0\b
+> .arpg test mountcast Arpgtest 458 combat
+? check=in_combat combat=1 casting=0 mounted=0
+> .arpg config set Arpg.Mount.InCombat 1
+? ok
+> .arpg reload
+? in_combat=[1-9]\d\d
+
+# Dungeon: ground mount yes, flying mount no.
+> .arpg test setup Arpgtest 60 deadmines-inside
+? ok .*\(online\)
+~ 4000
+> .arpg test mountcast Arpgtest 32235 combat
+? check=96 combat=1 casting=0 mounted=0
+# 96 = "outdoors only", refused before the combat rule; Zul'Farrak is open air, so the combat rule itself refuses there.
+> .arpg test setup Arpgtest 60 zulfarrak-inside
+? ok .*\(online\)
+~ 4000
+> .arpg test mountcast Arpgtest 32235 combat
+? check=in_combat combat=1 casting=0 mounted=0
+> .arpg test mountcast Arpgtest 458 combat
+? ok mountcast spell=458 check=ok combat=1 casting=1 mounted=0
+~ 2500
+> .arpg test mountcast Arpgtest 0
+? casting=0 mounted=1
+> .arpg test aura Arpgtest 458 remove
+? ok aura removed
+> .arpg config set Arpg.Mount.InCombatDungeon 0
+? ok
+> .arpg test mountcast Arpgtest 458 combat
+? check=in_combat combat=1 casting=0 mounted=0
+> .arpg config reset
+? ok
+> .arpg test setup Arpgtest 20 elwynn-northshire
+? ok .*\(online\)

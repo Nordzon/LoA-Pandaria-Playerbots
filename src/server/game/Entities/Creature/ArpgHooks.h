@@ -206,6 +206,11 @@ namespace ArpgHooks
     using WeaponFitsSpellFn = bool (*)(Player* owner, ItemTemplate const* proto, SpellInfo const* spell);
     TC_GAME_API extern WeaponFitsSpellFn WeaponFitsSpell;
 
+    // Spell::CheckCast, right after the "not in combat" check: true = refuse this spell in combat here although its data allows
+    // it (m82: mounts work in combat, but flying ones not in dungeons and none in battlegrounds).
+    using CombatCastBlockedFn = bool (*)(Unit* caster, SpellInfo const* spell);
+    TC_GAME_API extern CombatCastBlockedFn CombatCastBlocked;
+
     // Spell::CheckRange, after the range spell mods: lowers the spell's maximum range (mod_arpg Vow "Gunslinger", m17: shots
     // fired with a melee weapon reach only Arpg.Vow.GunslingerRange yards - owner 2026-12-04: a melee hunter).
     using SpellMaxRangeFn = void (*)(Unit* caster, SpellInfo const* spell, float& maxRange);

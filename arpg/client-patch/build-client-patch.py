@@ -560,6 +560,44 @@ def build_weapon_skills(eq_out, misc_out):
 ATTR0_OUTDOORS_ONLY = 0x00008000
 
 
+ATTR0_CANT_USED_IN_COMBAT = 0x10000000
+
+
+def build_combat_mounts(files):
+    """m82-combat-mounts: every mount spell (aura 78) loses SPELL_ATTR0_CANT_USED_IN_COMBAT on the client, as the server does
+    (Character/IndoorMounts, Arpg.Mount.InCombat), so the button is not greyed out in combat. The server keeps the exceptions
+    (flying mounts in dungeons, battlegrounds)."""
+    if not conf_int('Arpg.Mount.InCombat', 1):
+        return 0
+    eff, en, ef, esz = read_dbc('SpellEffect.dbc')
+    ids = set()
+    for i in range(en):
+        e = struct.unpack_from(f'<{ef}i', eff, 20 + i * esz)
+        if e[2] == 6 and e[4] == 78:   # APPLY_AURA, SPELL_AURA_MOUNTED
+            ids.add(e[ef - 3])
+    spell, sn, sf, ssz_ = read_dbc('Spell.dbc')
+    misc_ids = set()
+    for i in range(sn):
+        s = struct.unpack_from(f'<{sf}i', spell, 20 + i * ssz_)
+        if s[0] in ids:
+            misc_ids.add(s[24])
+    src = files.get(b'DBFilesClient\\SpellMisc.dbc', os.path.join(SERVER_DBC_DIR, 'SpellMisc.dbc'))
+    d = bytearray(open(src, 'rb').read())
+    magic, n, f, sz, ssz = struct.unpack('<4s4I', d[:20])
+    changed = 0
+    for i in range(n):
+        off = 20 + i * sz
+        if struct.unpack_from('<i', d, off)[0] in misc_ids:
+            a0 = struct.unpack_from('<I', d, off + 3 * 4)[0]
+            if a0 & ATTR0_CANT_USED_IN_COMBAT:
+                struct.pack_into('<I', d, off + 3 * 4, a0 & ~ATTR0_CANT_USED_IN_COMBAT)
+                changed += 1
+    out = os.path.join(OUT_DIR, 'SpellMisc.combatmounts.client.dbc')
+    open(out, 'wb').write(bytes(d))
+    files[b'DBFilesClient\\SpellMisc.dbc'] = out
+    return changed
+
+
 def build_indoor_mounts(files):
     """m37-indoor-mounts: ground-only mounts (world table arpg_indoor_mount) lose SPELL_ATTR0_OUTDOORS_ONLY on the client,
     as the server does (Character/IndoorMounts, Arpg.Mount.IndoorGround), so the client lets you mount in caves and
@@ -941,6 +979,7 @@ def main():
         files[b'DBFilesClient\\SpellEquippedItems.dbc'] = eq_dbc
         files[b'DBFilesClient\\SpellMisc.dbc'] = misc_dbc
     indoor = build_indoor_mounts(files)
+    combat_mounts = build_combat_mounts(files)
     lock_dbc = os.path.join(OUT_DIR, 'Lock.client.dbc')
     locks = build_gather_locks(lock_dbc)
     if locks:
@@ -998,6 +1037,7 @@ def main():
     print(f'  + Vow buffs: {vows} spells (Spell / SpellMisc / SpellEffect)')
     print(f'  + Ground shapes: {shapes} markers (m43)')
     print(f'  + Indoor ground mounts: {indoor} SpellMisc rows without OUTDOORS_ONLY')
+    print(f'  + Mounts in combat: {combat_mounts} SpellMisc rows without CANT_USED_IN_COMBAT')
     print(f'  + no soulbound: {unbound} items do not bind (Item-sparse.db2)' if unbound else '  + binding: stock')
     print(f'  + level-up glow hidden, {levelup} level-up sounds muted' if levelup else '  + level-up effect: stock')
     print(f'  + Lock: {locks} herb / ore / fishing skill requirements lifted (gather anywhere)')

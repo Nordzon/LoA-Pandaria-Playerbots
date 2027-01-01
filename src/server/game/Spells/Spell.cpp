@@ -69,6 +69,7 @@
 ArpgHooks::GatherUnderskilledFn ArpgHooks::GatherUnderskilled = nullptr; // ARPG: set by mod_arpg
 ArpgHooks::GatherCanFailFn ArpgHooks::GatherCanFail = nullptr;           // ARPG: set by mod_arpg (m10d)
 ArpgHooks::CastTimeFn ArpgHooks::CastTime = nullptr; // ARPG: set by mod_arpg (Superunique mechanic casts)
+ArpgHooks::CombatCastBlockedFn ArpgHooks::CombatCastBlocked = nullptr; // ARPG: set by mod_arpg (m82 mounts in combat)
 ArpgHooks::SpellMaxRangeFn ArpgHooks::SpellMaxRange = nullptr; // ARPG: set by mod_arpg (m17 Gunslinger range)
 ArpgHooks::IgnoreBehindFn ArpgHooks::IgnoreBehind = nullptr;     // ARPG: set by mod_arpg (m17b Flanker)
 ArpgHooks::SpellPowerCostFn ArpgHooks::SpellPowerCost = nullptr; // ARPG: set by mod_arpg (m17b Blood Magic)
@@ -6409,6 +6410,8 @@ SpellCastResult Spell::CheckCast(bool strict)
             return SPELL_FAILED_CASTER_AURASTATE;
 
         if (reqCombat && m_caster->IsInCombat() && !m_spellInfo->CanBeUsedInCombat())
+            return SPELL_FAILED_AFFECTING_COMBAT;
+        if (ArpgHooks::CombatCastBlocked && m_caster->IsInCombat() && ArpgHooks::CombatCastBlocked(m_caster, m_spellInfo))   // ARPG: m82
             return SPELL_FAILED_AFFECTING_COMBAT;
     }
 

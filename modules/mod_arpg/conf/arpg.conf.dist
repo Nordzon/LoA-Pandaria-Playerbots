@@ -213,6 +213,12 @@ Arpg.GlyphShop.VendorBase = 1000500
 # The client patch carries the same change (rebuild it after switching). Dungeon maps allow mounts via SQL either way.
 Arpg.Mount.IndoorGround = 1
 
+# m82-combat-mounts: mounts can be summoned in combat (a direct hit or moving still cancels the cast). Open world: ground and
+# flying. InCombatDungeon: ground-only mounts in dungeons and raids too. Battlegrounds: never. InCombat also changes the
+# client patch: after switching it run ".arpg reload" and rebuild the patch.
+Arpg.Mount.InCombat = 1
+Arpg.Mount.InCombatDungeon = 1
+
 #    Typed blank bases (m6-blank-bases): copies of real gear with only main stat + Stamina; dropped / bought blanks roll the
 #    most affixes for their quality.
 #    Arpg.Blank.DropChance       % of affix-eligible green-epic gear drops that come as their blank

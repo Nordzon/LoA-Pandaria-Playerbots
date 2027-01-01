@@ -4,6 +4,9 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2027-01-01 18:37) m82-combat-mounts LIVE (restart 18:30):** mounts castable in combat (open world all, dungeons / raids ground only, battlegrounds none; hits and moving cancel),
+  `Arpg.Mount.InCombat*`; client patch installed for the owner and published to mates. Tests 35, 35b, 99b + unit tests green, **full suite NOT run** (due since m81, run it with the next feature).
+  **Next:** owner checks EU, ET, ES, ER; open question on Ranira's three weak greens (m80 entry); next change id m83. **Blockers:** none.
 - **NOW (2027-01-01 12:26) m81-standstill-crash LIVE (restart 12:21):** the worldserver stopped at 12:12:36 while the owner played: the loot companion copied a run speed of zero (player slowed
   100%), its path duration overflowed (`Spline.h:199`). The companion now keeps normal speed at least; `MoveSplineInit::Launch` starts no path below 0.001 yd/s. Tests 34, 34b, 34c green,
   **full suite NOT run** (run it with the next feature). **Next:** owner checks ET, ES, ER; open question on Ranira's three weak greens (entry below); next change id m82. **Blockers:** none.
@@ -294,6 +297,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2027-01-01 18:37 m82: mounts in combat. Test lesson: inside the Deadmines flying mounts fail as "outdoors only" (96) before any combat rule; `zulfarrak-inside` is the open-air dungeon spot.
 - 2027-01-01 12:26 m81: server crash fixed (companion followed a player slowed to zero, path duration overflow); found from the dump with cdb, `C:/Users/<user>/AppData/Local/CrashDumps`.
 - 2027-01-01 02:54 m80: greens above 60 had no blanks (real ones have random suffixes, which the generator skips); 399 added. Full suite green with reruns of 54 and 93d.
 - 2026-12-31 14:22 m79: weapon blanks' main stat and spell power fixed (The Willbreaker 129 Intellect -> 25 + 190 spell power). GM test lesson: `$` after a value fails on command output, use `\b`.

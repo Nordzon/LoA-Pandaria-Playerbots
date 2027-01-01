@@ -21,7 +21,7 @@ namespace
         "Arpg.Companion.Reforge", "Arpg.Companion.Transmog", "Arpg.Companion.VoidStorage", "Arpg.Companion.InCombat",
         "Arpg.LootPet.Enabled", "Arpg.LootPet.WaitForCombatEnd", "Arpg.LootPet.ReachTimeoutMs", "Arpg.LootPet.FollowSpeedPct", "Arpg.LootPet.HideFlying",
         "Arpg.AnyWeapon.Enabled", "Arpg.AnyWeapon.Bots", "Arpg.AnyWeapon.DualWield", "Arpg.AnyWeapon.Skills", "Arpg.AnyWeapon.MainHandSpells", "Arpg.Shield.Enabled", "Arpg.Shield.Bots", "Arpg.Shield.Tanks", "Arpg.Shield.CritImmune", "Arpg.Shield.BlockChance", "Arpg.Shield.MagicReductionPct", "Arpg.StartQuests.Enabled", "Arpg.Quest.SkipBreadcrumbs", "Arpg.Quest.BreadcrumbRewards",
-        "Arpg.MountShop.Enabled", "Arpg.MountShop.Price", "Arpg.GlyphShop.Enabled", "Arpg.GlyphShop.VendorBase", "Arpg.Mount.IndoorGround", "Arpg.Blank.Enabled", "Arpg.Blank.DropChance", "Arpg.Blank.Crafted", "Arpg.Blank.EssenceCost.Green", "Arpg.Blank.EssenceCost.Blue", "Arpg.Blank.EssenceCost.Epic", "Arpg.Bots.AffixScoring", "Arpg.Bots.PartyGear", "Arpg.Bots.PartyAffixTierOffset", "Arpg.AH.AffixShare", "Arpg.AH.TierOffset", "Arpg.AH.AffixMarkup",
+        "Arpg.MountShop.Enabled", "Arpg.MountShop.Price", "Arpg.GlyphShop.Enabled", "Arpg.GlyphShop.VendorBase", "Arpg.Mount.IndoorGround", "Arpg.Mount.InCombat", "Arpg.Mount.InCombatDungeon", "Arpg.Blank.Enabled", "Arpg.Blank.DropChance", "Arpg.Blank.Crafted", "Arpg.Blank.EssenceCost.Green", "Arpg.Blank.EssenceCost.Blue", "Arpg.Blank.EssenceCost.Epic", "Arpg.Bots.AffixScoring", "Arpg.Bots.PartyGear", "Arpg.Bots.PartyAffixTierOffset", "Arpg.AH.AffixShare", "Arpg.AH.TierOffset", "Arpg.AH.AffixMarkup",
         "Arpg.Catalyst.ChampionChance", "Arpg.Catalyst.SuperuniqueChance", "Arpg.Catalyst.AutoUse", "Arpg.Catalyst.EssenceCostLesser",
         "Arpg.Catalyst.EssenceCostGreater", "Arpg.Catalyst.EssenceCostGrand", "Arpg.Catalyst.BreakGreater", "Arpg.Catalyst.BreakGrand", "Arpg.Salvage.EssencePerAffix",
         "Arpg.Salvage.UniqueBonus", "Arpg.Salvage.AscendedBonus", "Arpg.Salvage.MaxQuality", "Arpg.Salvage.IncludeUniques",
@@ -103,6 +103,8 @@ namespace Arpg
         s.mountShopPriceGold = uint32_t(std::max(0, file.GetInt("Arpg.MountShop.Price", 5000)));
         s.glyphShopEnabled = file.GetBool("Arpg.GlyphShop.Enabled", true);
         s.mountIndoorGround = file.GetBool("Arpg.Mount.IndoorGround", true);
+        s.mountInCombat = file.GetBool("Arpg.Mount.InCombat", true);
+        s.mountInCombatDungeon = file.GetBool("Arpg.Mount.InCombatDungeon", true);
         s.glyphShopVendorBase = uint32_t(std::max(0, file.GetInt("Arpg.GlyphShop.VendorBase", 1000500)));
         s.blankEnabled = file.GetBool("Arpg.Blank.Enabled", true);
         s.blankDropChance = uint32_t(std::max(0, std::min(100, file.GetInt("Arpg.Blank.DropChance", 10))));

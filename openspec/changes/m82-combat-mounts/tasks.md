@@ -1,0 +1,3 @@
+- [x] Server flag, hook, settings, test command, client patch function
+- [x] Test 35b, 35, 99b; live; client patch installed and published
+- [ ] Owner check EU

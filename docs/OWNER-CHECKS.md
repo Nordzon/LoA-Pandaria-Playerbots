@@ -18,6 +18,10 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## EU. New 2027-01-01 - mounting in combat (m82)
+1. Open world, in combat, nothing hitting you: does the mount button work (ground and flying)? > Result:
+2. A monster hits you during the cast: cancelled? > Result:
+
 ## ET. New 2027-01-01 - server crash at a standstill (m81)
 1. Fight the Beryl Mage Hunters again with the companion out: no disconnect? > Result:
 
