@@ -249,6 +249,11 @@ namespace Movement
         if (!args.Validate(unit))
             return 0;
 
+        // ARPG: m81 - slowed to a standstill (SetSpeed stores 0 as 0.0000005): the duration overflows int32 and Spline.h asserts,
+        // which stopped the server. Such a unit stays where it is. Falls do not use the velocity.
+        if (!args.flags.falling && args.velocity < 0.001f)
+            return 0;
+
         // #747: client-style status movement (see SendsBotMoveStatus); the previous spline's mode is still on move_spline
         bool const wasStatusMoving = move_spline.statusMode && !move_spline.Finalized();
         bool const statusMove = SendsBotMoveStatus(unit, args, moveFlags);

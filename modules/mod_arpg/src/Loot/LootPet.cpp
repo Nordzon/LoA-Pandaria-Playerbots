@@ -413,7 +413,9 @@ namespace
         // it uses its own fast loot speed (or the player's, when faster).
         {
             float const playerRate = p->GetSpeedRate(MOVE_RUN);
-            float const follow = playerRate * float(s.lootPetFollowSpeedPct) / 100.0f;   // a bit faster than the player
+            // A bit faster than the player, but never below normal running speed: m81, a player slowed to a standstill gave the
+            // pet a rate of 0.0000006, its path took longer than an int32 of ms and the assert stopped the server.
+            float const follow = std::max(1.0f, playerRate * float(s.lootPetFollowSpeedPct) / 100.0f);
             float const want = (target || returnStart) ? std::max(pet->GetCreatureTemplate()->speed_run, playerRate) : follow;
             if (std::fabs(pet->GetSpeedRate(MOVE_RUN) - want) > 0.01f)
                 pet->SetSpeed(MOVE_RUN, want);

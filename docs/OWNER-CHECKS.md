@@ -18,6 +18,9 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## ET. New 2027-01-01 - server crash at a standstill (m81)
+1. Fight the Beryl Mage Hunters again with the companion out: no disconnect? > Result:
+
 ## ES. New 2027-01-01 - green quest rewards above 60 (m80)
 1. The next green armour / weapon reward in Northrend: item level 182 (not 58-64), with affixes? > Result:
 

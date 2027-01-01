@@ -1,0 +1,33 @@
+# Loot companion behind a player who is slowed to a standstill (m81). Owner crash 2027-01-01 12:12: the pet copied a run speed of
+# zero, its path took longer than the server can count and an assert stopped the worldserver. 133548 = a plain -100% slow.
+
+> .arpg test setup Arpgtest 20 elwynn-northshire
+? ok .*\(online\)
+> .arpg lootpet on Arpgtest
+? ok lootpet on
+~ 2500
+> .arpg lootpet info Arpgtest
+? pet=[1-9]\d* .*player_run=1\.
+
+# Standstill: the player's rate is 0, the pet keeps normal running speed.
+> .arpg test aura Arpgtest 133548
+? ok aura spell=133548
+~ 1500
+> .arpg lootpet info Arpgtest
+? run=1\.00 player_run=0\.00
+
+# The player is moved away while stuck: the pet walks over (this is where the server stopped).
+> .arpg test step Arpgtest 15
+? ok step
+~ 6000
+> .arpg lootpet info Arpgtest
+? pet=[1-9]\d* .*dist=[0-4]\b.* player_run=0\.00
+
+# Free again: a bit faster than the player, as before.
+> .arpg test aura Arpgtest 133548 remove
+? ok aura removed
+~ 1500
+> .arpg lootpet info Arpgtest
+? run=1\.[1-9]\d player_run=1\.
+> .arpg lootpet off Arpgtest
+? ok

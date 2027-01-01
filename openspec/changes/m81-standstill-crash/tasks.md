@@ -1,0 +1,3 @@
+- [x] Companion speed floor, guard in `MoveSplineInit::Launch`
+- [x] Test 34c, live (34, 34b, 34c green; no full suite)
+- [ ] Owner check ET
