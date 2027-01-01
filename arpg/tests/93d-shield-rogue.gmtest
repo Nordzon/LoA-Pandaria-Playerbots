@@ -1,5 +1,5 @@
 # m78-shield-rogue (owner 2026-12-31): a rogue with a shield. Arpgtest is a Warrior: ShieldClassMask 1 puts the rule on it.
-# 2129 = shield, 1727 = one-hander. 27576 = Mutilate Off-Hand, 57842 = Killing Spree Off-Hand, 5938 = Shiv, 2823 = Deadly Poison.
+# 2129 = shield, 851 = white one-hander (rolls no affixes: a Freezing one killed the targets, 2027-01-01). 27576 = Mutilate Off-Hand, 57842 = Killing Spree Off-Hand, 5938 = Shiv, 2823 = Deadly Poison.
 > .arpg test setup Arpgtest 30 elwynn-northshire
 ? ok
 > .arpg test clearbags Arpgtest
@@ -8,7 +8,7 @@
 ? ok
 > .arpg config set Arpg.Rogue.ShieldStrikeChance 100
 ? ok
-> .arpg test equip Arpgtest 1727
+> .arpg test equip Arpgtest 851
 ? ok
 > .arpg test equip Arpgtest 2129
 ? ok equipped item=2129 .*slot=16

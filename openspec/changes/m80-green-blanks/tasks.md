@@ -1,0 +1,3 @@
+- [x] Generator, SQL, `KeepQuestReward` rule, unit test
+- [x] Test 70, live, full suite (97 of 99; 54-bots green after a fresh restart, 93d after a test fix)
+- [ ] Owner check ES

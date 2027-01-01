@@ -177,6 +177,24 @@ for g in sorted(lowest):
             ilvl_override[nid] = target
             nid += 1
             level_scaled += 1
+# Greens where a slot / type / bracket has none (m80, owner 2027-01-01: Borean Tundra quest rewards came out at item level 62):
+# above 60 real greens come with random suffixes, which are no originals, so levels 61-90 had no green blanks at all and fell
+# back to the 51-60 ones. Each is the blue blank of that slot and bracket one quality down, at the item level greens have there.
+# Appended last: earlier ids stay.
+GREEN_ILVL = {70: 114, 80: 182, 90: 429}   # real greens near the end of each bracket (required level 68, 80, 88)
+have_green = {(b[2], b[3], b[4], b[6]) for b in blanks if b[5] == 2}
+greens = 0
+for b in list(blanks):
+    bid, base, inv, cls, sub, quality, bracket, stat, main, sta = b
+    if quality != 3 or (inv, cls, sub, bracket) in have_green:
+        continue
+    blue = ilvl_override.get(bid, base_ilvl[base])
+    target = min(blue, GREEN_ILVL.get(bracket) or type_ilvl.get((cls, sub, 2, bracket)) or bracket + 5)
+    f = target / max(1, blue) / QUALITY_SCALE[(2, 3)]
+    blanks.append((nid, base, inv, cls, sub, 2, bracket, stat, max(1, int(round(main * f))), max(1, int(round(sta * f)))))
+    ilvl_override[nid] = target
+    nid += 1
+    greens += 1
 assert nid <= LAST_ID, 'too many blanks'
 
 # Spell power for Intellect weapons (m79): what real caster weapons have, by quality, interpolated over item level. Read from
@@ -277,4 +295,4 @@ sql += ['UPDATE `arpg_tmp_bl` t SET %s, %s, t.`itemset` = 0, t.`RandomProperty` 
         'INSERT INTO `hotfix_data` (`entry`, `type`, `hotfixDate`) SELECT `entry`, 1344507586, \'2026-11-29 22:30:00\' FROM `arpg_blank` '
         'UNION ALL SELECT `entry`, 2442913102, \'2026-11-29 22:30:00\' FROM `arpg_blank`;']
 open(OUT, 'w', encoding='utf-8', newline='\n').write('\n'.join(sql) + '\n')
-print('blanks=%d (groups=%d, down-scaled %d, level-scaled %d) -> %s' % (len(blanks), len(best), scaled, level_scaled, OUT))
+print('blanks=%d (groups=%d, down-scaled %d, level-scaled %d, greens %d) -> %s' % (len(blanks), len(best), scaled, level_scaled, greens, OUT))

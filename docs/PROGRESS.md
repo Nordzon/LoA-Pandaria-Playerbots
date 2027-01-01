@@ -4,6 +4,10 @@ The single source of truth for where work stands. Every session starts by readin
 updating **Now** and adding a **Log** line. If this file and memory disagree, this file wins.
 
 ## Now
+- **NOW (2027-01-01 02:54) m80-green-blanks LIVE (restart 02:51):** green blanks for levels 61-90 and every slot / bracket with a blue one (399, item level 114 / 182 / 429); before, green
+  quest rewards, drops, crafts and shop blanks above 60 were item level 58-64. A quest reward never becomes a blank of a lower item level. Full suite 97 of 99 (covers m79 too), 54-bots green
+  after a restart (stuck evading Spy), 93d after a test fix (its own sword had rolled Frost Nova). **Next:** owner's answer: raise Ranira's three weak greens (guids 5259348, 5261283, 5261384)?
+  Owner checks ES, ER, EQ, EP, EO; next change id m81. **Blockers:** none.
 - **NOW (2026-12-31 14:22) m79-blank-weapon-stats LIVE (restart 14:20):** weapon blanks no longer count spell power / bonus armour as main stat (40 fixed), Intellect weapons
   carry a caster weapon's spell power (103). Tests 36, 36b, 67*, 70, 71 + unit tests green; **full suite NOT run** (owner plays), run it with the next feature. Server-side only,
   nothing for the client. **Next:** owner checks ER, EQ, EP, EO; next change id m80. **Blockers:** none.
@@ -287,6 +291,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2027-01-01 02:54 m80: greens above 60 had no blanks (real ones have random suffixes, which the generator skips); 399 added. Full suite green with reruns of 54 and 93d.
 - 2026-12-31 14:22 m79: weapon blanks' main stat and spell power fixed (The Willbreaker 129 Intellect -> 25 + 190 spell power). GM test lesson: `$` after a value fails on command output, use `\b`.
 - 2026-12-31 m78 (rogue with a shield) live; flight points of capitals count as the surrounding zone (82 failed by chance of what was loaded at start). Test lesson: a new `Arpg.X.` settings group needs its prefix in `M9Settings::KnownKey`.
 - 2026-12-30 23:09 m76 (weak blues become blanks: the spec swap picked by required level only) and m77 (jackpot drops) live.

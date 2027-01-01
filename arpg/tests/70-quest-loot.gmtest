@@ -68,6 +68,24 @@
 ? ok questreward from=25640 to=711488 quality=3
 > .arpg config set Arpg.Quest.KeepRealPct 85
 ? ok
+# m80 (owner 2027-01-01: Borean Tundra rewards came out at item level 62): greens have blanks above 60 too. Benevolent Hood 35814 (138).
+> .arpg test setup Arpgtest 72 elwynn-wilds
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test questreward Arpgtest 35814
+? ok questreward from=35814 to=712216 quality=2 .*level=72
+> .arpg blank stats 712216
+? ok blank=712216 ilvl=182 q=2 5:52 7:79\b
+# At 70 the green blank (114) is below the reward: it stays, with affixes.
+> .arpg test setup Arpgtest 70 elwynn-wilds
+? ok .*\(online\)
+> .arpg test clearbags Arpgtest
+? ok
+> .arpg test questreward Arpgtest 35814
+? ok questreward from=35814 to=35814 quality=2 .*level=70
+> .arpg blank stats 712521
+? ok blank=712521 ilvl=429 q=2 5:694 7:1042 45:3753\b
 > .arpg test setup Arpgtest 90 elwynn-wilds
 ? ok .*\(online\)
 > .arpg test clearbags Arpgtest

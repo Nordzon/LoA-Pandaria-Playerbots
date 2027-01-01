@@ -18,6 +18,9 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## ES. New 2027-01-01 - green quest rewards above 60 (m80)
+1. The next green armour / weapon reward in Northrend: item level 182 (not 58-64), with affixes? > Result:
+
 ## ER. New 2026-12-31 - weapon blanks (m79)
 1. The Willbreaker: 25 Intellect, 190 spell power (was 129 Intellect), affixes still there? Greatstaff of the Leviathan: 42 / 190? > Result:
 
