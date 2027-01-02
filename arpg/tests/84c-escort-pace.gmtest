@@ -1,9 +1,16 @@
 # m84-escort-pace (owner 2027-01-02): escorted quest NPCs run at the player's speed and wait for him.
+# The robots need up to 6 minutes to come back: do not run this twice within 7 minutes.
 # 1. A data script (SmartAI): Homing Robot OOX-17 (648), scripted to walk.
 > .arpg config set Arpg.Escort.MatchSpeed 1
 ? ok
+# first onto its path: a robot or corpse left there by an earlier run only updates (and comes back) with a player near
+> .arpg test setup Arpgtest 60 escort-oox17-path
+? ok .*\(online\)
+~ 8000
 > .arpg test setup Arpgtest 60 escort-oox17
 ? ok .*\(online\)
+> .arpg test npcnear Arpgtest 7784 30
+* alive=1
 ~ 3000
 > .arpg test questcredit Arpgtest 648 drop
 ? ok questcredit drop
@@ -19,11 +26,16 @@
 ~ 1500
 > .arpg test escort Arpgtest 7784
 ? ok escort entry=7784 paced=0
+# remove it: left alone it freezes with its empty area and walks on when the next run arrives
+> .arpg test npcnear Arpgtest 7784 150 killall
+? killed 1
 
 # 2. A C++ script (npc_escortAI): Homing Robot OOX-09 (836).
 > .arpg test setup Arpgtest 60 escort-oox09
 ? ok .*\(online\)
 ~ 3000
+> .arpg test npcnear Arpgtest 7806 30
+* alive=1
 > .arpg test questcredit Arpgtest 836 drop
 ? ok questcredit drop
 > .arpg test escort Arpgtest 7806 836

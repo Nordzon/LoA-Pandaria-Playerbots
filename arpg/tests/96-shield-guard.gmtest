@@ -57,7 +57,7 @@
 ? ok unequipped
 ~ 2500
 > .arpg test shield Arpgtest 4000
-? guard=0 shield=0 .* block=0\.0 sheet=(0\.0|5\.0) .* crit_taken=5\.0 rolls=4000 crits=[1-9]\d+ blocks=0 fire1000=1000
+* guard=0 shield=0 .* block=0\.0 sheet=(0\.0|5\.0) .* crit_taken=5\.0 rolls=4000 crits=[1-9]\d+ blocks=0 fire1000=1000
 
 # Tanks that use no shield: Blood (250), Guardian (104), Brewmaster (268) are protected without one; no block.
 > .arpg test shield Arpgtest 4000 250

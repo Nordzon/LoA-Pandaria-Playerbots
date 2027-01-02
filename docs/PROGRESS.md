@@ -5,8 +5,8 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 
 ## Now
 - **NOW (2027-01-02 17:40) m84-escort-pace + quest pass 58 follow-up LIVE (restart 17:28):** escorted quest NPCs run at the player's speed and wait when he falls behind (`Arpg.Escort.*`);
-  Icemist: the scene stalled after the walk because the core swallowed a repeated waypoint (fixed in SmartAI), Roanauk and the Under-King are back after about 50 s. GM tests "84" and 265 unit tests green; full suite: see the Log.
-  **Next:** Ranira gets a new prison key (36760) at the next login (watcher in the session; by hand `.arpg test give Ranira 36760`) and tries 12069; owner checks EW, EV, EU, ET, ES, ER; next client crash: full dump in
+  Icemist: the scene stalled after the walk because the core swallowed a repeated waypoint (fixed in SmartAI), Roanauk and the Under-King are back after about 50 s. Full suite 101 of 104; 87 and 96 green on a rerun (flakes), 84c-escort-pace green after a test fix (18:37; its second run 7 min later was not done, owner online). 265 unit tests green. Committed, pushed, published.
+  **Next:** Ranira has a new prison key (36760, given 18:41) and tries 12069; owner checks EW, EV, EU, ET, ES, ER; next client crash: full dump in
   `ServerData\crashdumps` (page heap is on for the client); next change id m85, next quest pass 59. **Blockers:** none.
 - **NOW (2027-01-01 22:25) m83-gauntlet LIVE (restart 21:40):** the Gauntlet (companion menu): 10 Superuniques one after the other in an emptied Ragefire Chasm, half a level of XP at most per run;
   and full kill XP in outgrown zones below the max level (`Arpg.Scale.FullXpOldZones`). Full suite green (covers m81, m82), 36b and 96 after test fixes (random spell power affix; the sheet's block chance refreshes late under load). Groups of real players untested.
@@ -304,7 +304,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
-- 2027-01-02 17:40 m84: escort NPCs at the player's speed; quest pass 58 follow-up. Lessons: `Arpg.Respawn.MinSeconds` (180) lifts a short `spawntimesecs` unless the entry is in `arpg_named_quest_mob`; elite corpse time (300 s) is added on top; the client frees a network block twice about 4.5 min after launch (3 same dumps).
+- 2027-01-02 17:40 m84: escort NPCs at the player's speed; quest pass 58 follow-up. Lessons: `Arpg.Respawn.MinSeconds` (180) lifts a short `spawntimesecs` unless the entry is in `arpg_named_quest_mob`; elite corpse time (300 s) is added on top; the client frees a network block twice about 4.5 min after launch (3 same dumps). GM tests: a corpse over ~100 yd from every player never updates, so do not kill an escort NPC far out and expect a respawn.
 - 2027-01-02 16:50 quest pass: Icemist Village 12064 / 12069. SmartAI here: action 80's second parameter is the timer type (2 = always), no "stop after combat" one.
 - 2027-01-01 22:25 m83: the Gauntlet + full XP in old zones. Lessons: `WorldSession::SendAreaTriggerMessage` is declared but not implemented (use `SendNotification`); the core pays 10 % kill XP past an expansion's level cap (KillRewarder 4.2.3); `near` is a Windows macro.
 - 2027-01-01 18:37 m82: mounts in combat. Test lesson: inside the Deadmines flying mounts fail as "outdoors only" (96) before any combat rule; `zulfarrak-inside` is the open-air dungeon spot.
