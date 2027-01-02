@@ -14,10 +14,11 @@
   A file passes if every ? and ! holds. Exit code = number of failed files.
 
 .EXAMPLE
-  .\arpg\scripts\run-gmtests.ps1                  # all tests
+  .\arpg\scripts\run-gmtests.ps1                  # all tests except the quest files (84*)
+  .\arpg\scripts\run-gmtests.ps1 -Quests          # really all: nightly runs
   .\arpg\scripts\run-gmtests.ps1 -Filter scaling  # files whose name contains "scaling"
 #>
-param([string]$Filter = '', [string]$Dir = (Join-Path $PSScriptRoot '..\tests'))
+param([string]$Filter = '', [switch]$Quests, [string]$Dir = (Join-Path $PSScriptRoot '..\tests'))
 $ErrorActionPreference = 'Stop'
 $gm = Join-Path $PSScriptRoot 'gm.ps1'
 $failedFiles = 0
@@ -27,6 +28,12 @@ $failedFiles = 0
 function Show-Progress([string]$text) { try { & $gm ".arpg progress $text" | Out-Null } catch { } }
 
 $files = @(Get-ChildItem $Dir -Filter '*.gmtest' | Where-Object { $_.Name -like "*$Filter*" })
+# Quest tests only when named by -Filter or with -Quests (owner 2027-01-02: only when touched, or in a nightly run).
+if (-not $Filter -and -not $Quests) {
+  $skipped = @($files | Where-Object { $_.Name -like '84*' })
+  $files = @($files | Where-Object { $_.Name -notlike '84*' })
+  if ($skipped.Count) { Write-Host "SKIPPED $($skipped.Count) quest files (84*): -Quests runs them too" }
+}
 $index = 0
 Show-Progress "tests start: $($files.Count) files"
 foreach ($file in $files) {

@@ -6,7 +6,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 ## Now
 - **NOW (2027-01-02 17:40) m84-escort-pace + quest pass 58 follow-up LIVE (restart 17:28):** escorted quest NPCs run at the player's speed and wait when he falls behind (`Arpg.Escort.*`);
   Icemist: the scene stalled after the walk because the core swallowed a repeated waypoint (fixed in SmartAI), Roanauk and the Under-King are back after about 50 s. Full suite 101 of 104; 87 and 96 green on a rerun (flakes), 84c-escort-pace green after a test fix (18:37; its second run 7 min later was not done, owner online). 265 unit tests green. Committed, pushed, published.
-  **Next:** Quest pass 58c LIVE (restart 19:10): the Under-King really jumps down, the warriors stand up, a broken-off fight starts over. Ranira tries 12069 again (key at login by watcher, or abandon + retake the quest); owner checks EW, EV, EU, ET, ES, ER; next client crash: full dump in
+  **Next:** Quest pass 58c LIVE (restart 19:10): the Under-King really jumps down, the warriors stand up, a broken-off fight starts over. 12069 confirmed by the owner (evening). New rule: unfiltered runs skip the quest tests `84*`; nightly runs pass `-Quests`. Owner checks EW, EV, EU, ET, ES, ER; next client crash: full dump in
   `ServerData\crashdumps` (page heap is on for the client); next change id m85, next quest pass 59. **Blockers:** none.
 - **NOW (2027-01-01 22:25) m83-gauntlet LIVE (restart 21:40):** the Gauntlet (companion menu): 10 Superuniques one after the other in an emptied Ragefire Chasm, half a level of XP at most per run;
   and full kill XP in outgrown zones below the max level (`Arpg.Scale.FullXpOldZones`). Full suite green (covers m81, m82), 36b and 96 after test fixes (random spell power affix; the sheet's block chance refreshes late under load). Groups of real players untested.
@@ -304,6 +304,7 @@ updating **Now** and adding a **Log** line. If this file and memory disagree, th
 | SSH | Git uses Windows OpenSSH (`core.sshCommand`); github.com host key accepted |
 
 ## Log (newest first, one line each)
+- 2027-01-02 21:25 12069 confirmed by the owner. Unfiltered test runs skip the quest files (`84*`), `-Quests` runs them (nightly, upstream syncs); scene lessons added to the fix-quests skill.
 - 2027-01-02 19:20 quest pass 58c. Lessons: SmartAI jump (97) needs target type 1 here; 29266 never cleared its dead look; a GM range check as proof of a move needs a distance the start spot cannot meet (84b was green while nobody jumped).
 - 2027-01-02 17:40 m84: escort NPCs at the player's speed; quest pass 58 follow-up. Lessons: `Arpg.Respawn.MinSeconds` (180) lifts a short `spawntimesecs` unless the entry is in `arpg_named_quest_mob`; elite corpse time (300 s) is added on top; the client frees a network block twice about 4.5 min after launch (3 same dumps). GM tests: a corpse over ~100 yd from every player never updates, so do not kill an escort NPC far out and expect a respawn.
 - 2027-01-02 16:50 quest pass: Icemist Village 12064 / 12069. SmartAI here: action 80's second parameter is the timer type (2 = always), no "stop after combat" one.

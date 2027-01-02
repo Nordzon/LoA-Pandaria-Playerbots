@@ -101,7 +101,7 @@ not a reason to stop. Work down these tiers and only move to the next one when t
    from the real quest.
 
 Pacing: take the cheapest quest first in each tier, keep the check-in crons running until the end, and start the last batch
-early enough that its full green run, commit, push and report land before the deadline (allow about one full run plus
+early enough that its full green run, commit, push and report land before the deadline (allow about one restart + filtered run plus
 15 min). Stop only when the deadline is that close, or when every in-scope quest is fixed or truly blocked; for a blocked
 one, its backlog row says why.
 
@@ -130,13 +130,25 @@ one, its backlog row says why.
   gmtest - the re-audit is their check, plus an OWNER-CHECKS-QUESTS line to look at them in game. A fix that relies on
   clicking or talking to an NPC gets `.arpg test click <char> <entry>` / `.arpg test gossip <char> <entry> [option]` lines
   (pass 52: a menu-only fix never worked in game because the NPC was a vehicle; test the click the player makes).
-- Kill tail.exe, back up the owner account (memory: owner-account-backup), then the full run, detached:
-  `powershell.exe -NoProfile -Command "Start-Process pwsh -ArgumentList '-NoProfile','-File','D:\WoWMoPProject\LoA-Pandaria-Playerbots\arpg\scripts\rebuild-and-test.ps1','-Force' -WindowStyle Minimized"`
+- Kill tail.exe, back up the owner account (memory: owner-account-backup), then a run of **only the quest files this pass touched**
+  (`-Filter 84b-icemist`; owner 2027-01-02: no full suite for quest passes, all `84*` only in a scheduled nightly run with `-Quests`), detached:
+  `powershell.exe -NoProfile -Command "Start-Process pwsh -ArgumentList '-NoProfile','-File','D:\WoWMoPProject\LoA-Pandaria-Playerbots\arpg\scripts\rebuild-and-test.ps1','-Force','-Filter','<touched file>' -WindowStyle Minimized"`
   (it applies module SQL via `apply-sql.ps1`; SQL-only change still needs the restart). Watchers per memory watch-servers-up.
   After: `.arpg config set Arpg.Test.RecordEvents 1`.
 - A SQL error in `apply-sql` does **not** stop the run (servers start, tests run on the old data): watch for `ERROR` in
   rebuild.log, and wait for the run to finish before relaunching - a second launch while one runs exits without a word.
 - Red: fix and rerun (`-TestsOnly -Filter <name>` for one file). Known flakes: 54-bots (stuck Spy -> restart), 77-vows kill steps.
+
+### Lessons from scripted scenes (pass 58, Icemist Village: green tests, broken in game)
+- **Assert what the player sees, not that a step ran.** "The king is alive within 100 yd" was green while he stood on his ledge.
+  Check the landing spot (`.arpg test npcnear` distance), the look (`feign=`), and that the fight starts.
+- **Play every scene twice, and once broken off** (fight, then evade): second-run and reset bugs were half of the owner's reports.
+- **Sample positions over time** during the first run (every 2 s) before telling the owner it works.
+- SmartAI: jump (action 97) needs target type 1 here, type 8 does nothing. Every summoned or freed actor needs evade rows.
+- Respawn: `Arpg.Respawn.MinSeconds` (180) overrides short `spawntimesecs` unless the entry is in `arpg_named_quest_mob`; elite
+  corpse time is added on top (action 116 shortens it). A corpse > ~100 yd from every player does not update.
+- Quest key / start item used up: say how to get a new one, or hand it out at login with a watcher.
+- After one core SmartAI bug, query for other NPCs with the same pattern (the repeated waypoint hit 12 more).
 
 ## 5. Finish (every pass, even a small one)
 1. Re-run the audit; numbers must not go up. Backlog rows fixed this pass -> move to its "Fixed" section with date.

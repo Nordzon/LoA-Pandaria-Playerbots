@@ -227,7 +227,7 @@ Stage 'gmtests' $false {
   $hold = Start-Process -FilePath 'py' -ArgumentList "headless.py --cmd play --char $guid --hold 420" -WorkingDirectory $Headless `
             -NoNewWindow -PassThru -RedirectStandardOutput (Join-Path $Work 'gmtests-hold.out') -RedirectStandardError (Join-Path $Work 'gmtests-hold.err')
   Start-Sleep 25
-  $code = Invoke-Logged 'gmtests' 'powershell' @('-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Scripts 'run-gmtests.ps1'))
+  $code = Invoke-Logged 'gmtests' 'powershell' @('-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Scripts 'run-gmtests.ps1'), '-Quests')
   if (-not $hold.HasExited) { $hold.Kill() }
   $summary = (Select-String -Path (Join-Path $Work 'gmtests.log') -Pattern '^(PASS|FAIL)\s' | Select-Object -Last 10 | ForEach-Object { $_.Line.Trim() }) -join '; '
   if ($code -ne 0) { throw "$code gmtest file(s) failed: $summary" }

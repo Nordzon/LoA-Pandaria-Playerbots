@@ -75,7 +75,7 @@ The owner wants work to keep going without him. Every session SHALL:
   Configure once with CMake Tools (settings in `.vscode/settings.json`).
 - Restart world server: `arpg\scripts\restart-world.ps1` (to be written in m0).
 - Send a GM command: `arpg\scripts\gm.ps1 ".server info"`
-- Run GM tests: `arpg\scripts\run-gmtests.ps1 [-Filter name]`
+- Run GM tests: `arpg\scripts\run-gmtests.ps1 [-Filter name] [-Quests]` (quest tests `84*` only when touched or nightly)
 - Unit tests: `ctest --test-dir build -C RelWithDebInfo -R arpg`
 - Tool check: `arpg\scripts\setup-tools.ps1`
 - Upstream sync: `arpg\scripts\update-upstream.ps1 [-DryRun] [-CherryPick <hash>]`

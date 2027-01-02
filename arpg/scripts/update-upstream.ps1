@@ -163,7 +163,7 @@ if (-not $SkipTests) {
     }
     if (-not $up) { Fail "world server didn't answer on SOAP within 5 minutes. Check its console/log. Roll back: git reset --hard $tag" }
     Step 'GM tests'
-    & (Join-Path $PSScriptRoot 'run-gmtests.ps1')
+    & (Join-Path $PSScriptRoot 'run-gmtests.ps1') -Quests   # syncs usually bring quest / script changes
     $gmFail = $LASTEXITCODE -ne 0
   } else {
     Write-Host 'restart-world.ps1 not found: restart the world server yourself, then run arpg\scripts\run-gmtests.ps1' -ForegroundColor Yellow

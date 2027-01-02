@@ -45,7 +45,11 @@ SOAP has no selected target, so our debug commands always take a player name or 
 character `Arpgtest` is created and moved by `.arpg test setup`, so tests don't depend on where you logged off. A second real test character, `Arpgtesttwo` (account ARPGTEST2, password in `headless.local.json` account2/password2), is held online too for the multiplayer tests (55-friends, m8).
 
 ## 2b. Extra test scripts: run only when their area changed (owner 2026-12-01)
-`rebuild-and-test.ps1` (unit + every GM file) runs before every commit. The scripts below are NOT part of it (they need their
+**Quest tests (`84*`, owner 2027-01-02):** an unfiltered run skips them. Run them only when the change touches them or the quest /
+script they cover (`-Filter 84b-icemist`), or in a scheduled nightly run (`-Quests`). Name new quest tests `84<letter>-...`.
+An upstream sync that brings quest or SmartAI changes counts as touching them.
+
+`rebuild-and-test.ps1` (unit + every GM file except `84*`) runs before every commit. The scripts below are NOT part of it (they need their
 own characters online); run one only when the change touched a path in its row (`git diff --name-only` before committing):
 
 | Script | Run when the change touches |

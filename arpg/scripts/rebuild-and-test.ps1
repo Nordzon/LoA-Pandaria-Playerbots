@@ -11,11 +11,13 @@
 .EXAMPLE
   Start-Process pwsh -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','arpg\scripts\rebuild-and-test.ps1' -WindowStyle Minimized
   pwsh -File arpg\scripts\rebuild-and-test.ps1 -Filter scaling      # only GM tests whose name contains "scaling"
+  pwsh -File arpg\scripts\rebuild-and-test.ps1 -Quests              # nightly: the quest tests (84*) too
   pwsh -File arpg\scripts\rebuild-and-test.ps1 -Force -Bots off -Filter 77-vows   # one slice, no random bots
 #>
 [CmdletBinding()]
 param(
   [string]$Filter = '',
+  [switch]$Quests,             # also run the quest tests (84*), which an unfiltered run skips (owner 2027-01-02)
   [switch]$TestsOnly,          # skip stop/build/restart: servers must be running; just hold Arpgtest and run GM tests
   [switch]$Force,              # restart even if real players are online (they get disconnected)
   [ValidateSet('on', 'off')][string]$Bots = 'on',   # off = start without random bots (owner 2026-12-03: slice tests undisturbed)
@@ -36,7 +38,7 @@ Add-Type -Namespace ArpgRb -Name Power -MemberDefinition '[DllImport("kernel32.d
 function Say($m) { $l = "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] $m"; Add-Content $Log $l; Write-Host $l }
 function Done($code, $m) { Say $m; exit $code }
 
-Say "==== rebuild-and-test start (filter '$Filter', tests only: $TestsOnly)"
+Say "==== rebuild-and-test start (filter '$Filter', quests: $Quests, tests only: $TestsOnly)"
 $unitOk = $true
 if (-not $TestsOnly) {
 if (Get-Process MSBuild -ErrorAction SilentlyContinue) { Done 10 'FAIL another build is running (MSBuild); try later' }
@@ -117,6 +119,7 @@ if ($hcfg.account2 -and $guid2) {
 
 $args2 = @('-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Scripts 'run-gmtests.ps1'))
 if ($Filter) { $args2 += @('-Filter', $Filter) }
+if ($Quests) { $args2 += '-Quests' }
 & powershell @args2 *> (Join-Path $Work 'rebuild-gmtests.log')
 $failed = $LASTEXITCODE
 # The live server must not keep the tests' ".arpg config set" values (2026-11-28: Champion camps stayed off after a run).

@@ -12,7 +12,7 @@ something simpler (walk up, kill, talk). They are listed in each pass section.
 1. **Return of the High Chief** (12069, Ranira): use the key at the Anub'ar Mechanism; Roanauk walks out, talks for about 40 s,
    the Under-King jumps down and can be fought; his husk appears where he dies. The key is used up; if the fight goes wrong,
    he stays in the square and can still be killed.
-   > Result:
+   > Result: yes, all worked (owner 2027-01-02, after 58c)
 2. **Chains of the Anub'ar** (12064): a Tivax stands in the brazier hut the quest marker shows.
    > Result:
 
