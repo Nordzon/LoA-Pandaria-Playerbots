@@ -4,7 +4,9 @@
 #include "World.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <set>
+#include <sstream>
 
 namespace
 {
@@ -14,7 +16,7 @@ namespace
         "Arpg.Scale.Enabled", "Arpg.Respawn.MinSeconds", "Arpg.Respawn.NamedQuestSeconds", "Arpg.Scale.LevelOffset", "Arpg.Scale.LevelBelowMin", "Arpg.Scale.LevelBelowMax", "Arpg.Scale.Radius", "Arpg.Scale.HealthMod",
         "Arpg.Scale.DamageMod", "Arpg.Scale.SpellDamagePct", "Arpg.Scale.SpellFormulaPct", "Arpg.Scale.SpellExtraLevelPct", "Arpg.Scale.TickMs", "Arpg.Test.RecordEvents", "Arpg.Test.SwingLog", "Arpg.Combat.AbilityStartsAttack", "Arpg.Combat.SpellStartsAttack", "Arpg.Loot.EpicIlvlCurve",
         "Arpg.Loot.Enabled", "Arpg.Loot.AffixBotItems", "Arpg.Loot.SmartLootPct", "Arpg.Display.Enabled",
-        "Arpg.Display.EnchantBase", "Arpg.Display.EnchantStride", "Arpg.Display.EffectBase", "Arpg.Display.SuffixBase", "Arpg.Display.UniqueBase", "Arpg.Test.ForceProcs", "Arpg.Test.ForceAffixCount", "Arpg.Scale.ZoneCapAbove", "Arpg.Scale.XpByLevel", "Arpg.Scale.FullXpOldZones", "Arpg.Scale.UncappedZones",
+        "Arpg.Display.EnchantBase", "Arpg.Display.EnchantStride", "Arpg.Display.EffectBase", "Arpg.Display.SuffixBase", "Arpg.Display.UniqueBase", "Arpg.Test.ForceProcs", "Arpg.Test.ForceAffixCount", "Arpg.Scale.ZoneCapAbove", "Arpg.Scale.XpByLevel", "Arpg.Scale.FullXpOldZones", "Arpg.Escort.MatchSpeed", "Arpg.Escort.MaxSpeed", "Arpg.Escort.WaitRange", "Arpg.Escort.Exclude", "Arpg.Scale.UncappedZones",
         "Arpg.Loot.ZoneCeilingMargin", "Arpg.Loot.SubstituteGap", "Arpg.Loot.StrongPurples", "Arpg.Loot.WeakPct", "Arpg.Loot.SellCopperPerAffixLevel", "Arpg.Loot.GodRollPityEvery",
         "Arpg.Craft.MaxSkill", "Arpg.Craft.UniqueChance", "Arpg.Craft.UniquePityStep", "Arpg.Potion.DropMult",
         "Arpg.Companion.Vendor", "Arpg.Companion.Repair", "Arpg.Companion.Bank", "Arpg.Companion.Mail",
@@ -86,6 +88,16 @@ namespace Arpg
         s.forceAffixCount = std::clamp(file.GetInt("Arpg.Test.ForceAffixCount", 0), 0, 5);
         s.scaleXpByLevel = file.GetInt("Arpg.Scale.XpByLevel", 1) != 0;
         s.scaleFullXpOldZones = file.GetInt("Arpg.Scale.FullXpOldZones", 1) != 0;
+        s.escortMatchSpeed = file.GetInt("Arpg.Escort.MatchSpeed", 1) != 0;
+        s.escortRules.maxSpeed = std::clamp(file.GetFloat("Arpg.Escort.MaxSpeed", 10.0f), 7.0f, 20.0f);
+        s.escortRules.waitRange = std::clamp(file.GetFloat("Arpg.Escort.WaitRange", 25.0f), 10.0f, 35.0f);
+        s.escortExclude.clear();
+        {
+            std::istringstream list(file.GetString("Arpg.Escort.Exclude", ""));
+            for (std::string part; std::getline(list, part, ',');)
+                if (unsigned long entry = std::strtoul(part.c_str(), nullptr, 10))
+                    s.escortExclude.insert(uint32_t(entry));
+        }
         s.scaleZoneCapAbove = std::max(0, file.GetInt("Arpg.Scale.ZoneCapAbove", 15));
         s.lootZoneCeilingMargin = std::max(0, file.GetInt("Arpg.Loot.ZoneCeilingMargin", 15));
         s.lootWeakPct = std::min(100, std::max(0, file.GetInt("Arpg.Loot.WeakPct", 70)));

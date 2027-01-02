@@ -144,6 +144,13 @@ namespace ArpgHooks
     using SpeedMultiplierFn = float (*)(Unit* unit);
     TC_GAME_API extern SpeedMultiplierFn SpeedMultiplier;
 
+    // npc_escortAI / SmartAI, when a path starts for a player and every half second on it: sets the NPC's run speed and returns true if
+    // mod_arpg paces this escort (the AI then runs, whatever the script says); EscortPaceEnd puts the speed back (m84).
+    using EscortPaceFn = bool (*)(Creature* npc, Player* player, uint32 quest, bool smart);
+    TC_GAME_API extern EscortPaceFn EscortPace;
+    using EscortPaceEndFn = void (*)(Creature* npc);
+    TC_GAME_API extern EscortPaceEndFn EscortPaceEnd;
+
     // PlayerTaxi::InitTaxiNodesForLevel (every create, login and level-up): the class rule that gives Death Knights every
     // old-continent flight path (made for level-55 DKs). Return false to skip it (mod_arpg: DKs start at level 1, m15c).
     using ClassTaxiNodesFn = bool (*)(uint32 chrClass);

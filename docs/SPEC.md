@@ -241,6 +241,10 @@ affix has a per-affix internal cooldown (`Arpg.Affix.ProcIcdMs`, 1000) so fast w
   Loot: three items from the Superunique drop table (`Arpg.Superunique.DropCount` 3, owner 2026-12-10, change `m24b`), plus a separate Unique roll, essences and a catalyst (m33, below).
 - **Kill XP (m34; owner 2026-12-26: 5 -> 7):** Superunique x7, Champion x2 of the core kill XP (`Arpg.Superunique.XpMult`, `Arpg.Champion.XpMult`); a Superunique is worth 60-106% of a typical quest from level 40, 120-170% at 10-30.
 - **Full XP in old zones (m83; owner 2027-01-01: "support people wanting to level up in another zone"):** below the max level the core's cut to 10 % XP for monsters of an outgrown expansion is taken back in the open world and the Gauntlet (`Arpg.Scale.FullXpOldZones`); dungeons and Paragon XP keep the core's rule.
+- **Escorts keep up (m84; owner 2027-01-02: "a massive drag otherwise"):** an NPC on its path for a player's open escort quest runs at
+  the player's speed on foot (7 to `Arpg.Escort.MaxSpeed` 10 yd/s, mounts do not count), slows when he is 25 yd behind
+  (`Arpg.Escort.WaitRange`) and all but stops a third further, sooner while he fights. Scenes, patrols and rides keep their pace.
+  `Arpg.Escort.MatchSpeed` 0 = as scripted, `Arpg.Escort.Exclude` = single NPCs.
 - **XP of scaled monsters (m65; owner 2026-12-27):** the core's flat XP amount follows the lower of the monster's and the player's level when that is above the continent's (`Arpg.Scale.XpByLevel`): Eastern Plaguelands at 64 pays as Outland.
 - **Ground shapes (change `m43-ground-shapes`, owner 2026-12-23):** our own flat markers from the client patch under the circles:
   red = move out, orange = can be interrupted, Lob pools in their colour; the hit is exactly the drawn outline (up to 0.5 yd

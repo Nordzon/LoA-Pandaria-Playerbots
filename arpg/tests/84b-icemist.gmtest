@@ -4,7 +4,8 @@
 ? ok .*\(online\)
 ~ 4000
 > .arpg test npcnear Arpgtest 26770 200
-? spawn=9200251
+# the one at the marked hut and the old one; either may be a Champion (another entry) with helpers of this entry
+? ok npcnear entry=26770 found=([2-9]|\d\d)
 > .arpg test gonear Arpgtest 188462 150
 ? ok gonear entry=188462 found=0
 > .arpg test npcnear Arpgtest 26654 60
@@ -32,3 +33,26 @@
 * ok gonear entry=188462 found=1 spawned=1 seen=1
 > .arpg test questcredit Arpgtest 12069 drop
 ? ok questcredit drop
+# both are back about a minute later (corpse 20 s + respawn 30 s), so the next player with a key finds them
+~ 62000
+> .arpg test npcnear Arpgtest 26608 150
+* spawn=113293 .*alive=1 .*immune=1 combat=0
+> .arpg test npcnear Arpgtest 26654 60
+* spawn=113133 .*alive=1 .*immune=1 combat=0
+
+# and the scene runs a second time (2027-01-02: it stopped after the walk, the core swallowed the repeated waypoint)
+> .arpg test questcredit Arpgtest 12069 77523
+? questcredit .*status=3
+> .arpg test usego Arpgtest 188463
+? ok usego entry=188463
+~ 57000
+> .arpg test npcnear Arpgtest 26608 80
+* spawn=113293 .*alive=1 .*immune=0 combat=1
+> .arpg test npcnear Arpgtest 26608 80 killall
+? killed 1
+> .arpg test questcredit Arpgtest 12069 drop
+? ok questcredit drop
+# wait until both are back, so a player right after the tests finds them
+~ 62000
+> .arpg test npcnear Arpgtest 26654 60
+* spawn=113133 .*alive=1 .*immune=1 combat=0

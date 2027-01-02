@@ -26,6 +26,10 @@ EndScriptData */
 #include "ScriptedEscortAI.h"
 #include "Group.h"
 #include "Player.h"
+#include "ArpgHooks.h"   // ARPG: EscortPace
+
+ArpgHooks::EscortPaceFn ArpgHooks::EscortPace = nullptr; // ARPG: set by mod_arpg (m84)
+ArpgHooks::EscortPaceEndFn ArpgHooks::EscortPaceEnd = nullptr; // ARPG: set by mod_arpg (m84)
 
 enum Points
 {
@@ -50,6 +54,18 @@ npc_escortAI::npc_escortAI(Creature* creature) : ScriptedAI(creature),
     speedXY(25.0f),
     speedZ(10.0f)
 { }
+
+// ARPG: m84, see ArpgHooks.h
+void npc_escortAI::UpdateArpgPace(bool on)
+{
+    Player* player = on && ArpgHooks::EscortPace && m_uiPlayerGUID ? GetPlayerForEscort() : nullptr;
+    bool const paced = player && ArpgHooks::EscortPace(me, player, m_pQuestForEscort ? m_pQuestForEscort->GetQuestId() : 0, false);
+    if (!paced && m_bArpgPace && ArpgHooks::EscortPaceEnd)
+        ArpgHooks::EscortPaceEnd(me);
+    if (paced || m_bArpgPace)
+        me->SetWalk(!paced && !m_bIsRunning);
+    m_bArpgPace = paced;
+}
 
 void npc_escortAI::AttackStart(Unit* who)
 {
@@ -170,6 +186,7 @@ void npc_escortAI::JustAppeared()
         return;
 
     m_uiEscortState = STATE_ESCORT_NONE;
+    UpdateArpgPace(false);   // ARPG: m84
 
     if (!IsCombatMovementAllowed())
         SetCombatMovement(true);
@@ -233,6 +250,18 @@ bool npc_escortAI::IsPlayerOrGroupInRange()
 
 void npc_escortAI::UpdateAI(uint32 diff)
 {
+    // ARPG: m84, before a new leg starts (its speed is fixed at the start)
+    if (HasEscortState(STATE_ESCORT_ESCORTING) && m_uiPlayerGUID && !me->GetVictim())
+    {
+        if (m_uiArpgPaceTimer <= diff)
+        {
+            UpdateArpgPace(true);
+            m_uiArpgPaceTimer = 500;
+        }
+        else
+            m_uiArpgPaceTimer -= diff;
+    }
+
     //Waypoint Updating
     if ((HasEscortState(STATE_ESCORT_ESCORTING) || HasEscortState(STATE_ESCORT_JUMPING)) && !me->GetVictim() && m_uiWPWaitTimer && !HasEscortState(STATE_ESCORT_RETURNING))
     {
@@ -344,7 +373,7 @@ void npc_escortAI::MovementInform(uint32 moveType, uint32 pointId)
     {
         TC_LOG_DEBUG("scripts", "EscortAI has returned to original position before combat");
 
-        me->SetWalk(!m_bIsRunning);
+        me->SetWalk(!m_bIsRunning && !m_bArpgPace);   // ARPG: m84
         RemoveEscortState(STATE_ESCORT_RETURNING);
 
         if (!m_uiWPWaitTimer)
@@ -440,7 +469,7 @@ void npc_escortAI::SetRun(bool on)
     else
     {
         if (m_bIsRunning)
-            me->SetWalk(true);
+            me->SetWalk(!m_bArpgPace);   // ARPG: m84
         else
             TC_LOG_DEBUG("scripts", "EscortAI attempt to set walk mode, but is already walking.");
     }
@@ -516,6 +545,7 @@ void npc_escortAI::Start(bool isActiveAttacker /* = true*/, bool run /* = false 
         me->SetWalk(true);
 
     AddEscortState(STATE_ESCORT_ESCORTING);
+    UpdateArpgPace(true);   // ARPG: m84
 }
 
 void npc_escortAI::SetEscortPaused(bool on)

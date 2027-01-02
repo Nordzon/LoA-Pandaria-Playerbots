@@ -61,6 +61,17 @@ Arpg.Scale.XpByLevel = 1
 #    dungeons / raids the core's rule stays. 0 = the core's rule everywhere.
 Arpg.Scale.FullXpOldZones = 1
 
+#    Escorted quest NPCs (owner 2027-01-02: they are "a massive drag")
+#    Arpg.Escort.MatchSpeed   1 = they run at your speed on foot (bonuses count, a mount does not) instead of walking. Only on the way,
+#                             for the quest they belong to; town scenes and patrols keep their pace. 0 = as scripted.
+#    Arpg.Escort.MaxSpeed     their top speed in yards per second (7 = a player's normal run, 7 to 20)
+#    Arpg.Escort.WaitRange    yards you may fall behind before they slow to a walk, a third more and they wait (10 to 35). Less in a fight.
+#    Arpg.Escort.Exclude      comma list of creature entries that keep their scripted pace
+Arpg.Escort.MatchSpeed = 1
+Arpg.Escort.MaxSpeed = 10
+Arpg.Escort.WaitRange = 25
+Arpg.Escort.Exclude = ""
+
 #    Arpg.Scale.UncappedZones  comma list of zone ids that scale to any level (5840 = Vale of Eternal Blossoms, endgame hub)
 Arpg.Scale.UncappedZones = "5840"
 

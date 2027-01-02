@@ -228,6 +228,7 @@ ArpgGuidePages = {
         "- Quests that only send you to talk to someone no longer block the next one.",
         "- Learning a flight path also gives you the paths of all lower-level zones on that continent.",
         "- Ground mounts work in caves, dungeons and raids. Flying mounts do not.",
+        "- NPCs you escort run at your speed and wait when you fall behind.",
       }, see = { "scaling", "comfort" } },
 
     { cat = "Dungeons and endgame" },

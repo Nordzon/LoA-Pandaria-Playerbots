@@ -8,6 +8,7 @@
 #include "Core/Paragon.h"
 #include "Core/DropTable.h"
 #include "Core/Difficulty.h"
+#include "Core/EscortPace.h"
 #include "M9Settings.h"
 
 #include <mutex>
@@ -42,6 +43,9 @@ namespace Arpg
         int smartLootPct = 70;           // Arpg.Loot.SmartLootPct
         bool scaleXpByLevel = true;      // Arpg.Scale.XpByLevel (m65: scaled monsters pay the XP of their level's content)
         bool scaleFullXpOldZones = true;  // Arpg.Scale.FullXpOldZones (m83: no 10 % XP for outgrown expansions below the max level)
+        bool escortMatchSpeed = true;    // Arpg.Escort.MatchSpeed (m84)
+        Arpg::Core::EscortPaceRules escortRules;  // Arpg.Escort.MaxSpeed, .WaitRange
+        std::set<uint32_t> escortExclude; // Arpg.Escort.Exclude (comma list of creature entries)
         int scaleZoneCapAbove = 15;      // Arpg.Scale.ZoneCapAbove (monsters scale to at most zone max + this)
         std::set<uint32_t> uncappedZones{ 5840 }; // Arpg.Scale.UncappedZones (comma list; Vale of Eternal Blossoms)
         int lootZoneCeilingMargin = 15;  // Arpg.Loot.ZoneCeilingMargin (loot level <= zone max + this)

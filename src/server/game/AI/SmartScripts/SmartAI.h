@@ -204,6 +204,7 @@ class TC_GAME_API SmartAI : public CreatureAI
         uint32 GetPhase() { return GetScript()->GetPhase(); }
 
         bool IsCreatureRun() { return mRun; }
+        bool IsArpgPaced() const { return mArpgPace; }   // ARPG: m84
 
         void SetGossipReturn(bool val)
         {
@@ -248,6 +249,12 @@ class TC_GAME_API SmartAI : public CreatureAI
         bool mAppearedOnce = false;   // JustAppeared ran since the AI was created
         void UpdateDespawn(const uint32 diff);
         uint32 mEscortInvokerCheckTimer;
+
+        // ARPG: m84, runs at the player's speed (ArpgHooks::EscortPace)
+        void UpdateArpgPace(bool on);
+        ObjectGuid mArpgPacePlayer;
+        bool mArpgPace = false;
+        uint32 mArpgPaceTimer = 500;
 
         // Gossip
         bool _gossipReturn;

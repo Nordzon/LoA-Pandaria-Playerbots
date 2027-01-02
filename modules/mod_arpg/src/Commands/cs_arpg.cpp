@@ -51,6 +51,10 @@
 #include "Dungeons/BossSkills.h"
 #include "World/Farm.h"
 #include "World/QuestCredit.h"
+#include "World/EscortPace.h"
+#include "ScriptedCreature.h"
+#include "ScriptedEscortAI.h"
+#include "SmartAI.h"
 #include "World/QuestBreadcrumbs.h"
 #include "World/FlightCatchUp.h"
 #include "Loot/ZoneLevels.h"
@@ -282,6 +286,7 @@ public:
             { "unlearnskill", &HandleTestUnlearnSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "abandon", &HandleTestAbandon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "gonear",  &HandleTestGoNear,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "escort",  &HandleTestEscort,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "usego",   &HandleTestUseGo,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "npcnear", &HandleTestNpcNear, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "click",   &HandleTestClick,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -700,7 +705,7 @@ public:
         std::string squests = Arpg::Character::LoadStartQuests() + ", " + Arpg::World::LoadQuestBreadcrumbs();
         std::string m9 = Arpg::Charms::LoadCharmData() + ", " + Arpg::Charms::LoadBagTiers() + ", " + Arpg::World::LoadShrineData() + ", " + Arpg::Dungeons::LoadRiftData() + ", " + Arpg::Dungeons::LoadGauntletData() + ", " +
             Arpg::Items::ApplyStacks() + ", " + Arpg::Items::ApplyNoBinding() + ", " + Arpg::Loot::LoadWorkbench() + ", " + Arpg::Loot::LoadExotic() + ", " + Arpg::Loot::LoadStations() + ", " + Arpg::Character::LoadVows() + ", " + Arpg::Character::LoadProfessionShop() +
-            ", " + Arpg::Character::LoadGatherNodes() + ", " + Arpg::Character::LoadLevelNodes() + ", " + Arpg::World::LoadQuestCredit() + ", " + Arpg::World::LoadFarmData();
+            ", " + Arpg::Character::LoadGatherNodes() + ", " + Arpg::Character::LoadLevelNodes() + ", " + Arpg::World::LoadQuestCredit() + ", " + Arpg::World::LoadEscortPace() + ", " + Arpg::World::LoadFarmData();
         handler->PSendSysMessage("%s %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s; %s", ok ? "ok" : "error:", msg.c_str(), loot.c_str(), fx.c_str(), zones.c_str(),
             subst.c_str(), uniq.c_str(), champ.c_str(), su.c_str(), pot.c_str(), dun.c_str(), comp.c_str(), mounts.c_str(), blanks.c_str(), wskills.c_str(), squests.c_str(), m9.c_str());
         return ok;
@@ -3253,6 +3258,38 @@ public:
                 respawnIn, go->GetRespawnDelay(), vis ? 1 : 0);
         }
         handler->PSendSysMessage("ok gonear entry=%u found=%u spawned=%u seen=%u", entry, uint32(list.size()), spawned, seen);
+        return true;
+    }
+
+    // .arpg test escort <char> <entry> [questId]   the pace of the nearest living creature of that entry within 100 yd (m84). With a
+    // quest the character first takes it from that creature, as the client does, which starts the escort.
+    static bool HandleTestEscort(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() < 2 || t.size() > 3 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test escort <char> <entry> [questId]");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        Creature* c = p->FindNearestCreature(uint32(std::strtoul(t[1].c_str(), nullptr, 10)), 100.0f, true);
+        if (!c)
+            return Fail(handler, "no living " + t[1] + " within 100 yd");
+        if (t.size() == 3)
+        {
+            Quest const* quest = sObjectMgr->GetQuestTemplate(uint32(std::strtoul(t[2].c_str(), nullptr, 10)));
+            if (!quest)
+                return Fail(handler, "no such quest");
+            p->AddQuest(quest, c);
+            if (c->AI())
+                c->AI()->OnQuestAccept(p, quest);
+        }
+        bool paced = false;
+        if (SmartAI* smart = dynamic_cast<SmartAI*>(c->AI()))
+            paced = smart->IsArpgPaced();
+        else if (npc_escortAI* escort = dynamic_cast<npc_escortAI*>(c->AI()))
+            paced = escort->IsArpgPaced();
+        handler->PSendSysMessage("ok escort entry=%u paced=%d walk=%d run=%.2f player=%.2f dist=%.1f combat=%d", c->GetEntry(), paced ? 1 : 0,
+            c->IsWalking() ? 1 : 0, c->GetSpeed(MOVE_RUN), p->GetSpeed(MOVE_RUN), p->GetDistance(c), c->IsInCombat() ? 1 : 0);
         return true;
     }
 

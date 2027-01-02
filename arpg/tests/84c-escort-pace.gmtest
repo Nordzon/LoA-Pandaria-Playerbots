@@ -1,0 +1,43 @@
+# m84-escort-pace (owner 2027-01-02): escorted quest NPCs run at the player's speed and wait for him.
+# 1. A data script (SmartAI): Homing Robot OOX-17 (648), scripted to walk.
+> .arpg config set Arpg.Escort.MatchSpeed 1
+? ok
+> .arpg test setup Arpgtest 60 escort-oox17
+? ok .*\(online\)
+~ 3000
+> .arpg test questcredit Arpgtest 648 drop
+? ok questcredit drop
+> .arpg test escort Arpgtest 7784 648
+? ok escort entry=7784 paced=1 walk=0 run=(7|8|9|10)\.\d+
+# the character stays: the robot gets 25 yd away and slows down, then all but stops
+~ 9000
+> .arpg test escort Arpgtest 7784
+* ok escort entry=7784 paced=1 walk=0 run=(2\.5|0\.2|0\.3)\d* .*dist=(2[5-9]|3\d|4[0-5])\.
+> .arpg test questcredit Arpgtest 648 drop
+? ok questcredit drop
+# the quest is gone: back to its own pace
+~ 1500
+> .arpg test escort Arpgtest 7784
+? ok escort entry=7784 paced=0
+
+# 2. A C++ script (npc_escortAI): Homing Robot OOX-09 (836).
+> .arpg test setup Arpgtest 60 escort-oox09
+? ok .*\(online\)
+~ 3000
+> .arpg test questcredit Arpgtest 836 drop
+? ok questcredit drop
+> .arpg test escort Arpgtest 7806 836
+? ok escort entry=7806 paced=1 walk=0 run=(7|8|9|10)\.\d+
+~ 1500
+> .arpg test escort Arpgtest 7806
+? ok escort entry=7806 paced=1 walk=0
+# 3. Switched off: it walks again
+> .arpg config set Arpg.Escort.MatchSpeed 0
+? ok
+~ 1500
+> .arpg test escort Arpgtest 7806
+? ok escort entry=7806 paced=0 walk=1
+> .arpg config set Arpg.Escort.MatchSpeed 1
+? ok
+> .arpg test questcredit Arpgtest 836 drop
+? ok questcredit drop

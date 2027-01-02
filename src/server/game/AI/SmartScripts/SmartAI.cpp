@@ -32,6 +32,7 @@
 #include "SmartAI.h"
 #include "CreatureGroups.h"
 #include "ScriptMgr.h"
+#include "ArpgHooks.h"   // ARPG: EscortPace
 
 SmartAI::SmartAI(Creature* creature) : CreatureAI(creature),
 mEscortState(SMART_ESCORT_NONE)
@@ -144,6 +145,22 @@ void SmartAI::StartPath(bool run/* = false*/, uint32 pathId/* = 0*/, bool repeat
 
     AddEscortState(SMART_ESCORT_ESCORTING);
     mCanRepeatPath = repeat;
+    // ARPG: a new path may start with the waypoint id the last one ended on (one-point paths, a respawned creature keeps its AI):
+    // without this MovepointReached() swallowed its "waypoint reached" event (Roanauk Icemist 26654, quest 12069)
+    mLastWPIDReached = 0;
+
+    // ARPG: m84, whose escort this is: the player who set it off, or the script's target
+    mArpgPacePlayer.Clear();
+    if (Player* player = invoker ? invoker->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr)
+        mArpgPacePlayer = player->GetGUID();
+    else if (ObjectList* targets = GetScript()->GetTargetList(SMART_ESCORT_TARGETS))
+        for (WorldObject* target : *targets)
+            if (target && target->GetTypeId() == TYPEID_PLAYER)
+            {
+                mArpgPacePlayer = target->GetGUID();
+                break;
+            }
+    UpdateArpgPace(true);
 
     SetRun(run);
 
@@ -215,6 +232,7 @@ void SmartAI::EndPath(bool fail)
     GetScript()->ProcessEventsFor(SMART_EVENT_WAYPOINT_ENDED, NULL, mLastWP->id, GetScript()->GetPathId());
 
     RemoveEscortState(SMART_ESCORT_ESCORTING | SMART_ESCORT_PAUSED | SMART_ESCORT_RETURNING);
+    UpdateArpgPace(false);   // ARPG: m84
     mWayPoints = NULL;
     mCurrentWPID = 0;
     mWPPauseTimer = 0;
@@ -282,10 +300,33 @@ void SmartAI::ReturnToLastOOCPos()
     me->GetMotionMaster()->MovePoint(SMART_ESCORT_LAST_OOC_POINT, mLastOOCPos);
 }
 
+// ARPG: m84, see ArpgHooks.h
+void SmartAI::UpdateArpgPace(bool on)
+{
+    Player* player = on && ArpgHooks::EscortPace && mArpgPacePlayer ? ObjectAccessor::GetPlayer(*me, mArpgPacePlayer) : nullptr;
+    bool const paced = player && ArpgHooks::EscortPace(me, player, 0, true);
+    if (!paced && mArpgPace && ArpgHooks::EscortPaceEnd)
+        ArpgHooks::EscortPaceEnd(me);
+    if (paced || mArpgPace)
+        me->SetWalk(!paced && !mRun);
+    mArpgPace = paced;
+}
+
 void SmartAI::UpdatePath(const uint32 diff)
 {
     if (!HasEscortState(SMART_ESCORT_ESCORTING))
         return;
+    // ARPG: m84, before a new leg starts (its speed is fixed at the start)
+    if (mArpgPacePlayer && !me->GetVictim())
+    {
+        if (mArpgPaceTimer <= diff)
+        {
+            UpdateArpgPace(true);
+            mArpgPaceTimer = 500;
+        }
+        else
+            mArpgPaceTimer -= diff;
+    }
     if (mEscortInvokerCheckTimer < diff)
     {
         if (!IsEscortInvokerInRange())
@@ -644,6 +685,7 @@ void SmartAI::JustAppeared()
     mAppearedOnce = true;
 
     mEscortState = SMART_ESCORT_NONE;
+    UpdateArpgPace(false);   // ARPG: m84
     if (me->GetFaction() != me->GetCreatureTemplate()->faction)
         me->RestoreFaction();
 
@@ -831,7 +873,7 @@ ObjectGuid SmartAI::GetGUID(int32 /*id*/) const
 
 void SmartAI::SetRun(bool run)
 {
-    me->SetWalk(!run);
+    me->SetWalk(!run && !mArpgPace);   // ARPG: m84
     mRun = run;
 }
 

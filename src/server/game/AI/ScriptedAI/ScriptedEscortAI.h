@@ -84,6 +84,7 @@ struct npc_escortAI : public ScriptedAI
         void Start(bool isActiveAttacker = true, bool run = false, ObjectGuid playerGUID = ObjectGuid::Empty, Quest const* quest = NULL, bool instantRespawn = false, bool canLoopPath = false, bool resetWaypoints = true);
 
         void SetRun(bool on = true);
+        bool IsArpgPaced() const { return m_bArpgPace; }   // ARPG: m84
         void SetEscortPaused(bool on);
 
         bool HasEscortState(uint32 escortState) { return (m_uiEscortState & escortState); }
@@ -130,5 +131,10 @@ struct npc_escortAI : public ScriptedAI
         bool DespawnAtFar;
         bool ScriptWP;
         bool HasImmuneToNPCFlags;
+
+        // ARPG: m84, runs at the player's speed (ArpgHooks::EscortPace)
+        void UpdateArpgPace(bool on);
+        bool m_bArpgPace = false;
+        uint32 m_uiArpgPaceTimer = 500;
 };
 #endif

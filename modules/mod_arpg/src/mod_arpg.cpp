@@ -40,6 +40,7 @@
 #include "World/FlightCatchUp.h"
 #include "World/Farm.h"
 #include "World/QuestCredit.h"
+#include "World/EscortPace.h"
 #include "World/QuestBreadcrumbs.h"
 #include "Loot/LootPet.h"
 #include "Character/AnyWeapon.h"
@@ -124,6 +125,7 @@ namespace
             Arpg::Charms::LoadBagTiers();
             Arpg::World::LoadShrineData();
             Arpg::World::LoadQuestCredit();
+            TC_LOG_INFO("server.loading", "mod_arpg: %s", Arpg::World::LoadEscortPace().c_str());   // m84
             Arpg::World::LoadFarmData();
             Arpg::Dungeons::LoadRiftData();
             TC_LOG_INFO("server.loading", "mod_arpg: %s", Arpg::Dungeons::LoadGauntletData().c_str());   // m83
@@ -165,6 +167,7 @@ void AddSC_mod_arpg()
     Arpg::Dungeons::InstallLfgSolo();          // owner 2026-12-08: Dungeon Finder alone, no travel
     Arpg::World::InstallQuestSparkle();        // owner 2026-12-08: quest summon objects (Bad Corn) sparkle
     Arpg::World::InstallFlightCatchUp();       // m22: a new flight path brings the lower zones' paths
+    Arpg::World::InstallEscortPace();          // m84: escorted quest NPCs run at the player's speed
     Arpg::World::InstallQuestCredit();         // q4: dummy quest spells give their kill credit
     Arpg::World::InstallQuestBreadcrumbs();    // quest pass 27: missing breadcrumbs never gate a quest
     Arpg::World::InstallFarm();                // q5: Sunsong Ranch farm

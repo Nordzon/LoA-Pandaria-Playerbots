@@ -18,6 +18,11 @@ Quest checks (quest passes, quest givers, rides, vehicle quests) are in `docs/OW
 | Teleport | `.tele goldshire`, `.tele stormwind`, `.tele ValeofEternalBlossoms` |
 
 
+## EW. New 2027-01-02 - faster escorts (m84)
+1. Any escort quest: the NPC runs at your pace instead of walking, and it looks natural (no stutter)? > Result:
+2. Fall behind on purpose (or stop to fight): it slows down and waits, then runs on when you are back? > Result:
+3. Ambushes: still manageable now that they come sooner (`Arpg.Escort.MaxSpeed` lowers the pace)? > Result:
+
 ## EV. New 2027-01-01 - the Gauntlet (m83)
 1. Right-click the companion -> "Enter the Gauntlet": does it feel right (cramped, 10 in a row, the next one easy to find)? > Result:
 2. Any opponent stuck in a wall, far too big, or shapes you cannot dodge in the tunnels (which one, which chamber)? > Result:
