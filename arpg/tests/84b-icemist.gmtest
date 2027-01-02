@@ -1,0 +1,34 @@
+# quest pass 58 (owner 2027-01-02): 12069 Return of the High Chief. The key in the Anub'ar Mechanism frees Roanauk Icemist; he walks
+# to the square, raises the warriors and the Under-King jumps down to fight; his death leaves the husk. 12064: a Tivax per hut.
+> .arpg test setup Arpgtest 73 icemist-prison
+? ok .*\(online\)
+~ 4000
+> .arpg test npcnear Arpgtest 26770 200
+? spawn=9200251
+> .arpg test gonear Arpgtest 188462 150
+? ok gonear entry=188462 found=0
+> .arpg test npcnear Arpgtest 26654 60
+* spawn=113133 .*alive=1 .*immune=1 combat=0
+> .arpg test npcnear Arpgtest 26608 150
+* spawn=113293 .*alive=1 .*immune=1 combat=0
+> .arpg test questcredit Arpgtest 12069 drop
+? ok questcredit drop
+> .arpg test questcredit Arpgtest 12069 77523
+? questcredit .*status=3
+> .arpg test usego Arpgtest 188463
+? ok usego entry=188463
+# walk out, the speeches, the jump: about 55 s
+~ 57000
+> .arpg test npcnear Arpgtest 26608 80
+* spawn=113293 .*alive=1 .*immune=0 combat=1
+> .arpg test npcnear Arpgtest 26654 80
+? alive=1 .*immune=0 combat=1
+> .arpg test npcnear Arpgtest 26772 80
+? alive=1 .*immune=0
+> .arpg test npcnear Arpgtest 26608 80 killall
+? killed 1
+~ 1500
+> .arpg test gonear Arpgtest 188462 80
+* ok gonear entry=188462 found=1 spawned=1 seen=1
+> .arpg test questcredit Arpgtest 12069 drop
+? ok questcredit drop

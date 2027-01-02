@@ -35,6 +35,7 @@ world state another actor can change:
 - Right after a teleport the area may still be loading: use `*` (retry), not `?`, for the first check that needs a nearby
   creature or object.
 - Loot a corpse right after the kill (bots nearby).
+- Using an object without a client: `.arpg test usego <char> <entry>` (within 10 yd; it skips the key check).
 - NPC clicks without a client: `.arpg test click <char> <entry>` (spell click, `seen=` = offered to him) and
   `.arpg test gossip <char> <entry> [option]` (menu options he would see, then picks one).
 - When a test fails only in the full run, rerun it alone; if it passes, find the shared state and fix the test, don't just

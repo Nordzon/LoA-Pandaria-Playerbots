@@ -8,6 +8,14 @@ How quest fixes are tracked: `docs/QUEST-FIXES.md`. Quests still broken: `docs/Q
 Approximations (`APPROX:` in the SQL) keep the quest's goal, NPCs and reward but replace a scripted scene or vehicle with
 something simpler (walk up, kill, talk). They are listed in each pass section.
 
+## DL. New 2027-01-02 - quest pass 58
+1. **Return of the High Chief** (12069, Ranira): use the key at the Anub'ar Mechanism; Roanauk walks out, talks for about 40 s,
+   the Under-King jumps down and can be fought; his husk appears where he dies. The key is used up; if the fight goes wrong,
+   he stays in the square and can still be killed.
+   > Result:
+2. **Chains of the Anub'ar** (12064): a Tivax stands in the brazier hut the quest marker shows.
+   > Result:
+
 ## DK. New 2026-12-29 - quest pass 57
 1. **Eating Damnation** (9821, Ranira): 9 Enraged Crushers in the eastern hills the quest map marks, none floating or sunk in.
    > Result:

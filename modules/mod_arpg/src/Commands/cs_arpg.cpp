@@ -282,6 +282,7 @@ public:
             { "unlearnskill", &HandleTestUnlearnSkill, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "abandon", &HandleTestAbandon, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "gonear",  &HandleTestGoNear,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
+            { "usego",   &HandleTestUseGo,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "npcnear", &HandleTestNpcNear, rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "click",   &HandleTestClick,   rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
             { "gossip",  &HandleTestGossip,  rbac::RBAC_PERM_COMMAND_DEBUG, Console::Yes },
@@ -3252,6 +3253,26 @@ public:
                 respawnIn, go->GetRespawnDelay(), vis ? 1 : 0);
         }
         handler->PSendSysMessage("ok gonear entry=%u found=%u spawned=%u seen=%u", entry, uint32(list.size()), spawned, seen);
+        return true;
+    }
+
+    // .arpg test usego <char> <entry>   the character uses the nearest spawned object of that entry within 10 yd, as the client's
+    // click does (quest pass 58). quest = the object lights up for a quest he has.
+    static bool HandleTestUseGo(ChatHandler* handler, char const* args)
+    {
+        std::vector<std::string> t = Tokens(args);
+        if (t.size() != 2 || !IsNameLike(t[0]))
+            return Fail(handler, "usage: .arpg test usego <char> <entry>");
+        Player* p = ObjectAccessor::FindPlayerByName(NormalizeName(t[0]));
+        if (!p || !p->IsInWorld())
+            return Fail(handler, "character not online");
+        uint32 const entry = uint32(std::strtoul(t[1].c_str(), nullptr, 10));
+        GameObject* go = p->FindNearestGameObject(entry, 10.0f);
+        if (!go)
+            return Fail(handler, "no " + t[1] + " within 10 yd");
+        bool const quest = go->ActivateToQuest(p);
+        go->Use(p);
+        handler->PSendSysMessage("ok usego entry=%u quest=%d state=%u", entry, quest ? 1 : 0, uint32(go->getLootState()));
         return true;
     }
 
