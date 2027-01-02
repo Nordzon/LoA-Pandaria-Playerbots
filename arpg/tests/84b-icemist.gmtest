@@ -6,8 +6,10 @@
 > .arpg test npcnear Arpgtest 26770 200
 # the one at the marked hut and the old one; either may be a Champion (another entry) with helpers of this entry
 ? ok npcnear entry=26770 found=([2-9]|\d\d)
+# a husk of a run just before lies there for 90 s: wait for it
+~ 15000
 > .arpg test gonear Arpgtest 188462 150
-? ok gonear entry=188462 found=0
+* ok gonear entry=188462 found=0
 > .arpg test npcnear Arpgtest 26654 60
 * spawn=113133 .*alive=1 .*immune=1 combat=0
 > .arpg test npcnear Arpgtest 26608 150
@@ -21,11 +23,13 @@
 # walk out, the speeches, the jump: about 55 s
 ~ 57000
 > .arpg test npcnear Arpgtest 26608 80
-* spawn=113293 .*alive=1 .*immune=0 combat=1
+* spawn=113293 dist=[1-6]?\d\.\d alive=1 .*immune=0 combat=1
 > .arpg test npcnear Arpgtest 26654 80
 ? alive=1 .*immune=0 combat=1
-> .arpg test npcnear Arpgtest 26772 80
-? alive=1 .*immune=0
+# the warriors stood up
+> .arpg test npcnear Arpgtest 26772 200
+? alive=1 .*immune=0 .*feign=0
+! feign=1
 > .arpg test npcnear Arpgtest 26608 80 killall
 ? killed 1
 ~ 1500
@@ -47,12 +51,22 @@
 ? ok usego entry=188463
 ~ 57000
 > .arpg test npcnear Arpgtest 26608 80
-* spawn=113293 .*alive=1 .*immune=0 combat=1
-> .arpg test npcnear Arpgtest 26608 80 killall
-? killed 1
+* spawn=113293 dist=[1-6]?\d\.\d alive=1 .*immune=0 combat=1
+# the fight goes on by itself, warriors too; broken off, everyone leaves and is back about a minute later
+~ 8000
+> .arpg test npcnear Arpgtest 26608 80
+? alive=1 .*combat=1
+> .arpg test npcnear Arpgtest 26772 200
+? alive=1 .*combat=1
+> .arpg test npcnear Arpgtest 26608 80 evade
+? evaded 1
 > .arpg test questcredit Arpgtest 12069 drop
 ? ok questcredit drop
-# wait until both are back, so a player right after the tests finds them
-~ 62000
+~ 64000
+> .arpg test npcnear Arpgtest 26608 150
+* spawn=113293 dist=9\d\.\d alive=1 .*immune=1 combat=0
 > .arpg test npcnear Arpgtest 26654 60
-* spawn=113133 .*alive=1 .*immune=1 combat=0
+* spawn=113133 dist=1\d\.\d alive=1 .*immune=1 combat=0
+> .arpg test npcnear Arpgtest 26772 200
+* ok npcnear entry=26772 found=12 alive=12
+! feign=0

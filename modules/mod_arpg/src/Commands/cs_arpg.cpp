@@ -3449,10 +3449,11 @@ public:
         {
             alive += c->IsAlive() ? 1 : 0;
             Unit* rider = c->GetVehicleKit() ? c->GetVehicleKit()->GetPassenger(0) : nullptr;
-            handler->PSendSysMessage("npc spawn=%u dist=%.1f alive=%d hp_pct=%.0f faction=%u immune=%d combat=%d rider=%u owner=%s",
+            handler->PSendSysMessage("npc spawn=%u dist=%.1f alive=%d hp_pct=%.0f faction=%u immune=%d combat=%d rider=%u owner=%s feign=%d",
                 c->GetDBTableGUIDLow(), p->GetDistance(c), c->IsAlive() ? 1 : 0, c->GetHealthPct(), c->GetFaction(),
                 c->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC) ? 1 : 0, c->IsInCombat() ? 1 : 0, rider ? rider->GetEntry() : 0,
-                c->GetOwnerGUID() == p->GetGUID() ? "me" : (c->GetOwnerGUID() ? "other" : "none"));
+                c->GetOwnerGUID() == p->GetGUID() ? "me" : (c->GetOwnerGUID() ? "other" : "none"),
+                c->HasFlag(UNIT_FIELD_FLAGS_2, UNIT_FLAG2_FEIGN_DEATH) ? 1 : 0);
         }
         handler->PSendSysMessage("ok npcnear entry=%u found=%u alive=%u", entry, uint32(list.size()), alive);
         return true;
